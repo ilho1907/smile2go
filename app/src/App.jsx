@@ -1702,7 +1702,10 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
         const ort = ortAus(text);
         if (ort && ort !== profil.ort) profilNeu = { ...profil, ort };
       }
-      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
+      // Nur die letzten Nachrichten mitschicken, beginnend mit einer von ihr.
+      let verlauf = next.slice(-16);
+      while (verlauf.length > 1 && verlauf[0].role !== "user") verlauf = verlauf.slice(1);
+      const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
       }) + tiefKontext(profil, wissen) + wetter, undefined, "mistral");
@@ -1731,6 +1734,12 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
               ● {tief ? "Dein eigener KI-Begleiter" : "Dein KI-Assistent"} · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
             </div>
           </div>
+          {msgs.length > 0 && (
+            <button onClick={() => { if (!busy) { setMsgs([]); setInput(""); } }} style={{
+              marginLeft: "auto", flexShrink: 0, border: `1.5px solid ${C.line}`, background: C.card, color: C.plum,
+              borderRadius: 18, padding: "7px 12px", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, cursor: "pointer",
+            }}>＋ Neues Gespräch</button>
+          )}
         </div>
       </div>
 
