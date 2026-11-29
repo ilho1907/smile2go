@@ -438,7 +438,7 @@ const mondphase = () => {
 };
 
 /* Claude-KI-Anbindung (im Prototyp live) */
-async function askLuma(messages, system, max_tokens) {
+async function askLuma(messages, system, max_tokens, anbieter) {
   // Sicher: kein API-Key im Browser. Läuft über die Supabase Edge Function "ai".
   const url = import.meta.env?.VITE_AI_FUNCTION_URL;
   if (!url) return "Ich bin gleich für dich da — sobald ilho verbunden ist.";
@@ -447,7 +447,7 @@ async function askLuma(messages, system, max_tokens) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon },
-      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}) }),
+      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}) }),
     });
     const data = await res.json();
     return (data.text || "").trim();
@@ -1688,7 +1688,7 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
       const ctx = energie ? `\n(Kontext: Die Nutzerin heißt ${name}, ihre heutige Energie: ${energie.t} ${energie.v}/10.)` : `\n(Kontext: Die Nutzerin heißt ${name}.)`;
       // Nur role/content an die KI — lokale Felder wie "bewertung" bleiben in der App.
       const gedaechtnis = prefs.ilhoJournal ? journalKontext(entries) : "";
-      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend));
+      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend), undefined, "mistral");
       const { text: reply, oeffne, merke } = verarbeiteAntwort(roh);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
       if (gemerkt) setProfil(notizDazu(profil, gemerkt));
@@ -4481,7 +4481,7 @@ Zu "stilproben": Wähle aus ihren Antworten — vor allem aus den eingefügten e
     // Dieselbe zentrale Ton-Funktion wie im echten ilho — damit die Probe zeigt,
     // was die Klientin später wirklich hört (Entwurf wird zum Test als freigegeben behandelt).
     const ton = tonalitaetsZusatz({ ...dossier, freigegeben: true });
-    const reply = await askLuma(next, ILHO_SYSTEM + ton);
+    const reply = await askLuma(next, ILHO_SYSTEM + ton, undefined, "mistral");
     setProbeMsgs([...next, { role: "assistant", content: reply }]);
   };
 
