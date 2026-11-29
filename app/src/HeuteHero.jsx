@@ -58,7 +58,7 @@ export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProf
           <br />
           <span style={S.titelZwei}>Dein Ritual wartet.</span>
         </h1>
-        <button onClick={beginnen} style={{ ...S.knopf, background: FARBEN.gold || P.gold, color: FARBEN.aufGold || "#FFF8FC" }}>Dein Ritual beginnen</button>
+        <button onClick={beginnen} style={{ ...S.knopf, background: FARBEN.gold || P.gold, color: FARBEN.aufGold || "#FFF8FC" }}>Schön, dass du da bist</button>
       </div>
     </div>
   );
