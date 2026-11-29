@@ -106,7 +106,7 @@ export const IMG = {
   brief:       "/media/img/welcome.jpg",
   fuelle:      "/media/img/fuelle.jpg",
   mediathek:   "/media/img/podcast.jpg",
-  heute:       "/media/img/welcome.jpg",
+  heute:       "/media/img/heute_wunderkerzen.jpg",
   mehr:        "/media/img/lichtpunkte.jpg",
   ziele:       "/media/img/lichtpunkte.jpg",
   aufgaben:    "/media/img/welcome.jpg",
@@ -132,7 +132,7 @@ export const VIDEO = {
   // Fülle-Kopf: Higgsfield (gpt_image_2_6 + Kling 3.0), nahtlose 3,8-s-Schleife, ohne Ton
   fuelle:      "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/032cd247-5366-467e-8ebd-edd49040f9d0.mp4",
   mediathek:   "/media/video/podcast_klein.mp4",
-  heute:       "/media/video/welcome_klein.mp4",
+  heute:       "/media/video/heute_wunderkerzen.mp4",
   mehr:        "/media/video/lichtpunkte_klein.mp4",
   ziele:       "/media/video/lichtpunkte_klein.mp4",
   aufgaben:    "/media/video/welcome_klein.mp4",
