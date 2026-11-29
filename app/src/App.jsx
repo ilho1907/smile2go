@@ -13,7 +13,7 @@ import { ExpertinnenKarussell, ExpertinProfil } from "./Expertinnen";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
-import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege } from "./IlhoAgent";
+import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
@@ -1623,7 +1623,7 @@ function journalKontext(entries) {
   return letzte.length ? `\n(Aus ihrem Journal, mit ihrer Erlaubnis — beziehe dich behutsam darauf, wenn es passt:\n${letzte.join("\n").slice(0, 1200)})` : "";
 }
 
-function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go }) {
+function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go, punkte, ch369 }) {
   const [input, setInput] = useState("");
   // Ihr persoenliches Profil bei ilho — liegt in prefs, also bei ihrem App-Zustand.
   const profil = prefs.ilhoProfil || leeresProfil();
@@ -1688,7 +1688,10 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
       const ctx = energie ? `\n(Kontext: Die Nutzerin heißt ${name}, ihre heutige Energie: ${energie.t} ${energie.v}/10.)` : `\n(Kontext: Die Nutzerin heißt ${name}.)`;
       // Nur role/content an die KI — lokale Felder wie "bewertung" bleiben in der App.
       const gedaechtnis = prefs.ilhoJournal ? journalKontext(entries) : "";
-      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend), undefined, "mistral");
+      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
+        punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
+        challengeHeute: ch369?.letzterTag === new Date().toDateString(),
+      }), undefined, "mistral");
       const { text: reply, oeffne, merke } = verarbeiteAntwort(roh);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
       if (gemerkt) setProfil(notizDazu(profil, gemerkt));
@@ -1717,8 +1720,18 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
 
       <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px" }}>
         {setPrefs && (kennenOffen || (msgs.length === 0 && !profil.fertig && !spaeter)) && (
-          <IlhoKennenlernen C={C} name={name} beduerfnisse={BEDUERFNISSE} profil={profil} onFertig={kennenFertig}
+          <IlhoKennenlernen C={C} name={name} beduerfnisse={BEDUERFNISSE} profil={profil} onFertig={kennenFertig} update={brauchtUpdate(profil)}
             onSpaeter={() => { setSpaeter(true); setKennenOffen(false); }} />
+        )}
+        {setPrefs && brauchtUpdate(profil) && !kennenOffen && !spaeter && (
+          <div style={{ background: C.goldPale, border: `1px solid ${C.gold}`, borderRadius: 14, padding: "12px 14px", marginBottom: 14, fontFamily: "system-ui, sans-serif" }}>
+            <div style={{ fontWeight: 700, color: C.plum, fontSize: 15.5, marginBottom: 4 }}>✨ ilho hat ein Update</div>
+            <div style={{ fontSize: 15, color: C.ink, lineHeight: 1.5, marginBottom: 10 }}>Ich kann dich jetzt besser begleiten. Eine neue Frage — dauert zehn Sekunden.</div>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              <button onClick={() => setKennenOffen(true)} style={{ border: "none", borderRadius: 20, padding: "9px 16px", background: C.plum, color: "#fff", fontWeight: 600, fontSize: 15, cursor: "pointer" }}>Jetzt ansehen</button>
+              <button onClick={() => setSpaeter(true)} style={{ border: "none", background: "none", color: C.ink, fontSize: 14.5, cursor: "pointer", textDecoration: "underline" }}>Später</button>
+            </div>
+          </div>
         )}
         {msgs.length === 0 && !kennenOffen && (profil.fertig || spaeter || !setPrefs) && (
           <div style={{ textAlign: "center", padding: "30px 10px" }}>
@@ -12783,7 +12796,7 @@ export default function IlhoApp() {
                         <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ ilho · dein Begleiter</div>
                         <button onClick={() => setIlhoOpen(false)} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: "50%", width: 34, height: 34, fontSize: 18, cursor: "pointer", color: C.ink }}><Sym e="✕" size={15} /></button>
                       </div>
-                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} go={(k) => { setIlhoOpen(false); go(k); }} />
+                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} punkte={punkte} ch369={ch369} go={(k) => { setIlhoOpen(false); go(k); }} />
                     </div>
                   </>
                 )}
