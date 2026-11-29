@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Meditation as MeditationCine, Podcast as PodcastCine } from "./MediaScreens";
 import HeuteHero from "./HeuteHero";
 import Entdecken, { Karussell } from "./Entdecken";
+import HeuteVideos from "./HeuteVideos";
 import MantraRaum from "./MantraRaum";
 import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema } from "./themen";
 import Tarot from "./Tarot";
@@ -1443,77 +1444,6 @@ const TILE_KATALOG = {
   mail: { icon: "📧", t: "Nachrichten", s: "Dein Postfach öffnen", mail: true },
 };
 
-/* ── Erinnerungen aufs Handy: sanftes Angebot auf Heute, bis Push an ist ──
-   Erscheint nur mit Konto (Supabase), verschwindet nach „Später“ für 14 Tage. */
-function ErinnerungAngebot({ go }) {
-  const [zustand, setZustand] = useState(null); // null = prüft, "zeigen", "fertig", "weg"
-  const [busy, setBusy] = useState(false);
-  const [hinweis, setHinweis] = useState("");
-  const iosOhneHome = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent)
-    && !(window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone);
-  useEffect(() => {
-    if (!supabase) return;
-    let spaeter = 0;
-    try { spaeter = Number(localStorage.getItem("s2g_push_spaeter") || 0); } catch { /* egal */ }
-    if (Date.now() < spaeter) return;
-    if (!pushMoeglich() && !iosOhneHome) return;
-    pushStatus().then((st) => setZustand(st === "aktiv" || st === "blockiert" ? null : "zeigen")).catch(() => {});
-  }, []); // eslint-disable-line
-  if (!zustand || zustand === "weg") return null;
-  const spaeter = () => {
-    try { localStorage.setItem("s2g_push_spaeter", String(Date.now() + 14 * 864e5)); } catch { /* egal */ }
-    setZustand("weg");
-  };
-  const einschalten = async () => {
-    setBusy(true); setHinweis("");
-    try {
-      await pushAktivieren();
-      // Schon gespeicherte Wünsche (z. B. von einem anderen Gerät) bleiben erhalten.
-      const bisher = await ladeTageserinnerung().catch(() => null);
-      const ok = await speichereTageserinnerung(bisher || { aktiv: true, uhrzeit: "19:00", morgenAktiv: true, morgenUhrzeit: "08:00", challengeAktiv: true });
-      if (!ok) throw new Error("Push ist an, aber deine Erinnerungszeiten konnten nicht gespeichert werden. Bitte im Profil unter Benachrichtigungen noch einmal versuchen.");
-      setZustand("fertig");
-    } catch (e) {
-      setHinweis(e?.message || "Das hat nicht geklappt.");
-    }
-    setBusy(false);
-  };
-  return (
-    <Card style={{ marginBottom: 28, background: "linear-gradient(150deg, #FBF6FA 0%, #F1E2EE 100%)", border: "1px solid #E6CDE0" }}>
-      {zustand === "fertig" ? (
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.espresso, lineHeight: 1.5 }}>
-          ✓ Eingeschaltet. Ab jetzt kommen deine Erinnerungen aufs Handy.{" "}
-          <span onClick={() => go("profil")} style={{ color: C.plum, fontWeight: 700, cursor: "pointer" }}>Zeiten ändern ›</span>
-        </div>
-      ) : (
-        <>
-          <Eyebrow color={C.plum}>🔔 Erinnerungen</Eyebrow>
-          <div style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 23, fontWeight: 600, color: C.espresso, lineHeight: 1.25, margin: "6px 0 8px" }}>
-            Sollen wir dich sanft erinnern?
-          </div>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.5 }}>
-            Morgens deine Tageskarte und dein Challenge-Tag, montags dein neues Wochenritual. Höchstens zweimal am Tag.
-          </div>
-          {iosOhneHome && !pushMoeglich() ? (
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.espresso, lineHeight: 1.5, marginTop: 12 }}>
-              Auf dem iPhone geht das, sobald smile2go auf deinem Home-Bildschirm liegt: unten auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>.
-            </div>
-          ) : (
-            <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
-              <Btn onClick={einschalten} disabled={busy}>{busy ? "Einen Moment …" : "Ja, gern"}</Btn>
-              <button onClick={spaeter} style={{ background: "none", border: "none", fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, cursor: "pointer", padding: "10px 6px" }}>Später</button>
-            </div>
-          )}
-          {iosOhneHome && !pushMoeglich() && (
-            <button onClick={spaeter} style={{ background: "none", border: "none", fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, cursor: "pointer", padding: "10px 0 0" }}>Später</button>
-          )}
-          {hinweis && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "#A8552F", marginTop: 10 }}>{hinweis}</div>}
-        </>
-      )}
-    </Card>
-  );
-}
-
 /* Das eine Ritual des Tages. Es antwortet auf die Zahl, die sie gerade im
    Energie-Kompass gewaehlt hat: wenig Kraft bekommt etwas Stilles, viel Kraft
    etwas mit Bewegung. Regelbasiert — hier waehlt kein Modell aus.
@@ -1548,7 +1478,7 @@ function HeuteRitual({ energie, go }) {
   );
 }
 
-function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, twinTon = "" }) {
+function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "" }) {
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
   // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
@@ -1580,12 +1510,17 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
       <HeuteRitual energie={energie} go={go} />
 
-      <ErinnerungAngebot go={go} />
-
       {/* Block 2 — erhoben: was ilho vorbereitet hat. Jede Zeile hat dieselbe
           Form; was man antippen kann, fuehrt an seinen Ort. */}
 
       <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
+      {/* Die zuletzt hinzugekommenen Videos, neueste zuerst (Liste: media.js › NEUE_VIDEOS).
+          Antippen oeffnet den Bereich, in dem das Video wohnt. */}
+      <HeuteVideos onOeffnen={(z) => {
+        if (z.sec) setJournalSec?.(z.sec);
+        setJournalRitual?.(z.ritual || null);
+        go(z.nav);
+      }} />
       <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <WochenChallenge go={go} />
@@ -1603,7 +1538,6 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
       </Card>
 
       {/* Block 3 — flach: der eine Schritt, darunter der Stand. */}
-      <AbschnittTitel>Noch offen heute</AbschnittTitel>
       {uniqueFocus ? (
         <HeuteZeile
           sym={uniqueFocus.icon}
@@ -2851,7 +2785,7 @@ function Kurse({ bindung, aufBindung, addPunkte }) {
 
 /* ── Journal-Hub: Tagebuch · Aufgaben · 3-6-9 · Money Mind ── */
 
-function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec }) {
+function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec, initialRitual }) {
   const [sec, setSec] = useState(initialSec || "heute");
 
   const chips = [
@@ -2902,7 +2836,7 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
         <MeditationCine addPunkte={(n, l) => addPunkte(n, l || "Meditation abgeschlossen")} />
         <GefuehrteMeditationen addPunkte={addPunkte} />
       </>}
-      {sec === "rituale" && <Rituale ritual={ritual} setRitual={setRitual} addPunkte={addPunkte} />}
+      {sec === "rituale" && <Rituale ritual={ritual} setRitual={setRitual} addPunkte={addPunkte} startRitual={initialRitual} />}
       {sec === "brief" && <Brief briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} addPunkte={addPunkte} />}
       {sec === "money" && <MoneyMind mm={mm} setMm={setMm} addPunkte={addPunkte} />}
     </div>
@@ -3271,7 +3205,7 @@ function RitualVideo({ video, poster, titel, grund = "#1c1024" }) {
   );
 }
 
-function Rituale({ ritual, setRitual, addPunkte }) {
+function Rituale({ ritual, setRitual, addPunkte, startRitual }) {
   const RITUALE = [
     {
       k: "raeu",
@@ -3326,7 +3260,7 @@ function Rituale({ ritual, setRitual, addPunkte }) {
       ],
     },
   ];
-  const [offen, setOffen] = useState("raeu");
+  const [offen, setOffen] = useState(startRitual || "raeu");
   const toggleR = (k) => {
     if (!ritual[k] && addPunkte) addPunkte(2, "Ritual genährt");
     setRitual({ ...ritual, [k]: !ritual[k] });
@@ -12453,6 +12387,7 @@ export default function IlhoApp() {
   const [alias, setAlias] = useState("");
   const [anon, setAnon] = useState(false);
   const [journalSec, setJournalSec] = useState("heute");
+  const [journalRitual, setJournalRitual] = useState(null); // Ritual, das Rituale beim Oeffnen vorwaehlt (z. B. aus dem Video auf Heute)
   const [intake, setIntake] = useState(null);
   const [checkins, setCheckins] = useState([]);
   const [ilhoOpen, setIlhoOpen] = useState(false);
@@ -12685,6 +12620,7 @@ export default function IlhoApp() {
   const goRoot = (next) => {
     setStack([]);
     if (next === "tagebuch") setJournalSec("heute");
+    setJournalRitual(null);
     setTab(next);
   };
   const back = () => {
@@ -12850,7 +12786,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><div style={{ padding: "28px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} twinTon={twinTon} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><div style={{ padding: "28px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
@@ -12860,7 +12796,7 @@ export default function IlhoApp() {
               {tab === "datenschutz" && <Datenschutz />}
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
-              {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} />}
+              {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
               {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
