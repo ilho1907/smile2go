@@ -1629,7 +1629,7 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
   const [input, setInput] = useState("");
   // Ihr persoenliches Profil bei ilho — liegt in prefs, also bei ihrem App-Zustand.
   const profil = prefs.ilhoProfil || leeresProfil();
-  // Derin ilho: eigener Name für ilho, eigener Rufname für sie.
+  // Dein ilho: eigener Name für ilho, eigener Rufname für sie.
   const tief = profil.tief?.aktiv ? profil.tief : null;
   const name = tief?.rufname || kontoName;
   const ilhoName = tief?.ilhoName || "ilho";
@@ -1648,6 +1648,45 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
   };
   const [busy, setBusy] = useState(false);
   const [grenzenOffen, setGrenzenOffen] = useState(false);
+  // ＋-Menü: Foto, Datei, neues Gespräch
+  const [plusOffen, setPlusOffen] = useState(false);
+  const [anhang, setAnhang] = useState(null); // { art: "bild"|"datei", name, daten, vorschau }
+  const [anhangHinweis, setAnhangHinweis] = useState("");
+  const fotoRef = useRef(null);
+  const dateiRef = useRef(null);
+  const neuesGespraech = () => { if (busy) return; setMsgs([]); setInput(""); setAnhang(null); setPlusOffen(false); };
+  const bildLesen = (file, max) => new Promise((ok) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const f = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * f); cv.height = Math.round(img.height * f);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      ok(cv.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(null); };
+    img.src = url;
+  });
+  const dateiGewaehlt = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    setPlusOffen(false); setAnhangHinweis("");
+    if (!file) return;
+    if (file.type.startsWith("image/")) {
+      const daten = await bildLesen(file, 1280);
+      const vorschau = await bildLesen(file, 240);
+      if (!daten) { setAnhangHinweis("Dieses Bild konnte ich nicht öffnen."); return; }
+      setAnhang({ art: "bild", name: file.name, daten, vorschau });
+      return;
+    }
+    const textArt = file.type.startsWith("text/") || /\.(txt|md|csv|json|tsv|log)$/i.test(file.name);
+    if (!textArt) { setAnhangHinweis("Diese Datei kann ich noch nicht lesen. Schick mir Text-Dateien (.txt, .md, .csv) oder ein Foto davon."); return; }
+    if (file.size > 400000) { setAnhangHinweis("Die Datei ist zu groß — bitte höchstens etwa 400 KB."); return; }
+    const daten = (await file.text()).slice(0, 12000);
+    setAnhang({ art: "datei", name: file.name, daten });
+  };
   // Sprechen statt tippen — das Textfeld bleibt, dies kommt daneben.
   const [hoert, setHoert] = useState(false);
   const [gehoert, setGehoert] = useState("");   // vorlaeufig, waehrend sie spricht
@@ -1685,10 +1724,18 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
 
   const send = async () => {
     const text = input.trim();
-    if (!text || busy) return;
-    const next = [...msgs, { role: "user", content: text }];
+    const mitAnhang = anhang;
+    if ((!text && !mitAnhang) || busy) return;
+    const sichtbar = text || (mitAnhang?.art === "bild" ? "📷 Foto" : `📄 ${mitAnhang?.name}`);
+    const next = [...msgs, {
+      role: "user", content: sichtbar,
+      ...(mitAnhang?.art === "bild" ? { bild: mitAnhang.vorschau } : {}),
+      ...(mitAnhang?.art === "datei" ? { datei: mitAnhang.name } : {}),
+    }];
     setMsgs(next);
     setInput("");
+    setAnhang(null);
+    setAnhangHinweis("");
     setBusy(true);
     try {
       const ctx = energie ? `\n(Kontext: Die Nutzerin heißt ${name}, ihre heutige Energie: ${energie.t} ${energie.v}/10.)` : `\n(Kontext: Die Nutzerin heißt ${name}.)`;
@@ -1706,7 +1753,14 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
       let verlauf = next.slice(-16);
       while (verlauf.length > 1 && verlauf[0].role !== "user") verlauf = verlauf.slice(1);
       // Die Wetter-Notiz hängt an ihrer letzten Nachricht (nur für die KI, nicht sichtbar) — so wird sie sicher beachtet.
-      if (wetterNotiz) verlauf = [...verlauf.slice(0, -1), { ...verlauf[verlauf.length - 1], content: `${text}\n\n${wetterNotiz}` }];
+      // Ihre letzte Nachricht: Wetter-Notiz, Datei-Inhalt oder Foto anhängen (nur für die KI, nicht sichtbar).
+      let letzte = text || (mitAnhang?.art === "bild" ? "Schau dir bitte dieses Foto an." : "Schau dir bitte diese Datei an.");
+      if (wetterNotiz) letzte += `\n\n${wetterNotiz}`;
+      if (mitAnhang?.art === "datei") letzte += `\n\n[Datei „${mitAnhang.name}" — Inhalt:]\n${mitAnhang.daten}`;
+      const inhalt = mitAnhang?.art === "bild"
+        ? [{ type: "text", text: letzte }, { type: "image_url", image_url: mitAnhang.daten }]
+        : letzte;
+      verlauf = [...verlauf.slice(0, -1), { role: "user", content: inhalt }];
       const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
@@ -1736,12 +1790,7 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
               ● {tief ? "Dein eigener KI-Begleiter" : "Dein KI-Assistent"} · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
             </div>
           </div>
-          {msgs.length > 0 && (
-            <button onClick={() => { if (!busy) { setMsgs([]); setInput(""); } }} style={{
-              marginLeft: "auto", flexShrink: 0, border: `1.5px solid ${C.line}`, background: C.card, color: C.plum,
-              borderRadius: 18, padding: "7px 12px", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, cursor: "pointer",
-            }}>＋ Neues Gespräch</button>
-          )}
+
         </div>
       </div>
 
@@ -1789,7 +1838,10 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
               color: m.role === "user" ? "#fff" : C.espresso,
               fontFamily: "system-ui, sans-serif", fontSize: 17.5, lineHeight: 1.55,
               whiteSpace: "pre-wrap",
-            }}>{m.content}</div>
+            }}>
+              {m.bild && <img src={m.bild} alt="Dein Foto" style={{ display: "block", maxWidth: "100%", borderRadius: 12, marginBottom: m.content && m.content !== "📷 Foto" ? 8 : 0 }} />}
+              {m.bild && m.content === "📷 Foto" ? null : m.content}
+            </div>
             {m.role === "assistant" && (
               <div style={{ display: "flex", gap: 4, alignSelf: "flex-end", marginLeft: 6 }}>
                 {[["gut", "👍", "Hilfreich"], ["schlecht", "👎", "Nicht hilfreich"]].map(([wert, zeichen, label]) => (
@@ -1849,13 +1901,46 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
           }}>{grenzenOffen ? "✕ Hinweis schließen" : "ⓘ Was ilho kann und über dich weiß"}</button>
         </div>
       )}
-      <div style={{ padding: "10px 14px 12px", borderTop: msgs.length > 0 ? "none" : `1px solid ${C.line}`, background: C.cream, display: "flex", gap: 8 }}>
+      {(anhang || anhangHinweis) && (
+        <div style={{ padding: "8px 14px 0", background: C.cream, fontFamily: "system-ui, sans-serif" }}>
+          {anhang && (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "6px 10px" }}>
+              {anhang.art === "bild" ? <img src={anhang.vorschau} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} /> : <span style={{ fontSize: 20 }}>📄</span>}
+              <span style={{ fontSize: 14, color: C.espresso, maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{anhang.name}</span>
+              <button onClick={() => setAnhang(null)} aria-label="Anhang entfernen" style={{ border: "none", background: "none", color: C.ink, fontSize: 16, cursor: "pointer" }}>✕</button>
+            </div>
+          )}
+          {anhangHinweis && <div style={{ fontSize: 14, color: C.plum, lineHeight: 1.4 }}>{anhangHinweis}</div>}
+        </div>
+      )}
+      <div style={{ position: "relative", padding: "10px 14px 12px", borderTop: msgs.length > 0 ? "none" : `1px solid ${C.line}`, background: C.cream, display: "flex", gap: 8 }}>
+        <input ref={fotoRef} type="file" accept="image/*" onChange={dateiGewaehlt} style={{ display: "none" }} />
+        <input ref={dateiRef} type="file" accept=".txt,.md,.csv,.json,.tsv,.log,text/*,image/*" onChange={dateiGewaehlt} style={{ display: "none" }} />
+        {plusOffen && (
+          <div style={{ position: "absolute", left: 14, bottom: 68, zIndex: 5, background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, boxShadow: "0 8px 26px rgba(58,42,34,.18)", padding: 6, minWidth: 220, fontFamily: "system-ui, sans-serif" }}>
+            {[
+              ["📷", "Foto hochladen", () => fotoRef.current?.click()],
+              ["📄", "Datei hochladen", () => dateiRef.current?.click()],
+              ["💬", "Neues Gespräch", neuesGespraech],
+            ].map(([icon, t, fn]) => (
+              <button key={t} onClick={fn} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", border: "none", background: "none", padding: "11px 12px", borderRadius: 12, fontSize: 16, color: C.espresso, cursor: "pointer", textAlign: "left" }}>
+                <span style={{ fontSize: 18 }}>{icon}</span>{t}
+              </button>
+            ))}
+          </div>
+        )}
+        <button onClick={() => setPlusOffen((o) => !o)} aria-label="Mehr: Foto, Datei, neues Gespräch" aria-expanded={plusOffen} style={{
+          width: 48, height: 48, borderRadius: "50%", flexShrink: 0, cursor: "pointer",
+          border: `1.5px solid ${plusOffen ? C.gold : C.line}`, background: plusOffen ? C.goldPale : C.card, color: C.plum,
+          fontSize: 26, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center",
+          transform: plusOffen ? "rotate(45deg)" : "none", transition: "transform .2s",
+        }}>+</button>
         <input
           value={hoert && gehoert ? (input ? input.trim() + " " + gehoert : gehoert) : input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={hoert ? "ilho hört zu …" : "Schreib ilho …"}
-          style={{ flex: 1, padding: "13px 16px", fontSize: 18, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${hoert ? C.rose : C.line}`, borderRadius: 22, background: C.card, color: hoert && gehoert ? C.ink : C.espresso, outline: "none", transition: "border-color .2s" }}
+          style={{ flex: 1, minWidth: 0, padding: "13px 16px", fontSize: 18, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${hoert ? C.rose : C.line}`, borderRadius: 22, background: C.card, color: hoert && gehoert ? C.ink : C.espresso, outline: "none", transition: "border-color .2s" }}
         />
         {mikroMoeglich && (
           <button
@@ -5216,7 +5301,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       </div>
 
       <div style={{ padding: "16px 20px 26px" }}>
-        {/* Derin ilho — ilho zum eigenen Begleiter machen */}
+        {/* Dein ilho — ilho zum eigenen Begleiter machen */}
         <DerinIlhoKarte C={C} prefs={prefs} onOeffnen={() => go("derinilho")} />
         {/* Mein Bereich — was nur dich betrifft, an einem Ort. */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
@@ -12234,7 +12319,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { derinilho: "Derin ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);

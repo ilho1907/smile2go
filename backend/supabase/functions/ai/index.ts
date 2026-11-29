@@ -117,6 +117,22 @@ async function chatMitMistral(system: unknown, messages: any[], maxTokens: numbe
   }
 }
 
+// Fotos kommen im Mistral-Format ({ type: "image_url", image_url: "data:…" }) — für den Claude-Fallback umbauen.
+function fuerClaude(m: any) {
+  if (!Array.isArray(m?.content)) return m;
+  return {
+    role: m.role,
+    content: m.content.map((t: any) => {
+      if (t?.type !== "image_url") return t;
+      const url = typeof t.image_url === "string" ? t.image_url : t.image_url?.url || "";
+      const treffer = url.match(/^data:(image\/[a-z+.-]+);base64,(.*)$/i);
+      return treffer
+        ? { type: "image", source: { type: "base64", media_type: treffer[1], data: treffer[2] } }
+        : { type: "text", text: "[Bild nicht lesbar]" };
+    }),
+  };
+}
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -201,7 +217,7 @@ Deno.serve(async (req) => {
         model: "claude-haiku-4-5-20251001",
         max_tokens: maxTok,
         system,
-        messages,
+        messages: messages.map(fuerClaude),
       }),
     });
 
