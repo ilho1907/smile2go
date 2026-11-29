@@ -1,5 +1,5 @@
 // DerinIlho.jsx — smile2go
-// „Derin ilho": aus dem allgemeinen ilho wird IHR eigener Begleiter.
+// „Dein ilho": aus dem allgemeinen ilho wird IHR eigener Begleiter.
 //
 //   Fragen        Wie soll ilho sie nennen, wie soll ihr ilho heißen, in welchem
 //                 Ton soll er sprechen, was gibt ihr Kraft, was fällt gerade schwer.
@@ -21,11 +21,11 @@ export const LAENGE = { kurz: "Kurz und knapp", ausfuehrlich: "Gern ausführlich
 
 export const tiefAktiv = (profil) => !!profil?.tief?.aktiv;
 
-/* Der Zusatz zum System-Prompt, wenn Derin ilho aktiv ist. */
+/* Der Zusatz zum System-Prompt, wenn Dein ilho aktiv ist. */
 export function tiefKontext(profil, wissen = "") {
   const t = profil?.tief;
   if (!t?.aktiv) return "";
-  const z = ["\n\nDERIN ILHO — SIE HAT DICH ZU IHREM EIGENEN BEGLEITER GEMACHT:"];
+  const z = ["\n\nDEIN ILHO — SIE HAT DICH ZU IHREM EIGENEN BEGLEITER GEMACHT:"];
   if (t.ilhoName && t.ilhoName.toLowerCase() !== "ilho") {
     z.push(`– Sie hat dich „${t.ilhoName}" genannt. So heißt du in diesem Gespräch. Du bleibst trotzdem eine KI und sagst das offen, wenn es wichtig ist.`);
   }
@@ -142,7 +142,7 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
       {schritt === 0 && (
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 46, marginBottom: 8 }}>✨</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: C.espresso, marginBottom: 10 }}>Derin ilho</div>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: C.espresso, marginBottom: 10 }}>Dein ilho</div>
           <p style={{ ...sys, fontSize: 17, color: C.ink, lineHeight: 1.6, margin: "0 0 10px" }}>
             Mach ilho zu deinem ganz eigenen Begleiter. Du gibst ihm einen Namen, sagst, wie er mit dir sprechen soll — und erlaubst ihm, dich in der App wirklich zu kennen.
           </p>
@@ -255,7 +255,7 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
             </div>
           </div>
           <button onClick={() => setSchritt(1)} style={{ ...neben, color: C.plum, fontWeight: 600, textDecoration: "none", marginTop: 16 }}>Antworten ändern</button>
-          <button onClick={widerrufen} style={neben}>Derin ilho beenden & Einwilligung widerrufen</button>
+          <button onClick={widerrufen} style={neben}>Dein ilho beenden & Einwilligung widerrufen</button>
         </div>
       )}
     </div>
@@ -269,7 +269,7 @@ export function DerinIlhoKarte({ C, prefs = {}, onOeffnen }) {
     <div onClick={onOeffnen} role="button" style={{ cursor: "pointer", display: "flex", gap: 12, alignItems: "center", borderRadius: 16, padding: "14px 16px", margin: "4px 0 18px", background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft})`, border: `1.5px solid ${C.gold}` }}>
       <div style={{ width: 46, height: 46, borderRadius: "50%", flexShrink: 0, background: `linear-gradient(135deg, ${C.gold}, ${C.plum})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>✨</div>
       <div style={{ flex: 1, fontFamily: "system-ui, sans-serif" }}>
-        <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.espresso }}>{t?.aktiv ? `Dein ${t.ilhoName || "ilho"}` : "Derin ilho"}</div>
+        <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.espresso }}>{t?.aktiv ? `Dein ${t.ilhoName || "ilho"}` : "Dein ilho"}</div>
         <div style={{ fontSize: 14.5, color: C.ink, lineHeight: 1.4 }}>{t?.aktiv ? "Kennt dich · Einstellungen & Einwilligungen" : "Mach ilho zu deinem eigenen Begleiter"}</div>
       </div>
       <span style={{ color: C.gold, fontSize: 22 }}>›</span>
