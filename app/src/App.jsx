@@ -669,7 +669,7 @@ const AbschnittTitel = ({ children, unter, style }) => (
 /* Eine Zeile auf "Heute": Zeichen, Titel, eine leise Unterzeile. Antippbar
    ist sie ein Knopf, sonst nur Text. Aus dieser einen Form sind alle drei
    Bloecke gebaut — darum sieht die Seite aus einem Guss aus. */
-const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
+const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel, pfeil }) => {
   const d = dunkel ? DUNKEL_TON.pflaume : null;
   const inhalt = (
     <>
@@ -680,6 +680,11 @@ const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
         <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600, lineHeight: 1.35, color: d ? d.schrift : C.espresso }}>{titel}</span>
         {unter && <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, lineHeight: 1.5, color: d ? d.leise : C.ink, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>{unter}</span>}
       </span>
+      {pfeil && (
+        <span style={{ flex: "0 0 auto", alignSelf: "center", color: d ? d.zeichen : C.gold, display: "inline-flex" }}>
+          <Ikon n="pfeilRechts" size={20} />
+        </span>
+      )}
     </>
   );
   const stil = { display: "flex", gap: 13, alignItems: "flex-start", width: "100%", textAlign: "left", background: "none", border: "none", padding: 0, margin: 0, ...style };
@@ -689,12 +694,22 @@ const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
 };
 
 /* Der Gefuehlskompass auf "Heute": keine eigene Karte mehr, sondern eine Zeile
-   im Feld des Energie-Kompass, direkt unter den Zahlen. */
+   im Feld des Energie-Kompass, direkt unter den Zahlen.
+
+   Sie traegt Rahmen, Flaeche und Pfeil: darueber steht das gewaehlte
+   Energie-Wort ("Freudig") in derselben fetten Schrift, und das ist nur eine
+   Anzeige. Diese Zeile dagegen oeffnet etwas — das muss man ihr ansehen. */
 const GefuehlsZeileHeute = ({ daten, onCheckin, onOeffnen, dunkel }) => {
   const st = gefuehlsStand(daten);
   return (
     <HeuteZeile
       dunkel={dunkel}
+      pfeil
+      style={{
+        padding: "14px 14px 14px 16px", borderRadius: 16, boxSizing: "border-box",
+        border: `1.5px solid ${dunkel ? DUNKEL_TON.pflaume.zeichen : C.gold}`,
+        background: "rgba(255,255,255,.16)",
+      }}
       ikon="herz"
       titel="Wie fühlst du dich gerade?"
       unter={st.nachfrage ? "Eine kurze Nachfrage zu deiner Übung wartet auf dich."
