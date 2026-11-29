@@ -6,35 +6,26 @@
 //
 //   Bild      etwa 45 Prozent der Schirmhoehe (max. 400px), randlos bis in die
 //             Ecken, ohne abgerundete Kanten.
-//   Titel     linksbuendig in der unteren Ecke, zweizeilig, enger Zeilenabstand.
+//   Titel     linksbuendig in der unteren Ecke, enger Zeilenabstand.
 //   Verlauf   unten wirklich dunkel — sonst traegt weisse Serifenschrift nicht.
-//   Handlung  genau eine. Ein breiter Knopf unter dem Titel, sonst nichts.
+//   Handlung  keine. Der Knopf rollte nur ein Stueck nach unten zum
+//             Energie-Kompass, der ohnehin direkt unter dem Bild steht.
 //
 // Die Begruessung steht NUR hier. Frueher kam sie eine Bildschirmhoehe tiefer
 // ein zweites Mal; jetzt traegt das Bild sie allein, und das Portraet (der Weg
 // ins Profil) sitzt oben rechts neben den Lichtpunkten.
 //
-// Der Atem-Orb ist entfernt: er stritt mit dem Knopf um die Aufmerksamkeit,
+// Der Atem-Orb ist entfernt: er stritt mit dem Titel um die Aufmerksamkeit,
 // und das Atemritual hat weiter unten seinen eigenen Platz.
-import { useRef } from "react";
 import { VIDEO, IMG, PALETTE as P } from "./media";
 import { FARBEN } from "./themen";
 import { Ikon } from "./Ikon";
 
 export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProfil = null }) {
-  const rahmen = useRef(null);
-  const stunde = new Date().getHours();
-  const gruss = stunde < 11 ? "Guten Morgen" : stunde < 18 ? "Guten Tag" : "Guten Abend";
-
-  // Der eine Knopf tut das, was er verspricht: er bringt sie in den Tag —
-  // also an den Energie-Kompass direkt unter dem Bild.
-  const beginnen = () => {
-    const h = rahmen.current?.getBoundingClientRect().height || 420;
-    window.scrollTo({ top: Math.max(0, h - 72), behavior: "smooth" });
-  };
+  const vorname = name.trim().split(/\s+/)[0];
 
   return (
-    <div ref={rahmen} style={S.wrap}>
+    <div style={S.wrap}>
       <video src={VIDEO.heute} poster={IMG.heute} autoPlay muted loop playsInline preload="auto" style={S.video} />
       <div style={S.schleier} />
 
@@ -53,12 +44,7 @@ export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProf
       </div>
 
       <div style={S.unten}>
-        <h1 style={S.titel}>
-          {gruss}{name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.
-          <br />
-          <span style={S.titelZwei}>Dein Ritual wartet.</span>
-        </h1>
-        <button onClick={beginnen} style={{ ...S.knopf, background: FARBEN.gold || P.gold, color: FARBEN.aufGold || "#FFF8FC" }}>So schön, dass es dich gibt</button>
+        <h1 style={S.titel}>So schön, dass es dich gibt{vorname ? `, ${vorname}` : ""}.</h1>
       </div>
     </div>
   );
@@ -104,12 +90,5 @@ const S = {
     fontFamily: "Georgia, serif", fontWeight: 300,
     fontSize: "clamp(31px, 8.6vw, 40px)", lineHeight: 1.06, letterSpacing: "-0.028em",
     color: "#FFFBFD", margin: 0, textShadow: "0 2px 18px rgba(0,0,0,.55)",
-  },
-  titelZwei: { color: "rgba(255,251,253,.78)" },
-  knopf: {
-    marginTop: 17, width: "100%", minHeight: 52, border: "none", borderRadius: 26,
-    cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600,
-    color: "#FFF8FC", background: P.gold,
-    boxShadow: "0 12px 26px -13px rgba(50,12,42,.9)",
   },
 };
