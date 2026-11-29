@@ -14,7 +14,7 @@ import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
 import { DerinIlho, DerinIlhoKarte, tiefKontext, appWissen } from "./DerinIlho";
-import { istWetterFrage, wetterKontext, ortAus } from "./wetter";
+import { istWetterFrage, wetterInfo } from "./wetter";
 import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
@@ -1695,20 +1695,22 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
       // Nur role/content an die KI — lokale Felder wie "bewertung" bleiben in der App.
       const gedaechtnis = prefs.ilhoJournal ? journalKontext(entries) : "";
       // Echtes Wetter statt Raten — nur wenn sie danach fragt. Der Ort wird für die nächste Frage gemerkt.
-      let wetter = "";
+      let wetterNotiz = "";
       let profilNeu = profil;
       if (istWetterFrage(text)) {
-        wetter = await wetterKontext(text, profil.ort || "");
-        const ort = ortAus(text);
-        if (ort && ort !== profil.ort) profilNeu = { ...profil, ort };
+        const w = await wetterInfo(text, profil.ort || tief?.wohnort || "");
+        wetterNotiz = w.text;
+        if (w.ort && w.ort !== profil.ort) profilNeu = { ...profil, ort: w.ort };
       }
       // Nur die letzten Nachrichten mitschicken, beginnend mit einer von ihr.
       let verlauf = next.slice(-16);
       while (verlauf.length > 1 && verlauf[0].role !== "user") verlauf = verlauf.slice(1);
+      // Die Wetter-Notiz hängt an ihrer letzten Nachricht (nur für die KI, nicht sichtbar) — so wird sie sicher beachtet.
+      if (wetterNotiz) verlauf = [...verlauf.slice(0, -1), { ...verlauf[verlauf.length - 1], content: `${text}\n\n${wetterNotiz}` }];
       const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
-      }) + tiefKontext(profil, wissen) + wetter, undefined, "mistral");
+      }) + tiefKontext(profil, wissen), undefined, "mistral");
       const { text: rohText, oeffne, merke } = verarbeiteAntwort(roh);
       const reply = ohneMarkdown(rohText);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;

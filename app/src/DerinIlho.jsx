@@ -87,6 +87,7 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
   const [f, setF] = useState({
     rufname: tief.rufname || name || "",
     ilhoName: tief.ilhoName || "ilho",
+    wohnort: tief.wohnort || profil.ort || "",
     ton: tief.ton || "sanft",
     laenge: tief.laenge || "kurz",
     kraft: tief.kraft || "",
@@ -119,7 +120,7 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
     const jetzt = new Date().toISOString();
     speichern({
       ...f, rufname: f.rufname.trim(), ilhoName: (f.ilhoName || "ilho").trim().slice(0, 24) || "ilho",
-      kraft: f.kraft.trim(), schwer: f.schwer.trim(), wunsch: f.wunsch.trim(),
+      wohnort: f.wohnort.trim(), kraft: f.kraft.trim(), schwer: f.schwer.trim(), wunsch: f.wunsch.trim(),
       aktiv: true, erstellt: tief.erstellt || jetzt, geaendert: jetzt,
       einwilligung: { ...ok, zeit: jetzt, version: 1 },
     });
@@ -164,6 +165,8 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
               <button key={n} onClick={() => set("ilhoName", n)} style={{ ...wahl(f.ilhoName === n), padding: "7px 13px", borderRadius: 18 }}>{n}</button>
             ))}
           </div>
+          <label style={label}>Wo wohnst du? <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 500, opacity: 0.7 }}>(freiwillig, für Wetter)</span></label>
+          <input value={f.wohnort} onChange={(e) => set("wohnort", e.target.value.slice(0, 40))} placeholder="z. B. München" style={feld} />
           <button onClick={() => setSchritt(2)} disabled={!f.rufname.trim()} style={haupt(!f.rufname.trim())}>Weiter</button>
           <button onClick={() => setSchritt(0)} style={neben}>Zurück</button>
         </div>
@@ -242,6 +245,7 @@ export function DerinIlho({ C, prefs = {}, setPrefs, name = "", go, oeffneIlho }
           <div style={{ ...sys, background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "12px 14px", marginTop: 18, fontSize: 15, color: C.ink, lineHeight: 1.6 }}>
             <div style={{ fontWeight: 700, color: C.espresso, marginBottom: 4 }}>Was {tief.ilhoName || "ilho"} über dich weiß</div>
             <div><b style={{ fontWeight: 600 }}>Name:</b> {tief.rufname}</div>
+            {tief.wohnort && <div><b style={{ fontWeight: 600 }}>Wohnort:</b> {tief.wohnort}</div>}
             <div><b style={{ fontWeight: 600 }}>Ton:</b> {TON[tief.ton]} · {LAENGE[tief.laenge]}</div>
             {tief.kraft && <div><b style={{ fontWeight: 600 }}>Kraft:</b> {tief.kraft}</div>}
             {tief.schwer && <div><b style={{ fontWeight: 600 }}>Gerade schwer:</b> {tief.schwer}</div>}
