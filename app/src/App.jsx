@@ -1514,7 +1514,41 @@ function ErinnerungAngebot({ go }) {
   );
 }
 
-function Heute({ name, go, metime, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, twinTon = "" }) {
+/* Das eine Ritual des Tages. Es antwortet auf die Zahl, die sie gerade im
+   Energie-Kompass gewaehlt hat: wenig Kraft bekommt etwas Stilles, viel Kraft
+   etwas mit Bewegung. Regelbasiert — hier waehlt kein Modell aus.
+   Ohne Zahl steht das Mantra da, mit dem Hinweis, dass die Wahl sich anpasst. */
+const RITUAL_NACH_ENERGIE = [
+  { bis: 2,  nav: "meditation",  ikon: "kerze",  t: "Zwei Minuten Atem",   s: "Heute musst du nichts leisten. Nur atmen — der Rest darf warten." },
+  { bis: 4,  nav: "achtsamkeit", ikon: "blatt",  t: "Ein achtsamer Moment", s: "Langsam ankommen. Einmal wirklich da sein, wo du gerade bist." },
+  { bis: 6,  nav: "mantra",      ikon: "sonne",  t: "Dein Mantra",          s: "Ein Satz, der dich durch den Tag trägt — mit Musik und Natur." },
+  { bis: 8,  nav: "dankbarkeit", ikon: "herz",   t: "Dankbarkeit",          s: "Dir geht es gut. Halte fest, was heute schön ist." },
+  { bis: 10, nav: "qigong",      ikon: "flamme", t: "Qigong",               s: "Du hast Kraft. Gib ihr mit ein paar ruhigen Bewegungen eine Richtung." },
+];
+const ritualFuer = (energie) => energie?.v
+  ? RITUAL_NACH_ENERGIE.find((r) => energie.v <= r.bis)
+  : RITUAL_NACH_ENERGIE[2];
+
+function HeuteRitual({ energie, go }) {
+  const r = ritualFuer(energie);
+  return (
+    <div style={{ marginBottom: 32 }}>
+      <AbschnittTitel unter={energie?.v ? `Passend zu deiner Energie: ${energie.t}.` : "Wähl oben deine Energie — dann passt ilho es an."}>Dein Ritual für heute</AbschnittTitel>
+      <Card style={{ background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
+        <div style={{ display: "flex", gap: 13, alignItems: "flex-start", marginBottom: 18 }}>
+          <span style={{ flex: "0 0 auto", marginTop: 4, color: C.gold, display: "inline-flex" }}><Ikon n={r.ikon} size={22} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 23, letterSpacing: "-0.018em", lineHeight: 1.2, color: C.espresso }}>{r.t}</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.55, color: C.ink, marginTop: 6 }}>{r.s}</span>
+          </span>
+        </div>
+        <Btn full onClick={() => go(r.nav)}>Ritual beginnen</Btn>
+      </Card>
+    </div>
+  );
+}
+
+function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, twinTon = "" }) {
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
   // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
@@ -1536,14 +1570,20 @@ function Heute({ name, go, metime, streak, punkte, addPunkte, termine, setTermin
   };
 
   const uniqueFocus = determineUniqueFocus();
+  const heutigesRitual = ritualFuer(energie).nav;
 
   return (
     <div style={{ padding: "0 20px 20px" }}>
-      {/* Block 2 — erhoben: was ilho vorbereitet hat. Jede Zeile hat dieselbe
-          Form; was man antippen kann, fuehrt an seinen Ort. */}
-      <Entdecken go={go} setJournalSec={setJournalSec} />
+      {/* Reihenfolge der Seite: erst die Antwort auf ihren Check-in (ein
+          Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
+          Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
+          rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
+      <HeuteRitual energie={energie} go={go} />
 
       <ErinnerungAngebot go={go} />
+
+      {/* Block 2 — erhoben: was ilho vorbereitet hat. Jede Zeile hat dieselbe
+          Form; was man antippen kann, fuehrt an seinen Ort. */}
 
       <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
       <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
@@ -1556,13 +1596,14 @@ function Heute({ name, go, metime, streak, punkte, addPunkte, termine, setTermin
             unter={heutigeKarte ? `${heutigeKarte.n} — heute gezogen.` : "Du hast sie heute noch nicht gezogen."}
             onClick={() => go("orakel")}
           />
-          <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
-          <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
+          {/* Was oben schon als Ritual des Tages steht, kommt hier nicht noch einmal. */}
+          {heutigesRitual !== "mantra" && <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />}
+          {heutigesRitual !== "meditation" && <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />}
         </div>
       </Card>
 
       {/* Block 3 — flach: der eine Schritt, darunter der Stand. */}
-      <AbschnittTitel>Dein einziger Schritt heute</AbschnittTitel>
+      <AbschnittTitel>Noch offen heute</AbschnittTitel>
       {uniqueFocus ? (
         <HeuteZeile
           sym={uniqueFocus.icon}
@@ -1592,6 +1633,10 @@ function Heute({ name, go, metime, streak, punkte, addPunkte, termine, setTermin
             ? <button key={c.k} onClick={c.auf} style={{ ...stil, cursor: "pointer" }}>{c.inhalt}</button>
             : <span key={c.k} style={stil}>{c.inhalt}</span>;
         })}
+      </div>
+
+      <div style={{ marginTop: 36 }}>
+        <Entdecken go={go} setJournalSec={setJournalSec} />
       </div>
     </div>
   );
@@ -12805,7 +12850,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><div style={{ padding: "28px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} twinTon={twinTon} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><div style={{ padding: "28px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} twinTon={twinTon} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
