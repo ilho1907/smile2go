@@ -13,6 +13,7 @@ import { ExpertinnenKarussell, ExpertinProfil } from "./Expertinnen";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
+import { DerinIlho, DerinIlhoKarte, tiefKontext, appWissen } from "./DerinIlho";
 import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
@@ -1623,10 +1624,14 @@ function journalKontext(entries) {
   return letzte.length ? `\n(Aus ihrem Journal, mit ihrer Erlaubnis — beziehe dich behutsam darauf, wenn es passt:\n${letzte.join("\n").slice(0, 1200)})` : "";
 }
 
-function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go, punkte, ch369 }) {
+function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go, punkte, ch369, wissen = "" }) {
   const [input, setInput] = useState("");
   // Ihr persoenliches Profil bei ilho — liegt in prefs, also bei ihrem App-Zustand.
   const profil = prefs.ilhoProfil || leeresProfil();
+  // Derin ilho: eigener Name für ilho, eigener Rufname für sie.
+  const tief = profil.tief?.aktiv ? profil.tief : null;
+  const name = tief?.rufname || kontoName;
+  const ilhoName = tief?.ilhoName || "ilho";
   const setProfil = (p) => setPrefs && setPrefs({ ...prefs, ilhoProfil: p });
   const [kennenOffen, setKennenOffen] = useState(false);
   const [spaeter, setSpaeter] = useState(false);
@@ -1691,7 +1696,7 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
       const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
-      }), undefined, "mistral");
+      }) + tiefKontext(profil, wissen), undefined, "mistral");
       const { text: reply, oeffne, merke } = verarbeiteAntwort(roh);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
       if (gemerkt) setProfil(notizDazu(profil, gemerkt));
@@ -1710,9 +1715,9 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <div style={{ width: 46, height: 46, borderRadius: "50%", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}><Sym e="✨" size={22} /></div>
           <div>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>ilho</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>{ilhoName}</div>
             <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.sage, fontWeight: 600 }}>
-              ● Dein KI-Assistent · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
+              ● {tief ? "Dein eigener KI-Begleiter" : "Dein KI-Assistent"} · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
             </div>
           </div>
         </div>
@@ -5189,6 +5194,8 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       </div>
 
       <div style={{ padding: "16px 20px 26px" }}>
+        {/* Derin ilho — ilho zum eigenen Begleiter machen */}
+        <DerinIlhoKarte C={C} prefs={prefs} onOeffnen={() => go("derinilho")} />
         {/* Mein Bereich — was nur dich betrifft, an einem Ort. */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
@@ -6927,13 +6934,25 @@ function Impressum() {
     </RechtSeite>
   );
 }
+function Nutzungsbedingungen() {
+  return (
+    <RechtSeite title="Nutzungsbedingungen">
+      <Absatz h="1 · Geltung">Diese Bedingungen gelten für die Nutzung der App smile2go, angeboten von Ilham Savran, Justinus-Kerner-Str. 22, 80686 München.</Absatz>
+      <Absatz h="2 · Was smile2go ist">smile2go begleitet dich bei Persönlichkeitsentwicklung, Achtsamkeit und Ritualen. smile2go ist kein medizinisches Produkt und ersetzt keine ärztliche, psychotherapeutische oder rechtliche Beratung.</Absatz>
+      <Absatz h="3 · ilho — dein KI-Begleiter">ilho ist eine künstliche Intelligenz. Antworten können unvollständig oder falsch sein. Triff wichtige Entscheidungen nicht allein auf Grundlage von ilho. In Krisen: TelefonSeelsorge 0800 111 0 111 oder Notruf 112.</Absatz>
+      <Absatz h="4 · Dein Konto">Halte deine Zugangsdaten geheim. Du kannst dein Konto jederzeit im Profil löschen.</Absatz>
+      <Absatz h="5 · Respektvoller Umgang">In Gemeinschaft und Nachrichten gilt: keine Beleidigungen, keine Werbung ohne Erlaubnis, keine Inhalte, die andere verletzen. Wir dürfen solche Inhalte entfernen.</Absatz>
+      <Absatz h="6 · Änderungen">Wir können diese Bedingungen anpassen. Über wesentliche Änderungen informieren wir dich in der App.</Absatz>
+    </RechtSeite>
+  );
+}
 function Datenschutz() {
   return (
     <RechtSeite title="Datenschutzerklärung">
       <Absatz h="1 · Verantwortliche Stelle">Ilham Savran, Justinus-Kerner-Str. 22, 80686 München. Kontakt Datenschutz: [E-Mail].</Absatz>
       <Absatz h="2 · Welche Daten wir verarbeiten">Kontodaten (E-Mail, Anzeigename), deine Eingaben (Tagebuch, Energie-Check, Ziele, Aufgaben, Nachrichten) und Nutzungsdaten. Angaben zu Stimmung und Energie können Gesundheitsdaten i. S. d. Art. 9 DSGVO sein und werden nur mit deiner ausdrücklichen Einwilligung verarbeitet.</Absatz>
       <Absatz h="3 · Zwecke & Rechtsgrundlage">Bereitstellung der App und Coaching-Begleitung (Art. 6 Abs. 1 b DSGVO), gesetzliche Pflichten (Art. 6 Abs. 1 c) sowie deine Einwilligung für sensible Daten und KI-Funktionen (Art. 6 Abs. 1 a · Art. 9 Abs. 2 a).</Absatz>
-      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (Textanalyse), Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
+      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (ilho-Gespräche: Mistral AI, Paris, Frankreich; weitere KI-Funktionen: Anthropic), Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
       <Absatz h="5 · Deine Rechte">Auskunft (15), Berichtigung (16), Löschung (17), Einschränkung (18), Datenübertragbarkeit (20), Widerspruch (21). Einwilligungen jederzeit mit Wirkung für die Zukunft widerrufbar. Beschwerderecht bei einer Aufsichtsbehörde.</Absatz>
       <Absatz h="6 · Speicherdauer">Wir speichern deine Daten, solange dein Konto besteht. Bei Kontolöschung werden alle zugeordneten Daten entfernt (Recht auf Vergessen), soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</Absatz>
     </RechtSeite>
@@ -12193,7 +12212,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { derinilho: "Derin ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12672,6 +12691,8 @@ export default function IlhoApp() {
               {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} />}
               {tab === "impressum" && <Impressum />}
               {tab === "datenschutz" && <Datenschutz />}
+              {tab === "agb" && <Nutzungsbedingungen />}
+              {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} />}
               {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
@@ -12793,10 +12814,11 @@ export default function IlhoApp() {
                     <div onClick={() => setIlhoOpen(false)} style={{ position: "absolute", inset: 0, background: "rgba(58,42,34,.35)", backdropFilter: "blur(2px)", pointerEvents: "auto" }} />
                     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "auto", background: C.cream, borderRadius: "22px 22px 0 0", maxHeight: "82vh", overflowY: "auto", boxShadow: "0 -8px 30px rgba(58,42,34,.22)", animation: "fadeUp .3s ease" }}>
                       <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", background: C.cream, borderBottom: `1px solid ${C.line}` }}>
-                        <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ ilho · dein Begleiter</div>
+                        <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ {prefs.ilhoProfil?.tief?.aktiv ? prefs.ilhoProfil.tief.ilhoName || "ilho" : "ilho"} · dein Begleiter</div>
                         <button onClick={() => setIlhoOpen(false)} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: "50%", width: 34, height: 34, fontSize: 18, cursor: "pointer", color: C.ink }}><Sym e="✕" size={15} /></button>
                       </div>
-                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} punkte={punkte} ch369={ch369} go={(k) => { setIlhoOpen(false); go(k); }} />
+                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} punkte={punkte} ch369={ch369}
+                        wissen={prefs.ilhoProfil?.tief?.einwilligung?.appDaten ? appWissen({ entries, ziele, aufgaben, checkins, energie, archetyp, meinZeichen, dank, achtsam, qigong, metime, losgelassen, punkte, ch369, bindung }) : ""} go={(k) => { setIlhoOpen(false); go(k); }} />
                     </div>
                   </>
                 )}
