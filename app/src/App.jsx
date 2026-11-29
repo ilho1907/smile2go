@@ -14,6 +14,7 @@ import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
 import { DerinIlho, DerinIlhoKarte, tiefKontext, appWissen } from "./DerinIlho";
+import { istWetterFrage, wetterKontext, ortAus } from "./wetter";
 import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
@@ -1693,13 +1694,23 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
       const ctx = energie ? `\n(Kontext: Die Nutzerin heißt ${name}, ihre heutige Energie: ${energie.t} ${energie.v}/10.)` : `\n(Kontext: Die Nutzerin heißt ${name}.)`;
       // Nur role/content an die KI — lokale Felder wie "bewertung" bleiben in der App.
       const gedaechtnis = prefs.ilhoJournal ? journalKontext(entries) : "";
+      // Echtes Wetter statt Raten — nur wenn sie danach fragt. Der Ort wird für die nächste Frage gemerkt.
+      let wetter = "";
+      let profilNeu = profil;
+      if (istWetterFrage(text)) {
+        wetter = await wetterKontext(text, profil.ort || "");
+        const ort = ortAus(text);
+        if (ort && ort !== profil.ort) profilNeu = { ...profil, ort };
+      }
       const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
-      }) + tiefKontext(profil, wissen), undefined, "mistral");
-      const { text: reply, oeffne, merke } = verarbeiteAntwort(roh);
+      }) + tiefKontext(profil, wissen) + wetter, undefined, "mistral");
+      const { text: rohText, oeffne, merke } = verarbeiteAntwort(roh);
+      const reply = ohneMarkdown(rohText);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
-      if (gemerkt) setProfil(notizDazu(profil, gemerkt));
+      if (gemerkt) profilNeu = notizDazu(profilNeu, gemerkt);
+      if (profilNeu !== profil) setProfil(profilNeu);
       setMsgs([...next, { role: "assistant", content: reply || "Ich bin hier. Erzähl mir mehr davon. 🤍", ...(oeffne && go ? { oeffne } : {}), ...(gemerkt ? { gemerkt } : {}) }]);
     } catch {
       setMsgs([...next, { role: "assistant", content: "Gerade kann ich dich nicht erreichen — versuch es gleich noch einmal." }]);
@@ -6952,7 +6963,7 @@ function Datenschutz() {
       <Absatz h="1 · Verantwortliche Stelle">Ilham Savran, Justinus-Kerner-Str. 22, 80686 München. Kontakt Datenschutz: [E-Mail].</Absatz>
       <Absatz h="2 · Welche Daten wir verarbeiten">Kontodaten (E-Mail, Anzeigename), deine Eingaben (Tagebuch, Energie-Check, Ziele, Aufgaben, Nachrichten) und Nutzungsdaten. Angaben zu Stimmung und Energie können Gesundheitsdaten i. S. d. Art. 9 DSGVO sein und werden nur mit deiner ausdrücklichen Einwilligung verarbeitet.</Absatz>
       <Absatz h="3 · Zwecke & Rechtsgrundlage">Bereitstellung der App und Coaching-Begleitung (Art. 6 Abs. 1 b DSGVO), gesetzliche Pflichten (Art. 6 Abs. 1 c) sowie deine Einwilligung für sensible Daten und KI-Funktionen (Art. 6 Abs. 1 a · Art. 9 Abs. 2 a).</Absatz>
-      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (ilho-Gespräche: Mistral AI, Paris, Frankreich; weitere KI-Funktionen: Anthropic), Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
+      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (ilho-Gespräche: Mistral AI, Paris, Frankreich; weitere KI-Funktionen: Anthropic). Fragst du ilho nach dem Wetter, wird nur der Ortsname an Open-Meteo (Schweiz) übermittelt, Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
       <Absatz h="5 · Deine Rechte">Auskunft (15), Berichtigung (16), Löschung (17), Einschränkung (18), Datenübertragbarkeit (20), Widerspruch (21). Einwilligungen jederzeit mit Wirkung für die Zukunft widerrufbar. Beschwerderecht bei einer Aufsichtsbehörde.</Absatz>
       <Absatz h="6 · Speicherdauer">Wir speichern deine Daten, solange dein Konto besteht. Bei Kontolöschung werden alle zugeordneten Daten entfernt (Recht auf Vergessen), soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</Absatz>
     </RechtSeite>
