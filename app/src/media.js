@@ -254,7 +254,7 @@ export const TAROT_MEDIEN = {
   expertin: {
     name: "Ivonne",
     rolle: "Tarot-Expertin",
-    video: "",   // z. B. "/media/video/ivonne_tarot.mp4"
+    video: "/media/video/ivonne_tarot.mp4",   // Kartenlegen am Tisch (30.11.2026)
     foto: "",
     text: "",    // Vorstellung in Ivonnes Worten
     link: "",
@@ -277,12 +277,13 @@ export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M
 export const NEUE_VIDEOS_ANZAHL = 8;
 export const NEUE_VIDEOS = [
   { id: "mantra",      datum: "2026-11-17", art: "Mantra",      titel: "Mantra-Raum",        poster: MANTRA_MEDIEN.poster,                 ziel: { nav: "mantra" } },
-  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        experte: "Anja", poster: DANKBARKEIT_POSTER,                   ziel: { nav: "dankbarkeit" } },
+  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        poster: DANKBARKEIT_POSTER,                                   ziel: { nav: "dankbarkeit" } },
   { id: "kerze",       datum: "2026-11-23", art: "Ritual",      titel: "Kerze & Räuchern",   poster: RITUAL_VIDEOS.raeu.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "raeu" } },
   { id: "natur",       datum: "2026-11-24", art: "Ritual",      titel: "Zeit in der Natur",  poster: RITUAL_VIDEOS.natur.poster,           ziel: { nav: "tagebuch", sec: "rituale", ritual: "natur" } },
   { id: "mond",        datum: "2026-11-24", art: "Ritual",      titel: "Mondritual",         poster: RITUAL_VIDEOS.mond.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "mond" } },
   { id: "koerper",     datum: "2026-11-24", art: "Ritual",      titel: "Körper & Wasser",    poster: RITUAL_VIDEOS["körper"].poster,       ziel: { nav: "tagebuch", sec: "rituale", ritual: "körper" } },
   { id: "qigong",      datum: "2026-11-24", art: "Bewegung",    titel: "Qigong am Morgen",   poster: QIGONG_VIDEOS[1].poster,              ziel: { nav: "qigong" } },
   { id: "fuelle",      datum: "2026-11-25", art: "Journal",     titel: "Fülle",              poster: FUELLE_VIDEO.poster,                  ziel: { nav: "tagebuch", sec: "money" } },
+  { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_tarot_poster.jpg", ziel: { nav: "tarot" } },
   { id: "brief",       datum: "2026-11-25", art: "Journal",     titel: "Zukunftsbrief",      poster: BRIEF_VIDEO.poster,                   ziel: { nav: "tagebuch", sec: "brief" } },
 ];
