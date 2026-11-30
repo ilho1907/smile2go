@@ -241,6 +241,13 @@ export const MANTRA_MUSIK = [
   { name: "Mondabend", src: `${HF}/hf_20261125_052750_f9c7f82d-8959-44c8-ab88-d2e1c091d440.mp3`, vol: 0.65 },
 ];
 
+// s2go Radio (Heute, rechts unter dem Titelbild). Hier den YouTube-Link eintragen —
+// Video, Live-Stream oder Playlist des Kanals, z. B. "https://www.youtube.com/watch?v=XXXX".
+// Leer = es laufen die eigenen Instrumental-Stücke aus MANTRA_MUSIK.
+export const S2G_RADIO = {
+  youtube: "",
+};
+
 // Tarot-Bereich mit Expertin (17.11.2026). Ivonnes Video, Foto, Text und Link hier eintragen.
 export const TAROT_MEDIEN = {
   titelbild: `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
