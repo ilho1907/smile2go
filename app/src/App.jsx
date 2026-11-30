@@ -1467,17 +1467,6 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   const gruss = hour < 11 ? "Guten Morgen" : hour < 18 ? "Schön, dass du da bist" : "Guten Abend";
   const heuteStr = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
-  /* ilho-Logik: bestimme den heutigen Fokus */
-  const determineUniqueFocus = () => {
-    const items = [
-      { k: "challenge", icon: "🏆", t: "Challenge", done: ch369?.letzterTag === new Date().toDateString(), nav: "aufgaben", p: "+20", priority: 90 },
-      { k: "horoskop", icon: "⭐", t: "Horoskop", done: !!horo?.text, nav: "orakel", p: "+3", priority: 50 },
-    ];
-    const pending = items.filter((x) => !x.done);
-    return pending.length > 0 ? pending[0] : null;
-  };
-
-  const uniqueFocus = determineUniqueFocus();
 
   return (
     <div style={{ padding: "0 20px 20px" }}>
@@ -1519,27 +1508,7 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         </div>
       </Card>
 
-      {/* Block 3 — flach: der eine Schritt, darunter der Stand. */}
-      {uniqueFocus ? (
-        <HeuteZeile
-          sym={uniqueFocus.icon}
-          titel={uniqueFocus.t}
-          unter={`${uniqueFocus.p} Lichtpunkte`}
-          onClick={() => {
-            if (uniqueFocus.sec && setJournalSec) setJournalSec(uniqueFocus.sec);
-            go(uniqueFocus.nav);
-          }}
-          style={{ background: "linear-gradient(135deg, #FFF6E8 0%, #FBE7CF 100%)", border: "1px solid #F0D3AE", borderLeft: `5px solid ${C.gold}`, borderRadius: 24, padding: 22, boxShadow: "0 14px 30px -22px rgba(150,95,40,.45)" }}
-        />
-      ) : (
-        <HeuteZeile
-          ikon="haken"
-          titel="Alles erledigt"
-          unter="Du hast heute alles geschafft. Ruh dich aus — du hast es verdient."
-          style={{ background: "linear-gradient(135deg, #FFF6E8 0%, #FBE7CF 100%)", border: "1px solid #F0D3AE", borderLeft: `5px solid ${C.gold}`, borderRadius: 24, padding: 22, boxShadow: "0 14px 30px -22px rgba(150,95,40,.45)" }}
-        />
-      )}
-      <div style={{ marginTop: 36 }}>
+      <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
       </div>
     </div>
