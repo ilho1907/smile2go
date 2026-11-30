@@ -1,0 +1,92 @@
+// Challenges.jsx — smile2go
+// Seite „Challenges“: wer hat welche Challenge eröffnet, worum geht es,
+// wie viele Lichtpunkte gibt es, was ist die Belohnung — und ein Knopf zum Mitmachen.
+// Die Liste selbst steht in challenges.js.
+import { useState } from "react";
+import { CHALLENGES } from "./challenges";
+import { Ikon } from "./Ikon";
+
+const F = { pflaume: "#3A1F3D", tinte: "#5B4A5E", gold: "#B0852F", linie: "#EBD9E4", rosa: "#C05A72" };
+const heuteISO = () => new Date().toISOString().slice(0, 10);
+const datum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+
+function Zeile({ ikon, label, wert }) {
+  if (!wert) return null;
+  return (
+    <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "7px 0" }}>
+      <span style={{ color: F.gold, marginTop: 2, display: "inline-flex" }}><Ikon n={ikon} size={16} /></span>
+      <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.5, color: F.tinte }}>
+        <strong style={{ color: F.pflaume }}>{label}:</strong> {wert}
+      </span>
+    </div>
+  );
+}
+
+function Karte({ c, offen, umschalten, go }) {
+  const mitmachen = () => {
+    if (c.link?.url) window.open(c.link.url, "_blank", "noopener");
+    else if (c.link?.nav) go(c.link.nav);
+  };
+  const zeitraum = c.start && c.ende ? `${datum(c.start)} – ${datum(c.ende)}` : c.ende ? `bis ${datum(c.ende)}` : c.start ? `ab ${datum(c.start)}` : "";
+  return (
+    <div style={{ background: "#FFFDFE", border: `1px solid ${F.linie}`, borderRadius: 22, padding: 18, marginBottom: 14, boxShadow: "0 12px 26px -22px rgba(60,16,50,.45)" }}>
+      <button onClick={umschalten} aria-expanded={offen} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 14, alignItems: "center", width: "100%" }}>
+        <span style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 14, background: "linear-gradient(150deg, #FBEFF7, #F4DDEC)", color: F.rosa, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ikon n="pokal" size={22} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2, color: F.pflaume }}>{c.titel}</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: F.tinte, marginTop: 4 }}>von {c.von} · {c.thema}</span>
+        </span>
+        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 20, color: F.tinte, transform: offen ? "rotate(90deg)" : "none", transition: "transform .2s" }}>›</span>
+      </button>
+
+      {offen && (
+        <div style={{ marginTop: 14, borderTop: `1px solid ${F.linie}`, paddingTop: 10 }}>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: F.pflaume, margin: "4px 0 8px" }}>{c.beschreibung}</p>
+          {c.ablauf?.length > 0 && (
+            <ul style={{ margin: "0 0 6px 20px", padding: 0, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.6, color: F.tinte }}>
+              {c.ablauf.map((s) => <li key={s}>{s}</li>)}
+            </ul>
+          )}
+          <Zeile ikon="person" label="Eröffnet von" wert={c.von} />
+          <Zeile ikon="kompass" label="Thema" wert={c.thema} />
+          <Zeile ikon="uhr" label="Dauer" wert={c.dauer} />
+          <Zeile ikon="kalender" label="Zeitraum" wert={zeitraum} />
+          <Zeile ikon="funke" label="Punkte" wert={c.punkte} />
+          <Zeile ikon="geschenk" label="Belohnung" wert={c.belohnung} />
+          <Zeile ikon="weg" label="Link" wert={c.link?.url ? c.link.url.replace(/^https?:\/\//, "") : ""} />
+          {(c.link?.url || c.link?.nav) && (
+            <button onClick={mitmachen} style={{ marginTop: 12, width: "100%", border: 0, borderRadius: 16, padding: "14px 18px", cursor: "pointer", background: `linear-gradient(135deg, #C1913C, ${F.rosa})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600 }}>
+              Mitmachen
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Challenges({ go }) {
+  const [offen, setOffen] = useState(CHALLENGES.length === 1 ? CHALLENGES[0].id : null);
+  const heute = heuteISO();
+  const laufend = CHALLENGES.filter((c) => !c.ende || c.ende >= heute);
+  const beendet = CHALLENGES.filter((c) => c.ende && c.ende < heute);
+  const liste = (arr) => arr.map((c) => (
+    <Karte key={c.id} c={c} go={go} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
+  ));
+  return (
+    <div style={{ padding: "18px 20px 28px" }}>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: F.tinte, margin: "0 0 18px" }}>
+        Challenges von unseren Coachinnen, Expertinnen und dem smile2go-Team. Tipp eine an, um alles zu sehen.
+      </p>
+      {laufend.length ? liste(laufend) : (
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: F.tinte }}>Gerade läuft keine Challenge. Schau bald wieder vorbei.</p>
+      )}
+      {beendet.length > 0 && (
+        <>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: F.pflaume, margin: "24px 0 12px" }}>Beendet</div>
+          {liste(beendet)}
+        </>
+      )}
+    </div>
+  );
+}
