@@ -261,6 +261,7 @@ export const TAROT_MEDIEN = {
 export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/0b690392-c90f-4072-abe4-9710daa7b725.jpg";
 
 // Heute › „Für dich vorbereitet": die zuletzt hinzugekommenen Videos, seitlich zum Wischen.
+// `experte: "Name"` zeigt das Video zusätzlich in „Von unseren Expertinnen kürzlich hinzugefügt“.
 // NEUES VIDEO = ein Eintrag in dieser Liste, mit `datum` (JJJJ-MM-TT). Mehr nicht:
 // Heute sortiert nach Datum, neueste zuerst, und zeigt die ersten NEUE_VIDEOS_ANZAHL.
 // Bei gleichem Datum steht der weiter unten eingetragene Eintrag vorn.
@@ -269,7 +270,7 @@ export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M
 export const NEUE_VIDEOS_ANZAHL = 8;
 export const NEUE_VIDEOS = [
   { id: "mantra",      datum: "2026-11-17", art: "Mantra",      titel: "Mantra-Raum",        poster: MANTRA_MEDIEN.poster,                 ziel: { nav: "mantra" } },
-  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        poster: DANKBARKEIT_POSTER,                   ziel: { nav: "dankbarkeit" } },
+  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        experte: "Anja", poster: DANKBARKEIT_POSTER,                   ziel: { nav: "dankbarkeit" } },
   { id: "kerze",       datum: "2026-11-23", art: "Ritual",      titel: "Kerze & Räuchern",   poster: RITUAL_VIDEOS.raeu.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "raeu" } },
   { id: "natur",       datum: "2026-11-24", art: "Ritual",      titel: "Zeit in der Natur",  poster: RITUAL_VIDEOS.natur.poster,           ziel: { nav: "tagebuch", sec: "rituale", ritual: "natur" } },
   { id: "mond",        datum: "2026-11-24", art: "Ritual",      titel: "Mondritual",         poster: RITUAL_VIDEOS.mond.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "mond" } },

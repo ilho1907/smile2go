@@ -9,19 +9,25 @@ import { NEUE_VIDEOS, NEUE_VIDEOS_ANZAHL } from "./media";
 
 const PFLAUME = "#2A1730";
 
-const neueste = NEUE_VIDEOS
+const neuesteAus = (liste) => liste
   .map((v, i) => ({ v, i }))
   .sort((a, b) => b.v.datum.localeCompare(a.v.datum) || b.i - a.i)
   .slice(0, NEUE_VIDEOS_ANZAHL)
   .map(({ v }) => v);
 
-export default function HeuteVideos({ onOeffnen }) {
+const neueste = neuesteAus(NEUE_VIDEOS);
+// Videos, die Expertinnen beigesteuert haben (Feld `experte` in media.js).
+const experten = neuesteAus(NEUE_VIDEOS.filter((v) => v.experte));
+
+export default function HeuteVideos({ onOeffnen, nur = "" }) {
+  const liste = nur === "experten" ? experten : neueste;
+  if (!liste.length) return null;
   return (
     <div
       className="s2g-entdecken-leiste"
       style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 8px", scrollSnapType: "x proximity", scrollPaddingLeft: 20, scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
     >
-      {neueste.map((v) => (
+      {liste.map((v) => (
         <button
           key={v.id}
           onClick={() => onOeffnen(v.ziel)}
