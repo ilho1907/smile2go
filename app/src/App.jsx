@@ -1474,6 +1474,21 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
           Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
+      <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <WochenChallenge go={go} />
+          <MeTimeZeile metime={metime} go={go} />
+          <HeuteZeile
+            ikon="karte"
+            titel={heutigeKarte ? "Deine Tageskarte" : "Deine Tageskarte wartet"}
+            unter={heutigeKarte ? `${heutigeKarte.n} — heute gezogen.` : "Du hast sie heute noch nicht gezogen."}
+            onClick={() => go("orakel")}
+          />
+          {/* Was oben schon als Ritual des Tages steht, kommt hier nicht noch einmal. */}
+          <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
+          <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
+        </div>
+      </Card>
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
       <HeuteVideos nur="experten" onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
@@ -1492,21 +1507,6 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
-      <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <WochenChallenge go={go} />
-          <MeTimeZeile metime={metime} go={go} />
-          <HeuteZeile
-            ikon="karte"
-            titel={heutigeKarte ? "Deine Tageskarte" : "Deine Tageskarte wartet"}
-            unter={heutigeKarte ? `${heutigeKarte.n} — heute gezogen.` : "Du hast sie heute noch nicht gezogen."}
-            onClick={() => go("orakel")}
-          />
-          {/* Was oben schon als Ritual des Tages steht, kommt hier nicht noch einmal. */}
-          <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
-          <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
-        </div>
-      </Card>
 
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
