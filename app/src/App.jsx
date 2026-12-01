@@ -7,6 +7,13 @@ import HeuteVideos from "./HeuteVideos";
 import S2gRadio from "./S2gRadio";
 import Challenges from "./Challenges";
 import Schlaf from "./Schlaf";
+import Favoriten, { Herz } from "./Favoriten";
+import Advent from "./Advent";
+import { adventStand } from "./advent";
+import KartenStapel from "./KartenStapel";
+import Willkommen from "./Willkommen";
+import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
+import { haptik } from "./haptik";
 import Programme from "./Programme";
 import { PROGRAMME, programmStand } from "./programme";
 import { IlhoKarte } from "./IlhoFigur";
@@ -1465,6 +1472,14 @@ function HeuteLeiste({ go }) {
 function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho }) {
   const serie = serieStand(prefs?.serie);
   const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
+  const advent = adventStand(prefs);
+  // „Challenges & Shop“: gestapelte Karten. Erst die Monatsaktion, dann Challenges, dann Shop.
+  const stapel = [
+    advent.aktiv && { id: "advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: advent.heuteOffen ? "Ansehen" : "Türchen öffnen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
+    ...CHALLENGE_LISTE.filter((c) => !c.ende || c.ende >= tagISO()).map((c, i) => ({ id: `ch-${c.id}`, titel: `${c.titel}: mitmachen & Lichtpunkte sammeln`, ikon: "pokal", hinweis: [c.dauer, c.thema].filter(Boolean).join(" · "), von: c.von, knopf: "Mitmachen", farben: [["#4A1942", "#C2526E", "#F0A04B"], ["#2A1B4D", "#8E4C85", "#5BC0BE"]][i % 2], aktion: () => go("challenges") })),
+    { id: "shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Shoppen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
+    { id: "kurse", titel: "Kurse, Retreats & Angebote entdecken", ikon: "tasche", hinweis: "Von unseren Coachinnen und Expertinnen", von: "smile2go Shop", knopf: "Ansehen", farben: ["#3D1F2F", "#C1913C", "#C2526E"], aktion: () => go("kurse") },
+  ].filter(Boolean);
   // Laufendes Programm: der heutige Tag steht in der Karte unten.
   const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
@@ -1486,6 +1501,7 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
       <IlhoKarte C={C} stand={serie} punkte={punkte} name={ilhoName} onSprechen={oeffneIlho} />
       <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {advent.aktiv && <HeuteZeile ikon="funke" titel={advent.heuteOffen ? "Adventskalender" : `Adventskalender · Türchen ${advent.heute}`} unter={advent.heuteOffen ? `${advent.offen.length} von 24 Sternen gesammelt.` : "Dein Lichtmoment für heute wartet."} onClick={() => go("advent")} />}
           {laufend
             ? <HeuteZeile ikon="weg" titel={`Dein Programm · Tag ${laufend.st.tagNr} von ${laufend.p.tage.length}`} unter={laufend.st.heuteGemacht ? `${laufend.p.t} — heute geschafft.` : `${laufend.p.t}: ${laufend.p.tage[laufend.st.tagNr - 1].t}`} onClick={() => go("programme")} />
             : <HeuteZeile ikon="weg" titel="Programme" unter="7 Tage weniger Stress · 21 Tage Selbstwert" onClick={() => go("programme")} />}
@@ -1504,7 +1520,7 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         </div>
       </Card>
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
-      <HeuteVideos nur="experten" onOeffnen={(z) => {
+      <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
@@ -1516,11 +1532,14 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
       <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
       {/* Die zuletzt hinzugekommenen Videos, neueste zuerst (Liste: media.js › NEUE_VIDEOS).
           Antippen oeffnet den Bereich, in dem das Video wohnt. */}
-      <HeuteVideos onOeffnen={(z) => {
+      <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
+
+      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
+      <KartenStapel karten={stapel} />
 
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
@@ -7030,14 +7049,17 @@ function Datenschutz() {
 }
 
 /* ── Geführte Meditationen · eigene Audios unter dem Meditations-Video ── */
-function GefuehrteMeditationen({ addPunkte }) {
+function GefuehrteMeditationen({ addPunkte, prefs, setPrefs }) {
   return (
     <div style={{ padding: "22px 20px 0", maxWidth: 440, margin: "0 auto" }}>
       <Eyebrow>Geführte Meditationen</Eyebrow>
       <H size={23} style={{ marginBottom: 12 }}>Nimm dir Zeit für dich</H>
       {GEFUEHRTE_MEDITATIONEN.map((m) => (
         <Card key={m.id} style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 4 }}>{m.icon} {m.t}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+            <div style={{ flex: 1, fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>{m.icon} {m.t}</div>
+            <Herz prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `meditation-${m.id}`, art: "Meditation", t: m.t, ziel: { nav: "meditation" } }} />
+          </div>
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55, margin: "0 0 10px" }}>{m.s}</p>
           <Hoerspur src={m.src} titel={`Anhören · ca. ${m.dauer} Min`} beiEnde={() => addPunkte?.(5, `${m.t} abgeschlossen`)} />
         </Card>
@@ -9522,6 +9544,7 @@ const MEHR_GRUPPEN = [
       { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
     ] },
     { g: "Schlaf & Programme", items: [
+      { icon: "❤️", t: "Favoriten", s: "Alles, was du dir gemerkt hast", tab: "favoriten" },
       { icon: "🌙", t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
       { icon: "🛤️", t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
     ] },
@@ -12276,7 +12299,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12381,6 +12404,7 @@ export default function IlhoApp() {
     const neu = punkte + n + bonus;
     const ms = [120, 300, 500, 1000, 5000].find((m) => punkte < m && neu >= m);
     setPunkte(neu);
+    haptik(ms ? "erfolg" : "punkt");
     const sn = serieNachAktivitaet(prefs.serie);
     if (sn.geaendert) {
       setPrefs((p) => ({ ...p, serie: sn.serie }));
@@ -12707,6 +12731,14 @@ export default function IlhoApp() {
               </div>
             )}
 
+            {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
+              <Willkommen name={anzeigeName} beiEnde={({ grund, punkte: p, ziel }) => {
+                setPrefs((pr) => ({ ...pr, willkommen: { grund, datum: tagISO() } }));
+                if (p) addPunkte(p, "Willkommen bei smile2go");
+                if (ziel) go(ziel);
+              }} />
+            )}
+
             {pkModal && (
               <PunkteModal
                 punkte={punkte}
@@ -12771,7 +12803,9 @@ export default function IlhoApp() {
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <Challenges go={go} />}
-              {tab === "schlaf" && <Schlaf addPunkte={addPunkte} />}
+              {tab === "schlaf" && <Schlaf addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} />}
+              {tab === "favoriten" && <Favoriten C={C} prefs={prefs} setPrefs={setPrefs} oeffne={(z) => { if (z.sec) setJournalSec(z.sec); setJournalRitual(z.ritual || null); go(z.nav || "heute"); }} />}
+              {tab === "advent" && <Advent prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
               {tab === "programme" && <Programme C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
               {tab === "aufgaben" && <><MediaBanner video={S2GVID.aufgaben} poster={S2GIMG.aufgaben} title="Aufgaben" subtitle="Schritt für Schritt" height={190} /><Aufgaben aufgaben={aufgaben} setAufgaben={setAufgaben} addPunkte={addPunkte} go={go} ch369={ch369} setCh369={setCh369} akarte={akarte} setAkarte={setAkarte} /></>}
               {tab === "appguide" && <><MediaBanner video={S2GVID.appguide} poster={S2GIMG.appguide} title="App-Guide" subtitle="Dein Wegweiser" height={190} /><AppGuide /></>}
@@ -12783,7 +12817,7 @@ export default function IlhoApp() {
               {tab === "dokumente" && <MeineDokumente />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
-              {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
+              {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
               {tab === "podcast" && <PodcastCine addPunkte={addPunkte} />}
               {tab === "community" && <><MediaBanner video={S2GVID.community} poster={S2GIMG.community} title="Community" subtitle="Gemeinsam leuchten" height={190} /><Community addPunkte={addPunkte} alias={alias} anon={anon} bindung={bindung} /></>}
               {tab === "fortschritt" && <><MediaBanner video={S2GVID.fortschritt} poster={S2GIMG.fortschritt} title="Mein Fortschritt" subtitle="Du wächst" height={190} /><Fortschritt streak={streak} entries={entries} punkte={punkte} energie={energie} aufgaben={aufgaben} ch369={ch369} checkins={checkins} setCheckins={setCheckins} addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} twinTon={twinTon} go={go} /></>}
