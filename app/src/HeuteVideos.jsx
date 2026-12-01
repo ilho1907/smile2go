@@ -5,7 +5,8 @@
 // zuerst, bei gleichem Datum der später eingetragene vorn. Ein neues Video
 // braucht deshalb nur einen Eintrag mit Datum — es landet von selbst ganz vorn.
 // Antippen oeffnet den Bildschirm, in dem das Video wohnt (`ziel`, siehe media.js).
-import { NEUE_VIDEOS, NEUE_VIDEOS_ANZAHL } from "./media";
+import { NEUE_VIDEOS, NEUE_VIDEOS_ANZAHL, TAROT_MEDIEN } from "./media";
+import { LinkReihe } from "./ExpertinProfil";
 
 const PFLAUME = "#2A1730";
 
@@ -16,6 +17,8 @@ const neuesteAus = (liste) => liste
   .map(({ v }) => v);
 
 const neueste = neuesteAus(NEUE_VIDEOS);
+// Profile der Expertinnen (Name → Daten). Neben ihrer Karte stehen Name und Links.
+const EXPERTINNEN = { [TAROT_MEDIEN.expertin.name]: TAROT_MEDIEN.expertin };
 // Videos, die Expertinnen beigesteuert haben (Feld `experte` in media.js).
 const experten = neuesteAus(NEUE_VIDEOS.filter((v) => v.experte));
 
@@ -27,7 +30,9 @@ export default function HeuteVideos({ onOeffnen, nur = "" }) {
       className="s2g-entdecken-leiste"
       style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 8px", scrollSnapType: "x proximity", scrollPaddingLeft: 20, scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
     >
-      {liste.map((v) => (
+      {liste.map((v) => {
+        const ex = nur === "experten" ? EXPERTINNEN[v.experte] : null;
+        const karte = (
         <button
           key={v.id}
           onClick={() => onOeffnen(v.ziel)}
@@ -47,7 +52,26 @@ export default function HeuteVideos({ onOeffnen, nur = "" }) {
           </span>
           <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, color: "#fff", fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.15 }}>{v.titel}</div>
         </button>
-      ))}
+        );
+        if (!ex) return karte;
+        return (
+          <div key={v.id} style={{ display: "flex", gap: 14, flex: "0 0 auto", scrollSnapAlign: "start" }}>
+            {karte}
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 6, width: 150, paddingBottom: 4 }}>
+              <button type="button" onClick={() => onOeffnen(v.ziel)} style={{ background: "none", border: 0, padding: 0, textAlign: "left", cursor: "pointer" }}>
+                <div style={{ width: 44, height: 44, borderRadius: "50%", overflow: "hidden", background: "linear-gradient(135deg, #E8A8D4, #8E4C85)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 20, marginBottom: 6 }}>
+                  {ex.foto ? <img src={ex.foto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : ex.name.slice(0, 1)}
+                </div>
+                <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: PFLAUME, lineHeight: 1.1 }}>{ex.name}</div>
+                <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: "#8E4C85", marginTop: 2 }}>{(ex.tags || [ex.rolle]).slice(0, 3).join(" · ")}</div>
+              </button>
+              <div style={{ width: 86, marginTop: 6 }}>
+                <LinkReihe links={ex.links || []} farbe="#6E3568" grund="#F1E4EE" size={38} onFolgt={() => onOeffnen(v.ziel)} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -254,9 +254,26 @@ export const TAROT_MEDIEN = {
   expertin: {
     name: "Ivonne",
     rolle: "Tarot-Expertin",
+    tags: ["Tarot", "Intuition", "Energiearbeit", "Musik", "Musiklehrerin"],
     video: "/media/video/ivonne_tarot.mp4",   // Kartenlegen am Tisch (30.11.2026)
+    // Alle Videos von Ivonne, erstes = Hauptvideo. Neues Video = neuer Eintrag.
+    videos: [
+      { titel: "Karte des Tages", src: "/media/video/ivonne_tarot.mp4", poster: "/media/video/ivonne_tarot_poster.jpg", dauer: "0:34" },
+      { titel: "Eine Legung mit Ivonne", src: "/media/video/ivonne_legung_klein.mp4", poster: "/media/video/ivonne_legung_poster.jpg", dauer: "10:48" },
+    ],
+    // Ivonnes Musik zur Karte (aus ihrem Video, 30.11.2026)
+    musik: [
+      { titel: "Ivonnes Musik", src: "/media/audio/ivonne_musik.mp3", dauer: "0:34" },
+    ],
     foto: "",
-    text: "",    // Vorstellung in Ivonnes Worten
+    text: "Ich bin eine Spätaufgewachte. Vor fünf Jahren dachte ich noch, ich hätte alle Schlüssel des Lebens gefunden, doch das Universum hatte einen anderen Plan für mich. Bequem war dieser Weg nicht. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gefunden, um mit Energie zu kommunizieren. Meine Intuition lässt mich zwischen den Zeilen lesen, und ich hoffe, euch damit eine Hilfe zu sein.",
+    // Ivonnes eigene Links. url leer = „folgt“ (Knopf ist sichtbar, aber noch ohne Ziel).
+    links: [
+      { art: "instagram", name: "Instagram", url: "" },
+      { art: "youtube",   name: "YouTube",   url: "" },
+      { art: "spotify",   name: "Spotify",   url: "" },
+      { art: "web",       name: "Website",   url: "" },
+    ],
     link: "",
     angebot: "", // Ablauf, Dauer, Preis ihrer Legungen
     termin: "",  // Buchungslink
