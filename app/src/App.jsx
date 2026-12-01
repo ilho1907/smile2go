@@ -17,6 +17,7 @@ import Willkommen from "./Willkommen";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
+import Beziehung from "./Beziehung";
 import { PROGRAMME, programmStand } from "./programme";
 import { IlhoKarte } from "./IlhoFigur";
 import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
@@ -9335,7 +9336,7 @@ function ThemaCoachinnen({ bed, go }) {
   );
 }
 
-function ThemaScreen({ id, go, bindung }) {
+function ThemaScreen({ id, go, bindung, prefs, setPrefs, addPunkte }) {
   const th = THEMEN.find((x) => x.id === id) || THEMEN[0];
   const wissen = THEMA_WISSEN[th.id];
   return (
@@ -9352,6 +9353,8 @@ function ThemaScreen({ id, go, bindung }) {
         {th.text}
       </p>
 
+      {th.id === "beziehung" && <Beziehung C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} farbe={th.farbe} />}
+
       {wissen && (
         <>
           <Eyebrow color={C.plum}>Was die Forschung sagt</Eyebrow>
@@ -9364,8 +9367,12 @@ function ThemaScreen({ id, go, bindung }) {
             </p>
           </Card>
 
-          <Eyebrow color={C.plum}>Übung zum Thema</Eyebrow>
-          <ThemaUebung u={wissen.uebung} farbe={th.farbe} />
+          {th.id !== "beziehung" && (
+            <>
+              <Eyebrow color={C.plum}>Übung zum Thema</Eyebrow>
+              <ThemaUebung u={wissen.uebung} farbe={th.farbe} />
+            </>
+          )}
 
           <Eyebrow color={C.plum}>Von Coachinnen</Eyebrow>
           <ThemaCoachinnen bed={wissen.bed} go={go} />
@@ -12804,7 +12811,7 @@ export default function IlhoApp() {
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
               {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
-              {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
+              {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
               {tab === "shop" && <Shop go={go} email={user || ""} prefs={prefs} setPrefs={setPrefs} />}
