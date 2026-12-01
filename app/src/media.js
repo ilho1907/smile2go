@@ -326,3 +326,9 @@ export const NEUE_VIDEOS = [
   { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_legung_poster.jpg", vorschau: "/media/video/ivonne_karte_klein.mp4", ziel: { nav: "tarot" } },
   { id: "brief",       datum: "2026-11-25", art: "Journal",     titel: "Zukunftsbrief",      poster: BRIEF_VIDEO.poster,                   ziel: { nav: "tagebuch", sec: "brief" } },
 ];
+
+// Videos im Thema Beziehung (Beziehung.jsx). Schlüssel: "haus", "modul-01" …
+// "modul-11", "satz", "spiel", "quiz", "karten". Eintrag: { video, poster }.
+// Leer = an der Stelle erscheint kein Video. Die Videos kommen vom Video Agent
+// (Auftrag „BEZIEHUNG“).
+export const BEZIEHUNG_VIDEOS = {};
