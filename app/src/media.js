@@ -253,10 +253,29 @@ export const TAROT_MEDIEN = {
   titelbild: `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
   expertin: {
     name: "Ivonne",
+    anzeigename: "Dr. Ivonne",
+    kurz: "Tarot · Musik",   // Zeile unter dem Namen neben ihrer Karte (Heute)
     rolle: "Tarot-Expertin",
+    tags: ["Tarot", "Intuition", "Energiearbeit", "Musik", "Musiklehrerin"],
     video: "/media/video/ivonne_tarot.mp4",   // Kartenlegen am Tisch (30.11.2026)
+    // Alle Videos von Ivonne, erstes = Hauptvideo. Neues Video = neuer Eintrag.
+    videos: [
+      { titel: "Karte des Tages", src: "/media/video/ivonne_tarot.mp4", poster: "/media/video/ivonne_tarot_poster.jpg", dauer: "0:34" },
+      { titel: "Eine Legung mit Ivonne", src: "/media/video/ivonne_legung_klein.mp4", poster: "/media/video/ivonne_legung_poster.jpg", dauer: "10:48" },
+    ],
+    // Ivonnes Musik zur Karte (aus ihrem Video, 30.11.2026)
+    musik: [
+      { titel: "Ivonnes Musik", src: "/media/audio/ivonne_musik.mp3", dauer: "0:34" },
+    ],
     foto: "",
-    text: "",    // Vorstellung in Ivonnes Worten
+    text: "Ich bin eine Spätaufgewachte. Vor fünf Jahren dachte ich noch, ich hätte alle Schlüssel des Lebens gefunden, doch das Universum hatte einen anderen Plan für mich. Bequem war dieser Weg nicht. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gefunden, um mit Energie zu kommunizieren. Meine Intuition lässt mich zwischen den Zeilen lesen, und ich hoffe, euch damit eine Hilfe zu sein.",
+    // Ivonnes eigene Links. url leer = „folgt“ (Knopf ist sichtbar, aber noch ohne Ziel).
+    links: [
+      { art: "instagram", name: "Instagram", url: "" },
+      { art: "youtube",   name: "YouTube",   url: "" },
+      { art: "spotify",   name: "Spotify",   url: "" },
+      { art: "web",       name: "Website",   url: "" },
+    ],
     link: "",
     angebot: "", // Ablauf, Dauer, Preis ihrer Legungen
     termin: "",  // Buchungslink
@@ -272,7 +291,7 @@ export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M
 // NEUES VIDEO = ein Eintrag in dieser Liste, mit `datum` (JJJJ-MM-TT). Mehr nicht:
 // Heute sortiert nach Datum, neueste zuerst, und zeigt die ersten NEUE_VIDEOS_ANZAHL.
 // Bei gleichem Datum steht der weiter unten eingetragene Eintrag vorn.
-// poster = Standbild der Karte · ziel: nav = Bildschirm (wie go() in App.jsx),
+// poster = Standbild der Karte · vorschau = kurzes stummes Video, das in der Karte läuft (optional) · ziel: nav = Bildschirm (wie go() in App.jsx),
 // sec = Abschnitt im Journal, ritual = Ritual in „Rituale".
 export const NEUE_VIDEOS_ANZAHL = 8;
 export const NEUE_VIDEOS = [
@@ -284,6 +303,6 @@ export const NEUE_VIDEOS = [
   { id: "koerper",     datum: "2026-11-24", art: "Ritual",      titel: "Körper & Wasser",    poster: RITUAL_VIDEOS["körper"].poster,       ziel: { nav: "tagebuch", sec: "rituale", ritual: "körper" } },
   { id: "qigong",      datum: "2026-11-24", art: "Bewegung",    titel: "Qigong am Morgen",   poster: QIGONG_VIDEOS[1].poster,              ziel: { nav: "qigong" } },
   { id: "fuelle",      datum: "2026-11-25", art: "Journal",     titel: "Fülle",              poster: FUELLE_VIDEO.poster,                  ziel: { nav: "tagebuch", sec: "money" } },
-  { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_tarot_poster.jpg", ziel: { nav: "tarot" } },
+  { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_legung_poster.jpg", vorschau: "/media/video/ivonne_karte_klein.mp4", ziel: { nav: "tarot" } },
   { id: "brief",       datum: "2026-11-25", art: "Journal",     titel: "Zukunftsbrief",      poster: BRIEF_VIDEO.poster,                   ziel: { nav: "tagebuch", sec: "brief" } },
 ];
