@@ -6,6 +6,11 @@ import Entdecken, { Karussell } from "./Entdecken";
 import HeuteVideos from "./HeuteVideos";
 import S2gRadio from "./S2gRadio";
 import Challenges from "./Challenges";
+import Schlaf from "./Schlaf";
+import Programme from "./Programme";
+import { PROGRAMME, programmStand } from "./programme";
+import { IlhoKarte } from "./IlhoFigur";
+import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
 import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema } from "./themen";
 import Tarot from "./Tarot";
@@ -1457,7 +1462,11 @@ function HeuteLeiste({ go }) {
   );
 }
 
-function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "" }) {
+function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho }) {
+  const serie = serieStand(prefs?.serie);
+  const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
+  // Laufendes Programm: der heutige Tag steht in der Karte unten.
+  const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
   // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
@@ -1474,8 +1483,12 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
           Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
+      <IlhoKarte C={C} stand={serie} punkte={punkte} name={ilhoName} onSprechen={oeffneIlho} />
       <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {laufend
+            ? <HeuteZeile ikon="weg" titel={`Dein Programm · Tag ${laufend.st.tagNr} von ${laufend.p.tage.length}`} unter={laufend.st.heuteGemacht ? `${laufend.p.t} — heute geschafft.` : `${laufend.p.t}: ${laufend.p.tage[laufend.st.tagNr - 1].t}`} onClick={() => go("programme")} />
+            : <HeuteZeile ikon="weg" titel="Programme" unter="7 Tage weniger Stress · 21 Tage Selbstwert" onClick={() => go("programme")} />}
           <WochenChallenge go={go} />
           <MeTimeZeile metime={metime} go={go} />
           <HeuteZeile
@@ -1487,6 +1500,7 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           {/* Was oben schon als Ritual des Tages steht, kommt hier nicht noch einmal. */}
           <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
           <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
+          <HeuteZeile ikon="mond" titel="Schlaf" unter="Schlafgeschichten und Klänge für die Nacht." onClick={() => go("schlaf")} />
         </div>
       </Card>
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
@@ -9507,6 +9521,10 @@ const MEHR_GRUPPEN = [
     { g: "Deine Coachin", items: [
       { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
     ] },
+    { g: "Schlaf & Programme", items: [
+      { icon: "🌙", t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
+      { icon: "🛤️", t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
+    ] },
     { g: "Challenges & Fortschritt", items: [
       { icon: "🏆", t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
       { icon: "🎯", t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
@@ -12258,7 +12276,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12354,13 +12372,20 @@ export default function IlhoApp() {
   const [feste, setFeste] = useState([]);
   const [leere, setLeere] = useState(null);
   const [wo, setWo] = useState(null);
-  const streak = 7;
+  // Echte Serie mit Jokern (serie.js) — ein Tag zählt, sobald sie etwas getan hat.
+  const serie = serieStand(prefs.serie);
+  const streak = serie.tage;
 
   const addPunkte = (n, label) => {
     const bonus = Math.random() < 0.18 ? [3, 5, 8][Math.floor(Math.random() * 3)] : 0;
     const neu = punkte + n + bonus;
     const ms = [120, 300, 500, 1000, 5000].find((m) => punkte < m && neu >= m);
     setPunkte(neu);
+    const sn = serieNachAktivitaet(prefs.serie);
+    if (sn.geaendert) {
+      setPrefs((p) => ({ ...p, serie: sn.serie }));
+      if (sn.meldung) setTimeout(() => { setToast(sn.meldung); setTimeout(() => setToast(null), 3600); }, ms ? 3600 : 3000);
+    }
     setToast(ms ? `🎉 ${ms} Lichtpunkte — Meilenstein erreicht!` : bonus ? `+${n} ✨ ${label} · 🎁 +${bonus} Überraschung!` : `+${n} ✨ ${label}`);
     setTimeout(() => setToast(null), ms ? 3400 : bonus ? 2800 : 2200);
   };
@@ -12731,7 +12756,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
@@ -12746,6 +12771,8 @@ export default function IlhoApp() {
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <Challenges go={go} />}
+              {tab === "schlaf" && <Schlaf addPunkte={addPunkte} />}
+              {tab === "programme" && <Programme C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
               {tab === "aufgaben" && <><MediaBanner video={S2GVID.aufgaben} poster={S2GIMG.aufgaben} title="Aufgaben" subtitle="Schritt für Schritt" height={190} /><Aufgaben aufgaben={aufgaben} setAufgaben={setAufgaben} addPunkte={addPunkte} go={go} ch369={ch369} setCh369={setCh369} akarte={akarte} setAkarte={setAkarte} /></>}
               {tab === "appguide" && <><MediaBanner video={S2GVID.appguide} poster={S2GIMG.appguide} title="App-Guide" subtitle="Dein Wegweiser" height={190} /><AppGuide /></>}
               {tab === "kurse" && <><MediaBanner video={S2GVID.kurse} poster={S2GIMG.kurse} title="Deine Kurse" subtitle="Weiterlernen, wo du warst" height={200} /><Kurse bindung={bindung} aufBindung={aufBindung} addPunkte={addPunkte} /></>}
