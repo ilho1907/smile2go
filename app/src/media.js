@@ -330,10 +330,13 @@ export const NEUE_VIDEOS = [
 // Videos im Thema Beziehung (Beziehung.jsx). Schlüssel: "haus", "modul-01" …
 // "modul-11", "satz", "spiel", "quiz", "karten". Eintrag: { video, poster }.
 // Leer = an der Stelle erscheint kein Video. Die Videos kommen vom Video Agent
-// (Auftrag „BEZIEHUNG“).
+// (Auftrag „BEZIEHUNG“), mit KI-Videoclips (Higgsfield/Kling) im Hintergrund;
+// sie liegen auf dem Higgsfield-CDN wie das Fülle-Video.
+const BZ_CDN = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/";
+const bz = (video, poster) => ({ video: BZ_CDN + video + ".mp4", poster: BZ_CDN + poster + ".jpg" });
 export const BEZIEHUNG_VIDEOS = {
-  "modul-02": { video: "/media/beziehung/beziehung-01-5zu1.mp4", poster: "/media/beziehung/beziehung-01-5zu1-poster.jpg" },   // 5:1-Formel
-  "modul-03": { video: "/media/beziehung/beziehung-04-bids.mp4", poster: "/media/beziehung/beziehung-04-bids-poster.jpg" },   // Bids
-  "modul-08": { video: "/media/beziehung/beziehung-02-reiter.mp4", poster: "/media/beziehung/beziehung-02-reiter-poster.jpg" }, // Die vier Reiter
-  "modul-10": { video: "/media/beziehung/beziehung-03-puls100.mp4", poster: "/media/beziehung/beziehung-03-puls100-poster.jpg" }, // Puls 100
+  "modul-02": bz("096e8627-3708-4959-a148-9b984d14bd44", "8a046a22-c8bb-4196-b259-348de0316460"), // 5:1-Formel
+  "modul-03": bz("45268d04-598d-4820-8488-2cb9909d5ba9", "cc8c79a4-b7d9-4397-b34e-8ec0b834514c"), // Bids
+  "modul-08": bz("fbac337a-2ca1-4007-8228-d77b84d3b2e1", "e84b1530-b000-496c-a8e8-5a0ffb377d98"), // Die vier Reiter
+  "modul-10": bz("f06ca044-5f4b-4758-b5cc-e35a85fd9570", "5e3b1c54-235b-4be5-876f-5dda74d53b1d"), // Puls 100
 };
