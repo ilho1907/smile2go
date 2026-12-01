@@ -65,25 +65,49 @@ function Karte({ c, offen, umschalten, go }) {
   );
 }
 
+// Neu = in den letzten 7 Tagen gestartet. Statt Druck eine ruhige Nachricht.
+const istNeu = (c, heute) => {
+  if (!c.start || c.start > heute) return false;
+  return (new Date(heute) - new Date(c.start)) / 86400000 <= 7;
+};
+// Startet später = öffnet sich von selbst an ihrem Tag.
+const kommtNoch = (c, heute) => c.start && c.start > heute;
+
 export default function Challenges({ go }) {
   const [offen, setOffen] = useState(CHALLENGES.length === 1 ? CHALLENGES[0].id : null);
   const heute = heuteISO();
-  const laufend = CHALLENGES.filter((c) => !c.ende || c.ende >= heute);
+  const laufend = CHALLENGES.filter((c) => (!c.ende || c.ende >= heute) && !kommtNoch(c, heute));
+  const bald = CHALLENGES.filter((c) => kommtNoch(c, heute));
   const beendet = CHALLENGES.filter((c) => c.ende && c.ende < heute);
+  const neu = laufend.filter((c) => istNeu(c, heute));
+  const themen = [...new Set(laufend.map((c) => c.thema || "Weitere"))];
   const liste = (arr) => arr.map((c) => (
     <Karte key={c.id} c={c} go={go} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
   ));
+  const ueberschrift = { fontFamily: "Georgia, serif", fontSize: 19, color: F.pflaume, margin: "22px 0 12px" };
   return (
     <div style={{ padding: "18px 20px 28px" }}>
-      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: F.tinte, margin: "0 0 18px" }}>
-        Challenges von unseren Coachinnen, Expertinnen und dem smile2go-Team. Tipp eine an, um alles zu sehen.
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: F.tinte, margin: "0 0 14px" }}>
+        Challenges von unseren Coachinnen, Expertinnen und dem smile2go-Team — nach Themen sortiert. Mach mit, wann es für dich passt.
       </p>
-      {laufend.length ? liste(laufend) : (
+      {(neu.length > 0 || bald.length > 0) && (
+        <div style={{ background: "#FBEFF7", border: `1px solid ${F.linie}`, borderRadius: 16, padding: "11px 14px", marginBottom: 6, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.55, color: F.tinte }}>
+          <strong style={{ color: F.pflaume }}>Neuigkeiten</strong>
+          {neu.map((c) => <div key={c.id}>Neu dabei: {c.titel} · {c.thema}</div>)}
+          {bald.map((c) => <div key={c.id}>Ab {datum(c.start)}: {c.titel} · {c.thema}</div>)}
+        </div>
+      )}
+      {laufend.length ? themen.map((t) => (
+        <div key={t}>
+          <div style={ueberschrift}>{t}</div>
+          {liste(laufend.filter((c) => (c.thema || "Weitere") === t))}
+        </div>
+      )) : (
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: F.tinte }}>Gerade läuft keine Challenge. Schau bald wieder vorbei.</p>
       )}
       {beendet.length > 0 && (
         <>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: F.pflaume, margin: "24px 0 12px" }}>Beendet</div>
+          <div style={ueberschrift}>Beendet</div>
           {liste(beendet)}
         </>
       )}
