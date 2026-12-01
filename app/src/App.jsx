@@ -6,6 +6,7 @@ import Entdecken, { Karussell } from "./Entdecken";
 import HeuteVideos from "./HeuteVideos";
 import S2gRadio from "./S2gRadio";
 import Challenges from "./Challenges";
+import Shop from "./Shop";
 import Schlaf from "./Schlaf";
 import Favoriten, { Herz } from "./Favoriten";
 import Advent from "./Advent";
@@ -1477,7 +1478,8 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   const stapel = [
     advent.aktiv && { id: "advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: advent.heuteOffen ? "Ansehen" : "Türchen öffnen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
     ...CHALLENGE_LISTE.filter((c) => !c.ende || c.ende >= tagISO()).map((c, i) => ({ id: `ch-${c.id}`, titel: `${c.titel}: mitmachen & Lichtpunkte sammeln`, ikon: "pokal", hinweis: [c.dauer, c.thema].filter(Boolean).join(" · "), von: c.von, knopf: "Mitmachen", farben: [["#4A1942", "#C2526E", "#F0A04B"], ["#2A1B4D", "#8E4C85", "#5BC0BE"]][i % 2], aktion: () => go("challenges") })),
-    { id: "shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Shoppen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
+    { id: "laden", titel: "Kerzen & Klangschalen für deine Rituale", ikon: "tasche", hinweis: "Neu im smile2go Shop", von: "smile2go Shop", knopf: "Shoppen", farben: ["#2A1B4D", "#C1913C", "#E0559A"], aktion: () => go("shop") },
+    { id: "shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Einlösen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
     { id: "kurse", titel: "Kurse, Retreats & Angebote entdecken", ikon: "tasche", hinweis: "Von unseren Coachinnen und Expertinnen", von: "smile2go Shop", knopf: "Ansehen", farben: ["#3D1F2F", "#C1913C", "#C2526E"], aktion: () => go("kurse") },
   ].filter(Boolean);
   // Laufendes Programm: der heutige Tag steht in der Karte unten.
@@ -9555,6 +9557,7 @@ const MEHR_GRUPPEN = [
       { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
     ] },
     { g: "Shop", items: [
+      { icon: "🕯️", t: "smile2go Shop", s: "Kerzen & Klangschalen für deine Rituale", tab: "shop" },
       { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
       { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
@@ -12299,7 +12302,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12803,6 +12806,7 @@ export default function IlhoApp() {
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <Challenges go={go} />}
+              {tab === "shop" && <Shop go={go} email={user || ""} />}
               {tab === "schlaf" && <Schlaf addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} />}
               {tab === "favoriten" && <Favoriten C={C} prefs={prefs} setPrefs={setPrefs} oeffne={(z) => { if (z.sec) setJournalSec(z.sec); setJournalRitual(z.ritual || null); go(z.nav || "heute"); }} />}
               {tab === "advent" && <Advent prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
