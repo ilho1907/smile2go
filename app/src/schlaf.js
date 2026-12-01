@@ -7,6 +7,9 @@
 //   wird stattdessen diese Aufnahme gespielt.
 import { MANTRA_MUSIK } from "./media";
 
+// Von den Favoriten aus: diese Geschichte beim Öffnen des Schlaf-Bereichs direkt zeigen.
+export const schlafStart = { id: null };
+
 export const SCHLAF_KLAENGE = [
   { id: "regen", t: "Regen", ikon: "tropfen", art: "regen" },
   { id: "meer", t: "Meer", ikon: "welle", art: "meer" },

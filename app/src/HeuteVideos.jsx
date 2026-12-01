@@ -8,6 +8,7 @@
 import { NEUE_VIDEOS, NEUE_VIDEOS_ANZAHL, TAROT_MEDIEN } from "./media";
 import { LinkReihe } from "./ExpertinProfil";
 
+import { Herz } from "./Favoriten";
 const PFLAUME = "#2A1730";
 
 const neuesteAus = (liste) => liste
@@ -22,7 +23,7 @@ const EXPERTINNEN = { [TAROT_MEDIEN.expertin.name]: TAROT_MEDIEN.expertin };
 // Videos, die Expertinnen beigesteuert haben (Feld `experte` in media.js).
 const experten = neuesteAus(NEUE_VIDEOS.filter((v) => v.experte));
 
-export default function HeuteVideos({ onOeffnen, nur = "" }) {
+export default function HeuteVideos({ onOeffnen, nur = "", prefs, setPrefs }) {
   const liste = nur === "experten" ? experten : neueste;
   if (!liste.length) return null;
   return (
@@ -57,10 +58,11 @@ export default function HeuteVideos({ onOeffnen, nur = "" }) {
           <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, color: "#fff", fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.15 }}>{v.titel}</div>
         </button>
         );
-        if (!ex) return karte;
+        const herz = <Herz hell prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `video-${v.id}`, art: "Video", t: v.titel, ziel: v.ziel }} style={{ position: "absolute", top: 8, left: 98 }} />;
+        if (!ex) return <div key={v.id} style={{ position: "relative", display: "flex", flex: "0 0 auto", scrollSnapAlign: "start" }}>{karte}{herz}</div>;
         return (
           <div key={v.id} style={{ display: "flex", gap: 14, flex: "0 0 auto", scrollSnapAlign: "start" }}>
-            {karte}
+            <div style={{ position: "relative", display: "flex", flex: "0 0 auto" }}>{karte}{herz}</div>
             <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 6, width: 150, paddingBottom: 4 }}>
               <button type="button" onClick={() => onOeffnen(v.ziel)} style={{ background: "none", border: 0, padding: 0, textAlign: "left", cursor: "pointer" }}>
                 <div style={{ width: 54, height: 54, borderRadius: "50%", overflow: "hidden", background: "linear-gradient(135deg, #E8A8D4, #8E4C85)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 24, marginBottom: 8 }}>

@@ -2,7 +2,8 @@
 // Bereich „Schlaf“: Schlafklänge mit Ausschalt-Timer und Schlafgeschichten zum Vorlesen.
 // Inhalte stehen in schlaf.js, die erzeugten Klänge kommen aus klang.js.
 import { useEffect, useRef, useState } from "react";
-import { SCHLAF_KLAENGE, SCHLAF_GESCHICHTEN } from "./schlaf";
+import { SCHLAF_KLAENGE, SCHLAF_GESCHICHTEN, schlafStart } from "./schlaf";
+import { Herz } from "./Favoriten";
 import { klangUrl } from "./klang";
 import { sprich, stoppSprache, spracheMoeglich } from "./sprache";
 import { Ikon } from "./Ikon";
@@ -10,11 +11,11 @@ import { Ikon } from "./Ikon";
 const N = { nacht: "#241733", tief: "#33214A", flaeche: "rgba(255,255,255,.08)", kante: "rgba(255,255,255,.16)", hell: "#F6EEFA", matt: "#C9BBD6", akzent: "#E7B7D4" };
 const TIMER = [15, 30, 45, 60];
 
-export default function Schlaf({ addPunkte }) {
+export default function Schlaf({ addPunkte, prefs, setPrefs }) {
   const [klang, setKlang] = useState(null);       // id des laufenden Klangs
   const [minuten, setMinuten] = useState(30);     // Ausschalt-Timer, 0 = ohne
   const [rest, setRest] = useState(null);         // Sekunden bis zum Ausschalten
-  const [offen, setOffen] = useState(null);       // geöffnete Geschichte
+  const [offen, setOffen] = useState(() => { const s = schlafStart.id; schlafStart.id = null; return s; });   // geöffnete Geschichte
   const [liest, setLiest] = useState(false);
   const [absatz, setAbsatz] = useState(-1);
   const audio = useRef(null);
@@ -120,7 +121,10 @@ export default function Schlaf({ addPunkte }) {
       ) : (
         <>
           <button onClick={() => { stoppLesen(); setOffen(null); }} style={{ ...chip(false), marginBottom: 20 }}>‹ Alle Geschichten</button>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 28, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{g.t}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ flex: 1, fontFamily: "Georgia, serif", fontSize: 28, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{g.t}</div>
+            <Herz hell prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `schlaf-${g.id}`, art: "Schlafgeschichte", t: g.t, ziel: { nav: "schlaf", geschichte: g.id } }} />
+          </div>
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: N.matt, margin: "6px 0 18px" }}>{g.s}{rest != null ? ` · aus in ${zeit(rest)}` : ""}</p>
           {(g.audio || spracheMoeglich()) && (
             <button onClick={() => vorlesen(g)} style={{ width: "100%", border: 0, borderRadius: 18, padding: "15px 18px", marginBottom: 22, cursor: "pointer", background: liest ? "rgba(255,255,255,.14)" : N.akzent, color: liest ? N.hell : N.nacht, fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 9 }}>
