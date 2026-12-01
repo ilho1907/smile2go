@@ -1479,7 +1479,7 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   const stapel = [
     advent.aktiv && { id: "advent", video: "karte_advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: advent.heuteOffen ? "Ansehen" : "Türchen öffnen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
     ...CHALLENGE_LISTE.filter((c) => !c.ende || c.ende >= tagISO()).map((c, i) => ({ id: `ch-${c.id}`, video: "karte_challenge", titel: `${c.titel}: mitmachen & Lichtpunkte sammeln`, ikon: "pokal", hinweis: [c.dauer, c.thema].filter(Boolean).join(" · "), von: c.von, knopf: "Mitmachen", farben: [["#4A1942", "#C2526E", "#F0A04B"], ["#2A1B4D", "#8E4C85", "#5BC0BE"]][i % 2], aktion: () => go("challenges") })),
-    { id: "laden", titel: "Kerzen & Klangschalen für deine Rituale", ikon: "tasche", hinweis: "Neu im smile2go Shop", von: "smile2go Shop", knopf: "Shoppen", farben: ["#2A1B4D", "#C1913C", "#E0559A"], aktion: () => go("shop") },
+    { id: "laden", titel: "Kerzen, Klangschalen & Seifen für deine Rituale", ikon: "tasche", hinweis: "Neu im smile2go Shop", von: "smile2go Shop", knopf: "Shoppen", farben: ["#2A1B4D", "#C1913C", "#E0559A"], aktion: () => go("shop") },
     { id: "shop", video: "karte_shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Einlösen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
     { id: "kurse", video: "karte_kurse", titel: "Kurse, Retreats & Angebote entdecken", ikon: "tasche", hinweis: "Von unseren Coachinnen und Expertinnen", von: "smile2go Shop", knopf: "Ansehen", farben: ["#3D1F2F", "#C1913C", "#C2526E"], aktion: () => go("kurse") },
   ].filter(Boolean);
@@ -9558,7 +9558,7 @@ const MEHR_GRUPPEN = [
       { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
     ] },
     { g: "Shop", items: [
-      { icon: "🕯️", t: "smile2go Shop", s: "Kerzen & Klangschalen für deine Rituale", tab: "shop" },
+      { icon: "🕯️", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen für deine Rituale", tab: "shop" },
       { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
       { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
@@ -12807,7 +12807,7 @@ export default function IlhoApp() {
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
-              {tab === "shop" && <Shop go={go} email={user || ""} />}
+              {tab === "shop" && <Shop go={go} email={user || ""} prefs={prefs} setPrefs={setPrefs} />}
               {tab === "schlaf" && <Schlaf addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} />}
               {tab === "favoriten" && <Favoriten C={C} prefs={prefs} setPrefs={setPrefs} oeffne={(z) => { if (z.sec) setJournalSec(z.sec); setJournalRitual(z.ritual || null); go(z.nav || "heute"); }} />}
               {tab === "advent" && <Advent prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
