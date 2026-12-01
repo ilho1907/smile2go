@@ -5253,6 +5253,22 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           ))}
         </div>
 
+        {/* Deine Vorlagen & Mediathek — aus „Mehr" hierher gezogen (01.12.2026). */}
+        <Eyebrow color={C.plum}>Deine Vorlagen & Mediathek</Eyebrow>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
+          {[
+            { icon: "📁", t: "Mediathek", s: "Materialien deiner Coachin & deine Dateien", tab: "media" },
+            { icon: "📓", t: "Tagebuch & Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+            { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
+          ].map((x) => (
+            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
+              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+            </Card>
+          ))}
+        </div>
+
         {/* Design — Farbthema waehlen, wie hell/dunkel */}
         <Eyebrow color={C.plum}>Design</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
@@ -8738,7 +8754,7 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
   const APP_TOENE = ["unruhig", "neuanfang", "schlaflos", "kraftlos", "einsam", "selbstzweifel", "trennung", "angst", "koerper"];
   // „Üben & Ankommen" steht jetzt im Themen-Karussell unter „Mehr" — hier
   // nur noch die Rituale; in der Suche bleiben die Übungen auffindbar.
-  const appRegale = MEHR_GRUPPEN.filter((g) => ["Seele & Rituale", "Wachsen & Spielen"].includes(g.g));
+  const appRegale = MEHR_GRUPPEN.filter((g) => WOCHEN_GRUPPEN.includes(g.g));
   const appTreffer = wort
     ? [...UEBEN_ANKOMMEN, ...appRegale.flatMap((g) => g.items)].filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
     : [];
@@ -9380,7 +9396,9 @@ function ThemaScreen({ id, go, bindung }) {
   );
 }
 
-const WOCHEN_GRUPPEN = ["Seele & Rituale", "Wachsen & Spielen"];
+/* Seele & Rituale und Wachsen & Spielen stehen seit 01.12.2026 gemeinsam
+   unter „Demnächst" (Wunsch ilho) — der Wochen-Rhythmus bleibt. */
+const WOCHEN_GRUPPEN = ["Demnächst"];
 const WOCHEN_BONUS = 20;
 // Diese Übungen sind nie gesperrt. Sie bleiben trotzdem in der Rotation,
 // damit sich die Reihenfolge der übrigen Wochen-Türen nicht verschiebt.
@@ -9413,15 +9431,13 @@ function wochenTuer() {
 }
 
 function WochenChallenge({ go }) {
-  const jetzt = useSekundenTakt(true);
   const { item } = wochenTuer();
   if (!item) return null;
-  const countdown = restZeit(naechsterMontag(jetzt).getTime(), jetzt);
   return (
     <HeuteZeile
       sym={item.icon}
-      titel="Dein Ritual diese Woche"
-      unter={`${item.t} · noch ${countdown}`}
+      titel="Neu diese Woche"
+      unter={`${item.t} ist für dich offen`}
       onClick={() => go(item.tab)}
     />
   );
@@ -9472,9 +9488,9 @@ const UEBEN_ANKOMMEN = [
 
 /* Reihenfolge: „Seele & Rituale" ist die Hauptgruppe und steht oben.
    Coaching und Termin buchen sind raus — Termine bucht sie im Profil der
-   Coachin/Expertin. Mediathek wohnt jetzt bei „Deine Vorlagen". */
+   Coachin/Expertin. Vorlagen & Mediathek wohnen im Profil (Tipp aufs Profilfoto). */
 const MEHR_GRUPPEN = [
-    { g: "Seele & Rituale", items: [
+    { g: "Demnächst", items: [
       { icon: "🦋", t: "Archetypen-Test", s: "Welche innere Kraft leitet dich?", tab: "archetyp" },
       { icon: "🕰️", t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
       { icon: "🖤", t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
@@ -9484,31 +9500,29 @@ const MEHR_GRUPPEN = [
       { icon: "🎡", t: "Jahreskreis", s: "Die acht Feste des Jahres", tab: "jahreskreis" },
       { icon: "🃏", t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
       { icon: "🕊️", t: "Ritual der Leere", s: "24 Stunden ohne App — bewusst", tab: "leere" },
+      { icon: "🛤️", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
+      { icon: "🔮", t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
+      { icon: "📖", t: "Jahres-Rückblick", s: "Dein Jahr in Karten & Worten", tab: "rueckblick" },
     ] },
     { g: "Deine Coachin", items: [
       { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
     ] },
-    { g: "Deine Vorlagen & Mediathek", items: [
-      { icon: "📁", t: "Mediathek", s: "Materialien deiner Coachin & deine Dateien", tab: "media" },
-      { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
-      { icon: "📓", t: "Tagebuch & Vorlagen", s: "Deine Schreib-Vorlagen an einem Ort", tab: "tagebuch" },
-    ] },
-    { g: "Fortschritt & Challenge", items: [
-      { icon: "🏆", t: "Challenges & Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
+    { g: "Challenges & Fortschritt", items: [
+      { icon: "🏆", t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
+      { icon: "🎯", t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
       { icon: "✨", t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
       { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
     ] },
-    { g: "Wachsen & Spielen", items: [
-      { icon: "🛤️", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
-      { icon: "🔮", t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
-      { icon: "📖", t: "Jahres-Rückblick", s: "Dein Jahr in Karten & Worten", tab: "rueckblick" },
+    { g: "Shop", items: [
+      { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
+      { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
     { g: "Community", items: [
       { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
       { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
     ] },
     { g: "Konto", items: [
-      { icon: "👤", t: "Profil & Einstellungen", s: "Mein Bereich, Benachrichtigung, Abo, DSGVO", tab: "profil" },
+      { icon: "👤", t: "Profil & Einstellungen", s: "Mein Bereich, Vorlagen, Mediathek, DSGVO", tab: "profil" },
       { icon: "💼", t: "Mein Office", s: "Deine Marke, Angebote & Rechnungen", tab: "office" },
       { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
       { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
@@ -9531,7 +9545,7 @@ function CommunityLink({ go, text = "In der Community" }) {
 }
 
 function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0 }) {
-  const [auf, setAuf] = useState("Seele & Rituale");
+  const [auf, setAuf] = useState(null);
   // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
   const gruppen = MEHR_GRUPPEN
     .map((gr) => ({ ...gr, items: gr.items.filter((it) => it.tab !== "coach" || bindung?.coach_id) }))
@@ -9541,8 +9555,9 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
   const woche = wochenNummer();
   const offenIdx = wochenPool.length ? ((woche % wochenPool.length) + wochenPool.length) % wochenPool.length : 0;
   const offenTab = wochenPool[offenIdx]?.tab;
-  const jetzt = useSekundenTakt(true);
-  const countdown = restZeit(naechsterMontag(jetzt).getTime(), jetzt);
+  // Kein Countdown mehr — nur eine ruhige Nachricht, wann das Nächste kommt.
+  const [jetzt] = useState(() => Date.now());
+  const naechstesIdx = wochenPool.length ? (offenIdx + 1) % wochenPool.length : 0;
 
   const [belohnt, setBelohnt] = useState(() => {
     try { return localStorage.getItem("s2g_woche_bonus"); } catch { return null; }
@@ -9597,7 +9612,6 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
 
   return (
     <div style={{ padding: "26px 20px" }}>
-      <style>{`@keyframes wocheGlanz { 0%,100% { box-shadow: 0 4px 16px rgba(193,145,60,.22); } 50% { box-shadow: 0 6px 26px rgba(193,145,60,.5); } }`}</style>
       <Eyebrow>Mehr</Eyebrow>
 
       {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
@@ -9631,9 +9645,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
             <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17.5, fontWeight: 700, color: C.espresso }}>{gr.g}</span>
             {rhythmus && auf !== gr.g && wochenPool[offenIdx] && (
               <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.gold, textAlign: "right", lineHeight: 1.3 }}>
-                {wochenPool[offenIdx].t}
-                <br />
-                <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontVariantNumeric: "tabular-nums" }}>{countdown}</span>
+                Neu: {wochenPool[offenIdx].t}
               </span>
             )}
             <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.mut }}>{gr.items.length}</span>
@@ -9652,10 +9664,8 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
               background: C.goldPale, border: `1px solid ${C.line}`,
             }}>
               <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>
-                {RITUAL_FREISCHALTUNG === "woche" ? <>Jede Woche öffnet sich <b>eine</b> Tür.</> : <>Alle Rituale sind offen. Ritual der Woche mit Bonus:</>} {RITUAL_FREISCHALTUNG === "woche" && "Diese Woche: "}<b style={{ color: C.plum }}>{wochenPool[offenIdx]?.t}</b>
-              </span>
-              <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 14.5, color: C.gold, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-                {countdown}
+                <b style={{ color: C.plum }}>Neuigkeit:</b> Diese Woche ist <b style={{ color: C.plum }}>{wochenPool[offenIdx]?.t}</b> für dich offen.
+                {wochenPool.length > 1 && <> Am Montag, {oeffnetAm(1)}, kommt <b>{wochenPool[naechstesIdx]?.t}</b> dazu.</>}
               </span>
             </div>
           )}
@@ -9672,7 +9682,6 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                     opacity: gesperrt ? 0.42 : 1,
                     border: offen ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
                     background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
-                    animation: offen ? "wocheGlanz 3.2s ease-in-out infinite" : "none",
                   }}
                 >
                   <div style={{
@@ -9689,21 +9698,18 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                         background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff",
                         fontFamily: "system-ui, sans-serif", fontSize: 12.5, fontWeight: 700,
                       }}>
-                        {schonBelohnt ? `✓ +${WOCHEN_BONUS} geholt` : `Jetzt offen · +${WOCHEN_BONUS} ✨`}
+                        {schonBelohnt ? `✓ +${WOCHEN_BONUS} geholt` : `Diese Woche offen · +${WOCHEN_BONUS} ✨`}
                       </div>
                     )}
                   </div>
                   {offen ? (
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, color: C.ink, opacity: 0.75 }}>noch offen</div>
-                      <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 15, color: C.gold, fontVariantNumeric: "tabular-nums" }}>{countdown}</div>
-                    </div>
+                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
                   ) : gesperrt ? (
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
                       <div style={{ fontSize: 18 }}><Sym e="🔒" size={15} /></div>
                       <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: C.ink, whiteSpace: "nowrap" }}>
                         {RITUAL_FREISCHALTUNG === "punkte" ? `ab ${ritualSchwelle(x.tab)} ✨`
-                          : wartetWochen(x.tab) === 1 ? "nächste Woche" : `in ${wartetWochen(x.tab)} Wochen`}
+                          : `ab ${oeffnetAm(wartetWochen(x.tab))}`}
                       </div>
                     </div>
                   ) : (
