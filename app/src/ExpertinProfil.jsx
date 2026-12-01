@@ -87,7 +87,7 @@ export default function ExpertinProfil({ ex }) {
             {ex.foto ? <img src={ex.foto} alt={ex.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : ex.name.slice(0, 1)}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 23 }}>{ex.name}</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 23 }}>{ex.anzeigename || ex.name}</div>
             <div style={{ fontFamily: SYS, fontSize: 14, color: GOLD, letterSpacing: .4, marginTop: 2 }}>{ex.rolle}</div>
           </div>
         </div>
