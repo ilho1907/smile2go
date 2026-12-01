@@ -7,6 +7,7 @@ import { tagISO } from "./serie";
 import { Ikon } from "./Ikon";
 import { Herz } from "./Favoriten";
 import { haptik } from "./haptik";
+import { Kopf } from "./BereichVideo";
 
 export default function Programme({ C, prefs, setPrefs, addPunkte, go }) {
   const fort = prefs?.programme || {};
@@ -60,6 +61,7 @@ export default function Programme({ C, prefs, setPrefs, addPunkte, go }) {
   return (
     <div style={{ padding: "18px 20px 28px" }}>
       <button onClick={() => setOffen(null)} style={{ border: `1.5px solid ${C.line}`, background: "transparent", borderRadius: 16, padding: "7px 13px", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600, color: C.plum, marginBottom: 16 }}>‹ Alle Programme</button>
+      <Kopf name={`programm_${p.id}`} hoehe={200} rand="0 0 16px" radius={22} />
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <div style={{ flex: 1, fontFamily: "Georgia, serif", fontSize: 27, lineHeight: 1.15, letterSpacing: "-0.02em", color: C.espresso }}>{p.t}</div>
         <Herz prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `programm-${p.id}`, art: "Programm", t: p.t, ziel: { nav: "programme" } }} />

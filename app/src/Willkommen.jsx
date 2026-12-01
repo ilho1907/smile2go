@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { IlhoFigur } from "./IlhoFigur";
 import { haptik } from "./haptik";
+import { Schleife } from "./BereichVideo";
 
 export const WILLKOMMEN_PUNKTE = 10;
 const GRUENDE = [
@@ -44,7 +45,8 @@ export default function Willkommen({ name = "", beiEnde }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Willkommen" style={{ position: "fixed", inset: 0, zIndex: 400, overflowY: "auto", background: "linear-gradient(165deg, #7A2E66 0%, #B24A78 55%, #D98A6A 100%)", color: hell, display: "flex", justifyContent: "center" }}>
-      <div style={{ width: "100%", maxWidth: 440, padding: "calc(28px + env(safe-area-inset-top, 0px)) 24px 32px", display: "flex", flexDirection: "column", minHeight: "100%" }}>
+      <Schleife name="willkommen_hintergrund" dunkel={0.3} style={{ position: "fixed" }} />
+      <div style={{ position: "relative", width: "100%", maxWidth: 440, padding: "calc(28px + env(safe-area-inset-top, 0px)) 24px 32px", display: "flex", flexDirection: "column", minHeight: "100%" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 26 }}>
           <span style={{ display: "inline-flex", gap: 6 }}>{[0, 1, 2].map((s) => <span key={s} style={{ width: s === schritt ? 22 : 8, height: 8, borderRadius: 4, background: s <= schritt ? hell : "rgba(255,255,255,.35)", transition: "width .25s" }} />)}</span>
           <button onClick={() => beiEnde({ grund: grund || "uebersprungen", punkte: 0, ziel: null })} style={{ background: "none", border: 0, color: matt, fontFamily: "system-ui, sans-serif", fontSize: 15, cursor: "pointer", padding: 6 }}>Überspringen</button>
