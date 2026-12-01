@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ADVENT_TUEREN, ADVENT_PUNKTE, ADVENT_BONUS, adventStand } from "./advent";
 import { haptik } from "./haptik";
 import { Ikon } from "./Ikon";
+import { Kopf } from "./BereichVideo";
 
 const A = { nacht: "#1F1436", tief: "#3A1F52", hell: "#FBF3FF", matt: "#CDBEDD", gold: "#F2C879", rosa: "#E9A6C8" };
 
@@ -24,6 +25,7 @@ export default function Advent({ prefs, setPrefs, addPunkte, go }) {
   const zu = auf && auf > st.heute;
   return (
     <div style={{ background: `linear-gradient(180deg, ${A.nacht} 0%, ${A.tief} 100%)`, minHeight: "100dvh", padding: "24px 20px 36px", color: A.hell }}>
+      <Kopf name="advent_kopf" hoehe={210} rand="-24px -20px 22px" />
       <div style={{ fontFamily: "Georgia, serif", fontSize: 29, lineHeight: 1.15, letterSpacing: "-0.02em" }}>24 Lichtmomente</div>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: A.matt, margin: "8px 0 6px" }}>
         {st.aktiv ? "Jeden Tag ein Türchen: ein Gedanke, eine kleine Übung, ein Stern. Verpasste Türchen kannst du nachholen." : "Der Adventskalender öffnet sich am 1. Dezember."}

@@ -3,10 +3,12 @@
 // Die oberste Karte liegt gerade, die nächsten schauen schräg dahinter hervor.
 // Wischen nach links/rechts oder Tippen auf die Punkte blättert.
 //
-// karten: [{ id, titel, ikon, hinweis, von, knopf, farben: [a, b, c], aktion }]
+// karten: [{ id, titel, ikon, hinweis, von, knopf, farben: [a, b, c], aktion, video }]
+// video = Name aus media.js › BEREICH_VIDEOS (optional) — läuft als Hintergrund der obersten Karte.
 import { useRef, useState } from "react";
 import { Ikon } from "./Ikon";
 import { haptik } from "./haptik";
+import { Schleife } from "./BereichVideo";
 
 const NEIGUNG = [0, 7, -8];
 
@@ -25,18 +27,19 @@ function Karte({ k, lage, zug, beiTipp }) {
         zIndex: 10 - lage, display: "flex", flexDirection: "column", padding: "24px 22px 22px",
       }}
     >
-      <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 800, fontSize: 25, lineHeight: 1.12, letterSpacing: "-0.02em", textAlign: "center", textShadow: "0 2px 14px rgba(0,0,0,.35)" }}>{k.titel}</div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+      {oben && k.video && <Schleife name={k.video} dunkel={0.28} />}
+      <div style={{ position: "relative", fontFamily: "system-ui, sans-serif", fontWeight: 800, fontSize: 25, lineHeight: 1.12, letterSpacing: "-0.02em", textAlign: "center", textShadow: "0 2px 14px rgba(0,0,0,.35)" }}>{k.titel}</div>
+      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
         <span style={{ width: 118, height: 118, borderRadius: 34, background: "rgba(255,255,255,.94)", color: a, display: "inline-flex", alignItems: "center", justifyContent: "center", transform: "rotate(-8deg)", boxShadow: "0 16px 30px -14px rgba(0,0,0,.5)" }}>
           <Ikon n={k.ikon} size={62} />
         </span>
         {k.hinweis && <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: "rgba(255,255,255,.82)", textAlign: "center" }}>{k.hinweis}</span>}
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+      <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <span style={{ width: 38, height: 38, borderRadius: "50%", background: "rgba(255,255,255,.18)", border: "1px solid rgba(255,255,255,.35)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 17 }}>{(k.von || "s").slice(0, 1).toLowerCase()}</span>
         <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700, letterSpacing: ".02em" }}>{k.von}</span>
       </div>
-      <button type="button" tabIndex={oben ? 0 : -1} onClick={oben ? beiTipp : undefined} style={{ alignSelf: "flex-start", border: 0, borderRadius: 22, padding: "10px 20px", cursor: "pointer", background: "rgba(255,255,255,.24)", color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>{k.knopf}</button>
+      <button type="button" tabIndex={oben ? 0 : -1} onClick={oben ? beiTipp : undefined} style={{ position: "relative", alignSelf: "flex-start", border: 0, borderRadius: 22, padding: "10px 20px", cursor: "pointer", background: "rgba(255,255,255,.24)", color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>{k.knopf}</button>
     </div>
   );
 }

@@ -241,6 +241,26 @@ export const MANTRA_MUSIK = [
   { name: "Mondabend", src: `${HF}/hf_20261125_052750_f9c7f82d-8959-44c8-ab88-d2e1c091d440.mp3`, vol: 0.65 },
 ];
 
+// Videos der neuen Bereiche (Schlaf, Programme, Advent, Willkommen, Karten, Challenges).
+// Hier nur die Links eintragen: video = stumme Schleife (mp4), poster = Standbild (jpg).
+// Leer = der Bereich bleibt ohne Video. Prompts: Projekt-Dok „video-prompts-neue-bereiche“.
+const leer = () => ({ video: "", poster: "" });
+export const BEREICH_VIDEOS = {
+  schlaf_kopf: leer(),            // Kopf des Schlaf-Bereichs
+  schlaf_see: leer(),             // Geschichte „Das Haus am See“
+  schlaf_garten: leer(),          // Geschichte „Der Garten im Mondlicht“
+  schlaf_zug: leer(),             // Geschichte „Der Nachtzug“
+  programm_stress7: leer(),       // „7 Tage weniger Stress“
+  programm_selbstwert21: leer(),  // „21 Tage Selbstwert“
+  advent_kopf: leer(),            // Adventskalender
+  willkommen_hintergrund: leer(), // Willkommen (erste 60 Sekunden)
+  karte_advent: leer(),           // Karten „Challenges & Shop“ auf Heute
+  karte_challenge: leer(),
+  karte_shop: leer(),
+  karte_kurse: leer(),
+  challenges_kopf: leer(),        // Challenges-Seite
+};
+
 // s2go Radio (Heute, rechts unter dem Titelbild). Hier den YouTube-Link eintragen —
 // Video, Live-Stream oder Playlist des Kanals, z. B. "https://www.youtube.com/watch?v=XXXX".
 // Leer = es laufen die eigenen Instrumental-Stücke aus MANTRA_MUSIK.

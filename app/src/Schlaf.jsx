@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SCHLAF_KLAENGE, SCHLAF_GESCHICHTEN, schlafStart } from "./schlaf";
 import { Herz } from "./Favoriten";
+import { Kopf } from "./BereichVideo";
 import { klangUrl } from "./klang";
 import { sprich, stoppSprache, spracheMoeglich } from "./sprache";
 import { Ikon } from "./Ikon";
@@ -81,6 +82,7 @@ export default function Schlaf({ addPunkte, prefs, setPrefs }) {
     <div style={{ background: `linear-gradient(180deg, ${N.nacht} 0%, ${N.tief} 100%)`, minHeight: "100dvh", padding: "24px 20px 36px", color: N.hell }}>
       {!g ? (
         <>
+          <Kopf name="schlaf_kopf" hoehe={220} rand="-24px -20px 22px" />
           <div style={{ fontFamily: "Georgia, serif", fontSize: 30, lineHeight: 1.15, letterSpacing: "-0.02em" }}>Gute Nacht.</div>
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: N.matt, margin: "8px 0 22px" }}>
             Wähl einen Klang, eine Geschichte — oder beides. Der Timer schaltet alles von selbst aus.
@@ -98,10 +100,13 @@ export default function Schlaf({ addPunkte, prefs, setPrefs }) {
             {SCHLAF_KLAENGE.filter((k) => k.art || k.src).map((k) => {
               const an = klang === k.id;
               return (
-                <button key={k.id} onClick={() => spieleKlang(k)} aria-pressed={an} style={{ border: `1px solid ${an ? N.akzent : N.kante}`, background: an ? "rgba(231,183,212,.2)" : N.flaeche, color: N.hell, borderRadius: 20, padding: "16px 8px 13px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                <div key={k.id} style={{ position: "relative", display: "flex" }}>
+                <button onClick={() => spieleKlang(k)} aria-pressed={an} style={{ flex: 1, border: `1px solid ${an ? N.akzent : N.kante}`, background: an ? "rgba(231,183,212,.2)" : N.flaeche, color: N.hell, borderRadius: 20, padding: "16px 8px 13px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
                   <span style={{ color: an ? N.akzent : N.matt, display: "inline-flex" }}><Ikon n={an ? "laut" : k.ikon} size={24} /></span>
                   <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, lineHeight: 1.2 }}>{k.t}</span>
                 </button>
+                <Herz hell prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `klang-${k.id}`, art: "Schlafklang", t: k.t, ziel: { nav: "schlaf" } }} style={{ position: "absolute", top: 4, right: 4, width: 28, height: 28, background: "transparent" }} />
+                </div>
               );
             })}
           </div>
@@ -120,6 +125,7 @@ export default function Schlaf({ addPunkte, prefs, setPrefs }) {
         </>
       ) : (
         <>
+          <Kopf name={`schlaf_${g.id}`} hoehe={240} rand="-24px -20px 20px" />
           <button onClick={() => { stoppLesen(); setOffen(null); }} style={{ ...chip(false), marginBottom: 20 }}>‹ Alle Geschichten</button>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ flex: 1, fontFamily: "Georgia, serif", fontSize: 28, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{g.t}</div>
