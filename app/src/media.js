@@ -331,4 +331,9 @@ export const NEUE_VIDEOS = [
 // "modul-11", "satz", "spiel", "quiz", "karten". Eintrag: { video, poster }.
 // Leer = an der Stelle erscheint kein Video. Die Videos kommen vom Video Agent
 // (Auftrag „BEZIEHUNG“).
-export const BEZIEHUNG_VIDEOS = {};
+export const BEZIEHUNG_VIDEOS = {
+  "modul-02": { video: "/media/beziehung/beziehung-01-5zu1.mp4", poster: "/media/beziehung/beziehung-01-5zu1-poster.jpg" },   // 5:1-Formel
+  "modul-03": { video: "/media/beziehung/beziehung-04-bids.mp4", poster: "/media/beziehung/beziehung-04-bids-poster.jpg" },   // Bids
+  "modul-08": { video: "/media/beziehung/beziehung-02-reiter.mp4", poster: "/media/beziehung/beziehung-02-reiter-poster.jpg" }, // Die vier Reiter
+  "modul-10": { video: "/media/beziehung/beziehung-03-puls100.mp4", poster: "/media/beziehung/beziehung-03-puls100-poster.jpg" }, // Puls 100
+};
