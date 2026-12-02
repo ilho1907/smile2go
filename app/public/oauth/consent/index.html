@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>smile2go · Zugriff erlauben</title>
+<style>
+  :root { --grund:#f4ede2; --weiss:#fffdf9; --gold:#c1913c; --rose:#c2526e; --pink:#c05a72; --text:#3b2f33; --leise:#7d6f73; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+         background:var(--grund); color:var(--text); font:17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width:100%; max-width:440px; background:var(--weiss); border-radius:22px; padding:32px 28px;
+         box-shadow:0 18px 50px rgba(120,80,60,.14); }
+  .marke { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:#a8842c; margin:0 0 10px; }
+  h1 { font-size:25px; line-height:1.25; margin:0 0 12px; font-weight:600; }
+  p { margin:0 0 14px; }
+  .leise { color:var(--leise); font-size:15px; }
+  ul { margin:0 0 18px; padding-left:20px; }
+  li { margin-bottom:6px; }
+  label { display:block; font-size:15px; margin:14px 0 6px; }
+  input { width:100%; padding:13px 14px; font:inherit; border:1px solid #e3d6c6; border-radius:12px; background:#fff; }
+  input:focus-visible, button:focus-visible { outline:3px solid rgba(194,82,110,.35); outline-offset:2px; }
+  .knoepfe { display:flex; gap:12px; margin-top:22px; }
+  button { flex:1; min-height:50px; padding:12px 16px; font:inherit; font-weight:600; border-radius:14px; border:0; cursor:pointer; }
+  .ja { color:#fff; background:linear-gradient(120deg, var(--gold), var(--rose)); }
+  .nein { background:transparent; color:var(--text); border:1px solid #dccdbb; }
+  button[disabled] { opacity:.55; cursor:default; }
+  .fehler { background:#fbe9ec; color:#8a2740; border-radius:12px; padding:12px 14px; font-size:15px; }
+  .kasten { background:var(--grund); border-radius:14px; padding:14px 16px; margin-bottom:16px; font-size:15px; word-break:break-word; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marke">smile2go · Verwaltung</p>
+
+  <section id="laden"><p>Einen Moment …</p></section>
+
+  <section id="anmelden" hidden>
+    <h1>Bitte anmelden</h1>
+    <p class="leise">Melde dich mit deinem smile2go-Admin-Konto an, um den Zugriff freizugeben.</p>
+    <form id="form-anmelden">
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="passwort">Passwort</label>
+      <input id="passwort" type="password" autocomplete="current-password" required>
+      <div class="knoepfe"><button class="ja" type="submit">Anmelden</button></div>
+    </form>
+  </section>
+
+  <section id="zweifaktor" hidden>
+    <h1>Zwei-Faktor-Code</h1>
+    <p class="leise">Gib den sechsstelligen Code aus deiner Authenticator-App ein.</p>
+    <form id="form-code">
+      <label for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <div class="knoepfe"><button class="ja" type="submit">Bestätigen</button></div>
+    </form>
+  </section>
+
+  <section id="zustimmen" hidden>
+    <h1><span id="client-name">Eine Anwendung</span> möchte smile2go verwalten</h1>
+    <div class="kasten">
+      Angemeldet als <strong id="wer"></strong><br>
+      Rückkehr zu: <span id="ziel"></span>
+    </div>
+    <p>Mit deiner Zustimmung kann die Anwendung in deinem Namen:</p>
+    <ul>
+      <li>Kennzahlen, Mitglieder, Nachrichten, Meldungen und Tickets lesen</li>
+      <li>Mitglieder freischalten oder sperren, Nachrichten senden, Tickets beantworten</li>
+    </ul>
+    <p class="leise">Es gelten dieselben Rechte wie im Admin-Bereich. Journal- und Chattexte der Mitglieder sind nicht enthalten.</p>
+    <div class="knoepfe">
+      <button class="nein" id="ablehnen" type="button">Ablehnen</button>
+      <button class="ja" id="erlauben" type="button">Erlauben</button>
+    </div>
+  </section>
+
+  <p class="fehler" id="fehler" role="alert" hidden></p>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabase = createClient(
+  "https://bquqghnxlvszvxrygiyc.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxdXFnaG54bHZzenZ4cnlnaXljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM4MTM0MTAsImV4cCI6MjA5OTM4OTQxMH0.yUhjFzINKX3iwkGMPXhdrasxmFbHIqMZxspKn8EIFfc",
+);
+
+const $ = (id) => document.getElementById(id);
+const BEREICHE = ["laden", "anmelden", "zweifaktor", "zustimmen"];
+const zeige = (id) => BEREICHE.forEach((b) => ($(b).hidden = b !== id));
+const fehler = (t) => { $("fehler").textContent = t || ""; $("fehler").hidden = !t; };
+
+const authorizationId = new URLSearchParams(location.search).get("authorization_id");
+
+async function start() {
+  fehler("");
+  if (!authorizationId) { zeige(null); return fehler("Diese Seite wird nur beim Verbinden einer Anwendung geöffnet (authorization_id fehlt)."); }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return zeige("anmelden");
+
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") return zeige("zweifaktor");
+
+  const { data: istAdmin } = await supabase.rpc("ist_admin");
+  if (istAdmin !== true) {
+    zeige(null);
+    return fehler(`${user.email} ist kein Admin-Konto. Der Zugriff kann nur von einem Admin freigegeben werden.`);
+  }
+
+  const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
+  if (error || !data) { zeige(null); return fehler(error?.message || "Die Anfrage ist ungültig oder abgelaufen. Bitte in der Anwendung neu verbinden."); }
+
+  // Schon früher zugestimmt: direkt zurück zur Anwendung.
+  const fertig = data.redirect_url || data.redirect_to;
+  if (!("authorization_id" in data) && fertig) { location.href = fertig; return; }
+
+  $("client-name").textContent = data.client?.name || "Eine Anwendung";
+  $("wer").textContent = user.email;
+  $("ziel").textContent = data.redirect_uri || "";
+  zeige("zustimmen");
+}
+
+async function entscheiden(erlauben) {
+  fehler("");
+  $("erlauben").disabled = $("ablehnen").disabled = true;
+  const { data, error } = erlauben
+    ? await supabase.auth.oauth.approveAuthorization(authorizationId)
+    : await supabase.auth.oauth.denyAuthorization(authorizationId);
+  const weiter = data?.redirect_url || data?.redirect_to;
+  if (error || !weiter) {
+    $("erlauben").disabled = $("ablehnen").disabled = false;
+    return fehler(error?.message || "Das hat nicht geklappt. Bitte noch einmal versuchen.");
+  }
+  location.href = weiter;
+}
+
+$("erlauben").addEventListener("click", () => entscheiden(true));
+$("ablehnen").addEventListener("click", () => entscheiden(false));
+
+$("form-anmelden").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fehler("");
+  const { error } = await supabase.auth.signInWithPassword({ email: $("email").value.trim(), password: $("passwort").value });
+  $("passwort").value = "";
+  if (error) return fehler("Anmeldung nicht möglich: E-Mail oder Passwort stimmt nicht.");
+  start();
+});
+
+$("form-code").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  fehler("");
+  const { data: faktoren } = await supabase.auth.mfa.listFactors();
+  const totp = faktoren?.totp?.[0];
+  if (!totp) return fehler("Kein Zwei-Faktor-Gerät gefunden.");
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: totp.id, code: $("code").value.trim() });
+  $("code").value = "";
+  if (error) return fehler("Der Code stimmt nicht. Bitte den aktuellen Code eingeben.");
+  start();
+});
+
+start().catch((e) => { zeige(null); fehler(e?.message || "Unerwarteter Fehler."); });
+</script>
+</body>
+</html>
