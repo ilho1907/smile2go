@@ -5,7 +5,8 @@
 // Quelle in media.js › S2G_RADIO:
 //   youtube  YouTube-Link (Video, Live-Stream oder Playlist). Ist er gesetzt,
 //            spielt das Radio ihn in einem kleinen Player unter der Leiste.
-//   leer     dann laufen die eigenen Instrumental-Stücke (MANTRA_MUSIK) nacheinander.
+//   leer     dann laufen die eigenen Stücke nacheinander: zuerst Anjas Gesang
+//            (S2G_RADIO.anja), danach die Instrumental-Stücke (MANTRA_MUSIK).
 import { useEffect, useRef, useState } from "react";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { Ikon } from "./Ikon";
@@ -33,16 +34,23 @@ export default function S2gRadio({ stil, panelStil }) {
   const stueck = useRef(0);
   const yt = youtubeEmbed(S2G_RADIO.youtube);
 
-  // Eigene Stücke: nacheinander, am Ende wieder von vorn.
-  const spiele = (i) => {
-    const s = MANTRA_MUSIK[i % MANTRA_MUSIK.length];
+  // Eigene Stücke: Anjas Gesang zuerst, dann die Instrumental-Stücke, am Ende wieder von vorn.
+  // Ein Stück, das sich nicht laden lässt (z. B. Datei fehlt), wird übersprungen.
+  const liste = [S2G_RADIO.anja, ...MANTRA_MUSIK].filter((s) => s && s.src);
+  const spiele = (i, versuche = 0) => {
+    if (!liste.length || versuche >= liste.length) { setAn(false); return; }
+    const s = liste[i % liste.length];
+    stueck.current = i % liste.length;
+    const weiter = () => spiele(stueck.current + 1, versuche + 1);
     if (!audio.current) {
       audio.current = new Audio();
-      audio.current.addEventListener("ended", () => { stueck.current += 1; spiele(stueck.current); });
+      audio.current.addEventListener("ended", () => spiele(stueck.current + 1));
     }
-    audio.current.src = s.src;
-    audio.current.volume = s.vol ?? 1;
-    audio.current.play().catch(() => setAn(false));
+    const a = audio.current;
+    a.onerror = weiter;
+    a.src = s.src;
+    a.volume = s.vol ?? 1;
+    a.play().catch((e) => { if (e?.name === "NotAllowedError") setAn(false); });
   };
 
   const umschalten = () => {
@@ -52,7 +60,7 @@ export default function S2gRadio({ stil, panelStil }) {
       return;
     }
     setAn(true);
-    if (!yt) spiele(stueck.current);
+    if (!yt) spiele(audio.current ? stueck.current : 0);
   };
 
   useEffect(() => () => { audio.current?.pause(); audio.current = null; }, []);
