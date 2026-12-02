@@ -266,6 +266,10 @@ export const BEREICH_VIDEOS = {
 // Leer = es laufen die eigenen Instrumental-Stücke aus MANTRA_MUSIK.
 export const S2G_RADIO = {
   youtube: "",
+  // Das erste Stück, wenn man das Radio antippt: Anjas Gesang. Datei nach
+  // app/public/media/audio/ legen (WhatsApp-Audio „Healing Song“). Fehlt die Datei,
+  // überspringt das Radio sie und spielt gleich die Instrumental-Stücke.
+  anja: { name: "Healing Song · Anja", src: "/media/audio/anja_healing_song.mp3", vol: 1 },
 };
 
 // Tarot-Bereich mit Expertin (17.11.2026). Ivonnes Video, Foto, Text und Link hier eintragen.
