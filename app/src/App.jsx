@@ -31,6 +31,7 @@ import { ExpertinnenKarussell, ExpertinProfil } from "./Expertinnen";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
+import Tagesfaden, { fadenStand } from "./Tagesfaden";
 import { DerinIlho, DerinIlhoKarte, tiefKontext, appWissen } from "./DerinIlho";
 import { istWetterFrage, wetterInfo } from "./wetter";
 import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
@@ -734,6 +735,28 @@ const GefuehlsZeileHeute = ({ daten, onCheckin, onOeffnen, dunkel }) => {
         : st.um ? `Zuletzt um ${st.um}${st.worte ? `: ${st.worte}` : ""}`
         : "Gefühl benennen, eine kleine Übung — unter einer Minute."}
       onClick={st.nachfrage || st.um ? onOeffnen : onCheckin}
+    />
+  );
+};
+
+/* Der Tagesfaden auf "Heute": eine zweite Zeile direkt unter dem Gefuehlskompass. */
+const FadenZeileHeute = ({ daten, onOeffnen, dunkel }) => {
+  const st = fadenStand(daten);
+  return (
+    <HeuteZeile
+      dunkel={dunkel}
+      pfeil
+      style={{
+        padding: "14px 14px 14px 16px", borderRadius: 16, boxSizing: "border-box", marginTop: 10,
+        border: `1.5px solid ${dunkel ? DUNKEL_TON.pflaume.zeichen : C.gold}`,
+        background: "rgba(255,255,255,.16)",
+      }}
+      ikon="weg"
+      titel="Tagesfaden — was war heute?"
+      unter={st.heuteDa ? "Heute festgehalten. Tippe, um ihn zu öffnen."
+        : st.morgen ? `Dein Faden für heute: ${st.morgen}`
+        : "Drei Minuten am Abend. Mit Privat-Modus."}
+      onClick={onOeffnen}
     />
   );
 };
@@ -12310,7 +12333,7 @@ function PasswortNeu({ onFertig }) {
 }
 
 const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12799,7 +12822,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
@@ -12849,6 +12872,7 @@ export default function IlhoApp() {
               {tab === "archetyp" && <ArchetypTest archetyp={archetyp} setArchetyp={setArchetyp} addPunkte={addPunkte} />}
               {tab === "flamme" && <Flamme flamme={flamme} setFlamme={setFlamme} addPunkte={addPunkte} />}
               {tab === "gefuehle" && <Gefuehlskompass key={gefStart} C={C} daten={prefs.gefuehle} setDaten={(g) => setPrefs((p) => ({ ...p, gefuehle: g }))} energie={energie} start={gefStart} onZurueck={back} />}
+              {tab === "tagesfaden" && <Tagesfaden C={C} daten={prefs.tagesfaden} setDaten={(t) => setPrefs((p) => ({ ...p, tagesfaden: t }))} frag={askLuma} addPunkte={addPunkte} onZurueck={back} />}
               {tab === "metime" && <MeTime metime={metime} setMetime={setMetime} addPunkte={addPunkte} />}
               {tab === "qigong" && <Qigong qigong={qigong} setQigong={setQigong} addPunkte={addPunkte} />}
               {tab === "achtsamkeit" && <Achtsamkeit achtsam={achtsam} setAchtsam={setAchtsam} addPunkte={addPunkte} name={anzeigeName} />}
