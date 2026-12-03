@@ -12832,7 +12832,7 @@ export default function IlhoApp() {
        an dem der Name einer Coachin steht. */
     { k: "gemeinschaft", art: "gemeinschaft", t: "Community", center: true },
     /* Coach: eigene Coachin (Chat, Termin) und alle Expertinnen an einem Ort. */
-    { k: "meinecoachin", art: "coaching", t: "Coach" },
+    { k: "meinecoachin", art: "coaching", t: "Coachin" },
     { k: "mehr", art: "mehr", t: "Mehr" },
   ];
 
