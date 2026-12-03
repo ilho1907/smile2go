@@ -5,7 +5,7 @@
 // Quelle in media.js › S2G_RADIO:
 //   youtube  YouTube-Link (Video, Live-Stream oder Playlist). Ist er gesetzt,
 //            spielt das Radio ihn in einem kleinen Player unter der Leiste.
-//   leer     dann laufen die eigenen Instrumental-Stücke (MANTRA_MUSIK) nacheinander.
+//   leer     dann laufen die eigenen Stücke nacheinander: S2G_RADIO.stuecke, danach MANTRA_MUSIK.
 import { useEffect, useRef, useState } from "react";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { Ikon } from "./Ikon";
@@ -27,6 +27,8 @@ export function youtubeEmbed(link) {
   return "";
 }
 
+const LISTE = [...(S2G_RADIO.stuecke || []), ...MANTRA_MUSIK];
+
 export default function S2gRadio({ stil, panelStil }) {
   const [an, setAn] = useState(false);
   const audio = useRef(null);
@@ -35,7 +37,7 @@ export default function S2gRadio({ stil, panelStil }) {
 
   // Eigene Stücke: nacheinander, am Ende wieder von vorn.
   const spiele = (i) => {
-    const s = MANTRA_MUSIK[i % MANTRA_MUSIK.length];
+    const s = LISTE[i % LISTE.length];
     if (!audio.current) {
       audio.current = new Audio();
       audio.current.addEventListener("ended", () => { stueck.current += 1; spiele(stueck.current); });

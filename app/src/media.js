@@ -263,9 +263,12 @@ export const BEREICH_VIDEOS = {
 
 // s2go Radio (Heute, rechts unter dem Titelbild). Hier den YouTube-Link eintragen —
 // Video, Live-Stream oder Playlist des Kanals, z. B. "https://www.youtube.com/watch?v=XXXX".
-// Leer = es laufen die eigenen Instrumental-Stücke aus MANTRA_MUSIK.
+// Leer = es laufen die eigenen Stücke: zuerst `stuecke`, danach MANTRA_MUSIK.
 export const S2G_RADIO = {
   youtube: "",
+  stuecke: [
+    { name: "Powerzoom", src: "/media/radio/powerzoom.mp3", vol: 0.7 }, // von ilho (03.12.2026)
+  ],
 };
 
 // Tarot-Bereich mit Expertin (17.11.2026). Ivonnes Video, Foto, Text und Link hier eintragen.
