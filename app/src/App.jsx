@@ -1530,27 +1530,17 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
       <IlhoKarte C={C} stand={serie} punkte={punkte} name={ilhoName} onSprechen={oeffneIlho} />
-      {/* Kompakter Block (03.12.2026): der Adventskalender steht im Stapel
-          „Challenges & Shop“, ein Programm nur, wenn sie eins begonnen hat. */}
-      <Card style={{ marginBottom: 28, padding: "14px 16px", background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {laufend && <HeuteZeile ikon="weg" titel={`Dein Programm · Tag ${laufend.st.tagNr} von ${laufend.p.tage.length}`} unter={laufend.st.heuteGemacht ? `${laufend.p.t} — heute geschafft.` : `${laufend.p.t}: ${laufend.p.tage[laufend.st.tagNr - 1].t}`} onClick={() => go("programme")} />}
-          <WochenChallenge go={go} />
-          <MeTimeZeile metime={metime} go={go} />
-          <HeuteZeile
-            ikon="karte"
-            titel={heutigeKarte ? "Deine Tageskarte" : "Deine Tageskarte wartet"}
-            unter={heutigeKarte ? `${heutigeKarte.n} — heute gezogen.` : "Du hast sie heute noch nicht gezogen."}
-            onClick={() => go("orakel")}
-          />
-          {/* Was oben schon als Ritual des Tages steht, kommt hier nicht noch einmal. */}
-          <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
-          <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
-          <HeuteZeile ikon="mond" titel="Schlaf" unter="Schlafgeschichten und Klänge für die Nacht." onClick={() => go("schlaf")} />
-        </div>
-      </Card>
-      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
-      <KartenStapel karten={stapel} />
+      {/* 03.12.2026 (Wunsch ilho): Die frühere Liste (Programm, Neu diese Woche,
+          Tageskarte, Mantra, Atem, Schlaf, Me-Time) ist mit „Für dich vorbereitet“
+          zusammengelegt — oben eine kurze Reihe zum Antippen, darunter die Videos.
+          „Challenges & Shop“ steht ganz unten, nach „Entdecken“. */}
+      <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
+      <FuerDichReihe go={go} metime={metime} laufend={laufend} heutigeKarte={heutigeKarte} />
+      <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
+        if (z.sec) setJournalSec?.(z.sec);
+        setJournalRitual?.(z.ritual || null);
+        go(z.nav);
+      }} />
 
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
       <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
@@ -1559,21 +1549,12 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
-      {/* Block 2 — erhoben: was ilho vorbereitet hat. Jede Zeile hat dieselbe
-          Form; was man antippen kann, fuehrt an seinen Ort. */}
-
-      <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
-      {/* Die zuletzt hinzugekommenen Videos, neueste zuerst (Liste: media.js › NEUE_VIDEOS).
-          Antippen oeffnet den Bereich, in dem das Video wohnt. */}
-      <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
-        if (z.sec) setJournalSec?.(z.sec);
-        setJournalRitual?.(z.ritual || null);
-        go(z.nav);
-      }} />
-
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
       </div>
+
+      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
+      <KartenStapel karten={stapel} />
     </div>
   );
 }
@@ -12243,6 +12224,38 @@ function MeTimeZeile({ metime, go }) {
       unter={`${t.uhrzeit} · ${a.t}${t.text ? ` · ${t.text}` : ""}`}
       onClick={() => go("metime")}
     />
+  );
+}
+
+/* „Für dich vorbereitet“ auf Heute: kurze Reihe zum seitlichen Wischen.
+   Je ein Feld: Zeichen + zwei, drei Worte. Was heute nicht dran ist, fehlt. */
+function FuerDichReihe({ go, metime, laufend, heutigeKarte }) {
+  const { item: tuer } = wochenTuer();
+  const heuteIso = new Date().toISOString().slice(0, 10);
+  const mt = (metime || []).find((t) => t.datum === heuteIso && !t.erledigt);
+  const felder = [
+    laufend && { k: "programm", ikon: "weg", t: `Programm · Tag ${laufend.st.tagNr}`, ziel: "programme" },
+    mt && { k: "metime", sym: "🤍", t: `Me-Time · ${mt.uhrzeit}`, ziel: "metime" },
+    tuer && { k: "tuer", sym: tuer.icon, t: `Neu: ${tuer.t}`, ziel: tuer.tab },
+    { k: "karte", ikon: "karte", t: heutigeKarte ? "Deine Tageskarte" : "Tageskarte ziehen", ziel: "orakel" },
+    { k: "mantra", ikon: "sonne", t: "Mantra", ziel: "mantra" },
+    { k: "atem", ikon: "kerze", t: "2 Min. Atem", ziel: "meditation" },
+    { k: "schlaf", ikon: "mond", t: "Schlaf", ziel: "schlaf" },
+  ].filter(Boolean);
+  return (
+    <div style={{ display: "flex", gap: 8, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -20px 14px", padding: "2px 20px 6px", scrollbarWidth: "none" }}>
+      {felder.map((f) => (
+        <button key={f.k} type="button" onClick={() => go(f.ziel)} style={{
+          flex: "0 0 auto", scrollSnapAlign: "start", display: "inline-flex", alignItems: "center", gap: 7,
+          minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer",
+          border: "1px solid #EACBDF", background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)",
+          fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600, color: C.espresso, whiteSpace: "nowrap",
+        }}>
+          <span style={{ color: C.gold, display: "inline-flex" }}>{f.ikon ? <Ikon n={f.ikon} size={16} /> : <Sym e={f.sym} size={16} />}</span>
+          {f.t}
+        </button>
+      ))}
+    </div>
   );
 }
 
