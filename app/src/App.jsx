@@ -1544,6 +1544,21 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
+      {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026). */}
+      <Karussell
+        titel="Lernen & Hören" unter="Kurse, Wissen, Podcast & mehr"
+        karten={[
+          { key: "kurse", titel: "Kurse", unter: "Von deinen Coachinnen", art: "Kurs", bild: S2GIMG.kurse, ziel: "kurse" },
+          { key: "media", titel: "Wissen", unter: "Mediathek · Videos & Audios", art: "Wissen", bild: S2GIMG.mediathek, ziel: "media" },
+          { key: "podcast", titel: "Podcast", unter: "Zum Zuhören unterwegs", art: "Podcast", bild: S2GIMG.podcast, ziel: "podcast" },
+          { key: "meditation", titel: "Meditation", unter: "Ankommen & atmen", art: "Meditation", bild: S2GIMG.meditation, ziel: "meditation" },
+          { key: "programme", titel: "Programme", unter: "7 & 21 Tage begleitet", art: "Programm", bild: S2GIMG.lichtpunkte, ziel: "programme" },
+          { key: "challenges", titel: "Challenges", unter: "Nach Themen", art: "Challenge", bild: S2GIMG.challenge, ziel: "challenges" },
+        ]}
+        onOeffnen={(k) => go(k.ziel)}
+        stil={{ marginBottom: 22 }}
+      />
+
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
       <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
@@ -12473,7 +12488,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     </div>
   );
 }
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coach & Expertinnen", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12806,7 +12821,7 @@ export default function IlhoApp() {
 
   const NAV = [
     { k: "heute", art: "heute", t: "Heute" },
-    { k: "expertinnen", art: "expertin", t: "Expertinnen" },
+    { k: platz.k, art: platz.art, t: platz.t, platz: true },
     /* Der mittlere Knopf ist der wichtigste der App — er steht groesser und
        hoeher als die anderen. Dort stand bisher Coaching: etwas, das nur
        die Frauen betrifft, die schon eine Begleitung haben. Die meisten
@@ -12815,7 +12830,8 @@ export default function IlhoApp() {
        Coaching bleibt erreichbar — ueber Mehr und ueber jeden Beitrag,
        an dem der Name einer Coachin steht. */
     { k: "gemeinschaft", art: "gemeinschaft", t: "Community", center: true },
-    { k: platz.k, art: platz.art, t: platz.t, platz: true },
+    /* Coach: eigene Coachin (Chat, Termin) und alle Expertinnen an einem Ort. */
+    { k: "expertinnen", art: "expertin", t: "Coach" },
     { k: "mehr", art: "mehr", t: "Mehr" },
   ];
 

@@ -97,7 +97,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
 
   return (
     <div style={{ padding: "24px 20px 30px" }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Expertinnen</h1>
+      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Coach & Expertinnen</h1>
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
         Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen.
       </p>
