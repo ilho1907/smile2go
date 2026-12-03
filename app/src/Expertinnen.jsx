@@ -77,3 +77,92 @@ export function ExpertinProfil({ e, go }) {
     </div>
   );
 }
+
+/* Der Reiter „Expertinnen" in der unteren Leiste: oben die eigene Coachin
+   (oder der Weg zu einer), darunter alle Expertinnen — nach Thema filterbar.
+   `verbinden` ist das Code-Feld aus App.jsx, damit es hier nicht doppelt lebt. */
+export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
+  const liste = useExpertinnen();
+  const [filter, setFilter] = useState("Alle");
+  const themen = ["Alle", ...Array.from(new Set(liste.flatMap((e) => e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).filter(Boolean)))];
+  const gezeigt = filter === "Alle" ? liste : liste.filter((e) => (e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).includes(filter));
+  const sans = "system-ui, sans-serif";
+  const knopf = (voll) => ({
+    flex: 1, minHeight: 46, borderRadius: 23, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600,
+    border: voll ? "none" : `1.5px solid ${C.line}`,
+    background: voll ? `linear-gradient(90deg, ${C.plum}, ${C.rose})` : C.card,
+    color: voll ? "#fff" : C.plum,
+  });
+  const coachName = bindung?.coach_name || "Deine Coachin";
+
+  return (
+    <div style={{ padding: "24px 20px 30px" }}>
+      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Expertinnen</h1>
+      <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
+        Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen.
+      </p>
+
+      {/* Meine Coachin */}
+      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 18, marginBottom: 26 }}>
+        {bindung?.coach_id ? (
+          <>
+            <div style={{ fontFamily: sans, fontSize: 13, color: C.ink, marginBottom: 2 }}>Meine Coachin</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso, marginBottom: 14 }}>{coachName}</div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <button onClick={() => go("coach")} style={knopf(true)}>Nachricht</button>
+              <button onClick={() => go("buchen")} style={knopf(false)}>Termin buchen</button>
+            </div>
+            <button onClick={() => go("coaching")} style={{ ...knopf(false), width: "100%", flex: "none" }}>Deine Begleitung & Angebote</button>
+          </>
+        ) : (
+          <>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso, marginBottom: 4 }}>Coachin finden</div>
+            <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, margin: "0 0 12px", lineHeight: 1.5 }}>
+              Such dir unten eine Expertin aus — oder gib den Code deiner Coachin ein.
+            </p>
+            {verbinden}
+          </>
+        )}
+      </div>
+
+      {/* Filter nach Thema */}
+      {themen.length > 2 && (
+        <div style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 16px", padding: "0 20px 4px", scrollbarWidth: "none" }}>
+          {themen.map((t) => {
+            const an = t === filter;
+            return (
+              <button key={t} onClick={() => setFilter(t)} style={{
+                flex: "none", minHeight: 38, padding: "0 15px", borderRadius: 19, cursor: "pointer",
+                fontFamily: sans, fontSize: 14.5, fontWeight: an ? 700 : 500,
+                border: an ? "none" : `1.5px solid ${C.line}`,
+                background: an ? C.plum : C.card, color: an ? "#fff" : C.espresso,
+              }}>{t}</button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Alle Expertinnen */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        {gezeigt.map((e) => (
+          <button key={e.id} onClick={() => openExpertin?.(e)} style={{
+            padding: 0, border: `1px solid ${C.line}`, borderRadius: 20, overflow: "hidden",
+            background: C.card, cursor: "pointer", textAlign: "left",
+          }}>
+            <div style={{ height: 150, background: "#2A1730" }}>
+              {e.bild && <img src={e.bild} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+            </div>
+            <div style={{ padding: "10px 12px 13px" }}>
+              <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.espresso }}>{e.name}</div>
+              <div style={{ fontFamily: sans, fontSize: 13, color: C.plum, marginTop: 2 }}>{e.schwerpunkt}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <p style={{ fontFamily: sans, fontSize: 14, color: C.ink, textAlign: "center", margin: "22px 0 0", lineHeight: 1.5 }}>
+        Du bist selbst Coachin oder Expertin? <button onClick={() => go("team")} style={{ border: "none", background: "none", color: C.plum, fontWeight: 700, fontSize: 14, cursor: "pointer", padding: 0 }}>Schreib uns</button>
+      </p>
+    </div>
+  );
+}
