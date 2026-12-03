@@ -19,6 +19,7 @@ import { haptik } from "./haptik";
 import Programme from "./Programme";
 import Beziehung from "./Beziehung";
 import { PROGRAMME, programmStand } from "./programme";
+import { PRODUKTE, euro } from "./shop";
 import { IlhoKarte } from "./IlhoFigur";
 import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
@@ -1499,10 +1500,13 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   const serie = serieStand(prefs?.serie);
   const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
   const advent = adventStand(prefs);
-  // „Challenges & Shop“: gestapelte Karten. Erst die Monatsaktion, dann Challenges, dann Shop.
+  // „Challenges & Shop“: gestapelte Karten. Erst die Monatsaktion, dann Challenges,
+  // dann das Neueste aus dem Shop (die zuletzt in shop.js eingetragenen Produkte), dann der Rest.
+  const neuImShop = PRODUKTE.filter((x) => x.verfuegbar !== false).slice(-3).reverse();
   const stapel = [
-    advent.aktiv && { id: "advent", video: "karte_advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: advent.heuteOffen ? "Ansehen" : "Türchen öffnen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
+    advent.aktiv && { id: "advent", video: "karte_advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: "Alle ansehen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
     ...CHALLENGE_LISTE.filter((c) => !c.ende || c.ende >= tagISO()).map((c, i) => ({ id: `ch-${c.id}`, video: "karte_challenge", titel: `${c.titel}: mitmachen & Lichtpunkte sammeln`, ikon: "pokal", hinweis: [c.dauer, c.thema].filter(Boolean).join(" · "), von: c.von, knopf: "Mitmachen", farben: [["#4A1942", "#C2526E", "#F0A04B"], ["#2A1B4D", "#8E4C85", "#5BC0BE"]][i % 2], aktion: () => go("challenges") })),
+    ...neuImShop.map((x) => ({ id: `neu-${x.id}`, titel: x.name, ikon: "tasche", hinweis: `Neu im Shop · ${euro(x.preis)}`, von: "smile2go Shop", knopf: "Ansehen", farben: ["#2A1B4D", x.farbe || "#C1913C", "#E0559A"], aktion: () => go("shop") })),
     { id: "laden", titel: "Kerzen, Klangschalen & Seifen für deine Rituale", ikon: "tasche", hinweis: "Neu im smile2go Shop", von: "smile2go Shop", knopf: "Shoppen", farben: ["#2A1B4D", "#C1913C", "#E0559A"], aktion: () => go("shop") },
     { id: "shop", video: "karte_shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Einlösen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
     { id: "kurse", video: "karte_kurse", titel: "Kurse, Retreats & Angebote entdecken", ikon: "tasche", hinweis: "Von unseren Coachinnen und Expertinnen", von: "smile2go Shop", knopf: "Ansehen", farben: ["#3D1F2F", "#C1913C", "#C2526E"], aktion: () => go("kurse") },
@@ -1526,12 +1530,11 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
       <IlhoKarte C={C} stand={serie} punkte={punkte} name={ilhoName} onSprechen={oeffneIlho} />
-      <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {advent.aktiv && <HeuteZeile ikon="funke" titel={advent.heuteOffen ? "Adventskalender" : `Adventskalender · Türchen ${advent.heute}`} unter={advent.heuteOffen ? `${advent.offen.length} von 24 Sternen gesammelt.` : "Dein Lichtmoment für heute wartet."} onClick={() => go("advent")} />}
-          {laufend
-            ? <HeuteZeile ikon="weg" titel={`Dein Programm · Tag ${laufend.st.tagNr} von ${laufend.p.tage.length}`} unter={laufend.st.heuteGemacht ? `${laufend.p.t} — heute geschafft.` : `${laufend.p.t}: ${laufend.p.tage[laufend.st.tagNr - 1].t}`} onClick={() => go("programme")} />
-            : <HeuteZeile ikon="weg" titel="Programme" unter="7 Tage weniger Stress · 21 Tage Selbstwert" onClick={() => go("programme")} />}
+      {/* Kompakter Block (03.12.2026): der Adventskalender steht im Stapel
+          „Challenges & Shop“, ein Programm nur, wenn sie eins begonnen hat. */}
+      <Card style={{ marginBottom: 28, padding: "14px 16px", background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {laufend && <HeuteZeile ikon="weg" titel={`Dein Programm · Tag ${laufend.st.tagNr} von ${laufend.p.tage.length}`} unter={laufend.st.heuteGemacht ? `${laufend.p.t} — heute geschafft.` : `${laufend.p.t}: ${laufend.p.tage[laufend.st.tagNr - 1].t}`} onClick={() => go("programme")} />}
           <WochenChallenge go={go} />
           <MeTimeZeile metime={metime} go={go} />
           <HeuteZeile
@@ -1546,6 +1549,9 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           <HeuteZeile ikon="mond" titel="Schlaf" unter="Schlafgeschichten und Klänge für die Nacht." onClick={() => go("schlaf")} />
         </div>
       </Card>
+      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
+      <KartenStapel karten={stapel} />
+
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
       <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
@@ -1564,9 +1570,6 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
-
-      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
-      <KartenStapel karten={stapel} />
 
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
