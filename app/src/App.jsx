@@ -5313,6 +5313,38 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           ))}
         </div>
 
+        {/* Community — aus „Mehr" hierher gezogen (03.12.2026): Feed, Kreis und die Kanäle. */}
+        <Eyebrow color={C.plum}>Community</Eyebrow>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 10px" }}>
+          {[
+            { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
+            { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
+          ].map((x) => (
+            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
+              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+            </Card>
+          ))}
+        </div>
+        <Card style={{ marginBottom: 20, paddingTop: 4, paddingBottom: 4 }}>
+          {COMMUNITY_KANAELE.map((k, i) => {
+            const zeile = { display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < COMMUNITY_KANAELE.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" };
+            const inhalt = (
+              <>
+                <span style={{ fontSize: 19 }}><Sym e={k.icon} size={18} /></span>
+                <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{k.t}</span>
+                {k.url
+                  ? <span style={{ color: C.gold, fontSize: 19 }}>›</span>
+                  : <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Link folgt</span>}
+              </>
+            );
+            return k.url
+              ? <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={zeile}>{inhalt}</a>
+              : <div key={k.t} style={{ ...zeile, opacity: 0.7 }}>{inhalt}</div>;
+          })}
+        </Card>
+
         {/* Deine Vorlagen & Mediathek — aus „Mehr" hierher gezogen (01.12.2026). */}
         <Eyebrow color={C.plum}>Deine Vorlagen & Mediathek</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
@@ -8359,6 +8391,16 @@ function LaufRegal({ children, laeuft = true, zurueck = false, tempo = 0.4 }) {
 
 /* WhatsApp-Community: hier den Einladungslink eintragen (chat.whatsapp.com/…). */
 const WHATSAPP_COMMUNITY = "";
+
+/* Kanäle der Community (Profil › Community). Leere url = „Link folgt".
+   Links hier eintragen, sobald die Konten stehen. */
+const COMMUNITY_KANAELE = [
+  { icon: "🌐", t: "Community-Website", url: "" }, // https://starkefrauenwiedu.de, sobald veröffentlicht
+  { icon: "📸", t: "Instagram", url: "" },
+  { icon: "🎵", t: "TikTok", url: "" },
+  { icon: "▶️", t: "YouTube", url: "" },
+  { icon: "💬", t: "WhatsApp-Community", url: WHATSAPP_COMMUNITY },
+];
 const WhatsAppZeichen = () => (
   <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", background: "#25D366", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
@@ -9556,6 +9598,8 @@ const UEBEN_ANKOMMEN = [
 ];
 
 /* Reihenfolge: „Seele & Rituale" ist die Hauptgruppe und steht oben.
+   03.12.2026: Schlaf & Programme liegen unter „Demnächst"; die Community
+   (Feed, Freundinnen-Kreis, Kanäle) wohnt im Profil, nicht mehr hier.
    Coaching und Termin buchen sind raus — Termine bucht sie im Profil der
    Coachin/Expertin. Vorlagen & Mediathek wohnen im Profil (Tipp aufs Profilfoto). */
 const MEHR_GRUPPEN = [
@@ -9572,14 +9616,11 @@ const MEHR_GRUPPEN = [
       { icon: "🛤️", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
       { icon: "🔮", t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
       { icon: "📖", t: "Jahres-Rückblick", s: "Dein Jahr in Karten & Worten", tab: "rueckblick" },
+      { icon: "🌙", t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
+      { icon: "🛤️", t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
     ] },
     { g: "Deine Coachin", items: [
       { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
-    ] },
-    { g: "Schlaf & Programme", items: [
-      { icon: "❤️", t: "Favoriten", s: "Alles, was du dir gemerkt hast", tab: "favoriten" },
-      { icon: "🌙", t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
-      { icon: "🛤️", t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
     ] },
     { g: "Challenges & Fortschritt", items: [
       { icon: "🏆", t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
@@ -9592,11 +9633,8 @@ const MEHR_GRUPPEN = [
       { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
       { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
-    { g: "Community", items: [
-      { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
-      { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
-    ] },
     { g: "Konto", items: [
+      { icon: "❤️", t: "Favoriten", s: "Alles, was du dir gemerkt hast", tab: "favoriten" },
       { icon: "👤", t: "Profil & Einstellungen", s: "Mein Bereich, Vorlagen, Mediathek, DSGVO", tab: "profil" },
       { icon: "💼", t: "Mein Office", s: "Deine Marke, Angebote & Rechnungen", tab: "office" },
       { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
