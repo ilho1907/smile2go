@@ -996,6 +996,19 @@ export async function ladeAngebote(coachId) {
   return data || [];
 }
 
+// Alle sichtbaren Angebote aller Coachinnen (RLS: nur freigegebene Gemeinschaft).
+export async function ladeAlleAngebote() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("angebote")
+    .select("id, coach_id, typ, titel, untertitel, thema, preis_cent, waehrung, einheiten")
+    .eq("aktiv", true)
+    .order("reihenfolge", { ascending: true })
+    .limit(200);
+  if (error) { console.warn("ladeAlleAngebote:", error.message); return []; }
+  return data || [];
+}
+
 export async function ladeKursModule(angebotId) {
   if (!supabase || !angebotId) return [];
   const { data, error } = await supabase
