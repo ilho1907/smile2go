@@ -12445,7 +12445,7 @@ const MEIN_PLATZ = [
   { k: "meditation", art: "meditation", t: "Meditation", s: "Ankommen & atmen" },
 ];
 const meinPlatz = (prefs) => MEIN_PLATZ.find((x) => x.k === prefs?.meinPlatz) || MEIN_PLATZ[0];
-const wurzeln = (prefs) => ["heute", "expertinnen", "gemeinschaft", meinPlatz(prefs).k, "mehr"];
+const wurzeln = () => ["heute", "expertinnen", "gemeinschaft", "meinecoachin", "mehr"];
 
 function MeinPlatzKarte({ prefs, go }) {
   const p = meinPlatz(prefs);
@@ -12488,7 +12488,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     </div>
   );
 }
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coach & Expertinnen", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12821,7 +12821,8 @@ export default function IlhoApp() {
 
   const NAV = [
     { k: "heute", art: "heute", t: "Heute" },
-    { k: platz.k, art: platz.art, t: platz.t, platz: true },
+    /* 03.12.2026 (Wunsch ilho): hier stand „Journal“ — jetzt die Expertinnen. */
+    { k: "expertinnen", art: "expertin", t: "Expertin" },
     /* Der mittlere Knopf ist der wichtigste der App — er steht groesser und
        hoeher als die anderen. Dort stand bisher Coaching: etwas, das nur
        die Frauen betrifft, die schon eine Begleitung haben. Die meisten
@@ -12831,7 +12832,7 @@ export default function IlhoApp() {
        an dem der Name einer Coachin steht. */
     { k: "gemeinschaft", art: "gemeinschaft", t: "Community", center: true },
     /* Coach: eigene Coachin (Chat, Termin) und alle Expertinnen an einem Ort. */
-    { k: "expertinnen", art: "expertin", t: "Coach" },
+    { k: "meinecoachin", art: "coaching", t: "Coachin" },
     { k: "mehr", art: "mehr", t: "Mehr" },
   ];
 
@@ -12985,7 +12986,8 @@ export default function IlhoApp() {
               {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
-              {tab === "expertinnen" && <ExpertinnenSeite C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
+              {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
               {tab === "coaching" && <><MediaBanner video={S2GVID.coaching} poster={S2GIMG.coaching} title="Deine Begleitung" subtitle="Achtsam begleitet" /><CoachingHub go={go} bindung={bindung} aufBindung={aufBindung} /></>}
               {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} />}
