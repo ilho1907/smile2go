@@ -1544,27 +1544,27 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
-      {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026). */}
-      <Karussell
-        titel="Lernen & Hören" unter="Kurse, Wissen, Podcast & mehr"
-        karten={[
-          { key: "kurse", titel: "Kurse", unter: "Von deinen Coachinnen", art: "Kurs", bild: S2GIMG.kurse, ziel: "kurse" },
-          { key: "media", titel: "Wissen", unter: "Mediathek · Videos & Audios", art: "Wissen", bild: S2GIMG.mediathek, ziel: "media" },
-          { key: "podcast", titel: "Podcast", unter: "Zum Zuhören unterwegs", art: "Podcast", bild: S2GIMG.podcast, ziel: "podcast" },
-          { key: "meditation", titel: "Meditation", unter: "Ankommen & atmen", art: "Meditation", bild: S2GIMG.meditation, ziel: "meditation" },
-          { key: "programme", titel: "Programme", unter: "7 & 21 Tage begleitet", art: "Programm", bild: S2GIMG.lichtpunkte, ziel: "programme" },
-          { key: "challenges", titel: "Challenges", unter: "Nach Themen", art: "Challenge", bild: S2GIMG.challenge, ziel: "challenges" },
-        ]}
-        onOeffnen={(k) => go(k.ziel)}
-        stil={{ marginBottom: 22 }}
-      />
-
       <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
       <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
+
+      {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026).
+          Meditation fehlt hier bewusst: sie steht gleich darunter in „Entdecken“. */}
+      <Karussell
+        titel="Lernen & Hören" unter="Kurse, Wissen, Podcast & mehr"
+        karten={[
+          { key: "kurse", titel: "Kurse", unter: "Von deinen Coachinnen", art: "Kurs", bild: S2GIMG.kurse, ziel: "kurse" },
+          { key: "media", titel: "Wissen", unter: "Mediathek · Videos & Audios", art: "Wissen", bild: S2GIMG.mediathek, ziel: "media" },
+          { key: "podcast", titel: "Podcast", unter: "Zum Zuhören unterwegs", art: "Podcast", bild: S2GIMG.podcast, ziel: "podcast" },
+          { key: "programme", titel: "Programme", unter: "7 & 21 Tage begleitet", art: "Programm", bild: S2GIMG.lichtpunkte, ziel: "programme" },
+          { key: "challenges", titel: "Challenges", unter: "Nach Themen", art: "Challenge", bild: S2GIMG.challenge, ziel: "challenges" },
+        ]}
+        onOeffnen={(k) => go(k.ziel)}
+        stil={{ marginBottom: 22 }}
+      />
 
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
@@ -5364,7 +5364,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
 
         {/* Mein Platz — der vierte Reiter der unteren Leiste */}
         {setPrefs && <>
-          <Eyebrow color={C.plum}>Mein Platz in der Leiste</Eyebrow>
+          <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
           <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
         </>}
 
@@ -12456,7 +12456,7 @@ function MeinPlatzKarte({ prefs, go }) {
           <NavIcon art={p.art} aktiv />
         </span>
         <span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Mein Platz</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Mein Täglich</span>
           <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso }}>{p.t}</span>
           <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>{p.s}</span>
         </span>
@@ -13097,7 +13097,7 @@ export default function IlhoApp() {
             {platzOffen && (
               <div onClick={() => setPlatzOffen(false)} style={{ position: "fixed", inset: 0, zIndex: 40, background: "rgba(42,23,48,.35)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
                 <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: C.card, borderRadius: "24px 24px 0 0", padding: "20px 18px calc(24px + env(safe-area-inset-bottom, 0px))" }}>
-                  <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>Dein Platz in der Leiste</div>
+                  <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>Mein Täglich</div>
                   <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 14px" }}>Was öffnest du jeden Tag? Das legst du hierhin.</p>
                   <PlatzWahl prefs={prefs} setPrefs={setPrefs} onFertig={(k) => { setPlatzOffen(false); goRoot(k); }} />
                 </div>
