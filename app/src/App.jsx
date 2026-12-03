@@ -1544,25 +1544,23 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
-      <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
-      <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
-        if (z.sec) setJournalSec?.(z.sec);
-        setJournalRitual?.(z.ritual || null);
-        go(z.nav);
-      }} />
-
+      {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
+          ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
       {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026).
           Meditation fehlt hier bewusst: sie steht gleich darunter in „Entdecken“. */}
       <Karussell
-        titel="Lernen & Hören" unter="Kurse, Wissen, Podcast & mehr"
+        titel="Lernen, Hören & Sehen" unter="Kurse, Wissen, Podcast, YouTube & mehr"
         karten={[
           { key: "kurse", titel: "Kurse", unter: "Von deinen Coachinnen", art: "Kurs", bild: S2GIMG.kurse, ziel: "kurse" },
           { key: "media", titel: "Wissen", unter: "Mediathek · Videos & Audios", art: "Wissen", bild: S2GIMG.mediathek, ziel: "media" },
           { key: "podcast", titel: "Podcast", unter: "Zum Zuhören unterwegs", art: "Podcast", bild: S2GIMG.podcast, ziel: "podcast" },
+          ...COMMUNITY_KANAELE.filter((k) => ["YouTube", "Instagram", "TikTok"].includes(k.t)).map((k) => ({
+            key: k.t, titel: k.t, unter: k.url ? "Unser Kanal" : "Kanal folgt bald", art: k.t, bild: S2GIMG.mediathek, url: k.url, ziel: "profil",
+          })),
           { key: "programme", titel: "Programme", unter: "7 & 21 Tage begleitet", art: "Programm", bild: S2GIMG.lichtpunkte, ziel: "programme" },
           { key: "challenges", titel: "Challenges", unter: "Nach Themen", art: "Challenge", bild: S2GIMG.challenge, ziel: "challenges" },
         ]}
-        onOeffnen={(k) => go(k.ziel)}
+        onOeffnen={(k) => { if (k.url) window.open(k.url, "_blank", "noopener"); else go(k.ziel); }}
         stil={{ marginBottom: 22 }}
       />
 
