@@ -124,7 +124,7 @@ function ProduktBild({ p, hoehe = 150 }) {
 const merk = (p) => ({ id: `shop-${p.id}`, art: "Produkt", t: p.name, ziel: { nav: "shop" } });
 
 const FEED_CSS = `
-.s2g-feed{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:28px;scrollbar-width:none;position:relative}
+.s2g-feed{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:24px;scrollbar-width:none;position:relative}
 .s2g-feed::-webkit-scrollbar{display:none}
 .s2g-blatt{scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden}
 .s2g-fl{transform-box:fill-box;transform-origin:50% 100%}
@@ -140,12 +140,16 @@ const FEED_CSS = `
 @keyframes s2gRein{from{transform:scale(.86)}to{transform:scale(1)}}
 `;
 
+const LUECKE = 10; // Abstand zwischen zwei Blättern im Feed
 const rund = { width: 46, height: 46, borderRadius: "50%", border: 0, cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,.72)", color: F.pflaume, backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" };
 
 /* „Entdecken“: ein Produkt pro Bildschirm, nach oben wischen. */
 function Feed({ liste, korb, legeRein, oeffne, prefs, setPrefs }) {
   const kasten = useRef(null);
-  const [hoehe, setHoehe] = useState(520);
+  const [platz, setPlatz] = useState(520);
+  // Ein Blatt füllt nicht den ganzen Kasten: das nächste Produkt schaut unten schon hervor.
+  const hoehe = Math.round(platz * 0.76);
+  const schritt = hoehe + LUECKE;
   const [aktiv, setAktiv] = useState(0);
   const [klingt, setKlingt] = useState(null);
 
@@ -153,7 +157,7 @@ function Feed({ liste, korb, legeRein, oeffne, prefs, setPrefs }) {
   useEffect(() => {
     const miss = () => {
       const oben = kasten.current?.getBoundingClientRect().top ?? 200;
-      setHoehe(Math.max(420, Math.round(window.innerHeight - Math.max(oben, 0) - 156)));
+      setPlatz(Math.max(420, Math.round(window.innerHeight - Math.max(oben, 0) - 156)));
     };
     miss();
     // Die Seite rollt beim Öffnen erst nach oben — danach noch einmal messen.
@@ -163,43 +167,43 @@ function Feed({ liste, korb, legeRein, oeffne, prefs, setPrefs }) {
   }, []);
   useEffect(() => { kasten.current?.scrollTo({ top: 0 }); setAktiv(0); }, [liste.map((p) => p.id).join()]);
 
-  const rolle = (e) => setAktiv(Math.round(e.currentTarget.scrollTop / hoehe));
-  const springe = (i) => kasten.current?.scrollTo({ top: i * hoehe, behavior: "smooth" });
+  const rolle = (e) => setAktiv(Math.min(liste.length - 1, Math.round(e.currentTarget.scrollTop / schritt)));
+  const springe = (i) => kasten.current?.scrollTo({ top: i * schritt, behavior: "smooth" });
   const schlag = (p) => { spieleSchale(p.ton); haptik("tipp"); setKlingt(null); requestAnimationFrame(() => setKlingt(p.id)); };
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={kasten} className="s2g-feed" onScroll={rolle} style={{ height: hoehe }}>
+      <div ref={kasten} className="s2g-feed" onScroll={rolle} style={{ height: platz }}>
         {liste.map((p, i) => (
-          <section key={p.id} aria-label={p.name} className={`s2g-blatt${i === aktiv ? " s2g-aktiv" : ""}${klingt === p.id ? " s2g-klingt" : ""}`} style={{ height: hoehe, background: buehne(p) }}>
-            <button onClick={() => oeffne(p)} aria-label={`${p.name} ansehen`} style={{ all: "unset", cursor: "pointer", position: "absolute", inset: "0 0 150px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <section key={p.id} aria-label={p.name} className={`s2g-blatt${i === aktiv ? " s2g-aktiv" : ""}${klingt === p.id ? " s2g-klingt" : ""}`} style={{ height: hoehe, background: buehne(p), borderRadius: 24, marginBottom: i === liste.length - 1 ? platz - hoehe : LUECKE }}>
+            <button onClick={() => oeffne(p)} aria-label={`${p.name} ansehen`} style={{ all: "unset", cursor: "pointer", position: "absolute", inset: "0 0 128px 0", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {p.bild ? <img src={p.bild} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                : <div style={{ width: "min(74%, 320px)", aspectRatio: "1", position: "relative" }}>
+                : <div style={{ width: "min(52%, 210px)", aspectRatio: "1", position: "relative" }}>
                     <span className="s2g-ring" /><span className="s2g-ring" />
                     <Zeichnung p={p} />
                   </div>}
             </button>
 
-            <div style={{ position: "absolute", right: 12, bottom: 166, display: "flex", flexDirection: "column", gap: 10 }}>
-              <Herz prefs={prefs} setPrefs={setPrefs} eintrag={merk(p)} style={{ width: 46, height: 46, background: rund.background, backdropFilter: rund.backdropFilter, WebkitBackdropFilter: rund.WebkitBackdropFilter }} />
+            <div style={{ position: "absolute", right: 10, bottom: 138, display: "flex", flexDirection: "column", gap: 8 }}>
+              <Herz prefs={prefs} setPrefs={setPrefs} eintrag={merk(p)} style={{ width: 40, height: 40, background: rund.background, backdropFilter: rund.backdropFilter, WebkitBackdropFilter: rund.WebkitBackdropFilter }} />
               {p.ton && (
-                <button onClick={() => schlag(p)} aria-label={`Hörprobe: ${p.name} anschlagen`} style={rund}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11h16c-.6 5-3.8 8-8 8s-7.4-3-8-8z" /><path d="M8 6.5q4-2.5 8 0M10 3.5q2-1 4 0" /></svg>
+                <button onClick={() => schlag(p)} aria-label={`Hörprobe: ${p.name} anschlagen`} style={{ ...rund, width: 40, height: 40 }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11h16c-.6 5-3.8 8-8 8s-7.4-3-8-8z" /><path d="M8 6.5q4-2.5 8 0M10 3.5q2-1 4 0" /></svg>
                 </button>
               )}
             </div>
 
-            <div style={{ position: "absolute", left: 12, right: 12, bottom: 12, background: "rgba(255,253,254,.9)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: 22, padding: "14px 14px 12px" }}>
+            <div style={{ position: "absolute", left: 10, right: 10, bottom: 10, background: "rgba(255,253,254,.9)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: 18, padding: "11px 12px 10px" }}>
               <button onClick={() => oeffne(p)} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-                  <span style={{ fontFamily: "Georgia, serif", fontSize: 21, lineHeight: 1.2, color: F.pflaume }}>{p.name}</span>
-                  <span style={{ ...sys, fontSize: 18, fontWeight: 700, color: F.pflaume, whiteSpace: "nowrap" }}>{euro(p.preis)}</span>
+                  <span style={{ fontFamily: "Georgia, serif", fontSize: 18.5, lineHeight: 1.2, color: F.pflaume }}>{p.name}</span>
+                  <span style={{ ...sys, fontSize: 16.5, fontWeight: 700, color: F.pflaume, whiteSpace: "nowrap" }}>{euro(p.preis)}</span>
                 </div>
-                <div style={{ ...sys, fontSize: 14.5, color: F.tinte, marginTop: 3, lineHeight: 1.4 }}>{p.kurz}</div>
+                <div style={{ ...sys, fontSize: 14, color: F.tinte, marginTop: 2, lineHeight: 1.35 }}>{p.kurz}</div>
               </button>
               {p.verfuegbar === false
-                ? <button style={{ ...knopf(false), marginTop: 11, padding: "12px 18px" }} disabled>Bald wieder da</button>
-                : <button onClick={() => legeRein(p.id)} style={{ ...knopf(), marginTop: 11, padding: "12px 18px" }}>
+                ? <button style={{ ...knopf(false), marginTop: 9, padding: "10px 16px", fontSize: 15.5 }} disabled>Bald wieder da</button>
+                : <button onClick={() => legeRein(p.id)} style={{ ...knopf(), marginTop: 9, padding: "10px 16px", fontSize: 15.5 }}>
                     {korb[p.id] ? `In den Warenkorb · ${korb[p.id]} drin` : "In den Warenkorb"}
                   </button>}
             </div>
@@ -208,16 +212,13 @@ function Feed({ liste, korb, legeRein, oeffne, prefs, setPrefs }) {
       </div>
 
       {liste.length > 1 && (
-        <div style={{ position: "absolute", left: 10, top: 16, display: "flex", flexDirection: "column", gap: 5 }}>
+        <div style={{ position: "absolute", left: 8, top: 14, display: "flex", flexDirection: "column", gap: 4 }}>
           {liste.map((p, i) => (
             <button key={p.id} onClick={() => springe(i)} aria-label={`Zu ${p.name}`} aria-current={i === aktiv} style={{ all: "unset", cursor: "pointer", padding: "0 6px" }}>
               <span style={{ display: "block", width: 4, height: i === aktiv ? 22 : 9, borderRadius: 4, background: F.pflaume, opacity: i === aktiv ? 0.85 : 0.28, transition: "height .2s, opacity .2s" }} />
             </button>
           ))}
         </div>
-      )}
-      {aktiv === 0 && liste.length > 1 && (
-        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 14, textAlign: "center", ...sys, fontSize: 13.5, fontWeight: 600, color: F.pflaume, opacity: 0.7, pointerEvents: "none" }}>Nach oben wischen</div>
       )}
     </div>
   );
