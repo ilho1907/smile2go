@@ -81,7 +81,8 @@ export function ExpertinProfil({ e, go }) {
 /* Der Reiter „Expertinnen" in der unteren Leiste: oben die eigene Coachin
    (oder der Weg zu einer), darunter alle Expertinnen — nach Thema filterbar.
    `verbinden` ist das Code-Feld aus App.jsx, damit es hier nicht doppelt lebt. */
-export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
+export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil = "liste" }) {
+  const nurCoach = teil === "coach";
   const liste = useExpertinnen();
   const [filter, setFilter] = useState("Alle");
   const themen = ["Alle", ...Array.from(new Set(liste.flatMap((e) => e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).filter(Boolean)))];
@@ -97,13 +98,13 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
 
   return (
     <div style={{ padding: "24px 20px 30px" }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Coach & Expertinnen</h1>
+      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Expertinnen"}</h1>
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
-        Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen.
+        {nurCoach ? "Dein direkter Draht: Nachricht, Termin und alles, was sie für dich hinterlegt hat." : "Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen."}
       </p>
 
       {/* Meine Coachin */}
-      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 18, marginBottom: 26 }}>
+      {nurCoach && <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 18, marginBottom: 26 }}>
         {bindung?.coach_id ? (
           <>
             <div style={{ fontFamily: sans, fontSize: 13, color: C.ink, marginBottom: 2 }}>Meine Coachin</div>
@@ -123,10 +124,13 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
             {verbinden}
           </>
         )}
-      </div>
+      </div>}
+      {nurCoach && !bindung?.coach_id && (
+        <button onClick={() => go("expertinnen")} style={{ ...knopf(true), width: "100%", flex: "none", marginBottom: 20 }}>Expertinnen ansehen</button>
+      )}
 
       {/* Filter nach Thema */}
-      {themen.length > 2 && (
+      {!nurCoach && themen.length > 2 && (
         <div style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 16px", padding: "0 20px 4px", scrollbarWidth: "none" }}>
           {themen.map((t) => {
             const an = t === filter;
@@ -143,7 +147,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden }) {
       )}
 
       {/* Alle Expertinnen */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <div style={{ display: nurCoach ? "none" : "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         {gezeigt.map((e) => (
           <button key={e.id} onClick={() => openExpertin?.(e)} style={{
             padding: 0, border: `1px solid ${C.line}`, borderRadius: 20, overflow: "hidden",
