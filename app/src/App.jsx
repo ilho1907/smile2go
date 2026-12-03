@@ -1529,7 +1529,9 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
           Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
           Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
           rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
-      <IlhoKarte C={C} stand={serie} punkte={punkte} name={ilhoName} onSprechen={oeffneIlho} />
+      {/* 03.12.2026 (Wunsch ilho): Statt der ilho-Karte („ilho schläft …") steht
+          oben ihr eigener Platz — dasselbe, was sie im Profil für die Leiste wählt. */}
+      <MeinPlatzKarte prefs={prefs} go={go} />
       {/* 03.12.2026 (Wunsch ilho): Die frühere Liste (Programm, Neu diese Woche,
           Tageskarte, Mantra, Atem, Schlaf, Me-Time) ist mit „Für dich vorbereitet“
           zusammengelegt — oben eine kurze Reihe zum Antippen, darunter die Videos.
@@ -12429,6 +12431,25 @@ const MEIN_PLATZ = [
 ];
 const meinPlatz = (prefs) => MEIN_PLATZ.find((x) => x.k === prefs?.meinPlatz) || MEIN_PLATZ[0];
 const wurzeln = (prefs) => ["heute", "expertinnen", "gemeinschaft", meinPlatz(prefs).k, "mehr"];
+
+function MeinPlatzKarte({ prefs, go }) {
+  const p = meinPlatz(prefs);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "0 0 22px", padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
+      <button onClick={() => go(p.k)} style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minHeight: 52, border: "none", background: "none", padding: 0, cursor: "pointer", textAlign: "left" }}>
+        <span style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(194,82,110,.1)" }}>
+          <NavIcon art={p.art} aktiv />
+        </span>
+        <span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Mein Platz</span>
+          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso }}>{p.t}</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>{p.s}</span>
+        </span>
+      </button>
+      <button onClick={() => go("profil")} style={{ minHeight: 40, padding: "0 12px", borderRadius: 20, border: `1.5px solid ${C.line}`, background: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum }}>Ändern</button>
+    </div>
+  );
+}
 
 function PlatzWahl({ prefs, setPrefs, onFertig }) {
   const jetzt = meinPlatz(prefs).k;
