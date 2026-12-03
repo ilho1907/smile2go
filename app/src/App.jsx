@@ -1544,25 +1544,23 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
-      <AbschnittTitel>Von unseren Expertinnen kürzlich hinzugefügt</AbschnittTitel>
-      <HeuteVideos nur="experten" prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
-        if (z.sec) setJournalSec?.(z.sec);
-        setJournalRitual?.(z.ritual || null);
-        go(z.nav);
-      }} />
-
+      {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
+          ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
       {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026).
           Meditation fehlt hier bewusst: sie steht gleich darunter in „Entdecken“. */}
       <Karussell
-        titel="Lernen & Hören" unter="Kurse, Wissen, Podcast & mehr"
+        titel="Lernen, Hören & Sehen" unter="Kurse, Wissen, Podcast, YouTube & mehr"
         karten={[
           { key: "kurse", titel: "Kurse", unter: "Von deinen Coachinnen", art: "Kurs", bild: S2GIMG.kurse, ziel: "kurse" },
           { key: "media", titel: "Wissen", unter: "Mediathek · Videos & Audios", art: "Wissen", bild: S2GIMG.mediathek, ziel: "media" },
           { key: "podcast", titel: "Podcast", unter: "Zum Zuhören unterwegs", art: "Podcast", bild: S2GIMG.podcast, ziel: "podcast" },
+          ...COMMUNITY_KANAELE.filter((k) => ["YouTube", "Instagram", "TikTok"].includes(k.t)).map((k) => ({
+            key: k.t, titel: k.t, unter: k.url ? "Unser Kanal" : "Kanal folgt bald", art: k.t, bild: S2GIMG.mediathek, url: k.url, ziel: "profil",
+          })),
           { key: "programme", titel: "Programme", unter: "7 & 21 Tage begleitet", art: "Programm", bild: S2GIMG.lichtpunkte, ziel: "programme" },
           { key: "challenges", titel: "Challenges", unter: "Nach Themen", art: "Challenge", bild: S2GIMG.challenge, ziel: "challenges" },
         ]}
-        onOeffnen={(k) => go(k.ziel)}
+        onOeffnen={(k) => { if (k.url) window.open(k.url, "_blank", "noopener"); else go(k.ziel); }}
         stil={{ marginBottom: 22 }}
       />
 
@@ -12987,7 +12985,7 @@ export default function IlhoApp() {
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
-              {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
+              {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
               {tab === "coaching" && <><MediaBanner video={S2GVID.coaching} poster={S2GIMG.coaching} title="Deine Begleitung" subtitle="Achtsam begleitet" /><CoachingHub go={go} bindung={bindung} aufBindung={aufBindung} /></>}
               {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} />}
