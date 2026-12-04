@@ -560,6 +560,7 @@ function Hoerspur({ src, titel = "Anhören", beiEnde, dunkel = false }) {
   const [jetzt, setJetzt] = useState(0);
   const [dauer, setDauer] = useState(0);
   const [fehler, setFehler] = useState(false);
+  const beendet = useRef(false);   // dasselbe Ende meldet beiEnde nur einmal
 
   const zeit = (s) => {
     if (!s || !isFinite(s)) return "0:00";
@@ -614,10 +615,10 @@ function Hoerspur({ src, titel = "Anhören", beiEnde, dunkel = false }) {
         preload="metadata"
         onLoadedMetadata={(e) => setDauer(e.target.duration)}
         onTimeUpdate={(e) => setJetzt(e.target.currentTime)}
-        onPlay={() => setLaeuft(true)}
+        onPlay={() => { beendet.current = false; setLaeuft(true); }}
         onPause={() => setLaeuft(false)}
         onError={() => setFehler(true)}
-        onEnded={() => { setLaeuft(false); setJetzt(0); beiEnde?.(); }}
+        onEnded={() => { setLaeuft(false); setJetzt(0); if (beendet.current) return; beendet.current = true; beiEnde?.(); }}
       />
     </div>
   );
@@ -2831,7 +2832,7 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
         </BookOpen>
       )}
       {sec === "meditation" && <>
-        <MeditationCine addPunkte={(n, l) => addPunkte(n, l || "Meditation abgeschlossen")} />
+        <MeditationCine />
         <GefuehrteMeditationen addPunkte={addPunkte} />
       </>}
       {sec === "rituale" && <Rituale ritual={ritual} setRitual={setRitual} addPunkte={addPunkte} startRitual={initialRitual} />}
@@ -13109,7 +13110,7 @@ export default function IlhoApp() {
               {tab === "dokumente" && <MeineDokumente />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
-              {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
+              {tab === "meditation" && <><MeditationCine /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
               {tab === "atem" && <ZweiMinutenAtem />}
               {tab === "podcast" && <PodcastCine addPunkte={addPunkte} />}
               {tab === "community" && <><MediaBanner video={S2GVID.community} poster={S2GIMG.community} title="Community" subtitle="Gemeinsam leuchten" height={190} /><Community addPunkte={addPunkte} alias={alias} anon={anon} bindung={bindung} /></>}
