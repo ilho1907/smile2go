@@ -93,10 +93,10 @@ const COACHING_THEMEN = [
 ];
 const euroAus = (cent) => (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
 
-export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil = "liste", pakete = [] }) {
-  const nurCoach = teil === "coach";
+export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil = "liste", pakete = [], ohneKopf = false }) {
+  const nurCoach = teil === "coach";   // „Meine Coachin“: nur die eigene Coachin bzw. das Code-Feld
   const [angebote, setAngebote] = useState([]);
-  useEffect(() => { if (nurCoach) ladeAlleAngebote().then(setAngebote); }, [nurCoach]);
+  useEffect(() => { if (!nurCoach) ladeAlleAngebote().then(setAngebote); }, [nurCoach]);
   const standard = pakete.filter((p) => p.preis && p.preis !== "0 €" && p.preis !== "auf Anfrage");
   const themenListe = [...COACHING_THEMEN];
   angebote.forEach((a) => { if (a.thema && !themenListe.some((x) => x.t === a.thema)) themenListe.push({ t: a.thema, s: "" }); });
@@ -114,10 +114,10 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
   const coachName = bindung?.coach_name || "Deine Coachin";
 
   return (
-    <div style={{ padding: "24px 20px 30px" }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Expertinnen"}</h1>
+    <div style={{ padding: ohneKopf ? "18px 20px 30px" : "24px 20px 30px" }}>
+      {!ohneKopf && <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Expertinnen finden"}</h1>}
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
-        {nurCoach ? "Dein direkter Draht: Nachricht, Termin und alles, was sie für dich hinterlegt hat." : "Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen."}
+        {nurCoach ? (bindung?.coach_id ? "Dein direkter Draht: Nachricht, Termin und alles, was sie für dich hinterlegt hat." : "Verbinde dich mit deiner Coachin, um ihr zu schreiben und Termine zu buchen.") : "Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen."}
       </p>
 
       {/* Meine Coachin */}
@@ -134,18 +134,18 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
           </>
         ) : (
           <>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso, marginBottom: 4 }}>Coachin finden</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso, marginBottom: 4 }}>Noch keine Coachin verbunden</div>
             <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, margin: "0 0 12px", lineHeight: 1.5 }}>
-              Such dir unten eine Expertin aus — oder gib den Code deiner Coachin ein.
+              Hast du einen Einladungscode von deiner Coachin? Gib ihn hier ein. Eine Coachin suchst du unter „Expertinnen finden“.
             </p>
             {verbinden}
           </>
         )}
       </div>}
-      {nurCoach && <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: "0 0 12px" }}>Unsere Coachinnen</h2>}
+      {nurCoach && <div style={{ height: 1 }} />}
 
       {/* Filter nach Thema */}
-      {themen.length > 2 && (
+      {!nurCoach && themen.length > 2 && (
         <div style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 16px", padding: "0 20px 4px", scrollbarWidth: "none" }}>
           {themen.map((t) => {
             const an = t === filter;
@@ -161,8 +161,8 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
         </div>
       )}
 
-      {/* Alle Expertinnen */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      {/* Alle Expertinnen — die eine Liste */}
+      {!nurCoach && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         {gezeigt.map((e) => (
           <button key={e.id} onClick={() => openExpertin?.(e)} style={{
             padding: 0, border: `1px solid ${C.line}`, borderRadius: 20, overflow: "hidden",
@@ -177,10 +177,10 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
             </div>
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Coaching nach Themen, mit Preisen */}
-      {nurCoach && (
+      {!nurCoach && (
         <div style={{ marginTop: 30 }}>
           <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: "0 0 4px" }}>Coaching nach Themen</h2>
           <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.5 }}>Das erste Kennenlernen (20 Min.) ist kostenlos.</p>
@@ -206,9 +206,41 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
         </div>
       )}
 
-      <p style={{ fontFamily: sans, fontSize: 14, color: C.ink, textAlign: "center", margin: "22px 0 0", lineHeight: 1.5 }}>
+      {!nurCoach && <p style={{ fontFamily: sans, fontSize: 14, color: C.ink, textAlign: "center", margin: "22px 0 0", lineHeight: 1.5 }}>
         Du bist selbst Coachin oder Expertin? <button onClick={() => go("team")} style={{ border: "none", background: "none", color: C.plum, fontWeight: 700, fontSize: 14, cursor: "pointer", padding: 0 }}>Schreib uns</button>
-      </p>
+      </p>}
+    </div>
+  );
+}
+
+/* Der Reiter „Coaching“: zwei Ansichten — „Expertinnen finden“ (die eine
+   Liste, mit Themen und Preisen) und „Meine Coachin“ (eigene Coachin, wenn
+   sie verbunden ist; sonst das Feld für den Einladungscode). */
+export function CoachingSeite(props) {
+  const { C } = props;
+  const [ansicht, setAnsicht] = useState("finden");
+  const sans = "system-ui, sans-serif";
+  const optionen = [["finden", "Expertinnen finden"], ["meine", "Meine Coachin"]];
+  return (
+    <div>
+      <div style={{ padding: "16px 20px 0" }}>
+        <div role="tablist" aria-label="Coaching" style={{ display: "flex", gap: 4, padding: 4, borderRadius: 26, background: C.card, border: `1px solid ${C.line}` }}>
+          {optionen.map(([k, t]) => {
+            const an = ansicht === k;
+            return (
+              <button key={k} role="tab" aria-selected={an} data-testid={`coaching-${k}`} onClick={() => setAnsicht(k)} style={{
+                flex: 1, minHeight: 44, borderRadius: 22, border: "none", cursor: "pointer",
+                fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500,
+                background: an ? `linear-gradient(90deg, ${C.plum}, ${C.rose})` : "transparent",
+                color: an ? "#fff" : C.espresso,
+              }}>{t}</button>
+            );
+          })}
+        </div>
+      </div>
+      {ansicht === "finden"
+        ? <ExpertinnenSeite {...props} teil="liste" ohneKopf />
+        : <ExpertinnenSeite {...props} teil="coach" ohneKopf />}
     </div>
   );
 }
