@@ -5,9 +5,12 @@
 // Quelle in media.js › S2G_RADIO:
 //   youtube  YouTube-Link (Video, Live-Stream oder Playlist). Ist er gesetzt,
 //            spielt das Radio ihn in einem kleinen Player unter der Leiste.
-//   leer     dann laufen die eigenen Stücke nacheinander: S2G_RADIO.stuecke, danach MANTRA_MUSIK.
+//   leer     dann laufen die eigenen Stücke nacheinander. Die Liste pflegt ilho im
+//            Admin-Dashboard (Tab „Radio“, Tabelle radio_stuecke). Ohne Cloud oder
+//            bei leerer Liste: S2G_RADIO.stuecke, danach MANTRA_MUSIK.
 import { useEffect, useRef, useState } from "react";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
+import { ladeRadioStuecke } from "./supabase";
 import { Ikon } from "./Ikon";
 
 // Aus einem YouTube-Link die Einbettungs-Adresse machen.
@@ -27,17 +30,22 @@ export function youtubeEmbed(link) {
   return "";
 }
 
-const LISTE = [...(S2G_RADIO.stuecke || []), ...MANTRA_MUSIK];
+export const RADIO_STANDARD = [...(S2G_RADIO.stuecke || []), ...MANTRA_MUSIK];
 
 export default function S2gRadio({ stil, panelStil }) {
   const [an, setAn] = useState(false);
   const audio = useRef(null);
   const stueck = useRef(0);
+  const liste = useRef(RADIO_STANDARD);
   const yt = youtubeEmbed(S2G_RADIO.youtube);
+
+  // Liste aus dem Admin-Dashboard, sobald geladen
+  useEffect(() => { ladeRadioStuecke().then((l) => { if (l?.length) liste.current = l; }).catch(() => {}); }, []);
 
   // Eigene Stücke: nacheinander, am Ende wieder von vorn.
   const spiele = (i) => {
-    const s = LISTE[i % LISTE.length];
+    const l = liste.current;
+    const s = l[i % l.length];
     if (!audio.current) {
       audio.current = new Audio();
       audio.current.addEventListener("ended", () => { stueck.current += 1; spiele(stueck.current); });

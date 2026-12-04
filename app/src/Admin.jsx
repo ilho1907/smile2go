@@ -10,7 +10,9 @@ import {
   adminMitgliedAktivitaet, adminDateiLink, adminIlho,
   adminDokumente, adminDokumenteNeu, adminDokumentAnlegen, adminDokumentLoeschen, adminDokumentStatus, dokumentOeffnenLink,
   adminDokumentAnMitglied, adminDokumentExtern, adminIlhoDokument, DOKUMENT_KATEGORIEN,
+  adminRadioListe, adminRadioHinzufuegen, adminRadioLoeschen, adminRadioAendern, adminRadioReihenfolge,
 } from "./supabase";
+import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import { ILHO_SYSTEM } from "./ilho";
@@ -157,7 +159,7 @@ export default function AdminDashboard() {
 
   const TABS = [
     ["uebersicht", "📊 Übersicht"], ["mitglieder", `👥 Mitglieder${wartend ? ` (${wartend} warten)` : ""}`],
-    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["sessions", "📅 Sessions"],
+    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"],
     ["moderation", `🛡️ Moderation${k?.meldungen_offen ? ` (${k.meldungen_offen})` : ""}`],
     ["fairness", "⚖️ KI & Fairness"], ["system", "🛠️ System"],
   ];
@@ -202,6 +204,7 @@ export default function AdminDashboard() {
         {tab === "office" && <Office onNeu={setDokNeu} />}
         {tab === "coachcodes" && <CoachCodes />}
         {tab === "sessions" && <Sessions />}
+        {tab === "radio" && <Radio />}
         {tab === "moderation" && <Moderation />}
         {tab === "fairness" && <KiFairness />}
         {tab === "system" && <SystemTab k={k} />}
@@ -1259,6 +1262,113 @@ function CoachCodes() {
         )}
       </Card>
     </>
+  );
+}
+
+/* s2go Radio: Stücke hochladen, umsortieren, entfernen. Das Radio in der
+   Mitglieder-App spielt sie in dieser Reihenfolge, im Kreis. */
+function Radio() {
+  const [liste, setListe] = useState(undefined);
+  const [laedt, setLaedt] = useState("");
+  const [fehler, setFehler] = useState("");
+  const [loeschFrage, setLoeschFrage] = useState(null);
+  const [spielt, setSpielt] = useState(null);
+  const [speichert, setSpeichert] = useState(false);   // Reihenfolge wird gespeichert
+
+  const neuLaden = () => adminRadioListe().then(setListe).catch((e) => { setFehler(e.message); setListe([]); });
+  useEffect(() => { neuLaden(); }, []);
+
+  const titelAusDatei = (name) => name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+
+  const hochladen = async (dateien) => {
+    setFehler("");
+    let pos = (liste || []).reduce((m, x) => Math.max(m, x.position ?? 0), -1) + 1;
+    for (const d of Array.from(dateien || [])) {
+      setLaedt(`Lade „${d.name}“ hoch …`);
+      try { await adminRadioHinzufuegen({ titel: titelAusDatei(d.name), datei: d, position: pos++ }); }
+      catch (e) { setFehler(`${d.name}: ${e.message}`); }
+    }
+    setLaedt(""); neuLaden();
+  };
+
+  const standardUebernehmen = async () => {
+    setFehler(""); setLaedt("Übernehme die bisherigen Stücke …");
+    const std = [...(S2G_RADIO.stuecke || []), ...MANTRA_MUSIK];
+    try {
+      for (let i = 0; i < std.length; i++) await adminRadioHinzufuegen({ titel: std[i].name, src: std[i].src, vol: std[i].vol ?? 1, position: i });
+    } catch (e) { setFehler(e.message); }
+    setLaedt(""); neuLaden();
+  };
+
+  const verschieben = async (i, richtung) => {
+    const j = i + richtung;
+    if (speichert || j < 0 || j >= liste.length) return;
+    const neu = [...liste];
+    [neu[i], neu[j]] = [neu[j], neu[i]];
+    setListe(neu.map((s, k) => ({ ...s, position: k })));
+    setSpeichert(true);
+    const ok = await adminRadioReihenfolge(neu.map((s) => s.id));
+    setSpeichert(false);
+    if (!ok) { setFehler("Reihenfolge nicht gespeichert"); neuLaden(); }
+  };
+
+  const loeschen = async (s) => {
+    setLoeschFrage(null);
+    if (!(await adminRadioLoeschen(s))) setFehler("Löschen fehlgeschlagen");
+    neuLaden();
+  };
+
+  const umbenennen = async (s, titel) => {
+    titel = titel.trim();
+    if (!titel || titel === s.titel) return;
+    if (await adminRadioAendern(s.id, { titel })) setListe((l) => l.map((x) => (x.id === s.id ? { ...x, titel } : x)));
+  };
+
+  const knopf = { ...sys, fontSize: 15, width: 34, height: 34, borderRadius: 10, border: `1px solid ${C.line}`, background: C.card, color: C.espresso, cursor: "pointer" };
+
+  return (
+    <Card>
+      <Eyebrow>s2go Radio · Stückliste</Eyebrow>
+      <p style={{ ...sys, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.55 }}>
+        Das Radio auf „Heute“ spielt diese Stücke von oben nach unten und beginnt dann von vorn. Mit ▲ ▼ änderst du die Reihenfolge, auf den Titel tippen benennt um.
+      </p>
+
+      <label style={{ ...sys, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "10px 16px", borderRadius: 20, background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer", opacity: laedt ? 0.6 : 1 }}>
+        ＋ Stücke hinzufügen (MP3)
+        <input type="file" accept="audio/*" multiple disabled={!!laedt} style={{ display: "none" }} onChange={(e) => { hochladen(e.target.files); e.target.value = ""; }} />
+      </label>
+      {laedt && <span style={{ ...sys, fontSize: 13.5, color: C.ink, marginLeft: 12 }}>{laedt}</span>}
+      {fehler && <p style={{ ...sys, fontSize: 13.5, color: C.rot, margin: "10px 0 0" }}>{fehler}</p>}
+
+      <div style={{ marginTop: 16 }}>
+        {liste === undefined ? <Leer>Lade …</Leer> : liste.length === 0 ? (
+          <div>
+            <Leer>Noch keine Stücke in der Liste. Solange sie leer ist, spielt das Radio die eingebauten Stücke (Powerzoom und die Meditationsmusik).</Leer>
+            <button onClick={standardUebernehmen} disabled={!!laedt} style={{ ...sys, marginTop: 8, fontSize: 13.5, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: "pointer" }}>Bisherige Stücke in die Liste übernehmen</button>
+          </div>
+        ) : liste.map((s, i) => (
+          <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
+            <span style={{ ...sys, fontSize: 13, color: C.ink, width: 22, textAlign: "right" }}>{i + 1}.</span>
+            <button aria-label="Nach oben" disabled={i === 0 || speichert} onClick={() => verschieben(i, -1)} style={{ ...knopf, opacity: i === 0 ? 0.35 : 1 }}>▲</button>
+            <button aria-label="Nach unten" disabled={i === liste.length - 1 || speichert} onClick={() => verschieben(i, 1)} style={{ ...knopf, opacity: i === liste.length - 1 ? 0.35 : 1 }}>▼</button>
+            <input defaultValue={s.titel} onBlur={(e) => umbenennen(s, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              style={{ ...sys, flex: 1, minWidth: 160, fontSize: 15, color: C.espresso, border: "1px solid transparent", borderRadius: 8, padding: "6px 8px", background: "transparent" }} />
+            <button aria-label={spielt === s.id ? "Vorhören beenden" : "Vorhören"} onClick={() => setSpielt(spielt === s.id ? null : s.id)} style={knopf}>{spielt === s.id ? "⏸" : "▶"}</button>
+            {loeschFrage === s.id ? (
+              <span style={{ ...sys, fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                Entfernen?
+                <button onClick={() => loeschen(s)} style={{ ...sys, fontSize: 13, fontWeight: 700, padding: "6px 10px", borderRadius: 14, border: "none", background: C.rot, color: "#fff", cursor: "pointer" }}>Ja</button>
+                <button onClick={() => setLoeschFrage(null)} style={{ ...sys, fontSize: 13, padding: "6px 10px", borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer" }}>Nein</button>
+              </span>
+            ) : (
+              <button aria-label="Entfernen" onClick={() => setLoeschFrage(s.id)} style={{ ...knopf, color: C.rot }}>✕</button>
+            )}
+            {spielt === s.id && <audio src={s.src} autoPlay controls onEnded={() => setSpielt(null)} style={{ flex: "1 0 100%", height: 36, marginTop: 4 }} />}
+          </div>
+        ))}
+      </div>
+      <Hinweis>MP3, M4A, WAV oder OGG, höchstens 50 MB je Datei. Neue Stücke kommen ans Ende der Liste.</Hinweis>
+    </Card>
   );
 }
 

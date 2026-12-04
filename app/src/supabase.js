@@ -1769,3 +1769,56 @@ Keine Rechtsberatung; bei Verträgen nur Struktur und Platzhalter. Gib nur den D
   if (!res.ok) throw new Error(d?.error || "ilho ist gerade nicht erreichbar");
   return (d?.content?.[0]?.text || d?.text || "").trim();
 }
+
+// ── s2go Radio: Stückliste (Tabelle radio_stuecke, Bucket „radio“) ──
+// Für das Radio: geordnete Liste { name, src, vol }; null = keine Cloud oder leer.
+export async function ladeRadioStuecke() {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("radio_stuecke").select("titel, src, vol").order("position").order("created_at");
+  if (error || !data?.length) return null;
+  return data.map((s) => ({ name: s.titel, src: s.src, vol: s.vol ?? 1 }));
+}
+
+export async function adminRadioListe() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("radio_stuecke").select("*").order("position").order("created_at");
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+// Stück anlegen: entweder Datei hochladen oder vorhandene Adresse (src) übernehmen.
+export async function adminRadioHinzufuegen({ titel, datei = null, src = "", vol = 1, position = 0 }) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const zeile = { titel: (titel || "").trim() || "Ohne Titel", vol, position };
+  if (datei) {
+    const pfad = `${Date.now()}-${dateiSauber(datei.name)}`;
+    const { error } = await supabase.storage.from("radio").upload(pfad, datei, { upsert: false, contentType: datei.type || "audio/mpeg" });
+    if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
+    zeile.pfad = pfad;
+    zeile.src = supabase.storage.from("radio").getPublicUrl(pfad).data.publicUrl;
+  } else {
+    if (!src) throw new Error("Keine Datei");
+    zeile.src = src;
+  }
+  const { data, error } = await supabase.from("radio_stuecke").insert(zeile).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function adminRadioLoeschen(stueck) {
+  if (!supabase) return false;
+  if (stueck.pfad) await supabase.storage.from("radio").remove([stueck.pfad]);
+  const { error } = await supabase.from("radio_stuecke").delete().eq("id", stueck.id);
+  return !error;
+}
+
+export async function adminRadioAendern(id, felder) {
+  const { error } = await supabase.from("radio_stuecke").update(felder).eq("id", id);
+  return !error;
+}
+
+// Neue Reihenfolge speichern: ids in der gewünschten Abfolge.
+export async function adminRadioReihenfolge(ids) {
+  const fehler = (await Promise.all(ids.map((id, i) => supabase.from("radio_stuecke").update({ position: i }).eq("id", id)))).filter((r) => r.error);
+  return fehler.length === 0;
+}
