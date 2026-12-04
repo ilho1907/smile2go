@@ -212,3 +212,70 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
     </div>
   );
 }
+
+/* „Deine Coachin“ auf „Heute“ (Wunsch ilho, 04.12.2026). Kernidee der Plattform:
+   Die Frau, die nach dem Erstgespräch „noch nicht“ gesagt hat, sieht ihre
+   Coachin hier jeden Tag — ohne Preis, ohne Verkauf, nur Kontakt und Vertrauen.
+   Mit Bindung: ihre Coachin (Nachricht, Angebote). Ohne Bindung: die
+   „Expertin der Woche“ — wechselt jede Kalenderwoche. */
+const wochenNr = () => {
+  const d = new Date(); const j = new Date(d.getFullYear(), 0, 1);
+  return Math.floor((d - j) / 604800000);
+};
+
+export function DeineCoachinKarte({ C, bindung, go, openExpertin }) {
+  const liste = useExpertinnen();
+  const [bildFehlt, setBildFehlt] = useState(false);
+  const verbunden = !!bindung?.coach_id;
+  const ex = !verbunden && liste.length ? liste[wochenNr() % liste.length] : null;
+  if (!verbunden && !ex) return null;
+
+  const name = verbunden ? (bindung.coach_name || "Deine Coachin") : ex.name;
+  const knopf = (haupt) => ({
+    flex: 1, minHeight: 46, borderRadius: 23, cursor: "pointer",
+    fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 600,
+    border: haupt ? "none" : `1.5px solid ${C.line}`,
+    background: haupt ? C.plum : "none", color: haupt ? "#fff" : C.plum,
+  });
+
+  return (
+    <div style={{ margin: "4px 0 24px" }}>
+      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.gold, marginBottom: 10 }}>
+        {verbunden ? "Deine Coachin" : "Expertin der Woche"}
+      </div>
+      <div style={{ padding: 16, borderRadius: 22, background: C.card, border: `1px solid ${C.line}` }}>
+        <button
+          onClick={() => (verbunden ? go("meinecoachin") : openExpertin?.(ex))}
+          style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", border: "none", background: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
+        >
+          {verbunden || !ex.bild || bildFehlt ? (
+            <span style={{ width: 58, height: 58, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: C.plum, color: "#fff", fontFamily: "Georgia, serif", fontSize: 24 }}>
+              {name.charAt(0)}
+            </span>
+          ) : (
+            <img src={ex.bild} alt="" onError={() => setBildFehlt(true)} style={{ width: 58, height: 58, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
+          )}
+          <span>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso }}>{name}</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 2 }}>
+              {verbunden ? "Sie ist für dich da — schreib ihr, wann immer du magst." : `${ex.schwerpunkt} · lerne sie in Ruhe kennen`}
+            </span>
+          </span>
+        </button>
+        <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+          {verbunden ? (
+            <>
+              <button onClick={() => go("coach")} style={knopf(true)}>Nachricht schreiben</button>
+              <button onClick={() => go("kurse")} style={knopf(false)}>Für dich von ihr</button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => openExpertin?.(ex)} style={knopf(true)}>Kennenlernen</button>
+              <button onClick={() => go("meinecoachin")} style={knopf(false)}>Alle Coachinnen</button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

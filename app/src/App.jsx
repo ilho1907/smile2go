@@ -28,7 +28,7 @@ import Tarot from "./Tarot";
 import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
 import MeineDokumente from "./MeineDokumente";
-import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite } from "./Expertinnen";
+import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKarte } from "./Expertinnen";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -1496,7 +1496,7 @@ function HeuteLeiste({ go }) {
   );
 }
 
-function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho }) {
+function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho, bindung, openExpertin }) {
   const serie = serieStand(prefs?.serie);
   const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
   const advent = adventStand(prefs);
@@ -1543,6 +1543,10 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
+
+      {/* 04.12.2026 (Wunsch ilho): Ihre Coachin bzw. die Expertin der Woche —
+          Vertrauen statt Verkauf, darum ohne Preise. */}
+      <DeineCoachinKarte C={C} bindung={bindung} go={go} openExpertin={openExpertin} />
 
       {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
           ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
@@ -12981,7 +12985,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
