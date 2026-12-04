@@ -1273,6 +1273,7 @@ function Radio() {
   const [fehler, setFehler] = useState("");
   const [loeschFrage, setLoeschFrage] = useState(null);
   const [spielt, setSpielt] = useState(null);
+  const [speichert, setSpeichert] = useState(false);   // Reihenfolge wird gespeichert
 
   const neuLaden = () => adminRadioListe().then(setListe).catch((e) => { setFehler(e.message); setListe([]); });
   useEffect(() => { neuLaden(); }, []);
@@ -1281,7 +1282,7 @@ function Radio() {
 
   const hochladen = async (dateien) => {
     setFehler("");
-    let pos = (liste?.length || 0);
+    let pos = (liste || []).reduce((m, x) => Math.max(m, x.position ?? 0), -1) + 1;
     for (const d of Array.from(dateien || [])) {
       setLaedt(`Lade „${d.name}“ hoch …`);
       try { await adminRadioHinzufuegen({ titel: titelAusDatei(d.name), datei: d, position: pos++ }); }
@@ -1301,11 +1302,14 @@ function Radio() {
 
   const verschieben = async (i, richtung) => {
     const j = i + richtung;
-    if (j < 0 || j >= liste.length) return;
+    if (speichert || j < 0 || j >= liste.length) return;
     const neu = [...liste];
     [neu[i], neu[j]] = [neu[j], neu[i]];
-    setListe(neu);
-    if (!(await adminRadioReihenfolge(neu.map((s) => s.id)))) { setFehler("Reihenfolge nicht gespeichert"); neuLaden(); }
+    setListe(neu.map((s, k) => ({ ...s, position: k })));
+    setSpeichert(true);
+    const ok = await adminRadioReihenfolge(neu.map((s) => s.id));
+    setSpeichert(false);
+    if (!ok) { setFehler("Reihenfolge nicht gespeichert"); neuLaden(); }
   };
 
   const loeschen = async (s) => {
@@ -1345,8 +1349,8 @@ function Radio() {
         ) : liste.map((s, i) => (
           <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
             <span style={{ ...sys, fontSize: 13, color: C.ink, width: 22, textAlign: "right" }}>{i + 1}.</span>
-            <button aria-label="Nach oben" disabled={i === 0} onClick={() => verschieben(i, -1)} style={{ ...knopf, opacity: i === 0 ? 0.35 : 1 }}>▲</button>
-            <button aria-label="Nach unten" disabled={i === liste.length - 1} onClick={() => verschieben(i, 1)} style={{ ...knopf, opacity: i === liste.length - 1 ? 0.35 : 1 }}>▼</button>
+            <button aria-label="Nach oben" disabled={i === 0 || speichert} onClick={() => verschieben(i, -1)} style={{ ...knopf, opacity: i === 0 ? 0.35 : 1 }}>▲</button>
+            <button aria-label="Nach unten" disabled={i === liste.length - 1 || speichert} onClick={() => verschieben(i, 1)} style={{ ...knopf, opacity: i === liste.length - 1 ? 0.35 : 1 }}>▼</button>
             <input defaultValue={s.titel} onBlur={(e) => umbenennen(s, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
               style={{ ...sys, flex: 1, minWidth: 160, fontSize: 15, color: C.espresso, border: "1px solid transparent", borderRadius: 8, padding: "6px 8px", background: "transparent" }} />
             <button aria-label={spielt === s.id ? "Vorhören beenden" : "Vorhören"} onClick={() => setSpielt(spielt === s.id ? null : s.id)} style={knopf}>{spielt === s.id ? "⏸" : "▶"}</button>
