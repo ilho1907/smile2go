@@ -5,6 +5,7 @@
 // glückliche Beziehungen“). Fortschritt in prefs.beziehung:
 //   { notizen, tage, konto, best, gewusst, namen }.
 // Videos: media.js › BEZIEHUNG_VIDEOS. Ohne Eintrag zeigt ein Modul kein Video.
+import { useStepHistory } from "./useStepHistory";
 import { useState, useEffect, useRef } from "react";
 import B from "./beziehung/module.json";
 import Q from "./beziehung/quiz.json";
@@ -56,15 +57,25 @@ const SZENEN = [
   ["Ein altes Streitthema kommt wieder hoch.", ["„Du fängst immer wieder damit an, du lernst es nie.“", "Ich seufze laut und verdrehe die Augen.", "„Damit habe ich nichts zu tun, das ist dein Problem.“", "Ich mache innerlich dicht und warte, bis es vorbei ist."]],
 ];
 
-export default function Beziehung({ C, prefs, setPrefs, addPunkte, farbe = "#C2526E" }) {
+export default function Beziehung({ page, C, prefs, setPrefs, addPunkte, farbe = "#C2526E" }) {
   const st = prefs?.beziehung || {};
   const setze = (teil) => setPrefs((pr) => ({ ...pr, beziehung: { ...(pr.beziehung || {}), ...teil } }));
-  const [bereich, setBereich] = useState("haus");
-  const [mod, setMod] = useState(null);
-  const [werkzeug, setWerkzeug] = useState(null);
-  const [test, setTest] = useState(null);          // { art: "quiz" | "check" | "reiter", ... }
-  const [spiel, setSpiel] = useState(null);
-  const [stapel, setStapel] = useState(null);
+  const saved = page.step?.state || {};
+  const [bereich, setBereich] = useState(saved.bereich || "haus");
+  const [mod, setMod] = useState(saved.mod ?? null);
+  const [werkzeug, setWerkzeug] = useState(saved.werkzeug ?? null);
+  const [test, setTest] = useState(saved.test ?? null);
+  const [spiel, setSpiel] = useState(saved.spiel ?? null);
+  const [stapel, setStapel] = useState(saved.stapel ?? null);
+  const detail = { haus: mod, werkzeuge: werkzeug, quiz: test?.id || test?.art, spiel: !!spiel, karten: stapel?.id }[bereich];
+  useStepHistory(page, JSON.stringify([bereich, detail]), { bereich, mod, werkzeug, test, spiel, stapel }, (previous) => {
+    setBereich(previous.bereich);
+    setMod(previous.mod);
+    setWerkzeug(previous.werkzeug);
+    setTest(previous.test);
+    setSpiel(previous.spiel);
+    setStapel(previous.stapel);
+  });
   const kopf = useRef(null);
   const nachOben = () => kopf.current?.scrollIntoView({ block: "start" });
 
@@ -79,7 +90,7 @@ export default function Beziehung({ C, prefs, setPrefs, addPunkte, farbe = "#C25
   const zeile = { display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" };
 
   const Zurueck = ({ text, onClick }) => (
-    <button onClick={() => { onClick(); nachOben(); }} style={{ border: `1.5px solid ${C.line}`, background: "transparent", borderRadius: 16, padding: "8px 14px", cursor: "pointer", fontFamily: SANS, fontSize: 15, fontWeight: 600, color: C.plum, marginBottom: 14 }}>‹ {text}</button>
+    <button onClick={() => { page.listBack = true; onClick(); nachOben(); }} style={{ border: `1.5px solid ${C.line}`, background: "transparent", borderRadius: 16, padding: "8px 14px", cursor: "pointer", fontFamily: SANS, fontSize: 15, fontWeight: 600, color: C.plum, marginBottom: 14 }}>‹ {text}</button>
   );
   const Liste = ({ eintraege }) => (
     <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 20, overflow: "hidden", marginBottom: 14 }}>

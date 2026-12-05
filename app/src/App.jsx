@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useStepHistory } from "./useStepHistory";
+import { useState, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { Meditation as MeditationCine, Podcast as PodcastCine } from "./MediaScreens";
 import HeuteHero from "./HeuteHero";
@@ -2798,8 +2799,9 @@ function Kurse({ bindung, aufBindung, addPunkte }) {
 
 /* ── Journal-Hub: Tagebuch · Aufgaben · 3-6-9 · Money Mind ── */
 
-function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec, initialRitual }) {
-  const [sec, setSec] = useState(initialSec || "heute");
+function Journal({ page, entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec, initialRitual }) {
+  const [sec, setSec] = useState(page.step?.state || initialSec || "heute");
+  useStepHistory(page, sec, sec, setSec);
 
   const chips = [
     { k: "heute", t: "📔 Journaling" },
@@ -9438,7 +9440,7 @@ function ThemaCoachinnen({ bed, go }) {
   );
 }
 
-function ThemaScreen({ id, go, bindung, prefs, setPrefs, addPunkte }) {
+function ThemaScreen({ page, id, go, bindung, prefs, setPrefs, addPunkte }) {
   const th = THEMEN.find((x) => x.id === id) || THEMEN[0];
   const wissen = THEMA_WISSEN[th.id];
   return (
@@ -9455,7 +9457,7 @@ function ThemaScreen({ id, go, bindung, prefs, setPrefs, addPunkte }) {
         {th.text}
       </p>
 
-      {th.id === "beziehung" && <Beziehung C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} farbe={th.farbe} />}
+      {th.id === "beziehung" && <Beziehung page={page} C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} farbe={th.farbe} />}
 
       {wissen && (
         <>
@@ -9702,8 +9704,8 @@ function CommunityLink({ go, text = "In der Community" }) {
   );
 }
 
-function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0 }) {
-  const [auf, setAuf] = useState(null);
+function Mehr({ page, go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0 }) {
+  const [auf, setAuf] = useState(page.gruppe || null);
   // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
   const gruppen = MEHR_GRUPPEN
     .map((gr) => ({ ...gr, items: gr.items.filter((it) => it.tab !== "coach" || bindung?.coach_id) }))
@@ -9794,7 +9796,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
         return (
         <div key={gr.g} style={{ marginBottom: 8, borderTop: `1px solid ${C.line}` }}>
           <button
-            onClick={() => setAuf(auf === gr.g ? null : gr.g)}
+            onClick={() => { page.gruppe = auf === gr.g ? null : gr.g; setAuf(page.gruppe); }}
             aria-expanded={auf === gr.g}
             style={{
               width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 48,
@@ -12529,6 +12531,10 @@ export default function IlhoApp() {
   // Push „Nachricht vom smile2go-Team“ öffnet direkt den Team-Verlauf (?team=1).
   const [tab, setTab] = useState(() => (typeof window !== "undefined" && /[?&]team=1(&|$)/.test(window.location.search) ? "team" : "heute"));
   const [stack, setStack] = useState([]);
+  const [page, setPage] = useState({});
+  useLayoutEffect(() => {
+    if (page.scroll != null) window.scrollTo(0, page.scroll);
+  }, [page]);
   const [entries, setEntries] = useState([]);
   const [drawn, setDrawn] = useState(null);
   const [energie, setEnergie] = useState(null);
@@ -12812,20 +12818,31 @@ export default function IlhoApp() {
   }, [bindung?.id]); // eslint-disable-line
 
   const go = (next) => {
-    setStack([...stack, tab]);
+    if (next === tab) return;
+    page.scroll = window.scrollY;
+    setStack([...stack, { tab, page, themaId, expertin }]);
+    setPage({ scroll: 0 });
     setTab(next);
   };
   const goRoot = (next) => {
-    setStack([]);
+    if (next === tab) return;
     if (next === "tagebuch") setJournalSec("heute");
     setJournalRitual(null);
-    setTab(next);
+    go(next);
   };
   const back = () => {
-    const s = [...stack];
-    const prev = s.pop() ?? "heute";
-    setStack(s);
-    setTab(prev);
+    if (page.back?.()) return;
+    const previous = stack[stack.length - 1];
+    if (!previous) {
+      setTab("heute");
+      setPage({ scroll: 0 });
+      return;
+    }
+    setStack(stack.slice(0, -1));
+    setThemaId(previous.themaId);
+    setExpertin(previous.expertin);
+    setPage(previous.page);
+    setTab(previous.tab);
   };
 
   const ROOTS = wurzeln(prefs);
@@ -12867,7 +12884,7 @@ export default function IlhoApp() {
           dass man ihn bemerkt. Oben etwas heller, unten etwas waermer:
           genug, damit die Seite nicht wie ein gleichmaessiges Blatt wirkt,
           zu wenig, um als Farbe aufzufallen. */}
-      <div className="s2g-shell" style={{ width: "100%", maxWidth: 430, background: aktThema.grund, backgroundAttachment: "fixed", minHeight: "100vh", position: "relative", boxShadow: "0 0 40px rgba(58,42,34,.10)" }}>
+      <div className="s2g-shell" onClickCapture={() => { page.clickScroll = window.scrollY; }} style={{ width: "100%", maxWidth: 430, background: aktThema.grund, backgroundAttachment: "fixed", minHeight: "100vh", position: "relative", boxShadow: "0 0 40px rgba(58,42,34,.10)" }}>
         {cloudAus && (
           <div style={{
             position: "sticky", top: 0, zIndex: 40,
@@ -13018,9 +13035,9 @@ export default function IlhoApp() {
                   <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
                 </section>
               )}
-              {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
-              {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
+              {tab === "tagebuch" && <Journal page={page} entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr page={page} go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "thema" && <ThemaScreen page={page} id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
               {tab === "shop" && <Shop go={go} email={user || ""} prefs={prefs} setPrefs={setPrefs} />}
@@ -13045,7 +13062,7 @@ export default function IlhoApp() {
               {tab === "fragebogen" && <><MediaBanner video={S2GVID.fragebogen} poster={S2GIMG.fragebogen} title="Fragebogen" subtitle="Lerne dich kennen" height={190} /><Fragebogen intake={intake} setIntake={setIntake} addPunkte={addPunkte} /></>}
               {tab === "pakete" && <><MediaBanner video={S2GVID.pakete} poster={S2GIMG.pakete} title="Pakete" subtitle="Wähle dein Geschenk an dich" height={190} /><Pakete addPunkte={addPunkte} go={go} /></>}
               {tab === "office" && <Office office={office} setOffice={setOffice} addPunkte={addPunkte} />}
-              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={() => { if (supabase) supabase.auth.signOut(); setUser(null); setStack([]); setTab("heute"); }} /></>}
+              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={() => { if (supabase) supabase.auth.signOut(); setUser(null); setStack([]); setPage({ scroll: 0 }); setTab("heute"); }} /></>}
               {tab === "coachdash" && <CoachDashboard name={anzeigeName} streak={streak} entries={entries} ch369={ch369} drawn={drawn} horo={horo} energie={energie} aufgaben={aufgaben} checkins={checkins} go={go} />}
               {tab === "coachtwin" && <CoachTwinInterview addPunkte={addPunkte} />}
               {tab === "sessionnotiz" && <SessionIntelligenz addPunkte={addPunkte} />}
@@ -13082,7 +13099,7 @@ export default function IlhoApp() {
             }}>
               {NAV.map((n) => {
                 // Ein Unterbildschirm gehoert zu dem Reiter, von dem aus sie ihn geoeffnet hat.
-                const herkunft = isSub ? ([...stack].reverse().find((x) => ROOTS.includes(x)) || "mehr") : null;
+                const herkunft = isSub ? ([...stack].reverse().find((x) => ROOTS.includes(x.tab))?.tab || "mehr") : null;
                 const active = tab === n.k || (isSub && n.k === herkunft);
                 if (n.center)
                   return (
