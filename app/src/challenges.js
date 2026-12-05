@@ -4,7 +4,8 @@
 // NEUE CHALLENGE = ein Eintrag in CHALLENGES. Felder:
 //   id           eindeutig, ohne Leerzeichen
 //   titel        Name der Challenge
-//   von          wer sie eröffnet hat (Coachin, Expertin, „smile2go-Team“)
+//   von          Name auf der Challenge-Karte
+//   eroeffnetVon optional: abweichender Name in den Details
 //   thema        Thema, z. B. „Dankbarkeit“, „Bewegung“
 //   beschreibung was man tut, in ein, zwei Sätzen
 //   ablauf       optional: Liste der Schritte
@@ -18,9 +19,10 @@ export const CHALLENGES = [
   {
     id: "dankbarkeit21",
     titel: "Dankbarkeits-Challenge",
-    von: "smile2go-Team",
+    von: "Anja Kretschmer",
+    eroeffnetVon: "S2G- ILHO",
     thema: "Dankbarkeit",
-    beschreibung: "21 Tage lang schreibst du deine Dankbarkeiten auf — und mit jedem Tag eine mehr.",
+    beschreibung: "21 Tage lang hältst du deine Dankbarkeiten fest. Du kannst sie eintippen oder einsprechen. Jeden Tag kommt eine dazu.",
     ablauf: ["Tag 1: eine Dankbarkeit", "Tag 4: vier Dankbarkeiten", "Tag 21: einundzwanzig Dankbarkeiten"],
     dauer: "21 Tage",
     punkte: "10 + Tageszahl pro Tag · bis zu 441 Lichtpunkte",
