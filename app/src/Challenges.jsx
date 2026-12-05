@@ -10,13 +10,13 @@ const F = { pflaume: "#3A1F3D", tinte: "#5B4A5E", gold: "#B0852F", linie: "#EBD9
 const heuteISO = () => new Date().toISOString().slice(0, 10);
 const datum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
-function Zeile({ ikon, label, wert }) {
+function Zeile({ ikon, label, wert, doppelpunkt = true }) {
   if (!wert) return null;
   return (
     <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "7px 0" }}>
       <span style={{ color: F.gold, marginTop: 2, display: "inline-flex" }}><Ikon n={ikon} size={16} /></span>
       <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.5, color: F.tinte }}>
-        <strong style={{ color: F.pflaume }}>{label}:</strong> {wert}
+        <strong style={{ color: F.pflaume }}>{label}{doppelpunkt ? ":" : ""}</strong> {wert}
       </span>
     </div>
   );
@@ -47,7 +47,7 @@ function Karte({ c, offen, umschalten, go }) {
               {c.ablauf.map((s) => <li key={s}>{s}</li>)}
             </ul>
           )}
-          <Zeile ikon="person" label="Eröffnet von" wert={c.von} />
+          <Zeile ikon="person" label="Eröffnet von" wert={c.eroeffnetVon || c.von} doppelpunkt={false} />
           <Zeile ikon="kompass" label="Thema" wert={c.thema} />
           <Zeile ikon="uhr" label="Dauer" wert={c.dauer} />
           <Zeile ikon="kalender" label="Zeitraum" wert={zeitraum} />
