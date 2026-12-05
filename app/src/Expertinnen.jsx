@@ -78,9 +78,6 @@ export function ExpertinProfil({ e, go }) {
   );
 }
 
-/* Der Reiter „Expertinnen" in der unteren Leiste: oben die eigene Coachin
-   (oder der Weg zu einer), darunter alle Expertinnen — nach Thema filterbar.
-   `verbinden` ist das Code-Feld aus App.jsx, damit es hier nicht doppelt lebt. */
 /* Coaching nach Themen — solange Coachinnen noch keine eigenen Angebote
    hinterlegt haben, gelten die Standardpreise aus PAKETE (App.jsx). */
 const COACHING_THEMEN = [
@@ -89,18 +86,21 @@ const COACHING_THEMEN = [
   { t: "Achtsamkeit & Stress", s: "Zur Ruhe kommen, Kraft zurückgewinnen" },
   { t: "Trauer & Abschied", s: "Begleitung durch schwere Zeiten" },
   { t: "Neuanfang", s: "Trennung, Job, neuer Lebensabschnitt" },
-  { t: "Tarot & Intuition", s: "Die Karten als Spiegel" },
 ];
 const euroAus = (cent) => (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
 
-export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil = "liste", pakete = [] }) {
+export function ExpertinnenSeite({ C, go, openExpertin, teil = "liste", pakete = [] }) {
   const nurCoach = teil === "coach";
   const [angebote, setAngebote] = useState([]);
   useEffect(() => { if (nurCoach) ladeAlleAngebote().then(setAngebote); }, [nurCoach]);
   const standard = pakete.filter((p) => p.preis && p.preis !== "0 €" && p.preis !== "auf Anfrage");
+  const coachingAngebote = angebote.filter((a) => !/tarot/i.test([a.thema, a.titel, a.untertitel, a.einheiten].join(" ")));
   const themenListe = [...COACHING_THEMEN];
-  angebote.forEach((a) => { if (a.thema && !themenListe.some((x) => x.t === a.thema)) themenListe.push({ t: a.thema, s: "" }); });
-  const liste = useExpertinnen();
+  coachingAngebote.forEach((a) => { if (a.thema && !themenListe.some((x) => x.t === a.thema)) themenListe.push({ t: a.thema, s: "" }); });
+  const expertinnen = useExpertinnen();
+  const liste = nurCoach
+    ? expertinnen.filter((e) => !/tarot/i.test([e.name, e.schwerpunkt, ...(e.schwerpunkte || [])].join(" ")))
+    : expertinnen;
   const [filter, setFilter] = useState("Alle");
   const themen = ["Alle", ...Array.from(new Set(liste.flatMap((e) => e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).filter(Boolean)))];
   const gezeigt = filter === "Alle" ? liste : liste.filter((e) => (e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).includes(filter));
@@ -111,38 +111,17 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
     background: voll ? `linear-gradient(90deg, ${C.plum}, ${C.rose})` : C.card,
     color: voll ? "#fff" : C.plum,
   });
-  const coachName = bindung?.coach_name || "Deine Coachin";
 
   return (
-    <div style={{ padding: "24px 20px 30px" }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Expertinnen"}</h1>
-      <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
-        {nurCoach ? "Dein direkter Draht: Nachricht, Termin und alles, was sie für dich hinterlegt hat." : "Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen."}
-      </p>
-
-      {/* Meine Coachin */}
-      {nurCoach && <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 18, marginBottom: 26 }}>
-        {bindung?.coach_id ? (
-          <>
-            <div style={{ fontFamily: sans, fontSize: 13, color: C.ink, marginBottom: 2 }}>Meine Coachin</div>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso, marginBottom: 14 }}>{coachName}</div>
-            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-              <button onClick={() => go("coach")} style={knopf(true)}>Nachricht</button>
-              <button onClick={() => go("buchen")} style={knopf(false)}>Termin buchen</button>
-            </div>
-            <button onClick={() => go("coaching")} style={{ ...knopf(false), width: "100%", flex: "none" }}>Deine Begleitung & Angebote</button>
-          </>
-        ) : (
-          <>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso, marginBottom: 4 }}>Coachin finden</div>
-            <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, margin: "0 0 12px", lineHeight: 1.5 }}>
-              Such dir unten eine Expertin aus — oder gib den Code deiner Coachin ein.
-            </p>
-            {verbinden}
-          </>
-        )}
-      </div>}
-      {nurCoach && <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: "0 0 12px" }}>Unsere Coachinnen</h2>}
+    <div style={{ padding: nurCoach ? "0 20px 30px" : "24px 20px 30px" }}>
+      {!nurCoach && (
+        <>
+          <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Expertinnen</h1>
+          <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
+            Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen.
+          </p>
+        </>
+      )}
 
       {/* Filter nach Thema */}
       {themen.length > 2 && (
@@ -186,7 +165,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
           <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.5 }}>Das erste Kennenlernen (20 Min.) ist kostenlos.</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {themenListe.map((th) => {
-              const eigene = angebote.filter((a) => a.thema === th.t && a.preis_cent != null);
+              const eigene = coachingAngebote.filter((a) => a.thema === th.t && a.preis_cent != null);
               const preise = eigene.length
                 ? eigene.map((a) => `${a.titel}${a.einheiten ? ` (${a.einheiten})` : ""} · ${euroAus(a.preis_cent)}`)
                 : standard.map((p) => `${p.t} (${p.dauer}) · ${p.preis}`);
