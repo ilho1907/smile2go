@@ -1544,9 +1544,20 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         go(z.nav);
       }} />
 
-      {/* 04.12.2026 (Wunsch ilho): Ihre Coachin bzw. die Expertin der Woche —
-          Vertrauen statt Verkauf, darum ohne Preise. */}
-      <DeineCoachinKarte C={C} bindung={bindung} go={go} openExpertin={openExpertin} />
+      <Karussell
+        titel="Journaling"
+        karten={[
+          { key: "heute", titel: "Tagebuch schreiben", unter: FRAGEN[di % FRAGEN.length].q, art: "Tagesfrage", bild: S2GIMG.journal },
+          { key: "brief", titel: "Zukunftsbrief", unter: "Was möchtest du deinem zukünftigen Ich sagen?", art: "Brief", bild: BRIEF_UMSCHLAG.bild },
+          { key: "money", titel: "Fülle", unter: "Schreib über deinen Umgang mit Geld.", art: "Reflexion", bild: FUELLE_VIDEO.poster },
+        ]}
+        onOeffnen={(karte) => {
+          setJournalSec(karte.key);
+          setJournalRitual(null);
+          go("tagebuch");
+        }}
+      />
+      {bindung?.coach_id && <DeineCoachinKarte C={C} bindung={bindung} go={go} openExpertin={openExpertin} />}
 
       {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
           ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
