@@ -9168,7 +9168,7 @@ const THEMEN = [
     was: "Nähe, Abstand, Wiederholungen",
     text: "In Beziehungen wiederholt sich oft dasselbe Muster mit verschiedenen Menschen. Das Muster zu sehen ist der erste Schritt, es nicht mehr mitzuspielen.",
     tabs: [
-      { t: "Tagebuch", s: "Was war heute zwischen euch?", tab: "tagebuch" },
+      { t: "Reflexion", s: "Was war heute zwischen euch?", tab: "beziehungsreflexion" },
       { t: "Freundinnen-Kreis", s: "Dein privater Kreis", tab: "kreis" },
       { t: "Unsere Community", s: "Frauen unterstützen Frauen", tab: "community" },
     ],
@@ -9644,7 +9644,7 @@ const MEHR_GRUPPEN = [
       { icon: "🤍", t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
       { icon: "🧭", t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
       { icon: "🧘‍♀️", t: "Meditation", s: "Ankommen & atmen", tab: "meditation" },
-      { icon: "📔", t: "Journal", s: "Schreiben, Rituale, Briefe", tab: "tagebuch" },
+      { icon: "📔", t: "Journaling", s: "Schreiben, Rituale, Briefe", tab: "tagebuch" },
       { icon: "🔮", t: "Orakel", s: "Deine Tageskarte & Horoskop", tab: "orakel" },
       { icon: "☀️", t: "Mantra", s: "Ein Satz für heute", tab: "mantra" },
     ] },
@@ -12501,7 +12501,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     </div>
   );
 }
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Unsere Coachinnen", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { orakel: "Orakel", tagebuch: "Journaling", beziehungsreflexion: "Reflexion", expertinnen: "Expertinnen", meinecoachin: "Unsere Coachinnen", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -13011,6 +13011,13 @@ export default function IlhoApp() {
               {tab === "datenschutz" && <Datenschutz />}
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
+              {tab === "beziehungsreflexion" && (
+                <section style={{ padding: "26px 20px" }}>
+                  <Eyebrow>Beziehung</Eyebrow>
+                  <H size={25} style={{ marginBottom: 14 }}>Reflexion</H>
+                  <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
+                </section>
+              )}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
               {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
