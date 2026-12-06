@@ -17,7 +17,14 @@ export function useExpertinnen() {
     let aktiv = true;
     ladeExpertinnen().then((db) => {
       if (!aktiv || !db.length) return;
-      const aus = db.map((c) => ({
+      /* Nur echte Expertinnen mit ausgefülltem Profil zeigen — das
+         Plattform-Konto („smile2go Coaching“) und leere Profile nicht. */
+      const echt = db.filter((c) =>
+        !/smile2go/i.test(c.name || "") &&
+        ((c.kurzprofil || "").trim() || (c.schwerpunkte || []).length)
+      );
+      if (!echt.length) return;
+      const aus = echt.map((c) => ({
         id: c.id, name: c.name.trim(),
         schwerpunkt: (c.schwerpunkte || []).slice(0, 2).join(" · ") || "Coachin",
         text: c.kurzprofil || "", schwerpunkte: c.schwerpunkte || [],
@@ -218,17 +225,56 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
    Coachin hier jeden Tag — ohne Preis, ohne Verkauf, nur Kontakt und Vertrauen.
    Mit Bindung: ihre Coachin (Nachricht, Angebote). Ohne Bindung: die
    „Expertin der Woche“ — wechselt jede Kalenderwoche. */
-const wochenNr = () => {
-  const d = new Date(); const j = new Date(d.getFullYear(), 0, 1);
-  return Math.floor((d - j) / 604800000);
-};
+/* Was die Coachinnen anbieten — Kurse, Pakete, Retreats aus der Datenbank.
+   Solange noch nichts eingetragen ist: Coaching nach Themen, mit dem
+   kostenlosen Kennenlernen. */
+const ANGEBOT_ART = { kurs: "Kurs", paket: "Paket", retreat: "Retreat", shop: "Shop" };
+
+function CoachinnenAngebote({ C, go }) {
+  const [angebote, setAngebote] = useState(null);
+  useEffect(() => { ladeAlleAngebote().then((d) => setAngebote(d || [])); }, []);
+  if (angebote === null) return null;
+  const sans = "system-ui, sans-serif";
+  const karte = { flex: "0 0 auto", width: 206, padding: "14px 15px", borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer" };
+  const etikett = { display: "block", fontFamily: sans, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.plum, marginBottom: 6 };
+  const titel = { display: "block", fontFamily: "Georgia, serif", fontSize: 17.5, color: C.espresso, lineHeight: 1.28 };
+  const unter = { display: "block", fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.45, marginTop: 5 };
+  return (
+    <div style={{ margin: "4px 0 24px" }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
+        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.gold }}>Von unseren Coachinnen</span>
+        <button onClick={() => go("meinecoachin")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Alle Coachinnen ›</button>
+      </div>
+      <div style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", scrollbarWidth: "none" }}>
+        {angebote.length > 0 ? angebote.slice(0, 10).map((a) => (
+          <button key={a.id} onClick={() => go(a.typ === "shop" ? "shop" : a.typ === "paket" ? "pakete" : "kurse")} style={karte}>
+            <span style={etikett}>{ANGEBOT_ART[a.typ] || "Angebot"}{a.thema ? ` · ${a.thema}` : ""}</span>
+            <span style={titel}>{a.titel}</span>
+            {a.untertitel && <span style={unter}>{a.untertitel}</span>}
+            <span style={{ ...unter, fontWeight: 600, color: C.plum }}>{a.preis_cent ? euroAus(a.preis_cent) : "Kostenlos"}{a.einheiten ? ` · ${a.einheiten}` : ""}</span>
+          </button>
+        )) : COACHING_THEMEN.map((th) => (
+          <button key={th.t} onClick={() => go("meinecoachin")} style={karte}>
+            <span style={etikett}>Coaching</span>
+            <span style={titel}>{th.t}</span>
+            <span style={unter}>{th.s}</span>
+            <span style={{ ...unter, fontWeight: 600, color: C.plum }}>Kennenlernen kostenlos</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function DeineCoachinKarte({ C, bindung, go, openExpertin }) {
-  const liste = useExpertinnen();
-  const [bildFehlt, setBildFehlt] = useState(false);
   const verbunden = !!bindung?.coach_id;
-  const ex = !verbunden && liste.length ? liste[wochenNr() % liste.length] : null;
-  if (!verbunden && !ex) return null;
+  // Ohne eigene Coachin: nicht mehr „Expertin der Woche“ (Wunsch ilho,
+  // 06.12.2026) — die Coachinnen haben ihre eigene Seite. Hier zählt, was
+  // sie anbieten.
+  if (!verbunden) return <CoachinnenAngebote C={C} go={go} />;
+  const ex = null;
+  const bildFehlt = true;
+  const setBildFehlt = () => {};
 
   const name = verbunden ? (bindung.coach_name || "Deine Coachin") : ex.name;
   const knopf = (haupt) => ({

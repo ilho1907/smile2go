@@ -413,27 +413,32 @@ export async function terminStornieren(terminId) {
 
 // ── Community ──────────────────────────────────────────────────────────────
 
-export async function ladeFeed(limit = 50) {
+// kanal: "allgemein" | "chat" | "fahrgemeinschaft" — ohne Kanal kommt alles.
+export async function ladeFeed(limit = 50, kanal = null) {
   if (!supabase) return [];
-  const { data, error } = await supabase
+  let q = supabase
     .from("community_feed")
-    .select("id, alias, text, herzen, created_at, user_id")
+    .select("id, alias, text, herzen, created_at, user_id, kanal")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (kanal) q = q.eq("kanal", kanal);
+  const { data, error } = await q;
   if (error) { console.warn("ladeFeed:", error.message); return []; }
   return data || [];
 }
 
-export async function schreibeBeitrag(text, alias = "Anonym") {
+export async function schreibeBeitrag(text, alias = "Anonym", kanal = "allgemein") {
   const user = await nutzerin();
   if (!user) return null;
   const { data, error } = await supabase
     .from("community_posts")
-    .insert({ user_id: user.id, alias, text })
-    .select("id, alias, text, created_at, user_id")
+    .insert({ user_id: user.id, alias, text, kanal })
+    .select("id, alias, text, created_at, kanal")
     .single();
   if (error) { console.warn("schreibeBeitrag:", error.message); return null; }
-  return { ...data, herzen: 0 };
+  // user_id nicht aus der Tabelle lesen (Spalte ist für Mitglieder gesperrt,
+  // damit „Anonym" anonym bleibt) — es ist ohnehin die eigene.
+  return { ...data, user_id: user.id, herzen: 0 };
 }
 
 export async function herzSetzen(postId) {
@@ -1821,4 +1826,144 @@ export async function adminRadioAendern(id, felder) {
 export async function adminRadioReihenfolge(ids) {
   const fehler = (await Promise.all(ids.map((id, i) => supabase.from("radio_stuecke").update({ position: i }).eq("id", id)))).filter((r) => r.error);
   return fehler.length === 0;
+}
+
+// ── Empfehlungen: „Kennst du eine Coachin?" ─────────────────────────────────
+// 10 € Dankeschön, sobald die Coachin Mitglied mit Paket ist und drei Monate
+// bleibt. Den Status pflegt das Team (RLS: nur ist_admin() darf ändern).
+export async function empfehlungSenden({ coachin_name, kontakt = "", thema = "" }) {
+  const user = await nutzerin();
+  if (!user) return null;
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .insert({ user_id: user.id, coachin_name: coachin_name.trim(), kontakt: kontakt.trim() || null, thema: thema.trim() || null })
+    .select("id, coachin_name, status, created_at")
+    .single();
+  if (error) { console.warn("empfehlungSenden:", error.message); return null; }
+  return data;
+}
+
+export async function meineEmpfehlungen() {
+  if (!supabase) return [];
+  const user = await nutzerin();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .select("id, coachin_name, status, mitglied_seit, praemie_cent, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) { console.warn("meineEmpfehlungen:", error.message); return []; }
+  return data || [];
+}
+
+// Admin: alle Empfehlungen, neueste zuerst (RLS lässt das nur für ist_admin() zu).
+export async function adminEmpfehlungen() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .select("id, user_id, coachin_name, kontakt, thema, status, mitglied_seit, praemie_cent, created_at")
+    .order("created_at", { ascending: false });
+  if (error) { console.warn("adminEmpfehlungen:", error.message); return []; }
+  return data || [];
+}
+
+// Admin: Status einer Empfehlung setzen. „mitglied“ ohne Datum → heute;
+// zurück auf „empfohlen“ oder „abgelehnt“ → Datum wird geleert.
+export async function adminEmpfehlungSetzen(id, { status, mitglied_seit } = {}) {
+  if (!supabase || !id) return false;
+  const zeile = {};
+  if (status) zeile.status = status;
+  if (mitglied_seit !== undefined) zeile.mitglied_seit = mitglied_seit || null;
+  if (status === "mitglied" && !mitglied_seit) {
+    // Lokales Datum (nicht UTC), damit kurz nach Mitternacht der richtige Tag steht
+    const h = new Date();
+    zeile.mitglied_seit = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+  }
+  if (status === "empfohlen" || status === "abgelehnt") zeile.mitglied_seit = null;
+  if (Object.keys(zeile).length === 0) return false;
+  // .select(): ohne Treffer (z. B. RLS greift) meldet Supabase keinen Fehler — darum die Zeile zurückholen
+  const { data, error } = await supabase.from("empfehlungen").update(zeile).eq("id", id).select("id");
+  if (error) { console.warn("adminEmpfehlungSetzen:", error.message); return false; }
+  return (data || []).length > 0;
+}
+
+// ── Mitglieder-Seiten (Community › Mein Profil) ─────────────────────────────
+// Eigene Seite je Mitglied: Profil, Links, Fotos & Videos, Angebote, Events.
+const SEITE_FELDER = "user_id, anzeigename, ort, spruch, ueber_mich, titelbild_pfad, links, angebote, events, medien, sichtbar, created_at";
+
+export async function meineUserId() {
+  if (!supabase) return null;
+  const user = await nutzerin();
+  return user?.id || null;
+}
+
+export async function ladeMitgliedSeite(userId = null) {
+  if (!supabase) return null;
+  const id = userId || (await meineUserId());
+  if (!id) return null;
+  const { data, error } = await supabase.from("mitglied_seiten").select(SEITE_FELDER).eq("user_id", id).maybeSingle();
+  if (error) { console.warn("ladeMitgliedSeite:", error.message); return null; }
+  return data;
+}
+
+export async function speichereMitgliedSeite(seite) {
+  const user = await nutzerin();
+  if (!user) return { fehler: "Bitte melde dich an." };
+  const zeile = {
+    user_id: user.id,
+    anzeigename: (seite.anzeigename || "").trim(),
+    ort: (seite.ort || "").trim() || null,
+    spruch: (seite.spruch || "").trim() || null,
+    ueber_mich: (seite.ueber_mich || "").trim() || null,
+    titelbild_pfad: seite.titelbild_pfad || null,
+    links: seite.links || {},
+    angebote: seite.angebote || [],
+    events: seite.events || [],
+    medien: seite.medien || [],
+    sichtbar: seite.sichtbar !== false,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await supabase.from("mitglied_seiten").upsert(zeile, { onConflict: "user_id" }).select(SEITE_FELDER).single();
+  if (error) { console.warn("speichereMitgliedSeite:", error.message); return { fehler: "Speichern hat nicht geklappt." }; }
+  return { seite: data };
+}
+
+export async function ladeMitgliedSeiten(limit = 60) {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("mitglied_seiten")
+    .select("user_id, anzeigename, ort, spruch, titelbild_pfad, angebote")
+    .eq("sichtbar", true)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) { console.warn("ladeMitgliedSeiten:", error.message); return []; }
+  return data || [];
+}
+
+export function profilMedienUrl(pfad) {
+  if (!supabase || !pfad) return null;
+  return supabase.storage.from("profil-medien").getPublicUrl(pfad).data.publicUrl;
+}
+
+export async function profilFotoHochladen(datei) {
+  const user = await nutzerin();
+  if (!user) return { fehler: "Bitte melde dich an." };
+  if (!/^image\/(jpeg|png|webp)$/.test(datei.type)) return { fehler: "Bitte ein Foto als JPG, PNG oder WebP wählen." };
+  if (datei.size > 8 * 1024 * 1024) return { fehler: "Das Foto ist größer als 8 MB." };
+  const endung = datei.type.split("/")[1].replace("jpeg", "jpg");
+  const pfad = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${endung}`;
+  const { error } = await supabase.storage.from("profil-medien").upload(pfad, datei, { upsert: false, contentType: datei.type });
+  if (error) { console.warn("profilFotoHochladen:", error.message); return { fehler: "Hochladen hat nicht geklappt." }; }
+  return { pfad };
+}
+
+export async function profilFotoLoeschen(pfad) {
+  if (!supabase || !pfad) return;
+  await supabase.storage.from("profil-medien").remove([pfad]);
+}
+
+/* Zugangs-Token der angemeldeten Nutzerin (für die Edge Function "ai"); ohne Sitzung null. */
+export async function sitzungsToken() {
+  if (!supabase) return null;
+  try { return (await supabase.auth.getSession()).data.session?.access_token || null; } catch { return null; }
 }

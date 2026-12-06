@@ -41,16 +41,6 @@ const LEGESYSTEME = [
   { t: "Das Keltische Kreuz", s: "Zehn Karten für große Fragen", text: "Das bekannteste Legesystem für tiefe Themen. Es braucht Zeit und Erfahrung. Am besten legst du es zum ersten Mal mit Ivonne zusammen." },
 ];
 
-/* Kleines Schild für alles, was Ivonne noch liefert. */
-function Platzhalter({ children }) {
-  return (
-    <div style={{ border: `1.5px dashed ${GOLD}`, borderRadius: 16, padding: "14px 16px", background: "rgba(217,181,106,.08)" }}>
-      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, letterSpacing: 1.8, textTransform: "uppercase", color: GOLD, fontWeight: 700, marginBottom: 6 }}>Platzhalter · folgt von Ivonne</div>
-      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.55, opacity: .8 }}>{children}</div>
-    </div>
-  );
-}
-
 const ueber = { fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2.2, textTransform: "uppercase", color: GOLD, margin: "30px 0 12px" };
 
 export default function Tarot({ go }) {
@@ -78,16 +68,16 @@ export default function Tarot({ go }) {
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2.2, textTransform: "uppercase", color: GOLD, marginBottom: 12 }}>Deine Expertin</div>
         <ExpertinProfil ex={ex} />
 
-        <div style={ueber}>Was dich bei Ivonne erwartet</div>
-        {ex.angebot ? (
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.6, opacity: .9, margin: 0 }}>{ex.angebot}</p>
-        ) : (
-          <Platzhalter>Ivonnes Angebot: Einzel-Legungen, Dauer, Ablauf und Preis. Sobald sie ihren Text schickt, steht er hier.</Platzhalter>
+        {ex.angebot && (
+          <>
+            <div style={ueber}>Was dich bei Ivonne erwartet</div>
+            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.6, opacity: .9, margin: 0 }}>{ex.angebot}</p>
+          </>
         )}
         {ex.termin ? (
           <a href={ex.termin} target="_blank" rel="noopener noreferrer" style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", height: 50, borderRadius: 25, background: GOLD, color: "#121331", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, textDecoration: "none" }}>Legung bei Ivonne anfragen</a>
         ) : (
-          <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", height: 50, borderRadius: 25, border: `1px dashed ${GOLD}`, color: GOLD, fontFamily: "system-ui, sans-serif", fontSize: 15.5, opacity: .8 }}>Terminbuchung folgt</div>
+          <button onClick={() => go("team")} style={{ marginTop: 14, width: "100%", height: 50, borderRadius: 25, border: "none", background: GOLD, color: "#121331", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, cursor: "pointer" }}>Nachricht ans Team</button>
         )}
 
         <div style={ueber}>So liest du die Karten</div>

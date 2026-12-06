@@ -25,6 +25,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ZEHN_JAHRE = "87600h";
 const AKTIONEN = ["sperren", "entsperren", "zwei_faktor_reset", "datei_link", "loeschen"];
 const BUCKETS = ["klientin-dateien", "gemeinschaft"];
+const WEITERE_BUCKETS = ["profil-medien", "dokumente", "gemeinschaft", "coach-material"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -102,10 +103,40 @@ Deno.serve(async (req) => {
   await protokoll("geloescht", { email, grund });
   const { data: dateien } = await admin.storage.from("klientin-dateien").list(ziel, { limit: 1000 });
   if (dateien?.length) await admin.storage.from("klientin-dateien").remove(dateien.map((d) => `${ziel}/${d.name}`));
+  for (const bucket of WEITERE_BUCKETS) await ordnerLeeren(admin, bucket, ziel);
   const { error: delErr } = await admin.auth.admin.deleteUser(ziel);
   if (delErr) return json({ error: delErr.message }, 500);
   return json({ ok: true, geloescht_am: jetzt });
 });
+
+// Alle Dateien unter <ordner>/ in einem Bucket entfernen (mit Unterordnern, seitenweise).
+// Ein Storage-Fehler bricht die Kontolöschung nicht ab, wird aber protokolliert.
+async function ordnerLeeren(admin: ReturnType<typeof createClient>, bucket: string, ordner: string) {
+  try {
+    const pfade = await allePfade(admin, bucket, ordner);
+    for (let i = 0; i < pfade.length; i += 1000) {
+      const { error } = await admin.storage.from(bucket).remove(pfade.slice(i, i + 1000));
+      if (error) throw error;
+    }
+  } catch (e) {
+    // Bucket gibt es (noch) nicht — nichts zu löschen.
+    if (/bucket not found/i.test(String((e as Error)?.message))) return;
+    console.error(`Storage ${bucket}/${ordner}:`, (e as Error)?.message || e);
+  }
+}
+
+async function allePfade(admin: ReturnType<typeof createClient>, bucket: string, ordner: string): Promise<string[]> {
+  const pfade: string[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await admin.storage.from(bucket).list(ordner, { limit: 1000, offset });
+    if (error) throw error;
+    for (const d of data || []) {
+      if (d.id === null) pfade.push(...(await allePfade(admin, bucket, `${ordner}/${d.name}`)));
+      else pfade.push(`${ordner}/${d.name}`);
+    }
+    if (!data || data.length < 1000) return pfade;
+  }
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
