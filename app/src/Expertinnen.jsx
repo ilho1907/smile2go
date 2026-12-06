@@ -96,7 +96,6 @@ const COACHING_THEMEN = [
   { t: "Achtsamkeit & Stress", s: "Zur Ruhe kommen, Kraft zurückgewinnen" },
   { t: "Trauer & Abschied", s: "Begleitung durch schwere Zeiten" },
   { t: "Neuanfang", s: "Trennung, Job, neuer Lebensabschnitt" },
-  { t: "Tarot & Intuition", s: "Die Karten als Spiegel" },
 ];
 const euroAus = (cent) => (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
 
@@ -246,6 +245,13 @@ function CoachinnenAngebote({ C, go }) {
         <button onClick={() => go("meinecoachin")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Alle Coachinnen ›</button>
       </div>
       <div style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", scrollbarWidth: "none" }}>
+        {/* Ivonnes Tarot steht immer vorn — ihr Angebot gibt es schon (Wunsch ilho, 06.12.2026). */}
+        <button onClick={() => go("tarot")} style={{ ...karte, background: C.goldPale }}>
+          <span style={etikett}>Tarot · Ivonne</span>
+          <span style={titel}>Tarot mit Ivonne</span>
+          <span style={unter}>Legungen, Karte des Tages und Ivonnes Musik</span>
+          <span style={{ ...unter, fontWeight: 600, color: C.plum }}>Jetzt ansehen ›</span>
+        </button>
         {angebote.length > 0 ? angebote.slice(0, 10).map((a) => (
           <button key={a.id} onClick={() => go(a.typ === "shop" ? "shop" : a.typ === "paket" ? "pakete" : "kurse")} style={karte}>
             <span style={etikett}>{ANGEBOT_ART[a.typ] || "Angebot"}{a.thema ? ` · ${a.thema}` : ""}</span>
