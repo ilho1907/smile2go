@@ -17,7 +17,14 @@ export function useExpertinnen() {
     let aktiv = true;
     ladeExpertinnen().then((db) => {
       if (!aktiv || !db.length) return;
-      const aus = db.map((c) => ({
+      /* Nur echte Expertinnen mit ausgefülltem Profil zeigen — das
+         Plattform-Konto („smile2go Coaching“) und leere Profile nicht. */
+      const echt = db.filter((c) =>
+        !/smile2go/i.test(c.name || "") &&
+        ((c.kurzprofil || "").trim() || (c.schwerpunkte || []).length)
+      );
+      if (!echt.length) return;
+      const aus = echt.map((c) => ({
         id: c.id, name: c.name.trim(),
         schwerpunkt: (c.schwerpunkte || []).slice(0, 2).join(" · ") || "Coachin",
         text: c.kurzprofil || "", schwerpunkte: c.schwerpunkte || [],

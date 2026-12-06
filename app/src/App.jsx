@@ -29,6 +29,8 @@ import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
 import MeineDokumente from "./MeineDokumente";
 import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKarte } from "./Expertinnen";
+import MitgliedSeite, { MitgliederRegal } from "./MitgliedSeite";
+import { MenueKnopf, MitgliederMenue, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, ForenKarten, Forum, Empfehlung } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -8433,7 +8435,9 @@ const WhatsAppZeichen = () => (
   </span>
 );
 
-function Gemeinschaft({ go, bindung, openExpertin }) {
+function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon = false, addPunkte, punkte = 0 }) {
+  const [forum, setForum] = useState(null);       // offener Forum-Kanal
+  const [menueOffen, setMenueOffen] = useState(false);
   const [bed, setBed] = useState(null);
   const [detail, setDetail] = useState(null);
   const [zahlen, setZahlen] = useState({});
@@ -8441,7 +8445,6 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
   const [liste, setListe] = useState(null);
   const [herzen, setHerzen] = useState([]);
   const [wegFrage, setWegFrage] = useState(false);
-  const [geteilt, setGeteilt] = useState("");
   const [alle, setAlle] = useState([]);         // alle Beitraege — fuer Suche und "Zuletzt hinzugefuegt"
   const [suche, setSuche] = useState("");
   const [alleOffen, setAlleOffen] = useState(false);
@@ -8524,16 +8527,7 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
     if (el && isFinite(el.duration)) el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + s));
   };
 
-  const einladen = async () => {
-    const text = "Ich bin bei smile2go — da sammeln Coachinnen Übungen, Audios und Impulse, die für alle Frauen frei sind. Magst du auch etwas beitragen?";
-    const url = window.location.origin;
-    try {
-      if (navigator.share) { await navigator.share({ title: "smile2go", text, url }); return; }
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setGeteilt("Einladung kopiert — du kannst sie jetzt einfügen.");
-      setTimeout(() => setGeteilt(""), 4000);
-    } catch { /* abgebrochen — nichts tun */ }
-  };
+
 
   /* Brotkrume statt zweitem Zurück-Pfeil, damit sie nicht mit dem globalen
      Zurück-Knopf der App konkurriert. */
@@ -8633,6 +8627,23 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
       }}>{spielt ? "❚❚" : "▶"}</button>
     </div>
   );
+
+  const zurEmpfehlung = () => { setForum(null); setTimeout(() => document.getElementById("empfehlen")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+  const menue = <MitgliederMenue C={C} offen={menueOffen} zu={() => setMenueOffen(false)} go={go} onForum={(k) => { setDetail(null); setBed(null); setForum(k); }} onEmpfehlen={zurEmpfehlung} onSeite={() => openSeite?.(null)} punkte={punkte} name={anon ? "" : alias} />;
+
+  /* ── Forum (Austausch, Chat, Fahrgemeinschaft) ── */
+  if (forum) {
+    return (
+      <div>
+        {menue}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 0" }}>
+          <div style={{ flex: 1, minWidth: 0 }}><Krume pfad="‹ Community" auf={() => setForum(null)} /></div>
+          <MenueKnopf C={C} onClick={() => setMenueOffen(true)} />
+        </div>
+        <Forum C={C} kanal={forum} wechseln={setForum} alias={alias} anon={anon} addPunkte={addPunkte} onMitglied={openSeite} />
+      </div>
+    );
+  }
 
   /* ── 3 · Hören / Lesen ── */
   if (detail) {
@@ -9012,7 +9023,10 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
     <div style={{ padding: "26px 20px 28px" }}>
       {audioEl}
 <style>{`.gem-regal { scrollbar-width: none; } .gem-regal::-webkit-scrollbar { display: none; }`}</style>
-      {/* FuF · Frauen unterstützen Frauen — Logo oben, darunter die Plakate zum Wischen. */}
+      {menue}
+      {/* Mitglieder-Menü links oben (Wunsch ilho, 06.12.2026) */}
+      <div style={{ marginBottom: 16 }}><MenueKnopf C={C} onClick={() => setMenueOffen(true)} /></div>
+      {/* FuF · Frauen unterstützen Frauen — Logo oben. */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
         <img src={FUF_LOGO} alt="Frauen unterstützen Frauen" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", objectPosition: "50% 22%", border: `1.5px solid ${C.line}`, background: "#FBF7F2", flexShrink: 0 }} />
         <div>
@@ -9021,31 +9035,12 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
         </div>
       </div>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.62, margin: "0 0 18px" }}>
-        {gesamt > 0
-          ? `${gesamt} Beiträge, geschenkt von Coachinnen. Frei für dich — ganz gleich, ob du eine Begleitung hast oder nicht.`
-          : "Hier sammeln sich die Beiträge, die Coachinnen für alle Frauen einbringen."}
+        Hier ist mehr als in der App: Kurse, Angebote und Challenges unserer Expertinnen, Foren zum Austausch und alle Neuigkeiten.
       </p>
 
-      {/* WhatsApp-Community — Link traegt ilho in WHATSAPP_COMMUNITY ein. */}
-      {WHATSAPP_COMMUNITY ? (
-        <a href={WHATSAPP_COMMUNITY} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 52, borderRadius: 16, background: "#E9F8EF", border: "1.5px solid #BFE8CF", textDecoration: "none", marginBottom: 22 }}>
-          <WhatsAppZeichen />
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, color: "#14532D" }}>WhatsApp-Community beitreten</span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: "#3F6B51", marginTop: 2 }}>Neuigkeiten, Live-Kreise und Termine direkt aufs Handy</span>
-          </span>
-          <span style={{ color: "#1F8A4C", fontSize: 20 }}>›</span>
-        </a>
-      ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 52, borderRadius: 16, background: "#F2FAF5", border: "1.5px dashed #BFE8CF", marginBottom: 22 }}>
-          <WhatsAppZeichen />
-          <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: "#3F6B51" }}>WhatsApp-Community · Link folgt in Kürze</span>
-        </div>
-      )}
-
-      <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
-      <ExpertinnenKarussell titel="Unsere Expertinnen" onOeffnen={openExpertin} stil={{ marginBottom: 26 }} />
-
+      {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
+      <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} onForum={setForum} />
+      <Neuigkeiten C={C} go={go} />
 
       {(
         <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
@@ -9053,6 +9048,19 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
           <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Thema, Coachin oder Wort suchen" autoComplete="off" aria-label="Community durchsuchen"
             style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
         </label>
+      )}
+
+      {!wort && !alleOffen && (
+        <>
+          {/* 3 · Von unseren Expertinnen */}
+          <ExpertinnenKarussell titel="Unsere Expertinnen" onOeffnen={openExpertin} stil={{ marginBottom: 26 }} />
+          <ExpertinnenAngebote C={C} go={go} />
+          {/* 4 · Foren */}
+          <ForenKarten C={C} onForum={setForum} />
+          {/* Mitglieder mit eigener Seite */}
+          <MitgliederRegal C={C} onOeffnen={(id) => openSeite?.(id)} onEigene={() => openSeite?.(null)} />
+          <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
+        </>
       )}
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
@@ -9079,19 +9087,7 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
           <ThemenRegal />
           <AppRegale />
           <MehrKarte />
-          <Card style={{ background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 7, lineHeight: 1.25 }}>
-              Kennst du eine Coachin?
-            </div>
-            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.65, margin: "0 0 15px" }}>
-              Jede Coachin, die hier etwas einbringt, macht diesen Ort für alle Frauen reicher —
-              und wird selbst gefunden. Wenn du eine kennst, lade sie ein.
-            </p>
-            <Btn small onClick={einladen}>↗ Eine Coachin einladen</Btn>
-            {geteilt && (
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, marginTop: 11, fontWeight: 600 }}>{geteilt}</div>
-            )}
-          </Card>
+          <Empfehlung C={C} />
         </>
       ) : (
         <>
@@ -9117,6 +9113,9 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
           })}
 
           <AppRegale />
+
+          {/* 5 · Kennst du eine Coachin? — Empfehlung mit 10 € */}
+          <Empfehlung C={C} />
 
           {/* Die Community-Karte bleibt ganz unten. */}
           <MehrKarte />
@@ -12490,7 +12489,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     </div>
   );
 }
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12741,6 +12740,8 @@ export default function IlhoApp() {
   const [twin, setTwin] = useState(null);
   const [themaId, setThemaId] = useState(null);
   const [expertin, setExpertin] = useState(null);
+  const [seiteId, setSeiteId] = useState(null);   // null = eigene Mitglieder-Seite
+  const openSeite = (id = null) => { setSeiteId(id); go("seite"); };
   const openExpertin = (e) => { if (e?.tab) { go(e.tab); return; } setExpertin(e); go("expertin"); };
   useEffect(() => {
     if (!supabase || !user || !bindung?.coach_id) { setTwin(null); return; }
@@ -12987,7 +12988,7 @@ export default function IlhoApp() {
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
               {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
-              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
               {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
@@ -13015,6 +13016,7 @@ export default function IlhoApp() {
               {tab === "media" && <><MediaBanner video={S2GVID.mediathek} poster={S2GIMG.mediathek} title="Mediathek" subtitle="Deine Inhalte, dein Raum" height={200} /><Mediathek uploads={uploads} setUploads={setUploads} tools={tools} setTools={setTools} office={office} setOffice={setOffice} bindung={bindung} /></>}
               {tab === "team" && <TeamNachrichten />}
               {tab === "dokumente" && <MeineDokumente />}
+              {tab === "seite" && <MitgliedSeite C={C} userId={seiteId} go={go} alias={anon ? "" : alias} />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
               {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
