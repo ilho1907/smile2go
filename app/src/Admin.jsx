@@ -7,7 +7,13 @@ import {
   adminCoachCodes, adminCoachCodeErzeugen, adminCoachCodeUmschalten,
   adminTeamPostfach, adminTeamVerlauf, adminTeamSenden, adminTeamRundnachricht,
   adminMitgliedDetail, adminMitgliedFreischalten, adminMitgliedNotiz, adminCoachRolle, adminMitgliedSperren, adminWartendeAnzahl, adminKonto, adminBestaetigungErneut, adminCoachCodeSenden,
+  adminMitgliedAktivitaet, adminDateiLink, adminIlho,
+  adminDokumente, adminDokumenteNeu, adminDokumentAnlegen, adminDokumentLoeschen, adminDokumentStatus, dokumentOeffnenLink,
+  adminDokumentAnMitglied, adminDokumentExtern, adminIlhoDokument, DOKUMENT_KATEGORIEN,
+  adminRadioListe, adminRadioHinzufuegen, adminRadioLoeschen, adminRadioAendern, adminRadioReihenfolge,
+  adminEmpfehlungen, adminEmpfehlungSetzen,
 } from "./supabase";
+import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import { ILHO_SYSTEM } from "./ilho";
@@ -69,6 +75,7 @@ export default function AdminDashboard() {
   const [teamOffen, setTeamOffen] = useState(0);
   const [zweiFaktorAktiv, setZweiFaktorAktiv] = useState(true);
   const [wartend, setWartend] = useState(0);
+  const [dokNeu, setDokNeu] = useState(0);   // neue Unterlagen von Mitgliedern
   // Link aus der „Passwort vergessen“-Mail: erst neues Passwort, dann Dashboard
   const [pwNeu, setPwNeu] = useState(() => new URLSearchParams(window.location.search).get("pw") === "neu");
 
@@ -90,6 +97,7 @@ export default function AdminDashboard() {
     if (!ok) return;
     zweiFaktorStatus().then((z) => setZweiFaktorAktiv(!!z.aktiv)).catch(() => {});
     adminWartendeAnzahl().then(setWartend);
+    adminDokumenteNeu().then(setDokNeu).catch(() => {});
     const [kz, w] = await Promise.all([adminKennzahlen(), adminWachstum()]);
     adminTeamPostfach().then((p) => setTeamOffen((p || []).reduce((n, x) => n + Number(x.ungelesen || 0), 0)));
     setK(kz); setWachstum(w.map((z) => ({ m: new Date(z.monat).toLocaleDateString("de-DE", { month: "short" }), neu: Number(z.neu) })));
@@ -112,7 +120,7 @@ export default function AdminDashboard() {
   }, [admin]);
 
   // Fenstertitel + Zahl am Dock-Icon: ungelesene Team-Nachrichten + offene Meldungen
-  const offenGesamt = teamOffen + Number(k?.meldungen_offen || 0) + wartend;
+  const offenGesamt = teamOffen + Number(k?.meldungen_offen || 0) + wartend + dokNeu;
   useEffect(() => {
     document.title = offenGesamt ? `(${offenGesamt}) s2g.admin` : "s2g.admin";
     try {
@@ -153,7 +161,7 @@ export default function AdminDashboard() {
 
   const TABS = [
     ["uebersicht", "📊 Übersicht"], ["mitglieder", `👥 Mitglieder${wartend ? ` (${wartend} warten)` : ""}`],
-    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["pruefung", "✅ Prüfung"], ["sessions", "📅 Sessions"],
+    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["pruefung", "✅ Prüfung"], ["empfehlungen", "🤝 Empfehlungen"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"],
     ["moderation", `🛡️ Moderation${k?.meldungen_offen ? ` (${k.meldungen_offen})` : ""}`],
     ["fairness", "⚖️ KI & Fairness"], ["system", "🛠️ System"],
   ];
@@ -195,9 +203,12 @@ export default function AdminDashboard() {
         {tab === "uebersicht" && <Uebersicht k={k} wachstum={wachstum} />}
         {tab === "mitglieder" && <Mitglieder startFilter={wartend ? "Warten" : "Alle"} onGeaendert={() => adminWartendeAnzahl().then(setWartend)} onNachricht={(m) => { setTeamZiel({ user_id: m.id, email: m.email }); setTab("nachrichten"); }} />}
         {tab === "nachrichten" && <TeamNachrichten ziel={teamZiel} setZiel={setTeamZiel} setOffen={setTeamOffen} />}
+        {tab === "office" && <Office onNeu={setDokNeu} />}
         {tab === "coachcodes" && <CoachCodes />}
         {tab === "pruefung" && <PruefungTab C={C} />}
+        {tab === "empfehlungen" && <Empfehlungen />}
         {tab === "sessions" && <Sessions />}
+        {tab === "radio" && <Radio />}
         {tab === "moderation" && <Moderation />}
         {tab === "fairness" && <KiFairness />}
         {tab === "system" && <SystemTab k={k} />}
@@ -385,7 +396,7 @@ function Mitglieder({ onNachricht, startFilter = "Alle", onGeaendert }) {
 const AKTION_LABEL = {
   freigeschaltet: "Freigeschaltet", kennenlern_protokoll: "Gesprächsprotokoll", coach_verifizierung: "Coach-Verifizierung", gratis_pruefung: "Gratis-Produkt geprüft", freischaltung_zurueck: "Freischaltung zurückgenommen", gesperrt: "Gesperrt", entsperrt: "Sperre aufgehoben",
   notiz: "Notiz geändert", coach_rolle_an: "Coach-Rolle vergeben", coach_rolle_aus: "Coach-Rolle entzogen",
-  zwei_faktor_reset: "Zwei-Faktor zurückgesetzt", geloescht: "Konto gelöscht",
+  zwei_faktor_reset: "Zwei-Faktor zurückgesetzt", geloescht: "Konto gelöscht", datei_angesehen: "Datei angesehen",
 };
 
 function MitgliedProfil({ userId, onZu, onNachricht, onGeaendert }) {
@@ -397,10 +408,54 @@ function MitgliedProfil({ userId, onZu, onNachricht, onGeaendert }) {
   const [fehler, setFehler] = useState("");
   const [loeschText, setLoeschText] = useState("");
   const [loeschOffen, setLoeschOffen] = useState(false);
+  const [akt, setAkt] = useState(undefined);      // Aktivität: undefined = lädt, null = nicht verfügbar
+  const [ilho, setIlho] = useState(null);         // { antwort, aktionen, entwurf }
+  const [ilhoFrage, setIlhoFrage] = useState("");
+  const [ilhoLaedt, setIlhoLaedt] = useState(false);
+  const [entwurf, setEntwurf] = useState("");
 
-  const laden = () => adminMitgliedDetail(userId)
-    .then((d) => { setP(d || null); setNotiz(d?.admin_notiz || ""); })
-    .catch((e) => { setP(null); setFehler(String(e.message || e)); });
+  const laden = () => Promise.all([
+    adminMitgliedDetail(userId)
+      .then((d) => { setP(d || null); setNotiz(d?.admin_notiz || ""); })
+      .catch((e) => { setP(null); setFehler(String(e.message || e)); }),
+    adminMitgliedAktivitaet(userId).then((a) => setAkt(a || null)).catch(() => setAkt(null)),
+  ]);
+
+  const ilhoFragen = async () => {
+    if (!p) return;
+    setIlhoLaedt(true); setFehler("");
+    try {
+      // Nur Metadaten an die KI — keine Notiz-Inhalte anderer, keine privaten Texte
+      const { protokoll, admin_notiz, ...konto } = p;
+      const r = await adminIlho({ konto, aktivitaet: akt ? { ...akt, community: (akt.community || []).length } : null,
+        letzte_admin_aktionen: (protokoll || []).slice(0, 5).map((e) => e.aktion) }, ilhoFrage.trim());
+      setIlho(r); setEntwurf(r.entwurf || "");
+    } catch (e) { setFehler(String(e.message || e)); }
+    setIlhoLaedt(false);
+  };
+
+  // Ausführen einer von ilho vorgeschlagenen Aktion — immer mit Rückfrage
+  const ilhoAusfuehren = (id) => {
+    const map = {
+      freischalten: ["Freischalten?", () => adminMitgliedFreischalten(p.id, true), "Freigeschaltet."],
+      passwort_link: [`Passwort-Link an ${p.email} senden?`, () => passwortZuruecksetzen(p.email, "/"), "Passwort-Link gesendet."],
+      bestaetigung: [`Bestätigungsmail an ${p.email} senden?`, () => adminBestaetigungErneut(p.email), "Bestätigungsmail gesendet."],
+      zwei_faktor_reset: ["Zwei-Faktor zurücksetzen?", () => adminKonto(p.id, "zwei_faktor_reset"), "Zwei-Faktor zurückgesetzt."],
+      coach_code: [`Coach-Code an ${p.email} schicken?`, () => adminCoachCodeSenden(p.id, p.email), "Coach-Code geschickt."],
+      sperren: [`${p.name || p.email} sperren?`, () => adminMitgliedSperren(p.id, true, "Vorschlag ilho"), "Gesperrt."],
+    };
+    if (id === "nachricht") { if (entwurf.trim()) return; onNachricht({ id: p.id, email: p.email }); return; }
+    const m = map[id]; if (!m) return;
+    if (window.confirm(m[0])) tun("ilho-" + id, m[1], m[2]);
+  };
+  const ILHO_LABEL = { freischalten: "✓ Freischalten", passwort_link: "🔑 Passwort-Link", bestaetigung: "📧 Bestätigungsmail",
+    zwei_faktor_reset: "🔐 2FA zurücksetzen", coach_code: "🎟 Coach-Code", nachricht: "💬 Nachricht", sperren: "⛔ Sperren" };
+
+  const dateiOeffnen = async (d) => {
+    setFehler("");
+    try { const url = await adminDateiLink(p.id, d.bucket, d.pfad); window.open(url, "_blank", "noopener"); laden(); }
+    catch (e) { setFehler(String(e.message || e)); }
+  };
   useEffect(() => { laden(); }, [userId]);
   useEffect(() => { const esc = (e) => e.key === "Escape" && onZu(); window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, []);
 
@@ -471,6 +526,109 @@ function MitgliedProfil({ userId, onZu, onNachricht, onGeaendert }) {
               <Zeile l="Community-Beiträge">{zahl(p.community_beitraege)}{p.meldungen_gegen ? ` · ${p.meldungen_gegen} Meldung(en)` : ""}</Zeile>
               <Hinweis>Journal, Gespräche mit ilho und mit der Coachin bleiben privat und erscheinen hier nicht.</Hinweis>
             </Card>
+
+            <Card style={{ marginTop: 14, border: `1.5px solid ${C.gold}` }}>
+              <Eyebrow>✨ ilho fragen</Eyebrow>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <input value={ilhoFrage} onChange={(e) => setIlhoFrage(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ilhoFragen()}
+                  placeholder="z. B. Warum kommt sie nicht rein? (leer = Gesamtblick)"
+                  style={{ ...sys, flex: 1, minWidth: 200, fontSize: 14.5, padding: "10px 12px", borderRadius: 10, border: `1.5px solid ${C.line}`, background: "#fff", color: C.espresso }} />
+                <button onClick={ilhoFragen} disabled={ilhoLaedt} style={btn(C.plum)}>{ilhoLaedt ? "ilho denkt …" : "Fragen"}</button>
+              </div>
+              {ilho && (
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ ...sys, fontSize: 14.5, color: C.espresso, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{ilho.antwort}</div>
+                  {entwurf && (
+                    <div style={{ marginTop: 10 }}>
+                      <div style={{ ...sys, fontSize: 12, color: C.ink, marginBottom: 4 }}>Entwurf für eine Nachricht an sie (bearbeitbar):</div>
+                      <textarea value={entwurf} onChange={(e) => setEntwurf(e.target.value)} rows={3}
+                        style={{ ...sys, width: "100%", boxSizing: "border-box", fontSize: 14, padding: "9px 11px", borderRadius: 10, border: `1.5px solid ${C.line}`, background: "#fff", color: C.espresso, resize: "vertical" }} />
+                      <button disabled={!!busy || !entwurf.trim()} onClick={() => window.confirm("Diese Nachricht jetzt an sie senden (Team-Nachricht + Push)?") &&
+                        tun("entwurf", () => adminTeamSenden(p.id, entwurf.trim()), "Nachricht gesendet.")} style={{ ...btn(C.gold), marginTop: 6 }}>{busy === "entwurf" ? "…" : "💬 Entwurf senden"}</button>
+                    </div>
+                  )}
+                  {ilho.aktionen.filter((a) => a !== "nachricht" || !entwurf).length > 0 && (
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+                      <span style={{ ...sys, fontSize: 12, color: C.ink, alignSelf: "center" }}>ilho schlägt vor:</span>
+                      {ilho.aktionen.filter((a) => a !== "nachricht" || !entwurf).map((a) => (
+                        <button key={a} disabled={!!busy} onClick={() => ilhoAusfuehren(a)} style={btn(C.card, C.gold)}>{ILHO_LABEL[a] || a}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+              <Hinweis>ilho sieht nur Konto-Daten und Zähler, keine Journal- oder Gesprächsinhalte. Ausgeführt wird nur, was du anklickst.</Hinweis>
+            </Card>
+
+            {akt === undefined ? null : akt === null ? (
+              <Card style={{ marginTop: 14 }}><Leer>Aktivität nicht verfügbar (Migration 20261125_admin_aktivitaet fehlt?).</Leer></Card>
+            ) : (
+              <>
+                {(akt.hinweise || []).length > 0 && (
+                  <Card style={{ marginTop: 14 }}>
+                    <Eyebrow>⚠️ Auffälligkeiten</Eyebrow>
+                    {akt.hinweise.map((h, i) => (
+                      <div key={i} style={{ ...sys, fontSize: 14, color: C.espresso, padding: "7px 0", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 8 }}>
+                        <span>{h.stufe === "warn" ? "🟠" : "🔵"}</span><span style={{ flex: 1 }}>{h.text}</span>
+                        {h.aktion && ILHO_LABEL[h.aktion] && <button disabled={!!busy} onClick={() => ilhoAusfuehren(h.aktion)} style={{ ...btn(C.card, C.line), fontSize: 12, padding: "5px 10px", minHeight: 30 }}>{ILHO_LABEL[h.aktion]}</button>}
+                      </div>
+                    ))}
+                  </Card>
+                )}
+
+                <Card style={{ marginTop: 14 }}>
+                  <Eyebrow>Aktivität</Eyebrow>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 }}>
+                    {Object.entries(akt.bereiche || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
+                      <div key={k} style={{ ...sys, background: v ? C.goldPale : C.card, border: `1px solid ${C.line}`, borderRadius: 10, padding: "8px 10px" }}>
+                        <div style={{ fontSize: 20, fontWeight: 700, color: v ? C.espresso : C.ink }}>{zahl(v)}</div>
+                        <div style={{ fontSize: 12, color: C.ink }}>{k}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ ...sys, fontSize: 13.5, color: C.espresso, marginTop: 12, lineHeight: 1.6 }}>
+                    🏆 Challenge 369: {akt.challenge369 ? `Tag ${akt.challenge369.tag ?? "–"}${akt.challenge369.fertig ? " · abgeschlossen" : ""}` : "nicht gestartet"}<br />
+                    ✨ Lichtpunkte: <b>{akt.punkte == null ? "–" : zahl(akt.punkte)}</b>
+                    {(akt.punkte_verluste || []).length > 0 && <span style={{ color: C.rot }}> · {akt.punkte_verluste.length}× gesunken</span>}<br />
+                    💾 App-Daten zuletzt gespeichert: {akt.daten_gespeichert ? datumZeit(akt.daten_gespeichert) : "nie"}{akt.daten_kb != null ? ` · ${akt.daten_kb} KB` : ""}<br />
+                    🤍 ilho-Begleitung: {akt.ilho_aktiv ? "an" : "aus"}
+                  </div>
+                  {(akt.punkte_verluste || []).length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      {akt.punkte_verluste.map((v, i) => (
+                        <div key={i} style={{ ...sys, fontSize: 12.5, color: C.ink }}>{datumZeit(v.zeit)}: {zahl(v.alt)} → <b style={{ color: C.rot }}>{zahl(v.neu)}</b></div>
+                      ))}
+                      <Hinweis>Wird erst seit dem 25.11.2026 aufgezeichnet. Ursache meist neues Gerät oder gelöschte Browserdaten.</Hinweis>
+                    </div>
+                  )}
+                  <Hinweis>Nur Anzahl und Datum — die Inhalte (Journal, Briefe, Gespräche) bleiben privat.</Hinweis>
+                </Card>
+
+                <Card style={{ marginTop: 14 }}>
+                  <Eyebrow>📷 Fotos, Videos & Dateien</Eyebrow>
+                  {(akt.dateien || []).length === 0 ? <Leer>Keine hochgeladenen Dateien.</Leer> : akt.dateien.map((d, i) => (
+                    <div key={i} style={{ ...sys, display: "flex", gap: 10, alignItems: "center", padding: "7px 0", borderBottom: `1px solid ${C.line}`, fontSize: 13.5 }}>
+                      <span>{/^image/.test(d.typ || "") ? "🖼️" : /^video/.test(d.typ || "") ? "🎬" : "📄"}</span>
+                      <span style={{ flex: 1, wordBreak: "break-all", color: C.espresso }}>{d.pfad.split("/").pop()}
+                        <span style={{ color: C.ink, fontSize: 12 }}> · {d.bucket === "gemeinschaft" ? "Community" : "an Coachin"} · {Math.round((d.groesse || 0) / 1024)} KB · {datum(d.zeit)}</span></span>
+                      <button onClick={() => dateiOeffnen(d)} style={{ ...btn(C.card, C.line), fontSize: 12, padding: "5px 10px", minHeight: 30 }}>Öffnen</button>
+                    </div>
+                  ))}
+                  <Hinweis>Öffnen erzeugt einen 5-Minuten-Link und wird im Verlauf protokolliert.</Hinweis>
+                </Card>
+
+                {(akt.community || []).length > 0 && (
+                  <Card style={{ marginTop: 14 }}>
+                    <Eyebrow>💬 Letzte Community-Beiträge</Eyebrow>
+                    {akt.community.map((c) => (
+                      <div key={c.id} style={{ ...sys, fontSize: 13.5, padding: "7px 0", borderBottom: `1px solid ${C.line}`, color: c.sichtbar ? C.espresso : C.ink }}>
+                        {c.text}{!c.sichtbar && " (ausgeblendet)"}<div style={{ fontSize: 11.5, color: C.ink }}>{datumZeit(c.zeit)}</div>
+                      </div>
+                    ))}
+                  </Card>
+                )}
+              </>
+            )}
 
             <Card style={{ marginTop: 14 }}>
               <Eyebrow>Aktionen</Eyebrow>
@@ -676,6 +834,339 @@ function TeamNachrichten({ ziel, setZiel, setOffen }) {
   );
 }
 
+/* ── Office: Dokumente anlegen, freigeben, Unterlagen der Mitglieder ── */
+const KAT_TON = { onboarding: "gold", vertrag: "rose", bewerbung: "ok", sonstiges: "warn" };
+const groesseText = (b) => (!b ? "" : b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+function Office({ onNeu }) {
+  const [docs, setDocs] = useState(undefined);       // undefined = lädt, null = Tabelle fehlt
+  const [ansicht, setAnsicht] = useState("bibliothek");
+  const [neu, setNeu] = useState(null);              // null | "datei" | "link" | "schreiben"
+  const [senden, setSenden] = useState(null);        // Dokument im Senden-Dialog
+  const [meldung, setMeldung] = useState("");
+
+  const laden = () => adminDokumente().then((d) => {
+    if (d === null) { setDocs(null); return; }
+    setDocs(d);
+    onNeu?.(d.filter((x) => x.quelle === "mitglied" && x.status === "neu").length);
+  }).catch(() => setDocs(null));
+  useEffect(() => { laden(); }, []);
+
+  // Fenster sofort öffnen (sonst blockt Safari das Popup nach dem await)
+  const oeffnen = async (d) => {
+    const fenster = window.open("", "_blank");
+    const url = await dokumentOeffnenLink(d);
+    if (url && fenster) { fenster.opener = null; fenster.location.href = url; }
+    else { fenster?.close(); setMeldung("Konnte nicht geöffnet werden."); }
+  };
+  const loeschen = async (d) => {
+    if (!window.confirm(`„${d.titel}“ endgültig löschen? Auch freigegebene Links funktionieren dann nicht mehr.`)) return;
+    if (await adminDokumentLoeschen(d)) laden(); else setMeldung("Löschen fehlgeschlagen.");
+  };
+  const geprueft = async (d) => { await adminDokumentStatus(d.id, d.status === "neu" ? "geprueft" : "neu"); laden(); };
+
+  if (docs === null)
+    return <Card><Leer>Das Office ist noch nicht eingerichtet. Bitte die Migration <code>20261127_dokumente.sql</code> ausführen.</Leer></Card>;
+
+  const team = (docs || []).filter((d) => d.quelle === "team");
+  const eingang = (docs || []).filter((d) => d.quelle === "mitglied");
+  const neuImEingang = eingang.filter((d) => d.status === "neu").length;
+  const knopf = { ...sys, fontSize: 13.5, fontWeight: 700, padding: "9px 14px", borderRadius: 14, cursor: "pointer", border: `1.5px solid ${C.line}`, background: C.card, color: C.espresso };
+  const klein = { ...knopf, fontSize: 12.5, padding: "6px 11px" };
+
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        {[["bibliothek", `📚 Meine Dokumente (${team.length})`], ["eingang", `📥 Von Mitgliedern${neuImEingang ? ` · ${neuImEingang} neu` : ` (${eingang.length})`}`]].map(([key, label]) => (
+          <button key={key} onClick={() => setAnsicht(key)} style={{ ...knopf, background: ansicht === key ? C.goldPale : C.card, borderColor: ansicht === key ? C.gold : C.line }}>{label}</button>
+        ))}
+        <div style={{ flex: 1 }} />
+        {meldung && <span style={{ ...sys, fontSize: 13, color: C.ink }}>{meldung}</span>}
+      </div>
+
+      {ansicht === "bibliothek" && (
+        <>
+          <Card>
+            <Eyebrow color={C.plum}>➕ Neues Dokument</Eyebrow>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {[["datei", "📎 Datei hochladen (PDF …)"], ["link", "🔗 Link hinzufügen"], ["schreiben", "✍️ Neu schreiben → PDF"]].map(([key, label]) => (
+                <button key={key} onClick={() => setNeu(neu === key ? null : key)} style={{ ...knopf, background: neu === key ? C.goldPale : C.card, borderColor: neu === key ? C.gold : C.line }}>{label}</button>
+              ))}
+            </div>
+            {neu && <NeuesDokument art={neu} onFertig={(d) => { setNeu(null); laden(); if (d) setSenden(d); }} />}
+          </Card>
+
+          <Card>
+            <Eyebrow color={C.plum}>📚 Meine Dokumente</Eyebrow>
+            {docs === undefined ? <Leer>Lade …</Leer> : team.length === 0 ? <Leer>Noch keine Dokumente. Lege oben dein erstes an — z. B. eine Onboarding-Mappe für neue Mitarbeitende.</Leer> :
+              team.map((d) => {
+                const fr = d.freigaben || [];
+                const offen = d.bestaetigung_noetig ? fr.filter((f) => f.user_id && !f.bestaetigt).length : 0;
+                return (
+                  <div key={d.id} style={{ padding: "11px 4px", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 20 }}>{d.art === "link" ? "🔗" : "📄"}</span>
+                    <div style={{ flex: 1, minWidth: 200 }}>
+                      <div style={{ ...sys, fontWeight: 700, fontSize: 14.5, color: C.espresso }}>{d.titel}</div>
+                      <div style={{ ...sys, fontSize: 12, color: C.ink, marginTop: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                        <Badge tone={KAT_TON[d.kategorie]}>{DOKUMENT_KATEGORIEN[d.kategorie]}</Badge>
+                        {d.bestaetigung_noetig && <Badge tone="rose">Bestätigung nötig</Badge>}
+                        <span>{datum(d.erstellt)}{d.groesse ? ` · ${groesseText(d.groesse)}` : ""}</span>
+                        <span>· {fr.length ? `an ${fr.length} gesendet` : "noch nicht gesendet"}{offen ? ` · ${offen} unbestätigt` : ""}</span>
+                      </div>
+                    </div>
+                    <button onClick={() => oeffnen(d)} style={klein}>Öffnen</button>
+                    <button onClick={() => setSenden(d)} style={{ ...klein, background: C.gold, color: "#fff", border: "none" }}>Senden</button>
+                    <button onClick={() => loeschen(d)} style={{ ...klein, color: C.rot }}>Löschen</button>
+                  </div>
+                );
+              })}
+            <Hinweis>Dateien liegen privat. Mitglieder öffnen sie in der App unter Profil → Meine Dokumente; Personen außerhalb bekommen einen Link mit Ablaufdatum.</Hinweis>
+          </Card>
+        </>
+      )}
+
+      {ansicht === "eingang" && (
+        <Card>
+          <Eyebrow color={C.plum}>📥 Unterlagen von Mitgliedern</Eyebrow>
+          {docs === undefined ? <Leer>Lade …</Leer> : eingang.length === 0 ? <Leer>Noch nichts eingegangen. Mitglieder laden Unterlagen nach der Registrierung (Warteseite) oder unter Profil → Meine Dokumente hoch.</Leer> :
+            eingang.map((d) => (
+              <div key={d.id} style={{ padding: "11px 4px", borderBottom: `1px solid ${C.line}`, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ fontSize: 20 }}>📄</span>
+                <div style={{ flex: 1, minWidth: 200 }}>
+                  <div style={{ ...sys, fontWeight: 700, fontSize: 14.5, color: C.espresso }}>{d.titel}</div>
+                  <div style={{ ...sys, fontSize: 12, color: C.ink, marginTop: 3, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                    {d.status === "neu" ? <Badge tone="rose">neu</Badge> : <Badge tone="ok">geprüft</Badge>}
+                    <Badge tone={KAT_TON[d.kategorie]}>{DOKUMENT_KATEGORIEN[d.kategorie]}</Badge>
+                    <span style={{ wordBreak: "break-all" }}>{d.von_email} · {datum(d.erstellt)}{d.groesse ? ` · ${groesseText(d.groesse)}` : ""}</span>
+                  </div>
+                </div>
+                <button onClick={() => oeffnen(d)} style={klein}>Öffnen</button>
+                <button onClick={() => geprueft(d)} style={klein}>{d.status === "neu" ? "✓ Geprüft" : "Wieder neu"}</button>
+                <button onClick={() => loeschen(d)} style={{ ...klein, color: C.rot }}>Löschen</button>
+              </div>
+            ))}
+          <Hinweis>Expertinnen-Bewerbungen: nach dem Prüfen im Tab „Mitglieder“ freischalten und ggf. die Coach-Rolle vergeben.</Hinweis>
+        </Card>
+      )}
+
+      {senden && <DokumentSenden dok={senden} onZu={() => { setSenden(null); laden(); }} />}
+    </div>
+  );
+}
+
+function NeuesDokument({ art, onFertig }) {
+  const [titel, setTitel] = useState("");
+  const [beschreibung, setBeschreibung] = useState("");
+  const [kategorie, setKategorie] = useState("onboarding");
+  const [bestaetigung, setBestaetigung] = useState(false);
+  const [datei, setDatei] = useState(null);
+  const [link, setLink] = useState("");
+  const [text, setText] = useState("");
+  const [auftrag, setAuftrag] = useState("");
+  const [laeuft, setLaeuft] = useState("");
+  const [fehler, setFehler] = useState("");
+
+  const feld = { width: "100%", boxSizing: "border-box", padding: "10px 13px", fontSize: 15, ...sys, border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.cream, color: C.espresso, outline: "none" };
+  const knopf = { ...sys, fontSize: 13.5, fontWeight: 700, padding: "10px 16px", borderRadius: 14, cursor: "pointer", border: "none", background: C.gold, color: "#fff" };
+  const zweit = { ...knopf, background: C.card, color: C.espresso, border: `1.5px solid ${C.line}` };
+
+  const ilhoEntwurf = async () => {
+    const was = auftrag.trim() || titel.trim();
+    if (!was) { setFehler("Schreib kurz, worum es gehen soll (oder einen Titel)."); return; }
+    setLaeuft("ilho schreibt …"); setFehler("");
+    try { setText(await adminIlhoDokument(`Titel: ${titel || "(noch offen)"}\nArt: ${DOKUMENT_KATEGORIEN[kategorie]}\nAuftrag: ${was}`)); }
+    catch (e) { setFehler(e.message); }
+    setLaeuft("");
+  };
+  const vorschau = async () => {
+    setLaeuft("PDF wird erstellt …");
+    const fenster = window.open("", "_blank");
+    try {
+      const { textAlsPdf } = await import("./dokumentPdf");
+      const blob = await textAlsPdf({ titel: titel || "Entwurf", text });
+      if (fenster) fenster.location.href = URL.createObjectURL(blob);
+    } catch (e) { fenster?.close(); setFehler("PDF fehlgeschlagen: " + e.message); }
+    setLaeuft("");
+  };
+  const speichern = async () => {
+    setFehler(""); setLaeuft("Speichere …");
+    try {
+      let d;
+      if (art === "schreiben") {
+        if (!text.trim()) throw new Error("Der Text ist noch leer");
+        const { textAlsPdf } = await import("./dokumentPdf");
+        const blob = await textAlsPdf({ titel: titel.trim(), text });
+        d = await adminDokumentAnlegen({ titel, beschreibung, kategorie, bestaetigung, datei: blob, dateiname: `${titel.trim() || "dokument"}.pdf` });
+      } else if (art === "datei") {
+        if (!datei) throw new Error("Bitte eine Datei auswählen");
+        if (datei.size > 20 * 1024 * 1024) throw new Error("Die Datei ist größer als 20 MB");
+        d = await adminDokumentAnlegen({ titel: titel || datei.name.replace(/\.[^.]+$/, ""), beschreibung, kategorie, bestaetigung, datei });
+      } else {
+        d = await adminDokumentAnlegen({ titel, beschreibung, kategorie, bestaetigung, link });
+      }
+      setLaeuft("");
+      onFertig(d);
+    } catch (e) { setFehler(e.message); setLaeuft(""); }
+  };
+
+  return (
+    <div style={{ display: "grid", gap: 10, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.line}` }}>
+      <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+        <input value={titel} onChange={(e) => setTitel(e.target.value)} placeholder={art === "datei" ? "Titel (sonst Dateiname)" : "Titel, z. B. Willkommen im Team"} style={feld} />
+        <select value={kategorie} onChange={(e) => setKategorie(e.target.value)} style={feld}>
+          {Object.entries(DOKUMENT_KATEGORIEN).filter(([k]) => k !== "bewerbung").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </div>
+      <input value={beschreibung} onChange={(e) => setBeschreibung(e.target.value)} placeholder="Kurze Beschreibung (optional)" style={feld} />
+
+      {art === "datei" && (
+        <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.zip" onChange={(e) => setDatei(e.target.files?.[0] || null)} style={{ ...sys, fontSize: 14 }} />
+      )}
+      {art === "link" && <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://… (z. B. Google Drive, Loom, Notion)" style={feld} />}
+      {art === "schreiben" && (
+        <>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <input value={auftrag} onChange={(e) => setAuftrag(e.target.value)} placeholder="✨ ilho: worum soll es gehen? z. B. Onboarding für eine neue Assistentin, erste Woche" style={{ ...feld, flex: 1, minWidth: 240 }} />
+            <button onClick={ilhoEntwurf} disabled={!!laeuft} style={zweit}>✨ ilho schreibt Entwurf</button>
+          </div>
+          <textarea rows={14} value={text} onChange={(e) => setText(e.target.value)}
+            placeholder={"Schreib hier deinen Text.\n\nÜberschriften: eigene kurze Zeile ohne Punkt am Ende\n- Aufzählungen mit Bindestrich"} style={{ ...feld, resize: "vertical", lineHeight: 1.5 }} />
+          <Hinweis>ilho setzt [BITTE ERGÄNZEN], wo Fakten fehlen — bitte vor dem Speichern ersetzen. Verträge bitte rechtlich prüfen lassen.</Hinweis>
+        </>
+      )}
+
+      <label style={{ ...sys, fontSize: 13.5, color: C.espresso, display: "flex", gap: 8, alignItems: "center" }}>
+        <input type="checkbox" checked={bestaetigung} onChange={(e) => setBestaetigung(e.target.checked)} />
+        Mitglieder sollen bestätigen „Gelesen & einverstanden“
+      </label>
+
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <button onClick={speichern} disabled={!!laeuft} style={knopf}>Speichern</button>
+        {art === "schreiben" && <button onClick={vorschau} disabled={!!laeuft || !text.trim()} style={zweit}>PDF-Vorschau</button>}
+        {laeuft && <span style={{ ...sys, fontSize: 13, color: C.ink }}>{laeuft}</span>}
+        {fehler && <span style={{ ...sys, fontSize: 13, color: C.rot }}>{fehler}</span>}
+      </div>
+    </div>
+  );
+}
+
+function DokumentSenden({ dok, onZu }) {
+  const [weg, setWeg] = useState("mitglied");
+  const [suche, setSuche] = useState("");
+  const [liste, setListe] = useState([]);
+  const [email, setEmail] = useState("");
+  const [tage, setTage] = useState(7);
+  const [link, setLink] = useState("");
+  const [meldung, setMeldung] = useState("");
+  const [laeuft, setLaeuft] = useState(false);
+
+  useEffect(() => {
+    if (weg !== "mitglied") return;
+    const t = setTimeout(() => adminMitglieder(suche.trim(), 30).then(setListe), 250);
+    return () => clearTimeout(t);
+  }, [suche, weg]);
+
+  const [schonGesendet, setSchonGesendet] = useState(() => new Set((dok.freigaben || []).map((f) => f.user_id).filter(Boolean)));
+  const anMitglied = async (m) => {
+    setLaeuft(true); setMeldung("");
+    try { await adminDokumentAnMitglied(dok, m.id); setMeldung(`✓ An ${m.email} gesendet — sie bekommt eine Mitteilung.`); setSchonGesendet((alt) => new Set([...alt, m.id])); }
+    catch (e) { setMeldung("Fehler: " + e.message); }
+    setLaeuft(false);
+  };
+  const extern = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setMeldung("Bitte eine gültige E-Mail-Adresse."); return; }
+    setLaeuft(true); setMeldung("");
+    try { setLink(await adminDokumentExtern(dok, email, tage)); }
+    catch (e) { setMeldung("Fehler: " + e.message); }
+    setLaeuft(false);
+  };
+  const mailBody = () => {
+    const bis = dok.art === "link" ? "" : `\n(Der Link gilt ${tage} Tage, bis ${new Date(Date.now() + tage * 86400000).toLocaleDateString("de-DE")}.)`;
+    return `Hallo,\n\nhier ist „${dok.titel}“ von smile2go:\n${link}${bis}\n\nHerzliche Grüße\nIlham · smile2go`;
+  };
+  const kopieren = () => navigator.clipboard?.writeText(link).then(() => setMeldung("✓ Link kopiert."), () => setMeldung("Kopieren nicht möglich — Link markieren und kopieren."));
+
+  const feld = { width: "100%", boxSizing: "border-box", padding: "10px 13px", fontSize: 15, ...sys, border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.cream, color: C.espresso, outline: "none" };
+  const knopf = { ...sys, fontSize: 13.5, fontWeight: 700, padding: "9px 14px", borderRadius: 14, cursor: "pointer", border: `1.5px solid ${C.line}`, background: C.card, color: C.espresso };
+  const fr = dok.freigaben || [];
+
+  return createPortal(
+    <div onClick={onZu} style={{ position: "fixed", inset: 0, background: "rgba(46,36,48,.45)", zIndex: 1000, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "6vh 16px", overflowY: "auto" }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 560 }}>
+        <Card>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Eyebrow color={C.plum}>Senden · {dok.titel}</Eyebrow>
+            <div style={{ flex: 1 }} />
+            <button onClick={onZu} style={{ ...knopf, padding: "4px 10px" }}>✕</button>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            {[["mitglied", "👥 An Mitglied in der App"], ["extern", "✉️ An jemanden außerhalb"]].map(([key, label]) => (
+              <button key={key} onClick={() => { setWeg(key); setMeldung(""); setLink(""); }} style={{ ...knopf, background: weg === key ? C.goldPale : C.card, borderColor: weg === key ? C.gold : C.line }}>{label}</button>
+            ))}
+          </div>
+
+          {weg === "mitglied" && (
+            <>
+              <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Name oder E-Mail suchen …" style={feld} autoFocus />
+              <div style={{ maxHeight: 260, overflowY: "auto", marginTop: 8 }}>
+                {liste.length === 0 && <Leer>Keine Treffer.</Leer>}
+                {liste.map((m) => (
+                  <div key={m.id} style={{ display: "flex", gap: 8, alignItems: "center", padding: "7px 2px", borderBottom: `1px solid ${C.line}` }}>
+                    <div style={{ flex: 1, ...sys, fontSize: 14, color: C.espresso, wordBreak: "break-all" }}>{m.name ? <b>{m.name} </b> : null}{m.email}</div>
+                    {schonGesendet.has(m.id) ? <Badge tone="ok">gesendet</Badge> :
+                      <button onClick={() => anMitglied(m)} disabled={laeuft} style={{ ...knopf, padding: "6px 11px", fontSize: 12.5, background: C.gold, color: "#fff", border: "none" }}>Senden</button>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {weg === "extern" && (
+            <div style={{ display: "grid", gap: 10 }}>
+              <input value={email} onChange={(e) => { setEmail(e.target.value); setLink(""); }} placeholder="E-Mail, z. B. neue.mitarbeiterin@…" style={feld} />
+              {dok.art !== "link" && (
+                <label style={{ ...sys, fontSize: 13.5, color: C.espresso, display: "flex", gap: 8, alignItems: "center" }}>
+                  Link gültig für
+                  <select value={tage} onChange={(e) => { setTage(Number(e.target.value)); setLink(""); }} style={{ ...feld, width: "auto", padding: "6px 10px" }}>
+                    {[1, 3, 7, 14, 30].map((t) => <option key={t} value={t}>{t} {t === 1 ? "Tag" : "Tage"}</option>)}
+                  </select>
+                </label>
+              )}
+              {!link ? <button onClick={extern} disabled={laeuft} style={{ ...knopf, background: C.gold, color: "#fff", border: "none", justifySelf: "start" }}>Link erstellen</button> : (
+                <>
+                  <input readOnly value={link} onFocus={(e) => e.target.select()} style={{ ...feld, fontSize: 12.5 }} />
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <a href={`mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(`smile2go · ${dok.titel}`)}&body=${encodeURIComponent(mailBody())}`}
+                      style={{ ...knopf, background: C.gold, color: "#fff", border: "none", textDecoration: "none" }}>✉️ In Mail öffnen</a>
+                    <button onClick={kopieren} style={knopf}>Link kopieren</button>
+                  </div>
+                </>
+              )}
+              <Hinweis>„In Mail öffnen“ startet dein Mailprogramm mit fertigem Text — du schickst selbst ab. Wer den Link hat, kann die Datei bis zum Ablauf öffnen.</Hinweis>
+            </div>
+          )}
+
+          {meldung && <p style={{ ...sys, fontSize: 13.5, color: meldung.startsWith("Fehler") ? C.rot : C.sage, margin: "10px 0 0" }}>{meldung}</p>}
+
+          {fr.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <Eyebrow>Bisher gesendet</Eyebrow>
+              {fr.map((f) => (
+                <div key={f.id} style={{ ...sys, fontSize: 12.5, color: C.ink, padding: "4px 0", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                  <span style={{ color: C.espresso, wordBreak: "break-all" }}>{f.email}</span>
+                  <span>· {datum(f.gesendet)}</span>
+                  {!f.user_id ? <Badge tone="warn">extern</Badge> : f.bestaetigt ? <Badge tone="ok">bestätigt</Badge> : f.geoeffnet ? <Badge tone="gold">geöffnet</Badge> : <Badge tone="rose">ungeöffnet</Badge>}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 function Sessions() {
   const [liste, setListe] = useState(null);
   useEffect(() => { adminSessions().then(setListe); }, []);
@@ -694,6 +1185,122 @@ function Sessions() {
       ))}
       <Hinweis>Erinnerungen gehen automatisch 24 h und 1 h vorher per Push an Klientin und Coachin.</Hinweis>
     </Card>
+  );
+}
+
+// ── Empfehlungen: „Kennst du eine Coachin?“ ────────────────────────────────
+// Mitglieder empfehlen eine Coachin; das Team pflegt hier den Status.
+// 10 € Dankeschön, sobald die Coachin Mitglied mit Paket ist und 3 Monate bleibt.
+const EMPF_STATUS = {
+  empfohlen: ["Empfohlen", "gold"], mitglied: ["Mitglied", "rose"], faellig: ["10 € fällig", "warn"],
+  ausgezahlt: ["Ausgezahlt", "ok"], abgelehnt: ["Kein Abschluss", "rot"],
+};
+const euro = (cent) => (Number(cent || 0) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+// „YYYY-MM-DD“ als lokales Datum lesen — new Date("2026-12-06") wäre UTC
+const tagLokal = (iso) => { const [j, m, t] = String(iso).slice(0, 10).split("-").map(Number); return new Date(j, m - 1, t); };
+// + 3 Kalendermonate; gibt es den Tag im Zielmonat nicht (30.11. → Februar), gilt dessen letzter Tag
+const dreiMonateNach = (iso) => {
+  const d = tagLokal(iso);
+  const ziel = new Date(d.getFullYear(), d.getMonth() + 3, 1);
+  const letzter = new Date(ziel.getFullYear(), ziel.getMonth() + 1, 0).getDate();
+  ziel.setDate(Math.min(d.getDate(), letzter));
+  return ziel;
+};
+
+function Empfehlungen() {
+  const [liste, setListe] = useState(null);
+  const [filter, setFilter] = useState("alle");
+  const [busy, setBusy] = useState("");
+  const [meldung, setMeldung] = useState("");
+  const laden = () => adminEmpfehlungen().then(setListe);
+  useEffect(() => { laden(); }, []);
+
+  const setzen = async (e, status, frage) => {
+    if (busy) return;
+    if (frage && !window.confirm(frage)) return;
+    setBusy(e.id); setMeldung("");
+    const ok = await adminEmpfehlungSetzen(e.id, { status });
+    if (!ok) setMeldung("Speichern hat nicht geklappt.");
+    await laden();
+    setBusy("");
+  };
+
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const erreicht = (e) => e.status === "mitglied" && e.mitglied_seit && dreiMonateNach(e.mitglied_seit) <= heute;
+  const anzahl = (st) => (liste || []).filter((e) => e.status === st).length;
+  const gefiltert = (liste || []).filter((e) => filter === "alle" || e.status === filter);
+  const reif = (liste || []).filter(erreicht).length;
+  const knopf = { ...sys, fontSize: 13, fontWeight: 700, padding: "8px 13px", borderRadius: 16, cursor: "pointer", minHeight: 36, border: `1.5px solid ${C.line}`, background: C.card, color: C.espresso };
+  const voll = (farbe) => ({ ...knopf, border: "none", background: farbe, color: "#fff" });
+
+  return (
+    <>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+        <Kpi t="Empfohlen" v={zahl(anzahl("empfohlen"))} s="Team nimmt Kontakt auf" />
+        <Kpi t="Mitglied" v={zahl(anzahl("mitglied"))} s={reif ? `${zahl(reif)}× 3 Monate erreicht` : "3 Monate laufen"} accent={reif ? "#9A6A1F" : undefined} />
+        <Kpi t="Fällig" v={zahl(anzahl("faellig"))} s="Dankeschön auszahlen" accent={anzahl("faellig") ? C.plum : undefined} />
+        <Kpi t="Ausgezahlt" v={zahl(anzahl("ausgezahlt"))} s={euro((liste || []).filter((e) => e.status === "ausgezahlt").reduce((n, e) => n + Number(e.praemie_cent || 0), 0))} />
+        <Kpi t="Kein Abschluss" v={zahl(anzahl("abgelehnt"))} s="abgelehnt" />
+      </div>
+
+      <Card>
+        <Eyebrow color={C.plum}>🤝 Empfehlungen · „Kennst du eine Coachin?“</Eyebrow>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
+          {[["alle", `Alle (${(liste || []).length})`], ...Object.entries(EMPF_STATUS).map(([key, [label]]) => [key, `${label} (${anzahl(key)})`])].map(([key, label]) => (
+            <button key={key} onClick={() => setFilter(key)} style={{ ...knopf, background: filter === key ? C.goldPale : C.card, borderColor: filter === key ? C.gold : C.line }}>{label}</button>
+          ))}
+          {meldung && <span style={{ ...sys, fontSize: 13, color: C.rot }}>{meldung}</span>}
+        </div>
+
+        {liste === null ? <Leer>Lade …</Leer> : liste.length === 0 ? <Leer>Noch keine Empfehlungen.</Leer> : gefiltert.length === 0 ? <Leer>Keine Empfehlungen mit diesem Status.</Leer> : gefiltert.map((e) => {
+          const [label, ton] = EMPF_STATUS[e.status] || [e.status, "gold"];
+          const reifJetzt = erreicht(e);
+          return (
+            <div key={e.id} style={{ padding: "13px 4px", borderBottom: `1px solid ${C.line}`, opacity: busy === e.id ? 0.6 : 1 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ ...sys, fontWeight: 700, fontSize: 15, color: C.espresso, wordBreak: "break-word" }}>{e.coachin_name}</span>
+                <Badge tone={ton}>{label}</Badge>
+                <span style={{ ...sys, fontSize: 12.5, color: C.ink }}>Dankeschön {euro(e.praemie_cent)}</span>
+              </div>
+              <div style={{ ...sys, fontSize: 13, color: C.ink, marginTop: 4, lineHeight: 1.55, wordBreak: "break-word" }}>
+                Kontakt: <span style={{ color: C.espresso }}>{e.kontakt || "–"}</span> · Thema: <span style={{ color: C.espresso }}>{e.thema || "–"}</span><br />
+                Eingetragen am {datum(e.created_at)} · Mitglied {String(e.user_id || "").slice(0, 8)}
+                {e.mitglied_seit && e.status !== "mitglied" && <> · Mitglied seit {datum(tagLokal(e.mitglied_seit))}</>}
+              </div>
+              {e.status === "mitglied" && (
+                <div style={{ ...sys, fontSize: 13, marginTop: 6, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: C.espresso }}>
+                  {e.mitglied_seit
+                    ? <span>Mitglied seit {datum(tagLokal(e.mitglied_seit))} · 3 Monate am {datum(dreiMonateNach(e.mitglied_seit))}</span>
+                    : <span>Mitglied — Datum fehlt</span>}
+                  {reifJetzt && <Badge tone="warn">⏰ 3 Monate erreicht — {euro(e.praemie_cent)} fällig</Badge>}
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 9 }}>
+                {e.status === "empfohlen" && (
+                  <>
+                    <button disabled={!!busy} onClick={() => setzen(e, "mitglied")} style={voll(C.sage)}>Ist Mitglied mit Paket</button>
+                    <button disabled={!!busy} onClick={() => setzen(e, "abgelehnt")} style={knopf}>Kein Abschluss</button>
+                  </>
+                )}
+                {e.status === "mitglied" && (
+                  <>
+                    <button disabled={!!busy} onClick={() => setzen(e, "faellig", reifJetzt ? null : "Die 3 Monate sind laut Datum noch nicht erreicht. Trotzdem als fällig markieren?")} style={reifJetzt ? voll(C.plum) : knopf}>3 Monate erreicht · {euro(e.praemie_cent)} fällig</button>
+                    <button disabled={!!busy} onClick={() => setzen(e, "empfohlen")} style={knopf}>Zurück auf empfohlen</button>
+                  </>
+                )}
+                {e.status === "faellig" && (
+                  <button disabled={!!busy} onClick={() => setzen(e, "ausgezahlt", `${euro(e.praemie_cent)} für die Empfehlung „${e.coachin_name}“ wirklich als ausgezahlt markieren?`)} style={voll(C.plum)}>{euro(e.praemie_cent)} ausgezahlt</button>
+                )}
+                {(e.status === "ausgezahlt" || e.status === "abgelehnt") && (
+                  <button disabled={!!busy} onClick={() => setzen(e, "empfohlen", e.status === "ausgezahlt" ? "Diese Empfehlung ist bereits ausgezahlt. Wirklich zurück auf empfohlen setzen?" : null)} style={knopf}>Zurück auf empfohlen</button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <Hinweis>Ablauf: empfohlen → Mitglied mit Paket → nach 3 Monaten fällig → ausgezahlt. Die Auszahlung selbst passiert außerhalb der App — hier wird sie nur festgehalten. „Zurück auf empfohlen“ löscht das Mitglied-seit-Datum.</Hinweis>
+      </Card>
+    </>
   );
 }
 
@@ -780,6 +1387,113 @@ function CoachCodes() {
         )}
       </Card>
     </>
+  );
+}
+
+/* s2go Radio: Stücke hochladen, umsortieren, entfernen. Das Radio in der
+   Mitglieder-App spielt sie in dieser Reihenfolge, im Kreis. */
+function Radio() {
+  const [liste, setListe] = useState(undefined);
+  const [laedt, setLaedt] = useState("");
+  const [fehler, setFehler] = useState("");
+  const [loeschFrage, setLoeschFrage] = useState(null);
+  const [spielt, setSpielt] = useState(null);
+  const [speichert, setSpeichert] = useState(false);   // Reihenfolge wird gespeichert
+
+  const neuLaden = () => adminRadioListe().then(setListe).catch((e) => { setFehler(e.message); setListe([]); });
+  useEffect(() => { neuLaden(); }, []);
+
+  const titelAusDatei = (name) => name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+
+  const hochladen = async (dateien) => {
+    setFehler("");
+    let pos = (liste || []).reduce((m, x) => Math.max(m, x.position ?? 0), -1) + 1;
+    for (const d of Array.from(dateien || [])) {
+      setLaedt(`Lade „${d.name}“ hoch …`);
+      try { await adminRadioHinzufuegen({ titel: titelAusDatei(d.name), datei: d, position: pos++ }); }
+      catch (e) { setFehler(`${d.name}: ${e.message}`); }
+    }
+    setLaedt(""); neuLaden();
+  };
+
+  const standardUebernehmen = async () => {
+    setFehler(""); setLaedt("Übernehme die bisherigen Stücke …");
+    const std = [...(S2G_RADIO.stuecke || []), ...MANTRA_MUSIK];
+    try {
+      for (let i = 0; i < std.length; i++) await adminRadioHinzufuegen({ titel: std[i].name, src: std[i].src, vol: std[i].vol ?? 1, position: i });
+    } catch (e) { setFehler(e.message); }
+    setLaedt(""); neuLaden();
+  };
+
+  const verschieben = async (i, richtung) => {
+    const j = i + richtung;
+    if (speichert || j < 0 || j >= liste.length) return;
+    const neu = [...liste];
+    [neu[i], neu[j]] = [neu[j], neu[i]];
+    setListe(neu.map((s, k) => ({ ...s, position: k })));
+    setSpeichert(true);
+    const ok = await adminRadioReihenfolge(neu.map((s) => s.id));
+    setSpeichert(false);
+    if (!ok) { setFehler("Reihenfolge nicht gespeichert"); neuLaden(); }
+  };
+
+  const loeschen = async (s) => {
+    setLoeschFrage(null);
+    if (!(await adminRadioLoeschen(s))) setFehler("Löschen fehlgeschlagen");
+    neuLaden();
+  };
+
+  const umbenennen = async (s, titel) => {
+    titel = titel.trim();
+    if (!titel || titel === s.titel) return;
+    if (await adminRadioAendern(s.id, { titel })) setListe((l) => l.map((x) => (x.id === s.id ? { ...x, titel } : x)));
+  };
+
+  const knopf = { ...sys, fontSize: 15, width: 34, height: 34, borderRadius: 10, border: `1px solid ${C.line}`, background: C.card, color: C.espresso, cursor: "pointer" };
+
+  return (
+    <Card>
+      <Eyebrow>s2go Radio · Stückliste</Eyebrow>
+      <p style={{ ...sys, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.55 }}>
+        Das Radio auf „Heute“ spielt diese Stücke von oben nach unten und beginnt dann von vorn. Mit ▲ ▼ änderst du die Reihenfolge, auf den Titel tippen benennt um.
+      </p>
+
+      <label style={{ ...sys, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "10px 16px", borderRadius: 20, background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer", opacity: laedt ? 0.6 : 1 }}>
+        ＋ Stücke hinzufügen (MP3)
+        <input type="file" accept="audio/*" multiple disabled={!!laedt} style={{ display: "none" }} onChange={(e) => { hochladen(e.target.files); e.target.value = ""; }} />
+      </label>
+      {laedt && <span style={{ ...sys, fontSize: 13.5, color: C.ink, marginLeft: 12 }}>{laedt}</span>}
+      {fehler && <p style={{ ...sys, fontSize: 13.5, color: C.rot, margin: "10px 0 0" }}>{fehler}</p>}
+
+      <div style={{ marginTop: 16 }}>
+        {liste === undefined ? <Leer>Lade …</Leer> : liste.length === 0 ? (
+          <div>
+            <Leer>Noch keine Stücke in der Liste. Solange sie leer ist, spielt das Radio die eingebauten Stücke (Powerzoom und die Meditationsmusik).</Leer>
+            <button onClick={standardUebernehmen} disabled={!!laedt} style={{ ...sys, marginTop: 8, fontSize: 13.5, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: "pointer" }}>Bisherige Stücke in die Liste übernehmen</button>
+          </div>
+        ) : liste.map((s, i) => (
+          <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
+            <span style={{ ...sys, fontSize: 13, color: C.ink, width: 22, textAlign: "right" }}>{i + 1}.</span>
+            <button aria-label="Nach oben" disabled={i === 0 || speichert} onClick={() => verschieben(i, -1)} style={{ ...knopf, opacity: i === 0 ? 0.35 : 1 }}>▲</button>
+            <button aria-label="Nach unten" disabled={i === liste.length - 1 || speichert} onClick={() => verschieben(i, 1)} style={{ ...knopf, opacity: i === liste.length - 1 ? 0.35 : 1 }}>▼</button>
+            <input defaultValue={s.titel} onBlur={(e) => umbenennen(s, e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              style={{ ...sys, flex: 1, minWidth: 160, fontSize: 15, color: C.espresso, border: "1px solid transparent", borderRadius: 8, padding: "6px 8px", background: "transparent" }} />
+            <button aria-label={spielt === s.id ? "Vorhören beenden" : "Vorhören"} onClick={() => setSpielt(spielt === s.id ? null : s.id)} style={knopf}>{spielt === s.id ? "⏸" : "▶"}</button>
+            {loeschFrage === s.id ? (
+              <span style={{ ...sys, fontSize: 13, display: "inline-flex", gap: 6, alignItems: "center" }}>
+                Entfernen?
+                <button onClick={() => loeschen(s)} style={{ ...sys, fontSize: 13, fontWeight: 700, padding: "6px 10px", borderRadius: 14, border: "none", background: C.rot, color: "#fff", cursor: "pointer" }}>Ja</button>
+                <button onClick={() => setLoeschFrage(null)} style={{ ...sys, fontSize: 13, padding: "6px 10px", borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer" }}>Nein</button>
+              </span>
+            ) : (
+              <button aria-label="Entfernen" onClick={() => setLoeschFrage(s.id)} style={{ ...knopf, color: C.rot }}>✕</button>
+            )}
+            {spielt === s.id && <audio src={s.src} autoPlay controls onEnded={() => setSpielt(null)} style={{ flex: "1 0 100%", height: 36, marginTop: 4 }} />}
+          </div>
+        ))}
+      </div>
+      <Hinweis>MP3, M4A, WAV oder OGG, höchstens 50 MB je Datei. Neue Stücke kommen ans Ende der Liste.</Hinweis>
+    </Card>
   );
 }
 

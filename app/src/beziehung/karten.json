@@ -1,0 +1,683 @@
+{
+  "kategorie": "Beziehung",
+  "typ": "karteikarten",
+  "quelle": "Gemini Notebook „Gottman-Methode für glückliche Beziehungen“, Studio-Inhalte, Stand 29.11.2026",
+  "decks": [
+    {
+      "id": "deck-1",
+      "titel": "Gottmans Reiter Lernkarten",
+      "anzahl": 22,
+      "karten": [
+        {
+          "nr": 1,
+          "vorderseite": "Was versteht Gottman unter dem ersten apokalyptischen Reiter „Kritik“?",
+          "rueckseite": "Den Angriff auf den Charakter oder die Persönlichkeit des Partners anstatt das Ansprechen eines konkreten Verhaltens."
+        },
+        {
+          "nr": 2,
+          "vorderseite": "Wie unterscheidet sich eine konstruktive Klage (Beschwerde) von destruktiver Kritik?",
+          "rueckseite": "Eine Klage beschreibt ein konkretes Verhalten und eigene Bedürfnisse, während Kritik den Charakter des Partners pauschal angreift (z. B. „Du bist immer so unorganisiert“)."
+        },
+        {
+          "nr": 3,
+          "vorderseite": "Was ist das therapeutische Gegenmittel gegen den Reiter „Kritik“?",
+          "rueckseite": "Der sanfte Gesprächseinstieg (Soft Startup) unter Verwendung von Ich-Botschaften und konkreten Bedürfnissen."
+        },
+        {
+          "nr": 4,
+          "vorderseite": "Aus welchen drei Schritten besteht die Formel für einen sanften Gesprächseinstieg?",
+          "rueckseite": "1. Eigene Emotion benennen („Ich fühle mich...“)\n2. Konkrete Situation beschreiben („wegen...“)\n3. Konkretes Bedürfnis äußern („Ich brauche/wünsche mir...“)"
+        },
+        {
+          "nr": 5,
+          "vorderseite": "Welcher der vier apokalyptischen Reiter ist laut Gottmans Forschung der stärkste Prädiktor für eine spätere Scheidung?",
+          "rueckseite": "Verachtung (Contempt)"
+        },
+        {
+          "nr": 6,
+          "vorderseite": "Durch welche konkreten Verhaltensweisen äußert sich der Reiter „Verachtung“?",
+          "rueckseite": "Durch Sarkasmus, Zynismus, Spott, Augenrollen, Herabwürdigung und die Haltung moralischer Überlegenheit."
+        },
+        {
+          "nr": 7,
+          "vorderseite": "Was ist das therapeutische Gegenmittel gegen den Reiter „Verachtung“?",
+          "rueckseite": "Der Aufbau einer Kultur der Wertschätzung und Zuneigung (Fondness & Admiration)."
+        },
+        {
+          "nr": 8,
+          "vorderseite": "Wie kann im Alltag eine Kultur der Wertschätzung konkret aufgebauet werden?",
+          "rueckseite": "Durch das regelmäßige und spezifische Ausdrücken von Dankbarkeit, Lob und Respekt für konkrete Taten oder Eigenschaften des Partners."
+        },
+        {
+          "nr": 9,
+          "vorderseite": "Wie zeigt sich der dritte apokalyptische Reiter „Abwehr“ (Rechtfertigung) im Gespräch?",
+          "rueckseite": "Durch Ablehnen von Verantwortung, Erfinden von Ausreden, Einnehmen einer Opferrolle oder unmittelbare Gegenangriffe („Das ist nicht meine Schuld, du hast...“)."
+        },
+        {
+          "nr": 10,
+          "vorderseite": "Warum wirkt Abwehrverhalten in Beziehungskonflikten destruktiv?",
+          "rueckseite": "Es signalisiert dem Partner, dass seine Gefühle/Sorgen ignoriert werden, blockiert die Lösungsfindung und lässt den Streit eskalieren."
+        },
+        {
+          "nr": 11,
+          "vorderseite": "Was ist das therapeutische Gegenmittel gegen den Reiter „Abwehr“?",
+          "rueckseite": "Die Übernahme von Verantwortung für den eigenen Anteil am Problem (auch wenn dieser Anteil klein ist)."
+        },
+        {
+          "nr": 12,
+          "vorderseite": "Wie lautet ein Beispiel für eine gelungene Antidote-Reaktion gegen die eigene Abwehrhaltung?",
+          "rueckseite": "„Stimmt, da habe ich nicht aufpasst. Das tut mir leid, beim nächsten Mal passe ich besser auf.“"
+        },
+        {
+          "nr": 13,
+          "vorderseite": "Was versteht man unter dem vierten apokalyptischen Reiter „Mauern“ (Stonewalling)?",
+          "rueckseite": "Den emotionalen oder körperlichen Rückzug aus dem Gespräch, das Verweigern von Reaktionen und komplettes Blockieren der Kommunikation."
+        },
+        {
+          "nr": 14,
+          "vorderseite": "Welcher physiologische Zustand löst das Verhaltensmuster des „Mauerns“ häufig aus?",
+          "rueckseite": "Physiologische Übererregung (Flooding), meist begleitet von einer Herzfrequenz von über 100 Schlägen pro Minute."
+        },
+        {
+          "nr": 15,
+          "vorderseite": "Was ist das therapeutische Gegenmittel gegen den Reiter „Mauern“?",
+          "rueckseite": "Physiologische Selbstberuhigung durch eine angekündigte, aktive Pause (Timeout) von mindestens 20 Minuten."
+        },
+        {
+          "nr": 16,
+          "vorderseite": "Welche zwei Vorgaben sind bei einem Timeout gegen Mauern entscheidend?",
+          "rueckseite": "1. Dem Partner zusichern, nach der Pause konstruktiv weiterzureden.\n2. In der Pause eine beruhigende Aktivität ausführen (kein Nachgrübeln über den Streit)."
+        },
+        {
+          "nr": 17,
+          "vorderseite": "Wenn man statt des konkreten Verhaltens die Persönlichkeit des Partners angreift, nutzt man den Reiter _____.",
+          "rueckseite": "Kritik"
+        },
+        {
+          "nr": 18,
+          "vorderseite": "Augenrollen und Spott sind Ausdrucksformen des Reiters _____.",
+          "rueckseite": "Verachtung"
+        },
+        {
+          "nr": 19,
+          "vorderseite": "Das Erfinden von Ausreden und das Einnehmen einer Opferrolle nennt man _____.",
+          "rueckseite": "Abwehr (oder Rechtfertigung)"
+        },
+        {
+          "nr": 20,
+          "vorderseite": "Der emotionale Rückzug und das Schweigen in Überforderungssituationen heißt _____.",
+          "rueckseite": "Mauern (Stonewalling)"
+        },
+        {
+          "nr": 21,
+          "vorderseite": "Warum muss eine Pause bei akuter Übererregung (Mauern) mindestens 20 Minuten dauern?",
+          "rueckseite": "Weil das Nervensystem biologisch etwa 20 Minuten benötigt, um Stresshormone abzubauen und den Puls wieder zu normalisieren."
+        },
+        {
+          "nr": 22,
+          "vorderseite": "Wie nennt man die Deeskalationsversuche während eines Konflikts, die das Auftreten der 4 Reiter abmildern?",
+          "rueckseite": "Reparaturversuche (Repair Attempts)"
+        }
+      ]
+    },
+    {
+      "id": "deck-2",
+      "titel": "Gottmansche Beziehungsforschung Karteikarten",
+      "anzahl": 55,
+      "karten": [
+        {
+          "nr": 1,
+          "vorderseite": "Was besagt die 5:1-Regel nach John Gottman für stabile Beziehungen?",
+          "rueckseite": "Für jede negative Interaktion müssen in einer glücklichen Beziehung mindestens fünf positive Interaktionen stattfinden."
+        },
+        {
+          "nr": 2,
+          "vorderseite": "Wie vergleicht Gottman positive Aufmerksamkeiten im Beziehungsalltag mit Finanzen?",
+          "rueckseite": "Er nutzt die Metapher eines „emotionalen Bankkontos“, auf das beide Partner durch wertschätzende Handlungen einzahlen."
+        },
+        {
+          "nr": 3,
+          "vorderseite": "Wie wirken sich positive Interaktionen laut der 5:1-Regel auf negative Ereignisse aus?",
+          "rueckseite": "Fünf liebevolle Gesten oder Aufmerksamkeiten können eine Kritik oder Zurückweisung emotional ausgleichen."
+        },
+        {
+          "nr": 4,
+          "vorderseite": "In welchem Interaktionsverhältnis befinden sich Paare, die vor einer Scheidung stehen?",
+          "rueckseite": "In einem Verhältnis unter 5:1 (häufig etwa 1:1 oder 2:1), bei dem die Negativität das Beziehungsleben dominiert."
+        },
+        {
+          "nr": 5,
+          "vorderseite": "Nenne drei Beispiele für echte positive Interaktionen im Gottman-Modell.",
+          "rueckseite": "Gemeinsames Lachen, das Ausdrücken von Dankbarkeit oder Bewunderung und liebevoller Körperkontakt."
+        },
+        {
+          "nr": 6,
+          "vorderseite": "Welche beiden Säulen bilden die tragenden Außenwände des „gesunden Beziehungshauses“?",
+          "rueckseite": "Vertrauen (Trust) und Verbundenheit bzw. Verbindlichkeit (Commitment)."
+        },
+        {
+          "nr": 7,
+          "vorderseite": "Was bildet das Fundament (Ebene 1) des gesunden Beziehungshauses?",
+          "rueckseite": "Partner-Landkarten (Love Maps), also das detaillierte Wissen über die innere psychologische Welt des Partners."
+        },
+        {
+          "nr": 8,
+          "vorderseite": "Welche Inhalte umfasst eine vollständige Partner-Landkarte (Love Map)?",
+          "rueckseite": "Das Wissen über die Sorgen, Stressfaktoren, Lieblingsdinge, Hoffnungen, Werte und Träume des Partners."
+        },
+        {
+          "nr": 9,
+          "vorderseite": "Welche Fragetechnik eignet sich am besten zum Ausbauen der Partner-Landkarte?",
+          "rueckseite": "Das Stellen offener Fragen, die über organisatorische Alltagsdetails hinausgehen."
+        },
+        {
+          "nr": 10,
+          "vorderseite": "Was beinhaltet Ebene 2 des gesunden Beziehungshauses?",
+          "rueckseite": "Zuneigung und Bewunderung pflegen (Fondness & Admiration)."
+        },
+        {
+          "nr": 11,
+          "vorderseite": "Welchem destruktiven Beziehungs-Muster dient die Pflege von Zuneigung und Bewunderung als Gegenmittel?",
+          "rueckseite": "Verachtung (Contempt)."
+        },
+        {
+          "nr": 12,
+          "vorderseite": "Was kennzeichnet Ebene 3 des gesunden Beziehungshauses?",
+          "rueckseite": "Einander zuwenden im Alltag (Turn Towards), statt sich abzuwenden oder gegeneinander zu agieren."
+        },
+        {
+          "nr": 13,
+          "vorderseite": "Was versteht man unter einem „Bid for Connection“ (Angebot zur Verbindung)?",
+          "rueckseite": "Eine kleine verbale oder nonverbale Alltagshandlung, die um Aufmerksamkeit, Zuwendung oder Gespräch bittet."
+        },
+        {
+          "nr": 14,
+          "vorderseite": "Welche drei grundlegenden Reaktionen gibt es auf ein Angebot zur Verbindung?",
+          "rueckseite": "1. Hinwendung (Turn Towards)\n2. Abwendung (Turn Away)\n3. Abweisung (Turn Against)"
+        },
+        {
+          "nr": 15,
+          "vorderseite": "Wie unterscheiden sich beziehungsstabile Paare von Scheidungspaaren beim Reagieren auf Bids for Connection?",
+          "rueckseite": "Stabile Paare wenden sich Verbindungsangeboten in rund 86 % der Fälle zu, während sich spätere Scheidungspaare nur zu 33 % zuwenden."
+        },
+        {
+          "nr": 16,
+          "vorderseite": "Wovon hängt das Entstehen einer „positiven Perspektive“ (Positive Perspective) in einer Partnerschaft ab?",
+          "rueckseite": "Von der Qualität der ersten drei Ebenen des Beziehungshauses (Freundschaft, Wertschätzung und Alltagszuwendung)."
+        },
+        {
+          "nr": 17,
+          "vorderseite": "Was bewirkt eine positive Perspektive im Falle eines Beziehungsstreits?",
+          "rueckseite": "Sie erleichtert das Gelingen von Reparaturversuchen und verhindert das Verfallen in negative Interpretationsmuster."
+        },
+        {
+          "nr": 18,
+          "vorderseite": "Worauf basiert laut Gottmans Forschung das Fundament für nachhaltige Romantik und Intimität?",
+          "rueckseite": "Auf den täglichen, kleinen Zuwendungsmomenten und der emotionalen Freundschaftsgrundlage."
+        },
+        {
+          "nr": 19,
+          "vorderseite": "Was ist das primäre Ziel des Konfliktmanagements auf Ebene 4 des Beziehungshauses?",
+          "rueckseite": "Konflikte konstruktiv zu **bewältigen** und zu steuern, statt zu versuchen, sie vollständig zu beseitigen."
+        },
+        {
+          "nr": 20,
+          "vorderseite": "Wie viel Prozent aller wiederkehrenden Beziehungskonflikte sind laut Gottman dauerhafte, unlösbare Probleme?",
+          "rueckseite": "Etwa 69 % aller Paar-Konflikte."
+        },
+        {
+          "nr": 21,
+          "vorderseite": "Worauf beruhen die 69 % unlösbaren dauerhaften Beziehungskonflikte?",
+          "rueckseite": "Auf tiefen Persönlichkeitsunterschieden, konträren Werten oder grundlegenden Lebensstilbedürfnissen."
+        },
+        {
+          "nr": 22,
+          "vorderseite": "Wie gehen erfolgreiche Paare („Masters“) mit unlösbaren Dauerproblemen um?",
+          "rueckseite": "Sie führen einen akzeptierenden, humorvollen Dialog darüber, anstatt in zerstörerische Pattsituationen zu geraten."
+        },
+        {
+          "nr": 23,
+          "vorderseite": "Welcher Zweck kommt der fünften Ebene des gesunden Beziehungshauses zu?",
+          "rueckseite": "Lebensträume wahr werden lassen (einander bei persönlichen Hoffnungen, Zielen und Wünschen aktiv zu unterstützen)."
+        },
+        {
+          "nr": 24,
+          "vorderseite": "Wie hilft Ebene 5 („Lebensträume“) beim Auflösen festgefahrener Beziehungs-Konflikte?",
+          "rueckseite": "Sie deckt die zugrunde liegenden Werte und Träume auf, die hinter der festgefahrenen Haltung jedes Partners stehen."
+        },
+        {
+          "nr": 25,
+          "vorderseite": "Was umfasst die sechste Ebene des gesunden Beziehungshauses?",
+          "rueckseite": "Gemeinsamen Sinn schaffen (Shared Meaning System)."
+        },
+        {
+          "nr": 26,
+          "vorderseite": "Durch welche Mittel bauen Paare ein gemeinsames Sinn-System auf?",
+          "rueckseite": "Durch Beziehungsrituale, gemeinsame Werte und Ziele sowie geteilte Symbole und Familiengeschichten."
+        },
+        {
+          "nr": 27,
+          "vorderseite": "Wie definiert Gottman die Beziehungseigenschaft „Vertrauen“?",
+          "rueckseite": "Die Überzeugung, dass der Partner im besten Interesse beider handelt und nicht rein egoistisch die eigenen Vorteile sucht."
+        },
+        {
+          "nr": 28,
+          "vorderseite": "Wie definiert Gottman die Haltung der „Verbundenheit“ (Commitment)?",
+          "rueckseite": "Die feste Überzeugung und das Handeln danach, dass die Beziehung dauerhaft ist und man auch in Krisen gemeinsam investiert."
+        },
+        {
+          "nr": 29,
+          "vorderseite": "Nenne die „Vier apokalyptischen Reiter“ der Beziehungs-Kommunikation nach Gottman.",
+          "rueckseite": "1. Kritik (Criticism)\n2. Verachtung (Contempt)\n3. Defensivität / Abwehr (Defensiveness)\n4. Mauern / Rückzug (Stonewalling)"
+        },
+        {
+          "nr": 30,
+          "vorderseite": "Worin unterscheidet sich der apokalyptische Reiter „Kritik“ von einer konstruktiven Beschwerde?",
+          "rueckseite": "Kritik greift den Charakter oder die Person als Ganzes an („Du bist so egoistisch“), während eine Beschwerde ein konkretes Verhalten thematisiert."
+        },
+        {
+          "nr": 31,
+          "vorderseite": "Was ist das empfohlene Gegenmittel gegen den apokalyptischen Reiter „Kritik“?",
+          "rueckseite": "Der „sanfte Start“ (Soft Startup) unter Verwendung von Ich-Botschaften und konkreter Bedürfnisformulierung."
+        },
+        {
+          "nr": 32,
+          "vorderseite": "Warum bezeichnet Gottman „Verachtung“ (Contempt) als den gefährlichsten der vier apokalyptischen Reiter?",
+          "rueckseite": "Sie entspringt Gefühlen von Überlegenheit, äußert sich in Sarkasmus oder Spott und greift die Würde des Partners direkt an."
+        },
+        {
+          "nr": 33,
+          "vorderseite": "Wie äußert sich der apokalyptische Reiter „Defensivität“ (Abwehr)?",
+          "rueckseite": "Durch Abstreiten von Verantwortung, Suchen von Ausreden und das Einnehmen einer indignierten Opferrolle."
+        },
+        {
+          "nr": 34,
+          "vorderseite": "Was kennzeichnet den apokalyptischen Reiter „Mauern“ (Stonewalling)?",
+          "rueckseite": "Vollständiger emotionaler und physischer Rückzug, Blickabwandlung und Verweigerung jeglicher Reaktion auf den Partner."
+        },
+        {
+          "nr": 35,
+          "vorderseite": "Was versteht man unter einem „Reparaturversuch“ (Repair Attempt) in einem Beziehungsstreit?",
+          "rueckseite": "Eine Deeskalationsgeste oder Formulierung, die während eines Konflikts die emotionale Spannung senken soll."
+        },
+        {
+          "nr": 36,
+          "vorderseite": "Nenne zwei Beispiele für wirksame Reparaturversuche im Konflikt.",
+          "rueckseite": "Einen Streit mit dosiertem Humor auflockern oder eine Pause vorschlagen („Ich merke, dass ich unfair werde, lass uns stoppen“)."
+        },
+        {
+          "nr": 37,
+          "vorderseite": "Welcher physiologische Zustand blockiert im Streit das Funktionieren von Reparaturversuchen?",
+          "rueckseite": "Emotionale Überflutung (Flooding) mit stark erhöhtem Puls, erhöhtem Blutdruck und physiologischem Stress."
+        },
+        {
+          "nr": 38,
+          "vorderseite": "Welche konkrete Maßnahme wird bei emotionaler Überflutung im Konflikt empfohlen?",
+          "rueckseite": "Eine mindestens 20-minütige Unterbrechung des Gesprächs zur physiologischen Beruhigung des Nervensystems."
+        },
+        {
+          "nr": 39,
+          "vorderseite": "Welches Begrüßungs- und Abschiedsritual wird Paaren für den Beziehungsalltag empfohlen?",
+          "rueckseite": "Ein morgendlicher Kuss von mindestens 6 Sekunden Dauer und eine 20-sekündige Begrüßungsumarmung am Abend."
+        },
+        {
+          "nr": 40,
+          "vorderseite": "Worin besteht das Ritual des täglichen Beziehungs- Check-ins?",
+          "rueckseite": "In einem ca. 10-minütigen ungestörten Gespräch, bei dem ein Partner vom Erlebten erzählt und der andere aufmerksam zuhört."
+        },
+        {
+          "nr": 41,
+          "vorderseite": "Was untersuchte Gottmans Beziehungsforschung in Phase 1 ab den 1970er Jahren?",
+          "rueckseite": "Die Entdeckung verlässlicher Beobachtungsmuster und Interaktionssequenzen (mittels CISS und Talk Table), die glückliche von unglücklichen Paaren unterscheiden."
+        },
+        {
+          "nr": 42,
+          "vorderseite": "Welche Messungen nutzten Gottman und Levenson in Forschungsphase 2 zur Vorhersage von Beziehungszufriedenheit?",
+          "rueckseite": "Physiologische Parameter (Herzfrequenz, Hautleitfähigkeit, Blutdruck) in Kombination mit dem Videobeobachtungssystem SPAFF."
+        },
+        {
+          "nr": 43,
+          "vorderseite": "Mit welcher statistischen Genauigkeit konnte Gottmans Labor spätere Scheidungen in Langzeitstudien vorhersagen?",
+          "rueckseite": "Mit einer Genauigkeit von über 90 %."
+        },
+        {
+          "nr": 44,
+          "vorderseite": "Nach welcher durchschnittlichen Ehedauer lassen sich Paare scheiden, bei denen die Vier Apokalyptischen Reiter dominieren?",
+          "rueckseite": "Nach durchschnittlich 5,6 Jahren."
+        },
+        {
+          "nr": 45,
+          "vorderseite": "Nach welcher durchschnittlichen Ehedauer lassen sich Paare scheiden, deren Hauptproblem in emotionaler Entfremdung (Emotional Disengagement) besteht?",
+          "rueckseite": "Nach durchschnittlich 16,2 Jahren."
+        },
+        {
+          "nr": 46,
+          "vorderseite": "Warum ist das Prinzip „Sich vom Partner beeinflussen lassen“ laut Gottmans Forschung so bedeutend?",
+          "rueckseite": "Besonders Ehen, in denen Männer bereit sind, Einfluss und Argumente ihrer Frauen zu akzeptieren, weisen deutlich höhere Stabilität auf."
+        },
+        {
+          "nr": 47,
+          "vorderseite": "Was ist das Ziel des von Gottman entwickelten Programms „Bringing Baby Home“ (BBH)?",
+          "rueckseite": "Den typischen Einbruch der Beziehungszufriedenheit bei Paaren beim Übergang zur Elternschaft präventiv zu verhindern."
+        },
+        {
+          "nr": 48,
+          "vorderseite": "Was versteht man unter „Emotion Coaching“ in der Gottman-Pädagogik?",
+          "rueckseite": "Ein Erziehungskonzept, bei dem Eltern emotionale Reaktionen von Kindern wahrnehmen, validieren und zur Beziehungsförderung nutzen."
+        },
+        {
+          "nr": 49,
+          "vorderseite": "Was fordert das Gottman-Prinzip „Die Landkarte des Partners kennen“?",
+          "rueckseite": "Das eigene Wissen über das Erleben, die Vorlieben und Sorgen des Partners fortlaufend zu aktualisieren."
+        },
+        {
+          "nr": 50,
+          "vorderseite": "Welche Empfehlung gibt Gottman Paaren ohne Kinder zur Schaffung eines gemeinsamen Sinns?",
+          "rueckseite": "Das Erschaffen eines gemeinsamen „Dritten“, wie eines gemeinsamen Projekts, Hobbys oder Ehrenamts."
+        },
+        {
+          "nr": 51,
+          "vorderseite": "Warum variiert das magische Verhältnis von 5:1 bei Paaren in sehr langjährigen Ehen?",
+          "rueckseite": "Forschung legt nahe, dass bei langjährigen Paaren auch 3:1 oder 4:1 ausreichen kann, da sie gelernt haben, Konflikte sanfter auszutragen."
+        },
+        {
+          "nr": 52,
+          "vorderseite": "Welche Wirkung haben regelmäßige kleine Gesten im Gegensatz zu seltenen Großereignissen auf Beziehungen?",
+          "rueckseite": "Kleine tägliche Gesten bauen ein stabileres emotionales Bankkonto auf als sporadische, teure Überraschungen."
+        },
+        {
+          "nr": 53,
+          "vorderseite": "Warum ist das Aussprechen von Wertschätzung für Alltägliches wichtig?",
+          "rueckseite": "Es verhindert das Einschleichen von Selbstverständlichkeit und beugt der Entstehung von Verachtung vor."
+        },
+        {
+          "nr": 54,
+          "vorderseite": "Was versteht man unter der Praxis „Fondness & Admiration“ nach Gottman?",
+          "rueckseite": "Das bewusste Erinnern und Mitteilen von Eigenschaften, die man am Partner schätzt und bewundert."
+        },
+        {
+          "nr": 55,
+          "vorderseite": "Warum stellt Freiraum in einer funktionierenden Partnerschaft keinen Widerspruch zu Nähe dar?",
+          "rueckseite": "Individuelle Entfaltung stärkt das Selbstwertgefühl und bringt neue Impulse in die Partnerschaft ein."
+        }
+      ]
+    },
+    {
+      "id": "deck-3",
+      "titel": "Gottman-Methode für glückliche Beziehungen (Karteikarten)",
+      "anzahl": 54,
+      "karten": [
+        {
+          "nr": 1,
+          "vorderseite": "Wie lautet die Gottman-Formel für das Verhältnis von positiven zu negativen Interaktionen in stabilen Beziehungen?",
+          "rueckseite": "Mindestens 5:1 (fünf positive Interaktionen auf eine negative Interaktion)."
+        },
+        {
+          "nr": 2,
+          "vorderseite": "Wie funktioniert das von Gottman beschriebene „emotionale Paar-Konto“?",
+          "rueckseite": "Liebevolle Gesten und Aufmerksamkeiten zahlen auf das Konto ein; Kritik, Streit und fehlende Achtsamkeit belasten es. Ein hoher positiver Saldo schützt die Beziehungsstabilität."
+        },
+        {
+          "nr": 3,
+          "vorderseite": "Was versteht Gottman unter einem „Bid for Connection“ (Kontaktversuch)?",
+          "rueckseite": "Einen alltagsnahen Versuch, Verbindung herzustellen – etwa durch eine Frage, einen Blick, ein Lächeln, ein Seufzen oder eine kleine Geste."
+        },
+        {
+          "nr": 4,
+          "vorderseite": "Welche drei Reaktionsmöglichkeiten gibt es auf einen Kontaktversuch („Bid for Connection“)?",
+          "rueckseite": "1. Sich zuwenden (Turning Towards)\n2. Sich abwenden (Turning Away)\n3. Sich dagegen wenden (Turning Against)"
+        },
+        {
+          "nr": 5,
+          "vorderseite": "Welche Kommunikationsmuster bilden die „vier apokalyptischen Reiter“ nach Gottman?",
+          "rueckseite": "1. Kritik\n2. Verachtung\n3. Defensivität (Abwehr)\n4. Mauern (Stonewalling)"
+        },
+        {
+          "nr": 6,
+          "vorderseite": "Wie unterscheidet Gottman eine konstruktive Beschwerde von schädlicher „Kritik“?",
+          "rueckseite": "Eine Beschwerde adressiert ein konkretes Verhalten in einer Situation; Kritik greift den Charakter oder die Persönlichkeit des Partners an („Du bist immer...“)."
+        },
+        {
+          "nr": 7,
+          "vorderseite": "Welcher der vier apokalyptischen Reiter gilt laut Gottman als der stärkste Einzelprädiktor für eine Scheidung?",
+          "rueckseite": "Verachtung (Sarkasmus, Spott, Augenrollen oder das Gefühl moralischer Überlegenheit gegenüber dem Partner)."
+        },
+        {
+          "nr": 8,
+          "vorderseite": "Was ist das wirksamste Gegenmittel gegen den apokalyptischen Reiter „Verachtung“?",
+          "rueckseite": "Der bewusste Aufbau einer langfristigen „Kultur der Wertschätzung“ durch regelmäßiges Äußern von Zuneigung, Bewunderung und Dankbarkeit."
+        },
+        {
+          "nr": 9,
+          "vorderseite": "Wie äußert sich der apokalyptische Reiter „Defensivität“ (Abwehr) im Gespräch?",
+          "rueckseite": "Durch Sich-Darstellen als Opfer, Abwälzen von Verantwortung oder einen Gegenangriff („Ja, aber du...“), anstatt dem Partner zuzuhören."
+        },
+        {
+          "nr": 10,
+          "vorderseite": "Was geschieht beim apokalyptischen Reiter „Mauern“ (Stonewalling)?",
+          "rueckseite": "Ein Partner zieht sich emotional komplett zurück, stellt das Reagieren ein und verstummt, um einer wahrgenommenen Überflutung zu entgehen."
+        },
+        {
+          "nr": 11,
+          "vorderseite": "Was beinhaltet das 1. Prinzip der 7 Geheimnisse glücklicher Ehen („Partner-Landkarten“ / Love Maps)?",
+          "rueckseite": "Das kontinuierliche Aktualisieren des Wissens über die innere Welt des Partners (seine Sorgen, Träume, Ängste, Vorlieben und Alltagsdetails)."
+        },
+        {
+          "nr": 12,
+          "vorderseite": "Warum müssen Partner-Landkarten („Love Maps“) in Langzeitbeziehungen ständig erneuert werden?",
+          "rueckseite": "Weil Menschen sich weiterentwickeln; veraltete Landkarten führen dazu, dass Partner nebeneinander herleben, anstatt emotional verbunden zu bleiben."
+        },
+        {
+          "nr": 13,
+          "vorderseite": "Wie wird das „Partner-Landkarte Spiel“ (Fragenübung) ausgewertet?",
+          "rueckseite": "10 oder mehr Punkte signalisieren eine gut entwickelte Landkarte und emotionale Verbundenheit; unter 10 Punkte deutet auf Verbesserungsbedarf hin."
+        },
+        {
+          "nr": 14,
+          "vorderseite": "Aus welchen Schritten besteht die Übung „Der Gottman-Check-in“ (10 Minuten täglich)?",
+          "rueckseite": "Ein Partner teilt etwas aus seiner inneren Welt, während der andere aufmerksam zuhört und Neugier zeigt (ohne Ratschläge oder Problemlösung). Danach Rollentausch."
+        },
+        {
+          "nr": 15,
+          "vorderseite": "Nenne 3 konkrete Alltagsfragen zur Stärkung der „Love Maps“.",
+          "rueckseite": "1. „Was ist gerade deine größte Sorge?“\n2. „Worauf freust du dich aktuell am meisten?“\n3. „Welcher Traum beschäftigt dich in letzter Zeit?“"
+        },
+        {
+          "nr": 16,
+          "vorderseite": "Was ist das Kernziel des 2. Prinzips („Zuneigung und Bewunderung pflegen“)?",
+          "rueckseite": "Das bewusste Ausdrücken von Zärtlichkeit, Respekt und positiven Erinnerungen, um den Nährboden für Entfremdung und Verachtung zu entziehen."
+        },
+        {
+          "nr": 17,
+          "vorderseite": "Wie wird die tägliche Übung zur Wertschätzung („Fondness & Admiration“) durchgeführt?",
+          "rueckseite": "Man teilt dem Partner täglich mindestens drei konkrete, verhaltensbezogene Dinge mit, die man an ihm bemerkt und geschätzt hat."
+        },
+        {
+          "nr": 18,
+          "vorderseite": "Welches Ritual wird zur Vertiefung von Zuneigung und Bewunderung empfohlen?",
+          "rueckseite": "Ein wöchentliches Gespräch (z. B. am Sonntagabend), bei dem beide Partner eine Eigenschaft des anderen mit einer konkreten Beispielsituation aus der Woche würdigen."
+        },
+        {
+          "nr": 19,
+          "vorderseite": "Welche Reflexionsfrage hilft, das Bewusstsein für die Zuneigung zum Partner zu schärfen?",
+          "rueckseite": "„Was bewundere ich an meinem Partner am meisten und bei welcher Gelegenheit habe ich diese Eigenschaft kürzlich erlebt?“"
+        },
+        {
+          "nr": 20,
+          "vorderseite": "Was bedeutet das 3. Prinzip („Einander zuwenden statt abwenden“) im Beziehungsalltag?",
+          "rueckseite": "Auf die kleinen alltäglichen Kontaktangebote („Bids for Connection“) des Partners aufmerksam, interessiert und aufgeschlossen zu reagieren."
+        },
+        {
+          "nr": 21,
+          "vorderseite": "Welche Zuwendungsquote zeigten Paare in Gottmans Langzeitstudien, die jahrelang stabil zusammenblieben?",
+          "rueckseite": "Sie wendeten sich in 86 % der Fälle den Kontaktversuchen des Partners zu (bei später getrennten Paaren waren es nur 33 %)."
+        },
+        {
+          "nr": 22,
+          "vorderseite": "Welche Hauptregel gilt bei der Übung „Stress-Reducing Conversation“ (Stress-reduzierendes Gespräch)?",
+          "rueckseite": "Es wird ausschließlich über externen Alltagsstress gesprochen (keine Beziehungsfragen), und der Zuhörer gibt keine Ratschläge, sondern zeigt reines Empathie-Verständnis."
+        },
+        {
+          "nr": 23,
+          "vorderseite": "Wie sieht das Gottman-Ritual für den täglichen Abschied und die Begrüßung aus?",
+          "rueckseite": "Morgens kurz abstimmen, was ansteht, und sich mindestens 6 Sekunden küssen; bei der Heimkehr eine 20-sekündige Umarmung vor dem Einstieg in den Alltag."
+        },
+        {
+          "nr": 24,
+          "vorderseite": "Was beinhaltet das 4. Prinzip („Sich vom Partner beeinflussen lassen“)?",
+          "rueckseite": "Die Bereitschaft zur Machtteilung, das Einbeziehen der Bedenken und Wünsche des Partners in wichtige Entscheidungen sowie gelebter gegenseitiger Respekt."
+        },
+        {
+          "nr": 25,
+          "vorderseite": "Warum stärkt das Akzeptieren von Einfluss die Beziehungsstabilität nachhaltig?",
+          "rueckseite": "Es verhindert einseitige Machtansprüche und signalisiert dem Partner: „Deine Bedürfnisse und Meinungen haben für mich echtes Gewicht.“"
+        },
+        {
+          "nr": 26,
+          "vorderseite": "Welche Reflexionsfrage prüft die eigene Bereitschaft, Einfluss zuzulassen?",
+          "rueckseite": "„Bin ich bereit, meine Position zu verändern, wenn mein Partner triftige Bedenken oder eigene Wünsche äußert?“"
+        },
+        {
+          "nr": 27,
+          "vorderseite": "Was ist das Hauptziel des 5. Prinzips („Lösbare Probleme lösen“)?",
+          "rueckseite": "Die Anwendung konstruktiver Konflikttechniken bei alltäglichen Reibungspunkten (z. B. sanfter Einstieg, Reparaturversuche, Selbstberuhigung und Kompromiss)."
+        },
+        {
+          "nr": 28,
+          "vorderseite": "Wie lautet die Formel für einen „Sanften Gesprächseinstieg“ (Softened Startup)?",
+          "rueckseite": "„Ich fühle [Emotion] wegen [konkreter Situation]. Ich brauche [Bedürfnis]. Könntest du [konkreter Wunsch]?“"
+        },
+        {
+          "nr": 29,
+          "vorderseite": "Warum sind die ersten 3 Minuten eines Konfliktgesprächs laut Gottman extrem kritisch?",
+          "rueckseite": "Weil die Art des Einstiegs zu 96 % den Ausgang des gesamten Gesprächs vorhersagt."
+        },
+        {
+          "nr": 30,
+          "vorderseite": "Wann verlangt die „Timeout-Vereinbarung“ eine Unterbrechung des Streitgesprächs?",
+          "rueckseite": "Wenn ein oder beide Partner emotional überflutet sind und der Puls über ca. 100 Schläge pro Minute steigt."
+        },
+        {
+          "nr": 31,
+          "vorderseite": "Wie lange sollte eine Unterbrechung (Timeout) bei emotionaler Überflutung mindestens dauern?",
+          "rueckseite": "Mindestens 20 Minuten, da das Nervensystem diese Zeit benötigt, um physiologisch wieder herunterzufahren."
+        },
+        {
+          "nr": 32,
+          "vorderseite": "Was besagt die „2%-Verantwortungsregel“ mitten im Streit?",
+          "rueckseite": "Mindestens 2 % Eigenverantwortung am Entstehen des Konflikts einzuräumen, um die Defensivität des Partners sofort abzubauen."
+        },
+        {
+          "nr": 33,
+          "vorderseite": "Was ist ein „Reparaturversuch“ (Repair Attempt) im Gottman-Modell?",
+          "rueckseite": "Eine Aktionen oder Aussage im Streit, die darauf abzielt, die eskalierende Spannung zu entschärfen und Deeskalation einzuleiten."
+        },
+        {
+          "nr": 34,
+          "vorderseite": "Nenne 3 konkrete Beispielsätze für ein funktionierendes Reparatur-Repertoire im Streit.",
+          "rueckseite": "1. „Stopp – lass uns nochmal von vorne anfangen.“\n2. „Ich merke, dass ich gerade unfair werde.“\n3. „Du hast einen Punkt – lass mich kurz nachdenken.“"
+        },
+        {
+          "nr": 35,
+          "vorderseite": "Was bestimmt maßgeblich, ob ein Reparaturversuch im Streit die Spannung senkt?",
+          "rueckseite": "Nicht nur das Senden des Signals, sondern ob der andere Partner bereit ist, den Reparaturversuch wahrzunehmen und anzunehmen."
+        },
+        {
+          "nr": 36,
+          "vorderseite": "Wie unterscheidet Gottman lösbare Konflikte von dauerhaften (unlösbaren) Streitpunkten?",
+          "rueckseite": "Lösbare Probleme betreffen spezifische Situationen; dauerhafte Probleme (ca. 69 % aller Konflikte) entspringen grundlegenden Persönlichkeits- oder Wertunterschieden."
+        },
+        {
+          "nr": 37,
+          "vorderseite": "Was ist das Hauptziel des 6. Prinzips („Pattsituationen überwinden“) bei dauerhaften Konflikten?",
+          "rueckseite": "Nicht das erzwungene Lösen des Problems, sondern das Entschlüsseln der dahinterliegenden Träume und der Übergang vom Stillstand zum respektvollen Dialog."
+        },
+        {
+          "nr": 38,
+          "vorderseite": "Was wird in der Übung „Dreams Within Conflict“ (Träume im Konflikt) erarbeitet?",
+          "rueckseite": "Jeder Partner erklärt den tiefen persönlichen Traum, Wert oder die Lebensgeschichte, die hinter seiner Position beim Konfliktthema steckt."
+        },
+        {
+          "nr": 39,
+          "vorderseite": "Welche 3 Leitfragen stellt der zuhörende Partner in der Übung „Dreams Within Conflict“?",
+          "rueckseite": "1. „Was ist dir bei diesem Thema wirklich wichtig?“\n2. „Welcher persönliche Traum oder Wert steckt dahinter?“\n3. „Wie hängt das mit deiner Geschichte zusammen?“"
+        },
+        {
+          "nr": 40,
+          "vorderseite": "Welche Rolle muss der Zuhörer beim „Dreams Within Conflict“-Gespräch einnehmen?",
+          "rueckseite": "Die Rolle des neugierigen Entdeckers – ohne zu bewerten, zu debattieren oder Lösungen aufzudrängen."
+        },
+        {
+          "nr": 41,
+          "vorderseite": "Was beinhaltet das 7. Prinzip („Gemeinsamen Sinn schaffen“)?",
+          "rueckseite": "Das Erschaffen einer gemeinsamen Paarkultur mit Ritualen, Werten, Symbolen und Zielen, die der Partnerschaft Bedeutung verleihen."
+        },
+        {
+          "nr": 42,
+          "vorderseite": "Welche 3 Beispiele veranschaulichen Beziehungsrituale zur Festigung des gemeinsamen Sinns?",
+          "rueckseite": "1. Ein wöchentliches Sonntagsfrühstück\n2. Feste Jahrestags-Traditionen\n3. Ein tägliches Abendgespräch ohne Ablenkung durch Bildschirme"
+        },
+        {
+          "nr": 43,
+          "vorderseite": "Welche Fragen eignen sich für ein Paargespräch über „Gemeinsame Werte“?",
+          "rueckseite": "„Was ist dir im Leben wirklich wichtig?“, „Wo siehst du uns in 5 oder 10 Jahren?“ und „Welches gemeinsame Projekt oder Anliegen wollen wir fördern?“"
+        },
+        {
+          "nr": 44,
+          "vorderseite": "Wie ist die 4-Schritte-Struktur des wöchentlichen „State of the Union“-Gesprächs aufgebaut?",
+          "rueckseite": "1. Was lief diese Woche gut? (Wertschätzung)\n2. Welches Thema muss besprochen werden? (mit Soft Startup)\n3. Was brauche ich nächste Woche von dir?\n4. Gibt es etwas zu reparieren?"
+        },
+        {
+          "nr": 45,
+          "vorderseite": "Wie verläuft die „Aftermath-Konversation“ zur nachträglichen Aufarbeitung eines Streits?",
+          "rueckseite": "Im ruhigen Zustand besprechen die Partner: 1. Eigene Gefühle beim Streit, 2. gegenseitiges Paraphrasieren, 3. eigene Beitragsübernahme und 4. Wünsche für das nächste Mal."
+        },
+        {
+          "nr": 46,
+          "vorderseite": "Wie lautet die tägliche Check-in-Reflexionsfrage zur emotionalen Verbundenheit?",
+          "rueckseite": "„Auf einer Skala von 1–10: Wie verbunden hast du dich heute mit mir gefühlt und was hätte es zu einer 10 gemacht?“"
+        },
+        {
+          "nr": 47,
+          "vorderseite": "Welche drei Bereiche bilden das Fundament des „Sound Relationship House“ (Beziehungshaus) von Gottman?",
+          "rueckseite": "1. Partner-Landkarten (Love Maps)\n2. Zuneigung und Bewunderung (Fondness & Admiration)\n3. Sich-einander-zuwenden im Alltag (Turning Towards)"
+        },
+        {
+          "nr": 48,
+          "vorderseite": "Was bilden die beiden äußeren Tragsäulen im Modell des „Sound Relationship House“?",
+          "rueckseite": "Vertrauen (Trust) und Verpflichtung/Treue (Commitment)."
+        },
+        {
+          "nr": 49,
+          "vorderseite": "Welche körperliche Veränderung kennzeichnet die physiologische Überflutung (Flooding) im Konflikt?",
+          "rueckseite": "Ausschüttung von Stresshormonen und Anstieg der Herzfrequenz über 100 bpm, was lösungsorientiertes Denken und Empathie neurologisch blockiert."
+        },
+        {
+          "nr": 50,
+          "vorderseite": "Was ist das Ziel der „Physiologischen Selbstberuhigung“ während einer Konfliktpause?",
+          "rueckseite": "Das autonome Nervensystem durch tiefes Atmen oder körperliche Ablenkung zu beruhigen, um den Kampf-oder-Flucht-Modus zu beenden."
+        },
+        {
+          "nr": 51,
+          "vorderseite": "Was bezeichnet der Begriff „dyadisches Coping“ in der Paarpsychologie?",
+          "rueckseite": "Die gemeinsame, gegenseitig unterstützende Bewältigung von externem Alltagsstress durch das Paar."
+        },
+        {
+          "nr": 52,
+          "vorderseite": "Was versteht Gottman unter der „Positiven Perspektive“ (Positive Perspective)?",
+          "rueckseite": "Eine Grundhaltung im Paar, bei der Aussagen und Verhaltensweisen des Partners im Zweifelsfall wohlwollend zugunsten der Beziehung gedeutet werden."
+        },
+        {
+          "nr": 53,
+          "vorderseite": "Wie unterscheidet sich eine „Turn-Away“-Reaktion von einer „Turn-Against“-Reaktion bei einem Kontaktversuch?",
+          "rueckseite": "„Turn-Away“ bedeutet Ignorieren oder Übersehen (z. B. weiter am Handy scrollen); „Turn-Against“ bedeutet gereizte oder feindselige Ablehnung."
+        },
+        {
+          "nr": 54,
+          "vorderseite": "Warum wird Paaren empfohlen, Beziehungsübungen auch in Phasen durchzuführen, in denen die Ehe gut läuft?",
+          "rueckseite": "Weil dadurch kontinuierlich Guthaben auf das emotionale Paar-Konto eingezahlt wird, was als Puffer in künftigen Krisenzeiten schützt."
+        }
+      ]
+    }
+  ]
+}

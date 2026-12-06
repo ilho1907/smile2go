@@ -106,7 +106,7 @@ export const IMG = {
   brief:       "/media/img/welcome.jpg",
   fuelle:      "/media/img/fuelle.jpg",
   mediathek:   "/media/img/podcast.jpg",
-  heute:       "/media/img/welcome.jpg",
+  heute:       "/media/img/heute_wunderkerzen.jpg",
   mehr:        "/media/img/lichtpunkte.jpg",
   ziele:       "/media/img/lichtpunkte.jpg",
   aufgaben:    "/media/img/welcome.jpg",
@@ -132,7 +132,7 @@ export const VIDEO = {
   // Fülle-Kopf: Higgsfield (gpt_image_2_6 + Kling 3.0), nahtlose 3,8-s-Schleife, ohne Ton
   fuelle:      "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/032cd247-5366-467e-8ebd-edd49040f9d0.mp4",
   mediathek:   "/media/video/podcast_klein.mp4",
-  heute:       "/media/video/welcome_klein.mp4",
+  heute:       "/media/video/heute_wunderkerzen.mp4",
   mehr:        "/media/video/lichtpunkte_klein.mp4",
   ziele:       "/media/video/lichtpunkte_klein.mp4",
   aufgaben:    "/media/video/welcome_klein.mp4",
@@ -197,6 +197,10 @@ export const ENTDECKEN_BILDER = {
   tarot:       `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
 };
 
+// Kachel-Regale auf Heute (HeuteRegale.jsx): 28 Bilder als ein Sprite, 6 × 5 Felder à 264 × 224
+// (20 neu mit gpt_image_2_6 4:3 am 06.12.2026, 8 aus Entdecken/Themen). Reihenfolge der Felder steht in HeuteRegale.jsx.
+export const HEUTE_KACHELN = "/media/img/heute-kacheln.jpg";
+
 // Themen-Karussell unter „Mehr" (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026)
 export const THEMEN_BILDER = {
   trauer:     `${HF}/hf_20261117_010043_4ea1d5c0-b344-4bea-8f2d-eaffe8ba93cb.png`,
@@ -241,15 +245,64 @@ export const MANTRA_MUSIK = [
   { name: "Mondabend", src: `${HF}/hf_20261125_052750_f9c7f82d-8959-44c8-ab88-d2e1c091d440.mp3`, vol: 0.65 },
 ];
 
+// Videos der neuen Bereiche (Schlaf, Programme, Advent, Willkommen, Karten, Challenges).
+// Hier nur die Links eintragen: video = stumme Schleife (mp4), poster = Standbild (jpg).
+// Leer = der Bereich bleibt ohne Video. Prompts: Projekt-Dok „video-prompts-neue-bereiche“.
+const leer = () => ({ video: "", poster: "" });
+export const BEREICH_VIDEOS = {
+  schlaf_kopf: leer(),            // Kopf des Schlaf-Bereichs
+  schlaf_see: leer(),             // Geschichte „Das Haus am See“
+  schlaf_garten: leer(),          // Geschichte „Der Garten im Mondlicht“
+  schlaf_zug: leer(),             // Geschichte „Der Nachtzug“
+  programm_stress7: leer(),       // „7 Tage weniger Stress“
+  programm_selbstwert21: leer(),  // „21 Tage Selbstwert“
+  advent_kopf: leer(),            // Adventskalender
+  willkommen_hintergrund: leer(), // Willkommen (erste 60 Sekunden)
+  karte_advent: leer(),           // Karten „Challenges & Shop“ auf Heute
+  karte_challenge: leer(),
+  karte_shop: leer(),
+  karte_kurse: leer(),
+  challenges_kopf: leer(),        // Challenges-Seite
+};
+
+// s2go Radio (Heute, rechts unter dem Titelbild). Hier den YouTube-Link eintragen —
+// Video, Live-Stream oder Playlist des Kanals, z. B. "https://www.youtube.com/watch?v=XXXX".
+// Leer = es laufen die eigenen Stücke: zuerst `stuecke`, danach MANTRA_MUSIK.
+export const S2G_RADIO = {
+  youtube: "",
+  stuecke: [
+    { name: "Powerzoom", src: "/media/radio/powerzoom.mp3", vol: 0.7 }, // von ilho (03.12.2026)
+  ],
+};
+
 // Tarot-Bereich mit Expertin (17.11.2026). Ivonnes Video, Foto, Text und Link hier eintragen.
 export const TAROT_MEDIEN = {
   titelbild: `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
   expertin: {
     name: "Ivonne",
+    anzeigename: "Dr. Ivonne",
+    kurz: "Tarot · Musik",   // Zeile unter dem Namen neben ihrer Karte (Heute)
     rolle: "Tarot-Expertin",
-    video: "",   // z. B. "/media/video/ivonne_tarot.mp4"
+    tags: ["Tarot", "Intuition", "Energiearbeit", "Musik", "Musiklehrerin"],
+    video: "/media/video/ivonne_tarot.mp4",   // Kartenlegen am Tisch (30.11.2026)
+    // Alle Videos von Ivonne, erstes = Hauptvideo. Neues Video = neuer Eintrag.
+    videos: [
+      { titel: "Karte des Tages", src: "/media/video/ivonne_tarot.mp4", poster: "/media/video/ivonne_tarot_poster.jpg", dauer: "0:34" },
+      { titel: "Eine Legung mit Ivonne", src: "/media/video/ivonne_legung_klein.mp4", poster: "/media/video/ivonne_legung_poster.jpg", dauer: "10:48" },
+    ],
+    // Ivonnes Musik zur Karte (aus ihrem Video, 30.11.2026)
+    musik: [
+      { titel: "Ivonnes Musik", src: "/media/audio/ivonne_musik.mp3", dauer: "0:34" },
+    ],
     foto: "",
-    text: "",    // Vorstellung in Ivonnes Worten
+    text: "Ich bin eine Spätaufgewachte. Vor fünf Jahren dachte ich noch, ich hätte alle Schlüssel des Lebens gefunden, doch das Universum hatte einen anderen Plan für mich. Bequem war dieser Weg nicht. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gefunden, um mit Energie zu kommunizieren. Meine Intuition lässt mich zwischen den Zeilen lesen, und ich hoffe, euch damit eine Hilfe zu sein.",
+    // Ivonnes eigene Links. url leer = „folgt“ (Knopf ist sichtbar, aber noch ohne Ziel).
+    links: [
+      { art: "instagram", name: "Instagram", url: "" },
+      { art: "youtube",   name: "YouTube",   url: "" },
+      { art: "spotify",   name: "Spotify",   url: "" },
+      { art: "web",       name: "Website",   url: "" },
+    ],
     link: "",
     angebot: "", // Ablauf, Dauer, Preis ihrer Legungen
     termin: "",  // Buchungslink
@@ -259,3 +312,38 @@ export const TAROT_MEDIEN = {
 // Kartenrücken des Orakels: Pflaume, Lotus und Mondphasen in Gold (Higgsfield, 2× hochskaliert).
 // Wird in der Orakel-Bühne (App.jsx) und beim Ziehen (KarteVollbild.jsx) gezeigt.
 export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/0b690392-c90f-4072-abe4-9710daa7b725.jpg";
+
+// Heute › „Für dich vorbereitet": die zuletzt hinzugekommenen Videos, seitlich zum Wischen.
+// `experte: "Name"` zeigt das Video zusätzlich in „Von unseren Expertinnen kürzlich hinzugefügt“.
+// NEUES VIDEO = ein Eintrag in dieser Liste, mit `datum` (JJJJ-MM-TT). Mehr nicht:
+// Heute sortiert nach Datum, neueste zuerst, und zeigt die ersten NEUE_VIDEOS_ANZAHL.
+// Bei gleichem Datum steht der weiter unten eingetragene Eintrag vorn.
+// poster = Standbild der Karte · vorschau = kurzes stummes Video, das in der Karte läuft (optional) · ziel: nav = Bildschirm (wie go() in App.jsx),
+// sec = Abschnitt im Journal, ritual = Ritual in „Rituale".
+export const NEUE_VIDEOS_ANZAHL = 8;
+export const NEUE_VIDEOS = [
+  { id: "mantra",      datum: "2026-11-17", art: "Mantra",      titel: "Mantra-Raum",        poster: MANTRA_MEDIEN.poster,                 ziel: { nav: "mantra" } },
+  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        poster: DANKBARKEIT_POSTER,                                   ziel: { nav: "dankbarkeit" } },
+  { id: "kerze",       datum: "2026-11-23", art: "Ritual",      titel: "Kerze & Räuchern",   poster: RITUAL_VIDEOS.raeu.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "raeu" } },
+  { id: "natur",       datum: "2026-11-24", art: "Ritual",      titel: "Zeit in der Natur",  poster: RITUAL_VIDEOS.natur.poster,           ziel: { nav: "tagebuch", sec: "rituale", ritual: "natur" } },
+  { id: "mond",        datum: "2026-11-24", art: "Ritual",      titel: "Mondritual",         poster: RITUAL_VIDEOS.mond.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "mond" } },
+  { id: "koerper",     datum: "2026-11-24", art: "Ritual",      titel: "Körper & Wasser",    poster: RITUAL_VIDEOS["körper"].poster,       ziel: { nav: "tagebuch", sec: "rituale", ritual: "körper" } },
+  { id: "qigong",      datum: "2026-11-24", art: "Bewegung",    titel: "Qigong am Morgen",   poster: QIGONG_VIDEOS[1].poster,              ziel: { nav: "qigong" } },
+  { id: "fuelle",      datum: "2026-11-25", art: "Journal",     titel: "Fülle",              poster: FUELLE_VIDEO.poster,                  ziel: { nav: "tagebuch", sec: "money" } },
+  { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_legung_poster.jpg", vorschau: "/media/video/ivonne_karte_klein.mp4", ziel: { nav: "tarot" } },
+  { id: "brief",       datum: "2026-11-25", art: "Journal",     titel: "Zukunftsbrief",      poster: BRIEF_VIDEO.poster,                   ziel: { nav: "tagebuch", sec: "brief" } },
+];
+
+// Videos im Thema Beziehung (Beziehung.jsx). Schlüssel: "haus", "modul-01" …
+// "modul-11", "satz", "spiel", "quiz", "karten". Eintrag: { video, poster }.
+// Leer = an der Stelle erscheint kein Video. Die Videos kommen vom Video Agent
+// (Auftrag „BEZIEHUNG“), mit KI-Videoclips (Higgsfield/Kling) im Hintergrund;
+// sie liegen auf dem Higgsfield-CDN wie das Fülle-Video.
+const BZ_CDN = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/";
+const bz = (video, poster) => ({ video: BZ_CDN + video + ".mp4", poster: BZ_CDN + poster + ".jpg" });
+export const BEZIEHUNG_VIDEOS = {
+  "modul-02": bz("096e8627-3708-4959-a148-9b984d14bd44", "8a046a22-c8bb-4196-b259-348de0316460"), // 5:1-Formel
+  "modul-03": bz("45268d04-598d-4820-8488-2cb9909d5ba9", "cc8c79a4-b7d9-4397-b34e-8ec0b834514c"), // Bids
+  "modul-08": bz("fbac337a-2ca1-4007-8228-d77b84d3b2e1", "e84b1530-b000-496c-a8e8-5a0ffb377d98"), // Die vier Reiter
+  "modul-10": bz("f06ca044-5f4b-4758-b5cc-e35a85fd9570", "5e3b1c54-235b-4be5-876f-5dda74d53b1d"), // Puls 100
+};

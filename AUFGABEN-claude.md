@@ -9,6 +9,31 @@ Kullanıcıyla iletişim Türkçe, kod ve arayüz Almanca (bkz. `CLAUDE.md`).
 
 ---
 
+## ★ Tagesfaden  ·  02.12.2026  ·  CANLI (önizleme)  ·  öncelik: sonraki adımlar
+
+**Karar (ilho):** Üyenin her gün kullanacağı ürün. "Heute" sayfasında Gefühlskompass
+satırının hemen altında "Tagesfaden — was war heute?" satırı. Kod: `app/src/Tagesfaden.jsx`,
+durum `prefs.tagesfaden` içinde (`eintraege`, `privat`, `schwester`).
+
+**Yapıldı:**
+- Akşam girişi → ilho iki cümleyle yansıtır, bir soru, tema kelimesi, yarın için "Faden" (JSON, `askLuma`).
+- **Privat-Modus** (düğmenin altında şalter): giriş KI'ye gitmez, Themen-Schwester için sayılmaz.
+- **Themen-Schwester** yalnız onay ekranından sonra (kutu işaretlenmeden düğme kapalı). KI'ye
+  yalnız tema kelimeleri gider, metin gitmez.
+- Eşleşme şimdilik **iki KI ajanı** (Mira = üye adına, Lene = uydurma örnek üye) arasında dört
+  ayrı çağrı; sonra üye Lene ile yazabilir. Her yerde "KI-Vorschau" etiketi var — kaldırma:
+  kimse KI'yi gerçek bir kadın sanmamalı.
+- Kırmızı sinyalde (`screenSafety`) KI çağrısı yapılmaz, yardım numaraları açılır.
+
+**AÇIK:**
+1. Gerçek üye–üye eşleşmesi: yeni tablo (`faden_themen`, `faden_paare`) + RLS + onay kaydı;
+   hukuki kontrol (DSGVO, hassas veri) önce.
+2. Pazar "Wochenbrief" ve izinle Coachin özeti.
+3. Sesli giriş (Voice Journal'daki tanıma ile).
+4. Lichtpunkte'yi ekran süresine değil gerçek temasa bağla.
+
+---
+
 ## ★ Coach-Codes & Coach-Menü  ·  12.11.2026  ·  DEVAM EDİYOR  ·  öncelik: ilk
 
 **Karar (ilho):** Koçlar ayrı uygulama değil, aynı uygulamayı kullanır. Kayıtta

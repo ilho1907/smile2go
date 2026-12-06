@@ -32,20 +32,45 @@ export const ILHO_ZIELE = {
   kreis: "Zum Freundinnen-Kreis",
 };
 
-export const leeresProfil = () => ({ fertig: false, themen: [], ziel: "", merken: true, notizen: [] });
+// Version 2 (Nov. 2026): dazu kam „Wer soll dich begleiten?". Wer Version 1 hat,
+// bekommt einmal den Hinweis „Neu bei ilho" und kann die Frage beantworten.
+export const PROFIL_VERSION = 2;
+export const leeresProfil = () => ({ fertig: false, themen: [], ziel: "", begleitung: "", merken: true, notizen: [], version: PROFIL_VERSION });
+export const brauchtUpdate = (profil) => !!profil?.fertig && (profil.version || 1) < PROFIL_VERSION;
+
+export const BEGLEITUNG = {
+  ilho: "Erst einmal nur mit ilho",
+  coachin: "Mit einer Coachin",
+  expertin: "Mit einer Expertin für ein bestimmtes Thema",
+  offen: "Weiß ich noch nicht",
+};
 
 /* Der Zusatz zum System-Prompt: wer sie ist, was ilho sich gemerkt hat,
    was es in der Gemeinschaft für sie gibt — und die zwei Zeichen, mit denen
    ilho der App etwas mitteilt. */
-export function agentKontext(profil, beduerfnisse = [], beitraege = []) {
+export function agentKontext(profil, beduerfnisse = [], beitraege = [], status = null) {
   if (!profil?.fertig) return "";
   const BED = Object.fromEntries(beduerfnisse.map((b) => [b.id, b.t]));
   const teil = ["\n\nDU BIST IHR PERSÖNLICHER BEGLEITER. Das weißt du über sie — nutze es selbstverständlich, ohne es aufzuzählen:"];
   const themen = (profil.themen || []).map((id) => BED[id]).filter(Boolean);
   if (themen.length) teil.push(`– Was sie gerade bewegt (von ihr selbst gewählt): ${themen.join("; ")}`);
   if (profil.ziel) teil.push(`– Was sie sich wünscht: ${profil.ziel.slice(0, 300)}`);
+  if (BEGLEITUNG[profil.begleitung]) teil.push(`– Wie sie begleitet werden möchte: ${BEGLEITUNG[profil.begleitung]}`);
   const notizen = (profil.notizen || []).map((n) => n.t).filter(Boolean);
   if (notizen.length) teil.push(`– Was du dir aus früheren Gesprächen gemerkt hast:\n${notizen.map((n) => `  · ${n}`).join("\n")}`);
+
+  if (status) {
+    const s = [];
+    if (typeof status.punkte === "number") s.push(`Lichtpunkte: ${status.punkte}`);
+    if (status.challengeTag && !status.challengeFertig) s.push(`Dankbarkeits-Challenge: Tag ${status.challengeTag} von 21, heute ${status.challengeHeute ? "schon erledigt" : "noch offen"}`);
+    if (s.length) {
+      teil.push(`\nIHR STAND IN DER APP (echte Zahlen, nichts anderes erfinden): ${s.join(" · ")}`);
+      teil.push(`Ist die Challenge heute noch offen, darfst du sie EINMAL im Gespräch freundlich erwähnen — nicht drängen, nicht in jeder Antwort. Lobe erledigte Tage kurz und ehrlich.`);
+    }
+  }
+  if (profil.begleitung === "coachin" || profil.begleitung === "expertin") {
+    teil.push(`Sie wünscht sich menschliche Begleitung. Geht ein Thema über ein Gespräch mit dir hinaus, biete ihr an, einen Termin zu buchen ([[OEFFNE:buchen]]).`);
+  }
 
   if (beitraege.length) {
     teil.push(
@@ -94,10 +119,11 @@ export function notizDazu(profil, satz) {
 }
 
 /* ── Kennenlernen: zwei Fragen, eine Erlaubnis ── */
-export function IlhoKennenlernen({ C, name, beduerfnisse, profil, onFertig, onSpaeter }) {
+export function IlhoKennenlernen({ C, name, beduerfnisse, profil, onFertig, onSpaeter, update = false }) {
   const [themen, setThemen] = useState(profil?.themen || []);
   const [ziel, setZiel] = useState(profil?.ziel || "");
   const [merken, setMerken] = useState(profil?.merken ?? true);
+  const [begleitung, setBegleitung] = useState(profil?.begleitung || "");
   const sys = { fontFamily: "system-ui, sans-serif" };
 
   const tippen = (id) =>
@@ -106,10 +132,12 @@ export function IlhoKennenlernen({ C, name, beduerfnisse, profil, onFertig, onSp
   return (
     <div style={{ textAlign: "left", padding: "6px 2px 4px" }}>
       <div style={{ fontFamily: "Georgia, serif", fontSize: 20, color: C.espresso, marginBottom: 6 }}>
-        Schön, dass du da bist{name ? `, ${name}` : ""}.
+        {update ? `Neu bei mir${name ? `, ${name}` : ""} ✨` : `Schön, dass du da bist${name ? `, ${name}` : ""}.`}
       </div>
       <p style={{ ...sys, fontSize: 16.5, color: C.ink, lineHeight: 1.55, margin: "0 0 16px" }}>
-        Ich bin ilho, dein persönlicher Begleiter hier. Zwei kurze Fragen, damit ich wirklich für dich da sein kann.
+        {update
+          ? "Ich habe ein Update bekommen und kann dich jetzt besser begleiten. Schau kurz, ob deine Antworten noch stimmen — und sag mir, wie du begleitet werden möchtest."
+          : "Ich bin ilho, dein persönlicher Begleiter hier. Drei kurze Fragen, damit ich wirklich für dich da sein kann."}
       </p>
 
       <div style={{ ...sys, fontSize: 13.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700, color: C.gold, marginBottom: 8 }}>
@@ -135,12 +163,28 @@ export function IlhoKennenlernen({ C, name, beduerfnisse, profil, onFertig, onSp
         placeholder="Zum Beispiel: wieder durchschlafen · mehr Ruhe im Kopf · mich selbst ernster nehmen"
         style={{ ...sys, width: "100%", boxSizing: "border-box", fontSize: 17, lineHeight: 1.5, padding: "12px 14px", borderRadius: 14, border: `1.5px solid ${C.line}`, background: C.card, color: C.espresso, outline: "none", resize: "vertical", marginBottom: 14 }} />
 
+      <div style={{ ...sys, fontSize: 13.5, letterSpacing: 1.2, textTransform: "uppercase", fontWeight: 700, color: C.gold, marginBottom: 8 }}>
+        Wer soll dich begleiten?
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 18 }}>
+        {Object.entries(BEGLEITUNG).map(([id, t]) => {
+          const an = begleitung === id;
+          return (
+            <button key={id} onClick={() => setBegleitung(an ? "" : id)} aria-pressed={an} style={{
+              ...sys, fontSize: 15, padding: "10px 13px", borderRadius: 14, cursor: "pointer", textAlign: "left",
+              border: `1.5px solid ${an ? C.gold : C.line}`, background: an ? C.goldPale : C.card,
+              color: an ? C.plum : C.ink, fontWeight: an ? 600 : 500,
+            }}>{t}</button>
+          );
+        })}
+      </div>
+
       <label style={{ ...sys, display: "flex", gap: 9, alignItems: "flex-start", fontSize: 15, color: C.ink, lineHeight: 1.45, cursor: "pointer", marginBottom: 16 }}>
         <input type="checkbox" checked={merken} onChange={(e) => setMerken(e.target.checked)} style={{ marginTop: 2 }} />
         <span>ilho darf sich einzelne Sätze aus unseren Gesprächen merken. Du siehst jeden davon und kannst ihn jederzeit löschen.</span>
       </label>
 
-      <button onClick={() => onFertig({ ...(profil || leeresProfil()), fertig: true, themen, ziel: ziel.trim(), merken })}
+      <button onClick={() => onFertig({ ...(profil || leeresProfil()), fertig: true, themen, ziel: ziel.trim(), begleitung, merken, version: PROFIL_VERSION })}
         disabled={!themen.length && !ziel.trim()}
         style={{
           ...sys, width: "100%", minHeight: 50, border: "none", borderRadius: 25, fontSize: 17, fontWeight: 600,
@@ -167,6 +211,7 @@ export function IlhoWissen({ C, beduerfnisse, profil, setProfil, onBearbeiten })
       <div style={{ fontWeight: 700, color: C.espresso, marginBottom: 6 }}>Was ilho über dich weiß</div>
       {themen.length > 0 && <div style={{ marginBottom: 4 }}><b style={{ color: C.espresso, fontWeight: 600 }}>Bewegt dich:</b> {themen.join(" · ")}</div>}
       {profil.ziel && <div style={{ marginBottom: 4 }}><b style={{ color: C.espresso, fontWeight: 600 }}>Dein Wunsch:</b> {profil.ziel}</div>}
+      {BEGLEITUNG[profil.begleitung] && <div style={{ marginBottom: 4 }}><b style={{ color: C.espresso, fontWeight: 600 }}>Begleitung:</b> {BEGLEITUNG[profil.begleitung]}</div>}
       {notizen.length > 0 && (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontWeight: 600, color: C.espresso, marginBottom: 4 }}>Gemerkt</div>

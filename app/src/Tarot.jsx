@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TAROT_MEDIEN } from "./media";
+import ExpertinProfil from "./ExpertinProfil";
 
 /* Tarot — eigener Bereich mit Expertin. Die Expertin bringt ihr Video mit;
    sobald es da ist, in media.js unter TAROT_MEDIEN.expertin.video eintragen.
@@ -40,16 +41,6 @@ const LEGESYSTEME = [
   { t: "Das Keltische Kreuz", s: "Zehn Karten für große Fragen", text: "Das bekannteste Legesystem für tiefe Themen. Es braucht Zeit und Erfahrung. Am besten legst du es zum ersten Mal mit Ivonne zusammen." },
 ];
 
-/* Kleines Schild für alles, was Ivonne noch liefert. */
-function Platzhalter({ children }) {
-  return (
-    <div style={{ border: `1.5px dashed ${GOLD}`, borderRadius: 16, padding: "14px 16px", background: "rgba(217,181,106,.08)" }}>
-      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, letterSpacing: 1.8, textTransform: "uppercase", color: GOLD, fontWeight: 700, marginBottom: 6 }}>Platzhalter · folgt von Ivonne</div>
-      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.55, opacity: .8 }}>{children}</div>
-    </div>
-  );
-}
-
 const ueber = { fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2.2, textTransform: "uppercase", color: GOLD, margin: "30px 0 12px" };
 
 export default function Tarot({ go }) {
@@ -75,47 +66,18 @@ export default function Tarot({ go }) {
         </p>
 
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2.2, textTransform: "uppercase", color: GOLD, marginBottom: 12 }}>Deine Expertin</div>
-        <div style={{ borderRadius: 22, overflow: "hidden", border: `1.5px solid ${GOLD}`, background: "rgba(18,19,49,.75)", boxShadow: "0 18px 40px rgba(0,0,0,.4)" }}>
-          {ex.video ? (
-            <video src={ex.video} poster={ex.foto || TAROT_MEDIEN.titelbild} controls playsInline preload="metadata" style={{ width: "100%", display: "block", aspectRatio: "9 / 16", maxHeight: 560, objectFit: "cover", background: "#0F1029" }} />
-          ) : (
-            <div style={{ aspectRatio: "16 / 10", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(255,255,255,.04)" }}>
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.3" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M10 8l6 4-6 4z" fill={GOLD} /></svg>
-              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, opacity: .75 }}>Ivonnes Video folgt in Kürze</span>
-            </div>
-          )}
-          <div style={{ padding: "16px 18px 18px", display: "flex", gap: 14, alignItems: "center" }}>
-            <div style={{ width: 56, height: 56, borderRadius: "50%", border: `1.5px solid ${GOLD}`, overflow: "hidden", flexShrink: 0, background: "#23265A", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 22 }}>
-              {ex.foto ? <img src={ex.foto} alt={ex.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : ex.name.slice(0, 1)}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: "Georgia, serif", fontSize: 21 }}>{ex.name}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: GOLD, letterSpacing: .4, marginTop: 2 }}>{ex.rolle}</div>
-            </div>
-          </div>
-          {ex.text && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.6, opacity: .85, margin: 0, padding: "0 18px 18px" }}>{ex.text}</p>}
-          {!ex.text && (
-            <div style={{ padding: "0 18px 18px" }}>
-              <Platzhalter>Hier stellt sich Ivonne mit ein paar persönlichen Sätzen vor: wie sie zum Tarot kam und wie sie mit den Karten arbeitet.</Platzhalter>
-            </div>
-          )}
-          {ex.link && (
-            <div style={{ padding: "0 18px 18px" }}>
-              <a href={ex.link} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 48, borderRadius: 24, background: GOLD, color: "#121331", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, textDecoration: "none" }}>Mehr von {ex.name}</a>
-            </div>
-          )}
-        </div>
+        <ExpertinProfil ex={ex} />
 
-        <div style={ueber}>Was dich bei Ivonne erwartet</div>
-        {ex.angebot ? (
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.6, opacity: .9, margin: 0 }}>{ex.angebot}</p>
-        ) : (
-          <Platzhalter>Ivonnes Angebot: Einzel-Legungen, Dauer, Ablauf und Preis. Sobald sie ihren Text schickt, steht er hier.</Platzhalter>
+        {ex.angebot && (
+          <>
+            <div style={ueber}>Was dich bei Ivonne erwartet</div>
+            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, lineHeight: 1.6, opacity: .9, margin: 0 }}>{ex.angebot}</p>
+          </>
         )}
         {ex.termin ? (
           <a href={ex.termin} target="_blank" rel="noopener noreferrer" style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", height: 50, borderRadius: 25, background: GOLD, color: "#121331", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, textDecoration: "none" }}>Legung bei Ivonne anfragen</a>
         ) : (
-          <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", height: 50, borderRadius: 25, border: `1px dashed ${GOLD}`, color: GOLD, fontFamily: "system-ui, sans-serif", fontSize: 15.5, opacity: .8 }}>Terminbuchung folgt</div>
+          <button onClick={() => go("team")} style={{ marginTop: 14, width: "100%", height: 50, borderRadius: 25, border: "none", background: GOLD, color: "#121331", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, cursor: "pointer" }}>Nachricht ans Team</button>
         )}
 
         <div style={ueber}>So liest du die Karten</div>
