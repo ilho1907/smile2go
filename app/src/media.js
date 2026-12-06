@@ -197,6 +197,10 @@ export const ENTDECKEN_BILDER = {
   tarot:       `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
 };
 
+// Kachel-Regale auf Heute (HeuteRegale.jsx): 28 Bilder als ein Sprite, 6 × 5 Felder à 264 × 224
+// (20 neu mit gpt_image_2_6 4:3 am 06.12.2026, 8 aus Entdecken/Themen). Reihenfolge der Felder steht in HeuteRegale.jsx.
+export const HEUTE_KACHELN = "/media/img/heute-kacheln.jpg";
+
 // Themen-Karussell unter „Mehr" (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026)
 export const THEMEN_BILDER = {
   trauer:     `${HF}/hf_20261117_010043_4ea1d5c0-b344-4bea-8f2d-eaffe8ba93cb.png`,
