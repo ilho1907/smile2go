@@ -8,7 +8,7 @@ import { PROGRAMME } from "./programme";
      1 · Kanäle nebeneinander (Foren in der App + externe Kanäle)
      2 · Community-Neuigkeiten
      3 · Von unseren Expertinnen: Kurse, Angebote, Challenges, Programme
-     4 · Foren: Austausch, Chat, Fahrgemeinschaft
+     4 · Foren: Austausch, Chat
      5 · „Kennst du eine Coachin?" — Empfehlung mit 10 € Dankeschön
    Dazu das Mitglieder-Menü links (Schublade).
    Alle Teile bekommen die Farbpalette C von App.jsx, wie Expertinnen.jsx. */
@@ -20,7 +20,8 @@ const serif = "Georgia, serif";
 export const FOREN = [
   { id: "allgemein", t: "Austausch", s: "Fragen stellen, Mut machen, Erfahrungen teilen", icon: "🌸", platzhalter: "Was beschäftigt dich gerade?" },
   { id: "chat", t: "Chat", s: "Locker plaudern — kurz und herzlich", icon: "💬", platzhalter: "Schreib etwas in die Runde …" },
-  { id: "fahrgemeinschaft", t: "Fahrgemeinschaft", s: "Gemeinsam zu Retreats, Workshops und Treffen fahren", icon: "🚗", platzhalter: "z. B. „Fahre am 14.3. von München zum Retreat, 2 Plätze frei“" },
+  // Fahrgemeinschaft: vorerst ausgeblendet (Wunsch ilho, 06.12.2026). Kommt später als
+  // Thema im Forum zurück; Kanal und Hinweistext bleiben dafür im Code.
 ];
 
 /* Neuigkeiten — neueste zuerst. Neue Meldung einfach oben eintragen. */
