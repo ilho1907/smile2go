@@ -33,14 +33,15 @@ CREATE TABLE IF NOT EXISTS inhalt_fingerabdruck (
 CREATE INDEX IF NOT EXISTS inhalt_fingerabdruck_sha ON inhalt_fingerabdruck (sha256);
 CREATE INDEX IF NOT EXISTS inhalt_fingerabdruck_zeit ON inhalt_fingerabdruck (erfasst_am DESC);
 
--- Fingerabdruck, Zeitpunkt, Größe und Erfasserin bleiben unveränderlich
+-- Fingerabdruck, Zeitpunkt, Größe und Erfasserin bleiben unveränderlich.
+-- Ausnahme: Wird das Konto der Erfasserin gelöscht, darf erfasst_von auf NULL fallen.
 CREATE OR REPLACE FUNCTION inhalt_fingerabdruck_schutz() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF NEW.sha256 IS DISTINCT FROM OLD.sha256
      OR NEW.erfasst_am IS DISTINCT FROM OLD.erfasst_am
      OR NEW.groesse IS DISTINCT FROM OLD.groesse
-     OR NEW.erfasst_von IS DISTINCT FROM OLD.erfasst_von THEN
+     OR (NEW.erfasst_von IS DISTINCT FROM OLD.erfasst_von AND NEW.erfasst_von IS NOT NULL) THEN
     RAISE EXCEPTION 'Fingerabdruck, Zeitpunkt und Größe sind unveränderlich';
   END IF;
   IF OLD.ots_beleg IS NOT NULL AND NEW.ots_beleg IS DISTINCT FROM OLD.ots_beleg THEN
@@ -48,6 +49,18 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+
+-- Der Zeitpunkt kommt immer vom Server, nie vom Gerät — sonst ließe sich zurückdatieren
+CREATE OR REPLACE FUNCTION inhalt_fingerabdruck_zeitpunkt() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  NEW.erfasst_am := now();
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS inhalt_fingerabdruck_zeitpunkt ON inhalt_fingerabdruck;
+CREATE TRIGGER inhalt_fingerabdruck_zeitpunkt BEFORE INSERT ON inhalt_fingerabdruck
+  FOR EACH ROW EXECUTE FUNCTION inhalt_fingerabdruck_zeitpunkt();
 
 DROP TRIGGER IF EXISTS inhalt_fingerabdruck_schutz ON inhalt_fingerabdruck;
 CREATE TRIGGER inhalt_fingerabdruck_schutz BEFORE UPDATE ON inhalt_fingerabdruck
