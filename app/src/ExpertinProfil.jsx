@@ -147,7 +147,7 @@ export default function ExpertinProfil({ ex }) {
           <div className="s2g-entdecken-leiste" style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -22px", padding: "2px 22px 8px", scrollbarWidth: "none" }}>
             {videos.map((x, i) => (
               <button key={x.src} type="button" onClick={() => waehleVideo(i)} aria-label={`${x.titel} ansehen`}
-                style={{ flex: "0 0 132px", height: 196, position: "relative", borderRadius: 18, overflow: "hidden", padding: 0, cursor: "pointer", background: "#23265A", border: i === aktiv ? `2px solid ${GOLD}` : "2px solid transparent", textAlign: "left" }}>
+                style={{ flex: "0 0 132px", width: 132, minWidth: 132, height: 196, position: "relative", borderRadius: 18, overflow: "hidden", padding: 0, cursor: "pointer", background: "#23265A", border: i === aktiv ? `2px solid ${GOLD}` : "2px solid transparent", textAlign: "left" }}>
                 {x.poster && <img src={x.poster} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
                 <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(15,16,41,0) 40%, rgba(15,16,41,.9) 100%)" }} />
                 <span style={{ position: "absolute", top: 8, right: 8, fontFamily: SYS, fontSize: 11.5, color: "#fff", background: "rgba(0,0,0,.35)", padding: "2px 7px", borderRadius: 8 }}>{x.dauer}</span>

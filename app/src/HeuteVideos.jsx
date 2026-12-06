@@ -39,7 +39,7 @@ export default function HeuteVideos({ onOeffnen, nur = "", prefs, setPrefs }) {
           onClick={() => onOeffnen(v.ziel)}
           aria-label={`${v.titel} öffnen`}
           style={{
-            flex: "0 0 142px", height: 210, position: "relative", scrollSnapAlign: "start",
+            flex: "0 0 142px", width: 142, minWidth: 142, height: 210, position: "relative", scrollSnapAlign: "start",
             border: 0, padding: 0, borderRadius: 22, overflow: "hidden", cursor: "pointer",
             background: PFLAUME, textAlign: "left",
             boxShadow: "0 10px 24px rgba(42,23,48,.26)",

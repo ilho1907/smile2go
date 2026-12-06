@@ -97,7 +97,7 @@ export function Karussell({ titel, unter, karten, filter: FILTER, onOeffnen, sti
               onClick={() => (istAktiv ? onOeffnen(k) : leiste.current?.children[i]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }))}
               aria-label={nurBild ? k.titel : `${k.titel} öffnen`}
               style={{
-                flex: "0 0 236px", height: nurBild ? 295 : 316, scrollSnapAlign: "center", position: "relative",
+                flex: "0 0 236px", width: 236, minWidth: 236, height: nurBild ? 295 : 316, scrollSnapAlign: "center", position: "relative",
                 border: 0, padding: 0, borderRadius: 28, overflow: "hidden", cursor: "pointer",
                 background: PFLAUME, textAlign: "left",
                 transform: istAktiv ? "scale(1)" : "scale(.88)",
