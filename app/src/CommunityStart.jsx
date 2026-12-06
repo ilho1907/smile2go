@@ -18,10 +18,10 @@ const serif = "Georgia, serif";
 
 /* Foren in der App. Der Kanal steht in community_posts.kanal. */
 export const FOREN = [
-  { id: "allgemein", t: "Austausch", s: "Fragen stellen, Mut machen, Erfahrungen teilen", icon: "🌸", platzhalter: "Was beschäftigt dich gerade?" },
-  { id: "chat", t: "Chat", s: "Locker plaudern — kurz und herzlich", icon: "💬", platzhalter: "Schreib etwas in die Runde …" },
-  // Fahrgemeinschaft: vorerst ausgeblendet (Wunsch ilho, 06.12.2026). Kommt später als
-  // Thema im Forum zurück; Kanal und Hinweistext bleiben dafür im Code.
+  // Ein Forum statt mehrerer Kanäle (06.12.2026): Beiträge bleiben lesbar und
+  // auffindbar, auch wenn gerade niemand online ist. Kanäle „chat“ und
+  // „fahrgemeinschaft“ gibt es weiter in der Datenbank, hier sind sie aus.
+  { id: "allgemein", t: "Forum", s: "Fragen stellen, Mut machen, Erfahrungen teilen", icon: "🌸", platzhalter: "Was beschäftigt dich gerade?" },
 ];
 
 /* Neuigkeiten — neueste zuerst. Neue Meldung einfach oben eintragen. */
@@ -195,15 +195,44 @@ export function ExpertinnenAngebote({ C, go }) {
   const unter = { display: "block", fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.45, marginTop: 5 };
   const regal = { display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 26px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" };
 
+  const klein = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.ink, margin: "0 0 8px" };
+  const zeile = (text, alle, ziel) => (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+      <div style={klein}>{text}</div>
+      <button onClick={() => go(ziel)} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>{alle}</button>
+    </div>
+  );
+
   return (
     <div>
-      <Abschnitt C={C} rechts="Alle Kurse ›" onRechts={() => go("kurse")}>Kurse & Angebote</Abschnitt>
+      <Abschnitt C={C}>Unsere Angebote</Abschnitt>
+
+      {zeile("Challenges", "Alle ›", "challenges")}
+      <div className="gem-regal" style={{ ...regal, marginBottom: 18 }}>
+        {CHALLENGES.map((ch) => (
+          <button key={ch.id} onClick={() => go("challenges")} style={karte}>
+            <span style={etikett}>Challenge · {ch.dauer}</span>
+            <span style={titel}>{ch.titel}</span>
+            <span style={unter}>{ch.beschreibung}</span>
+            <span style={{ ...unter, fontSize: 13 }}>von {ch.von}</span>
+          </button>
+        ))}
+        {PROGRAMME.map((p) => (
+          <button key={p.id} onClick={() => go("programme")} style={karte}>
+            <span style={etikett}>Programm{p.tage?.length ? ` · ${p.tage.length} Tage` : ""}</span>
+            <span style={titel}>{p.t}</span>
+            <span style={unter}>{p.s}</span>
+          </button>
+        ))}
+      </div>
+
+      {zeile("Kurse von Coachinnen & Expertinnen", "Alle ›", "kurse")}
       <div className="gem-regal" style={regal}>
         {angebote === null && [0, 1].map((i) => <div key={i} style={{ ...karte, height: 110, opacity: .4, cursor: "default" }} />)}
         {angebote?.length === 0 && (
           <div style={{ ...karte, width: "100%", cursor: "default" }}>
             <span style={titel}>Die ersten Kurse entstehen gerade</span>
-            <span style={unter}>Unsere Expertinnen bereiten Kurse, Workshops und Retreats vor. Hier erscheinen sie zuerst.</span>
+            <span style={unter}>Unsere Coachinnen und Expertinnen bereiten Kurse, Workshops und Retreats vor. Hier erscheinen sie zuerst.</span>
           </div>
         )}
         {(angebote || []).slice(0, 12).map((a) => (
@@ -215,29 +244,6 @@ export function ExpertinnenAngebote({ C, go }) {
           </button>
         ))}
       </div>
-
-      <Abschnitt C={C} rechts="Alle ›" onRechts={() => go("challenges")}>Challenges</Abschnitt>
-      <div className="gem-regal" style={regal}>
-        {CHALLENGES.map((ch) => (
-          <button key={ch.id} onClick={() => go("challenges")} style={karte}>
-            <span style={etikett}>{ch.dauer}</span>
-            <span style={titel}>{ch.titel}</span>
-            <span style={unter}>{ch.beschreibung}</span>
-            <span style={{ ...unter, fontSize: 13 }}>von {ch.von}</span>
-          </button>
-        ))}
-      </div>
-
-      <Abschnitt C={C} rechts="Alle ›" onRechts={() => go("programme")}>Programme</Abschnitt>
-      <div className="gem-regal" style={regal}>
-        {PROGRAMME.map((p) => (
-          <button key={p.id} onClick={() => go("programme")} style={karte}>
-            <span style={etikett}>{p.tage?.length ? `${p.tage.length} Tage` : "Programm"}</span>
-            <span style={titel}>{p.t}</span>
-            <span style={unter}>{p.s}</span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -246,7 +252,7 @@ export function ExpertinnenAngebote({ C, go }) {
 export function ForenKarten({ C, onForum }) {
   return (
     <div style={{ marginBottom: 28 }}>
-      <Abschnitt C={C}>Foren</Abschnitt>
+      <Abschnitt C={C}>Forum</Abschnitt>
       <div style={{ display: "grid", gap: 10 }}>
         {FOREN.map((f) => (
           <button key={f.id} onClick={() => onForum(f.id)} style={{
@@ -319,7 +325,7 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
   return (
     <div style={{ padding: "6px 20px 28px" }}>
       {/* Kanäle nebeneinander — Wechsel ohne Zurück */}
-      <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px" }}>
+      {FOREN.length > 1 && <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px" }}>
         {FOREN.map((x) => {
           const an = x.id === f.id;
           return (
@@ -330,7 +336,7 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
             }}>{x.icon} {x.t}</button>
           );
         })}
-      </div>
+      </div>}
 
       <div style={{ fontFamily: serif, fontSize: 26, color: C.espresso, lineHeight: 1.2 }}>{f.t}</div>
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "4px 0 16px" }}>
