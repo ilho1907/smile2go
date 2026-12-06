@@ -1,0 +1,450 @@
+{
+  "kategorie": "Beziehung",
+  "methode": "Gottman-Methode",
+  "sprache": "de",
+  "quelle": "Gemini Notebook „Gottman-Methode für glückliche Beziehungen“ (29 Quellen), Stand 29.11.2026",
+  "hinweis": "Themen, Reflexionsfragen und Übungen stammen aus dem Notebook (Module 8–11 aus dem Türkischen übersetzt). Die Challenges sind aus den Übungen abgeleitet und stehen so nicht im Notebook.",
+  "module": [
+    {
+      "id": "modul-01",
+      "nr": 1,
+      "titel": "Liebeslandkarten",
+      "titel_en": "Love Maps",
+      "thema": "Die innere Welt des Partners kennen und ständig aktualisieren.",
+      "reflexionsfragen": [
+        "Wer ist aktuell die wichtigste Bezugsperson/Stütze deines Partners außerhalb eurer Beziehung?",
+        "Welche zwei aktuellen Stressfaktoren oder Sorgen beschäftigen deinen Partner derzeit am meisten?",
+        "Was ist ein großer Wunsch oder Traum, den dein Partner für seine Zukunft hegt?"
+      ],
+      "uebung": {
+        "titel": "20-Fragen-Spiel",
+        "anleitung": "Wählt gemeinsam 20 Fragen aus dem Fragenkatalog. Beantwortet die Fragen abwechselnd für den jeweils anderen. Vergebt Punkte für richtige Antworten, um euer Wissen spielerisch aufzufrischen.",
+        "dauer": "20–30 Min."
+      },
+      "challenge": {
+        "titel": "7 Tage, 7 offene Fragen",
+        "dauer_tage": 7,
+        "beschreibung": "Stellt euch jeden Tag eine offene Frage, die über Alltagsorganisation hinausgeht (z. B. „Was beschäftigt dich zurzeit am meisten?“). Nur zuhören, nichts bewerten."
+      }
+    },
+    {
+      "id": "modul-02",
+      "nr": 2,
+      "titel": "Zuneigung & Bewunderung",
+      "titel_en": "Fondness & Admiration",
+      "thema": "Wertschätzung verankern und Verachtung im Alltag vorbeugen.",
+      "reflexionsfragen": [
+        "Welche drei Eigenschaften hast du beim Kennenlernen an deinem Partner am meisten geschätzt?",
+        "Für welche konkrete kleine Handlung der letzten 24 Stunden bist du deinem Partner dankbar?"
+      ],
+      "uebung": {
+        "titel": "Die 5:1-Wertschätzungs-Regel",
+        "anleitung": "Sprecht jeden Tag mindestens 5 konkrete, positive Dinge aus (Lob, Dankbarkeit, Zuneigung), um ein solides Beziehungskonto aufzubauen.",
+        "dauer": "täglich, 5 Min."
+      },
+      "challenge": {
+        "titel": "5:1-Challenge",
+        "dauer_tage": 7,
+        "beschreibung": "Hakt jeden Tag 5 positive Gesten ab (Dank, Lob, Berührung, Kuss, Aufmerksamkeit). Ziel: 7 Tage in Folge 5 von 5."
+      }
+    },
+    {
+      "id": "modul-03",
+      "nr": 3,
+      "titel": "Einander zuwenden",
+      "titel_en": "Turning Towards",
+      "thema": "Kleine Aufmerksamkeits- und Verbindungsangebote (Bids for Connection) wahrnehmen.",
+      "reflexionsfragen": [
+        "Auf welche Weise zeigt dein Partner im Alltag, dass er Nähe sucht (z. B. Blicke, kurze Bemerkungen, Berührungen)?",
+        "Reagierst du auf diese Signale meist zugewandt, aufmerksam oder abgewandt?"
+      ],
+      "uebung": {
+        "titel": "Der 10-Minuten-Check-in",
+        "anleitung": "Plant täglich 10 Minuten ungestörte Zeit ein, in der ein Partner erzählt und der andere aufmerksam zuhört – ohne Ratschläge zu erteilen oder zu bewerten. Ergänzt dies durch einen bewussten 6-Sekunden-Begrüßungskuss.",
+        "dauer": "täglich, 10 Min."
+      },
+      "challenge": {
+        "titel": "Bids zählen",
+        "dauer_tage": 5,
+        "beschreibung": "Notiert 5 Tage lang jeden Abend ein Verbindungsangebot eures Partners, das ihr bemerkt und angenommen habt."
+      }
+    },
+    {
+      "id": "modul-04",
+      "nr": 4,
+      "titel": "Einfluss akzeptieren",
+      "titel_en": "Accepting Influence",
+      "thema": "Macht teilen und die Meinung des anderen gleichberechtigt einbeziehen.",
+      "reflexionsfragen": [
+        "In welchen Bereichen fällt es dir schwer, die Perspektive deines Partners bei Entscheidungen einzubeziehen?",
+        "Fühlst du dich bei gemeinsamen Entscheidungen von deinem Partner gehört und geachtet?"
+      ],
+      "uebung": {
+        "titel": "Konsens-Verhandlung",
+        "anleitung": "Erstellt unabhängig voneinander eine Liste mit Wünschen zu einem aktuellen Alltagsthema. Verhandelt anschließend eine gemeinsame Konsens-Liste auf Augenhöhe.",
+        "dauer": "30 Min."
+      },
+      "challenge": {
+        "titel": "Einmal Ja sagen",
+        "dauer_tage": 7,
+        "beschreibung": "Übernehmt diese Woche bei drei Entscheidungen bewusst einen Vorschlag des Partners und sagt ihm, was daran gut war."
+      }
+    },
+    {
+      "id": "modul-05",
+      "nr": 5,
+      "titel": "Lösbare Probleme lösen",
+      "titel_en": "Solvable Problems",
+      "thema": "Konstruktive Konfliktentschärfung und Deeskalation.",
+      "reflexionsfragen": [
+        "Welche 2 % eigene Verantwortung kannst du für euren letzten Streit übernehmen?",
+        "Welche körperlichen Alarmsignale (z. B. Herzklopfen) zeigen dir, dass du emotional überflutet bist?"
+      ],
+      "uebung": {
+        "titel": "Sanfter Gesprächseinstieg (Softened Startup)",
+        "anleitung": "Startet Konfliktgespräche stets nach dem Schema: „Ich fühle [Gefühl] bezüglich [Situation]. Ich brauche [Bedürfnis].“ Legt bei hoher Aufregung sofort ein 20-minütiges Timeout ein.",
+        "dauer": "nach Bedarf"
+      },
+      "challenge": {
+        "titel": "Kein „Du immer / Du nie“",
+        "dauer_tage": 7,
+        "beschreibung": "Formuliert eine Woche lang jede Beschwerde als Ich-Botschaft: Gefühl + Situation + Bedürfnis + konkreter Wunsch."
+      }
+    },
+    {
+      "id": "modul-06",
+      "nr": 6,
+      "titel": "Pattsituationen überwinden",
+      "titel_en": "Gridlock & Perpetual Problems",
+      "thema": "Akzeptanz für tieferliegende Persönlichkeits- und Werteunterschiede entwickeln.",
+      "reflexionsfragen": [
+        "Welcher tiefer liegende Wunsch oder Kindheitstraum steckt hinter deiner Position in diesem wiederkehrenden Streit?",
+        "Welche Befürchtung hast du, wenn du bei diesem Thema nachgeben würdest?"
+      ],
+      "uebung": {
+        "titel": "„Dreams Within Conflict“-Dialog",
+        "anleitung": "Führt ein 15-minütiges, strukturiertes Entdeckungsgespräch über den Hintergrund eines festgefahrenen Konflikts – ohne den Zwang, sofort eine Lösung finden zu müssen.",
+        "dauer": "2 × 15 Min."
+      },
+      "challenge": {
+        "titel": "Ein Dauerthema, kein Lösungszwang",
+        "dauer_tage": 1,
+        "beschreibung": "Wählt ein wiederkehrendes Streitthema. Jeder erklärt 15 Minuten den Traum oder Wert dahinter, der andere stellt nur Verständnisfragen."
+      }
+    },
+    {
+      "id": "modul-07",
+      "nr": 7,
+      "titel": "Gemeinsamen Sinn schaffen",
+      "titel_en": "Shared Meaning",
+      "thema": "Gemeinsame Werte, Ziele, Symbole und Beziehungsrituale pflegen.",
+      "reflexionsfragen": [
+        "Welche gemeinsamen Beziehungsrituale (z. B. Sonntagsfrühstück, Jahrestage) bedeuten euch beiden besonders viel?",
+        "Welche gemeinsamen Lebensziele möchtet ihr in den nächsten 3 Jahren erreichen?"
+      ],
+      "uebung": {
+        "titel": "Wöchentliches „State of the Union“-Gespräch",
+        "anleitung": "Reserviert einmal pro Woche 45–60 Minuten, um Gelungenes zu feiern, Konflikte sanft aufzuarbeiten und die kommende Woche gemeinsam zu planen.",
+        "dauer": "wöchentlich, 45–60 Min."
+      },
+      "challenge": {
+        "titel": "4 Wochen, 4 Gespräche",
+        "dauer_tage": 28,
+        "beschreibung": "Legt einen festen Wochentermin fest und haltet ihn vier Wochen lang ein. Führt danach ein neues gemeinsames Ritual ein."
+      }
+    },
+    {
+      "id": "modul-08",
+      "nr": 8,
+      "titel": "Die 4 apokalyptischen Reiter & ihre Gegenmittel",
+      "titel_en": "Four Horsemen & Antidotes",
+      "thema": "Die vier zerstörerischen Kommunikationsmuster erkennen und durch ihr Gegenmittel ersetzen.",
+      "reflexionsfragen": [
+        "Welches Muster nutzt du im Streit am häufigsten (Kritik, Verachtung, Defensivität, Mauern)?",
+        "Wie reagierst du, wenn dein Partner in die Abwehrhaltung geht?"
+      ],
+      "uebung": {
+        "titel": "Gegenmittel-Training",
+        "anleitung": "Kritik → Sanfter Einstieg: statt „Du machst immer …“ lieber „Ich fühle [Gefühl] wegen [Situation], ich brauche [Bedürfnis].“ | Verachtung → Kultur der Wertschätzung: tägliche Dank- und Anerkennungsrituale. | Defensivität → Verantwortung übernehmen: mindestens 2 % eigenen Anteil benennen („Du hast recht, da hätte ich aufmerksamer sein können.“). | Mauern → Physiologische Selbstberuhigung: statt dichtzumachen eine 20-minütige Pause erbitten.",
+        "dauer": "nach Bedarf"
+      },
+      "challenge": {
+        "titel": "Reiter-Tagebuch",
+        "dauer_tage": 7,
+        "beschreibung": "Notiert jeden Abend, welcher Reiter heute aufgetaucht ist und welches Gegenmittel ihr eingesetzt habt."
+      }
+    },
+    {
+      "id": "modul-09",
+      "nr": 9,
+      "titel": "Gottman-Rapoport-Intervention",
+      "titel_en": "Speaker-Listener",
+      "thema": "Bei heiklen Themen den anderen erst vollständig verstehen, bevor man überzeugen will.",
+      "reflexionsfragen": [
+        "Kannst du die Sicht deines Partners so zusammenfassen, dass er zustimmt – auch wenn du anderer Meinung bist?",
+        "Hörst du zu, um zu verstehen, oder bereitest du schon deine Verteidigung vor?"
+      ],
+      "uebung": {
+        "titel": "Zwei-Phasen-Gespräch",
+        "anleitung": "Phase 1 (Verstehen): Der Sprecher schildert seine Gefühle in Ich-Botschaften. Der Zuhörer fasst nur zusammen und validiert („Habe ich richtig verstanden, dass du … fühlst, weil …?“). Keine Verteidigung, bis der Sprecher sagt: „Ja, genau so.“ Dann Rollentausch. | Phase 2 (Problemlösung): Erst wenn beide sich verstanden fühlen, wird gemeinsam eine Lösung gesucht.",
+        "dauer": "30–40 Min."
+      },
+      "challenge": {
+        "titel": "Erst zusammenfassen, dann antworten",
+        "dauer_tage": 3,
+        "beschreibung": "Wiederholt an drei Tagen in einem Gespräch zuerst die Aussage des Partners in eigenen Worten, bevor ihr antwortet."
+      }
+    },
+    {
+      "id": "modul-10",
+      "nr": 10,
+      "titel": "Emotionale Überflutung (Flooding)",
+      "titel_en": "Physiological Flooding",
+      "thema": "Verhindern, dass der Körper im Streit übernimmt: Steigt der Puls über 100 bpm, ist sachliches Denken kaum noch möglich.",
+      "reflexionsfragen": [
+        "Welche Signale sendet dein Körper bei Überflutung (Enge in der Brust, Hitze, schneller Atem, Kiefer anspannen)?",
+        "Beruhigst du dich in der Pause wirklich – oder führst du den Streit im Kopf weiter?"
+      ],
+      "uebung": {
+        "titel": "20-Minuten-Timeout",
+        "anleitung": "Bei den ersten Anzeichen sagen: „Ich merke, dass ich überflutet bin. Lass uns 20 Minuten Pause machen.“ Getrennt voneinander beruhigen (Spazieren, Atemübung), nicht weitergrübeln. Nach 20 Minuten wie vereinbart zum Gespräch zurückkehren.",
+        "dauer": "20 Min."
+      },
+      "challenge": {
+        "titel": "Codewort vereinbaren",
+        "dauer_tage": 1,
+        "beschreibung": "Legt heute gemeinsam ein Codewort oder Handzeichen für das Timeout fest und testet es einmal ohne Streit."
+      }
+    },
+    {
+      "id": "modul-11",
+      "nr": 11,
+      "titel": "Vertrauen & Commitment",
+      "titel_en": "Trust & Commitment",
+      "thema": "Die tragenden Wände des Beziehungshauses: „Steht mein Partner hinter mir?“ und „Ist er auch in schweren Zeiten da?“",
+      "reflexionsfragen": [
+        "Spürst du, dass dein Partner dein Wohl genauso wichtig nimmt wie sein eigenes?",
+        "Welches Erlebnis hat dir zuletzt gezeigt, dass du dich in einer Krise auf deinen Partner verlassen kannst?"
+      ],
+      "uebung": {
+        "titel": "ATTUNE-Modell",
+        "anleitung": "A – Awareness: das Gefühl des Partners wahrnehmen | T – Turning Toward: sich zuwenden | T – Tolerance: andere Sichtweisen stehen lassen | U – Understanding: verstehen wollen | N – Non-defensive Listening: ohne Abwehr zuhören | E – Empathy: mitfühlen.",
+        "dauer": "15 Min."
+      },
+      "challenge": {
+        "titel": "ATTUNE in 6 Tagen",
+        "dauer_tage": 6,
+        "beschreibung": "Übt jeden Tag einen Buchstaben bewusst in einem Gespräch und sprecht abends kurz darüber."
+      }
+    }
+  ],
+  "spiel": {
+    "id": "liebeslandkarten-spiel",
+    "titel": "Liebeslandkarten-Spiel",
+    "modul": "modul-01",
+    "ablauf": [
+      "Wählt gemeinsam 20 Zahlen aus dem Fragenkatalog (im Original: 20 aus 60).",
+      "Stellt euch die Fragen abwechselnd; geantwortet wird jeweils über den anderen.",
+      "Richtige Antwort (entscheidet die fragende Person): der Antwortende erhält die Punkte der Frage, der Fragende 1 Punkt.",
+      "Falsche Antwort: niemand erhält Punkte.",
+      "Nach 20 Fragen gewinnt die höhere Gesamtpunktzahl."
+    ],
+    "punkte": "1 Punkt = einfache Alltagsfakten · 2–3 = Vorlieben, Erinnerungen, Beziehungen · 4–5 = aktuelle Sorgen, Beruhigung, Lebensträume",
+    "auswertung": {
+      "ab_10_punkte": "Eure Landkarte ist solide und aktuell – ihr kennt Alltag, Freuden und Belastungen des anderen gut.",
+      "unter_10_punkte": "Eure Landkarte braucht eine Auffrischung – Wissen veraltet, Alltagsstress lässt weniger voneinander mitbekommen."
+    },
+    "fragen": [
+      {
+        "nr": 1,
+        "punkte": 1,
+        "frage": "An welchem Tag feiern wir unseren Jahrestag?"
+      },
+      {
+        "nr": 2,
+        "punkte": 1,
+        "frage": "In welcher Stadt bin ich aufgewachsen?"
+      },
+      {
+        "nr": 3,
+        "punkte": 1,
+        "frage": "Welches Getränk bestelle ich fast immer?"
+      },
+      {
+        "nr": 4,
+        "punkte": 2,
+        "frage": "Mit welchen zwei Menschen verbringe ich am liebsten Zeit?"
+      },
+      {
+        "nr": 5,
+        "punkte": 2,
+        "frage": "Welches Lied höre ich gerade am häufigsten?"
+      },
+      {
+        "nr": 6,
+        "punkte": 2,
+        "frage": "Wie sieht für mich ein perfekter freier Abend aus?"
+      },
+      {
+        "nr": 7,
+        "punkte": 2,
+        "frage": "Welche Reise ist mir am stärksten in Erinnerung geblieben?"
+      },
+      {
+        "nr": 8,
+        "punkte": 2,
+        "frage": "Über welche kleine Überraschung würde ich mich sofort freuen?"
+      },
+      {
+        "nr": 9,
+        "punkte": 3,
+        "frage": "Was mache ich, wenn ich wirklich abschalten will?"
+      },
+      {
+        "nr": 10,
+        "punkte": 3,
+        "frage": "Wem vertraue ich mich an, wenn ich nicht mit dir reden kann?"
+      },
+      {
+        "nr": 11,
+        "punkte": 3,
+        "frage": "Welche Situation mit meiner Familie strengt mich am meisten an?"
+      },
+      {
+        "nr": 12,
+        "punkte": 3,
+        "frage": "Welche Art von Nähe tut mir nach einem langen Tag gut?"
+      },
+      {
+        "nr": 13,
+        "punkte": 3,
+        "frage": "Wer war in meiner Schulzeit mein wichtigster Mensch?"
+      },
+      {
+        "nr": 14,
+        "punkte": 4,
+        "frage": "Was belastet mich im Moment am stärksten?"
+      },
+      {
+        "nr": 15,
+        "punkte": 4,
+        "frage": "Was steht in den nächsten Wochen bei mir an – und wie geht es mir damit?"
+      },
+      {
+        "nr": 16,
+        "punkte": 4,
+        "frage": "Was hilft mir am meisten, wenn ich aufgewühlt bin?"
+      },
+      {
+        "nr": 17,
+        "punkte": 4,
+        "frage": "Woran möchte ich bei mir selbst gerade arbeiten?"
+      },
+      {
+        "nr": 18,
+        "punkte": 4,
+        "frage": "Wie würde meine ideale Arbeit aussehen?"
+      },
+      {
+        "nr": 19,
+        "punkte": 5,
+        "frage": "Welchen Lebenstraum habe ich noch nicht verwirklicht?"
+      },
+      {
+        "nr": 20,
+        "punkte": 5,
+        "frage": "Welche zwei Wünsche habe ich für unsere gemeinsame Zukunft?"
+      }
+    ],
+    "hinweis": "Die 20 Fragen sind eigene Formulierungen. Der Original-Katalog mit 60 Fragen stammt aus Gottmans Buch und ist urheberrechtlich geschützt."
+  },
+  "konflikt_uebungen": [
+    {
+      "titel": "Sanfter Gesprächseinstieg",
+      "ziel": "Ohne Kritik oder Vorwurf beginnen – laut Notebook-Quellen sagen die ersten drei Minuten den Ausgang zu 96 % voraus.",
+      "anwendung": "„Ich fühle mich [Gefühl] wegen [konkreter Situation]. Ich brauche [Bedürfnis]. Könntest du [konkreter Wunsch]?“"
+    },
+    {
+      "titel": "Sprecher-Zuhörer-Technik (Gottman-Rapoport)",
+      "ziel": "Verstehen vor Problemlösung.",
+      "anwendung": "Sprecher: kurze Ich-Botschaften ohne Schuldzuweisung. Zuhörer: nicht unterbrechen, zusammenfassen, Gefühle validieren. Rollentausch erst, wenn der Sprecher sich verstanden fühlt."
+    },
+    {
+      "titel": "Timeout bei Überflutung",
+      "ziel": "Eskalation stoppen, wenn der Puls über 100 bpm steigt.",
+      "anwendung": "Signal oder Codewort, mindestens 20 Minuten getrennte Pause, danach verbindlich zurück ins Gespräch."
+    },
+    {
+      "titel": "2-%-Verantwortung",
+      "ziel": "Das Hochschaukeln von Rechtfertigungen stoppen.",
+      "anwendung": "Jeder benennt mindestens 2 % eigenen Anteil am Konflikt und spricht ihn aus."
+    },
+    {
+      "titel": "Dreams Within Conflict",
+      "ziel": "Bei Dauerkonflikten den tieferen Sinn hinter den Positionen verstehen.",
+      "anwendung": "Jeder erklärt 15 Minuten den Wunsch, Wert oder die Erfahrung hinter seiner Haltung; der andere fragt nur neugierig nach."
+    },
+    {
+      "titel": "Reparaturversuche & Aftermath-Gespräch",
+      "ziel": "Während des Streits deeskalieren, danach in Ruhe auswerten.",
+      "anwendung": "Im Streit: „Lass uns kurz von vorne anfangen“ oder eine Berührung. Danach: Wie hat sich jeder gefühlt, was läuft nächstes Mal besser?"
+    }
+  ],
+  "app_bausteine": [
+    {
+      "typ": "Tool",
+      "titel": "Satz-Assistent Sanfter Einstieg",
+      "beschreibung": "Baukasten: [Gefühl] + [Situation] + [Bedürfnis] + [Wunsch] ergibt einen fertigen Satz."
+    },
+    {
+      "typ": "Tool",
+      "titel": "5:1-Beziehungskonto",
+      "beschreibung": "Tägliche Strichliste für 5 positive Gesten."
+    },
+    {
+      "typ": "Tool",
+      "titel": "Timeout-Notfallkarte",
+      "beschreibung": "20-Minuten-Countdown mit Atemübung."
+    },
+    {
+      "typ": "Tool",
+      "titel": "Dialogkarten Dreams Within Conflict",
+      "beschreibung": "Schritt-für-Schritt-Karten für festgefahrene Themen."
+    },
+    {
+      "typ": "Quiz",
+      "titel": "Beziehungshaus-Check",
+      "beschreibung": "Zeigt, welche Ebene des Hauses stark ist und welche Pflege braucht."
+    },
+    {
+      "typ": "Quiz",
+      "titel": "Welcher Reiter bist du?",
+      "beschreibung": "Streitszenarien ermitteln die eigene Hauptreaktion (kritisch, abwehrend, mauernd, verächtlich)."
+    },
+    {
+      "typ": "Quiz",
+      "titel": "Love-Map-Wissenstest",
+      "beschreibung": "Karteikarten: Wie gut kennst du Freunde, Ängste und aktuelle Stressoren deines Partners?"
+    },
+    {
+      "typ": "Video",
+      "titel": "Die 5:1-Formel",
+      "beschreibung": "Kurzvideo: 5 positive Interaktionen auf 1 negative."
+    },
+    {
+      "typ": "Video",
+      "titel": "4 Reiter und ihre Gegenmittel",
+      "beschreibung": "Jeder Reiter mit sofort anwendbarem Gegenmittel visualisiert."
+    },
+    {
+      "typ": "Video",
+      "titel": "Was passiert bei Puls 100?",
+      "beschreibung": "Flooding und die 20-Minuten-Regel."
+    },
+    {
+      "typ": "Video",
+      "titel": "Bids for Connection",
+      "beschreibung": "Kleine Verbindungsangebote im Alltag und das Zuwenden."
+    }
+  ]
+}

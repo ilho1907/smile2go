@@ -1,0 +1,699 @@
+{
+  "kategorie": "Beziehung",
+  "typ": "quiz",
+  "quelle": "Gemini Notebook „Gottman-Methode für glückliche Beziehungen“, Studio-Inhalte, Stand 29.11.2026",
+  "hinweis": "richtig_index ist 0-basiert; Optionen in der App mischen.",
+  "quizze": [
+    {
+      "id": "quiz-1",
+      "titel": "Gottman-Methode Quiz (1)",
+      "anzahl": 13,
+      "fragen": [
+        {
+          "nr": 1,
+          "frage": "Was besagt die von Dr. John Gottman erforschte „5:1-Regel“ (auch Gottman-Konstante genannt) für eine stabile und glückliche Partnerschaft?",
+          "optionen": [
+            "In stabilen Beziehungen kommen auf jede negative Interaktion im Schnitt mindestens fünf positive Interaktionen.",
+            "Paare sollten an fünf Tagen in der Woche positiv miteinander kommunizieren und einen Tag ausschließlich für Konfliktgespräche reservieren.",
+            "Nach jedem Streit muss ein Paar genau fünf Stunden warten, bevor ein Reparaturversuch gestartet werden darf.",
+            "Auf fünf Jahre glückliche Ehe folgt statistisch gesehen ein Krisenjahr, das durch professionelle Beratung begleitet werden muss."
+          ],
+          "richtig_index": 0,
+          "richtig": "In stabilen Beziehungen kommen auf jede negative Interaktion im Schnitt mindestens fünf positive Interaktionen.",
+          "erklaerung": "Gottmans Längsschnittstudien belegen, dass ein Verhältnis von mindestens 5:1 positiven zu negativen Interaktionen als emotionaler Puffer dient, der die Beziehungsstabilität aufrechterhält.",
+          "tipp": "Denke an das Gleichgewicht von positiven Gesten und negativen Momenten im alltäglichen Umgang des Paares."
+        },
+        {
+          "nr": 2,
+          "frage": "Welches Verhaltensmuster gilt laut Gottmans Forschung als der stärkste Einzelprädiktor für eine spätere Scheidung?",
+          "optionen": [
+            "Verachtung (Contempt)",
+            "Kritik (Criticism)",
+            "Rechtfertigung (Defensiveness)",
+            "Mauern (Stonewalling)"
+          ],
+          "richtig_index": 0,
+          "richtig": "Verachtung (Contempt)",
+          "erklaerung": "Verachtung drückt sich durch Sarkasmus, Spott oder Überlegenheitsgefühle aus und verletzt den Partner auf emotionaler Ebene am tiefsten.",
+          "tipp": "Gesucht ist derjenige apokalyptische Reiter, der von Gefühlen der Überlegenheit, Sarkasmus und Geringschätzung geprägt ist."
+        },
+        {
+          "nr": 3,
+          "frage": "Welche der folgenden Verhaltensweisen stellen wirksame Gegenmittel („Antidotes“) gegen die vier apokalyptischen Reiter nach der Gottman-Methode dar?",
+          "optionen": [
+            "Einen sanften Gesprächseinstieg („Softened Startup“) wählen, der eigene Bedürfnisse beschreibt, anstatt den Charakter des Partners anzugreifen.",
+            "Verantwortung für den eigenen Anteil an einer Konfliktsituation übernehmen.",
+            "Sich bei körperlicher Übererregung bewusst beruhigen und eine kurze Pause vereinbaren, bevor das Gespräch fortgesetzt wird.",
+            "Den Partner konsequent ignorieren, um die Eskalation des Konflikts zu vermeiden."
+          ],
+          "richtig_index": 0,
+          "richtig": "Einen sanften Gesprächseinstieg („Softened Startup“) wählen, der eigene Bedürfnisse beschreibt, anstatt den Charakter des Partners anzugreifen.",
+          "erklaerung": "Der sanfte Gesprächseinstieg wirkt gezielt dem Reiter der Kritik entgegen, indem er Ich-Botschaften und konkrete Wünsche nutzt.",
+          "tipp": "Achte auf Reaktionen, die auf Deeskalation, Selbstreflexion und konstruktiven Dialog abzielen."
+        },
+        {
+          "nr": 4,
+          "frage": "Was versteht man in der Gottman-Methode unter dem Begriff der „Partner-Landkarte“ („Love Map“)?",
+          "optionen": [
+            "Das mentale Bild und Wissen über die innere Welt des Partners, wie seine Sorgen, Träume, Vorlieben und aktuellen Stressfaktoren.",
+            "Eine gemeinsame Übersicht aller vergangenen Urlaubsziele und Zukunftspläne für Fernreisen.",
+            "Ein strukturierter Plan zur gerechten Verteilung der Haushaltsaufgaben im Alltag.",
+            "Eine Aufstellung der gegenseitigen Verwandten und deren Bewertung innerhalb der Familie."
+          ],
+          "richtig_index": 0,
+          "richtig": "Das mentale Bild und Wissen über die innere Welt des Partners, wie seine Sorgen, Träume, Vorlieben und aktuellen Stressfaktoren.",
+          "erklaerung": "Partner-Landkarten bilden die erste Ebene des Beziehungshauses und beschreiben, wie gut man die psychologische Alltags- und Lebenswelt des Partners kennt.",
+          "tipp": "Es geht um das emotionale und psychologische Detailwissen über das Leben deines Partners auf der untersten Ebene des Beziehungshauses."
+        },
+        {
+          "nr": 5,
+          "frage": "Gottmans Forschung zeigt, dass nicht alle Beziehungskonflikte gleich sind. Welche Aussagen treffen auf sein Konfliktverständnis zu?",
+          "optionen": [
+            "Etwa 69 % aller wiederkehrenden Beziehungskonflikte sind dauerhaft („unlösbar“) und wurzeln in Grundsatzentscheidungen, Werten oder Persönlichkeitsunterschieden.",
+            "Das Hauptziel bei dauerhaften Konflikten besteht darin, gegenseitiges Verständnis aufzubauen und im Dialog zu bleiben, anstatt eine endgültige Lösung zu erzwingen.",
+            "Glückliche Paare zeichnen sich dadurch aus, dass sie 100 % aller auftretenden Meinungsverschiedenheiten dauerhaft lösen.",
+            "Die reine Häufigkeit von Streits ist der verlässlichste Faktor, um eine Trennung vorherzusagen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Etwa 69 % aller wiederkehrenden Beziehungskonflikte sind dauerhaft („unlösbar“) und wurzeln in Grundsatzentscheidungen, Werten oder Persönlichkeitsunterschieden.",
+          "erklaerung": "Gottman belegt, dass der Großteil aller Streitpunkte auf unüberbrückbaren Persönlichkeits- oder Wertedifferenzen basiert und daher dauerhaft präsent bleibt.",
+          "tipp": "Unterscheide zwischen punktuell lösbaren Alltagsproblemen und dauerhaften Themen, die in tiefen Werten verankert sind."
+        },
+        {
+          "nr": 6,
+          "frage": "Ein Partner startet im Alltag einen kleinen Kontaktversuch („Bid for Connection“), etwa indem er sagt: „Schau mal, was für ein schöner Vogel da drüben sitzt!“ Wie reagiert der andere Partner im Sinne des Prinzips „Turning Towards“ (Sich-Zuwenden)?",
+          "optionen": [
+            "Er blickt auf, geht auf die Bemerkung ein und teilt den kurzen Moment der Aufmerksamkeit.",
+            "Er starrt weiter schweigend auf sein Smartphone und ignoriert die Bemerkung vollständig.",
+            "Er antwortet genervt: „Unterbrich mich nicht wegen solchen Nichtigkeiten!“",
+            "Er verlässt umgehend schweigend den Raum."
+          ],
+          "richtig_index": 0,
+          "richtig": "Er blickt auf, geht auf die Bemerkung ein und teilt den kurzen Moment der Aufmerksamkeit.",
+          "erklaerung": "„Turning Towards“ bedeutet, emotionale Angebote im Alltag wahrzunehmen und mit Zuneigung oder Interesse darauf einzugehen.",
+          "tipp": "Überlege, wie ein Partner aufmerksam und positiv auf eine alltägliche Einladung zur Verbindung reagiert."
+        },
+        {
+          "nr": 7,
+          "frage": "Welches Beispiel entspricht der Formel des „sanften Gesprächseinstiegs“ („Softened Startup“) zur Deeskalation von Konflikten?",
+          "optionen": [
+            "„Ich fühle mich überfordert, wenn abends das Geschirr in der Küche steht. Ich brauche Unterstützung. Könntest du heute den Abwasch übernehmen?“",
+            "„Du lässt immer das Geschirr stehen! Nie hilfst du mir im Haushalt, weil du so faul bist!“",
+            "„Schon wieder steht die Küche voll. Warum bist du eigentlich unfähig, deine Sachen aufzuräumen?“",
+            "„Es bringt ja eh nichts, etwas zu sagen, aber du denkst wieder einmal nur an dich selbst.“"
+          ],
+          "richtig_index": 0,
+          "richtig": "„Ich fühle mich überfordert, wenn abends das Geschirr in der Küche steht. Ich brauche Unterstützung. Könntest du heute den Abwasch übernehmen?“",
+          "erklaerung": "Der sanfte Einstieg kombiniert ein eigenes Gefühl mit einer konkreten Situationsbeschreibung und nennt ein klares Bedürfnis sowie eine höfliche Bitte.",
+          "tipp": "Achte auf die Verknüpfung von Ich-Botschaften, einer konkreten Beobachtung und einem Wunsch ohne Schuldzuweisungen."
+        },
+        {
+          "nr": 8,
+          "frage": "Welche der folgenden Ebenen bilden das Fundament (den sogenannten „Freundschaftsquadranten“) im Modell des „Sound Relationship House“?",
+          "optionen": [
+            "Partner-Landkarten erstellen („Love Maps“)",
+            "Zuneigung und Bewunderung pflegen („Fondness & Admiration“)",
+            "Einander zuwenden statt abwenden („Turning Towards“)",
+            "Verträge über finanzielle Ausgaben festschreiben"
+          ],
+          "richtig_index": 0,
+          "richtig": "Partner-Landkarten erstellen („Love Maps“)",
+          "erklaerung": "Die erste Ebene des Beziehungshauses ist das gegenseitige Kennen der inneren Welt des Partners.",
+          "tipp": "Diese drei unteren Etagen des Hauses bilden die Grundlage für Freundschaft, Vertrauen und Romantik."
+        },
+        {
+          "nr": 9,
+          "frage": "Wie unterscheidet die Gottman-Methode eine destruktive „Kritik“ von einer berechtigten „Klage“ (Beschwerde)?",
+          "optionen": [
+            "Eine Kritik greift die Persönlichkeit oder den Charakter des Partners an, während eine Klage ein spezifisches Verhalten in einer konkreten Situation anspricht.",
+            "Eine Klage wird immer laut geäußert, während Kritik stets leise vorgebracht wird.",
+            "Kritik bezieht sich nur auf die Zukunft, während eine Klage ausschließlich vergangene Fehler bewertet.",
+            "Gottman nutzt beide Begriffe völlig synonym, da beide immer schädlich für die Partnerschaft sind."
+          ],
+          "richtig_index": 0,
+          "richtig": "Eine Kritik greift die Persönlichkeit oder den Charakter des Partners an, während eine Klage ein spezifisches Verhalten in einer konkreten Situation anspricht.",
+          "erklaerung": "Kritik verallgemeinert („Du bist egoistisch“), wohingegen eine Klage situativ und verhaltensorientiert bleibt („Ich war enttäuscht, dass du gestern nicht angerufen hast“).",
+          "tipp": "Überlege, ob sich die Äußerung gegen die Person als Ganzes oder gegen eine bestimmte Handlung in einem konkreten Moment richtet."
+        },
+        {
+          "nr": 10,
+          "frage": "Das gemeinsame „emotionale Konto“ eines Paares wird durch positive Interaktionen gefüllt. Welche Handlungen gelten im Gottman-Modell als wertvolle „Einzahlungen“?",
+          "optionen": [
+            "Den Partner bei der Heimkehr bewusst mindestens 20 Sekunden lang umarmen.",
+            "Echtes Interesse zeigen und dem Partner aufmerksam zuhören, wenn dieser von den Stressfaktoren seines Tages berichtet.",
+            "Konkrete Dankbarkeit für eine alltägliche Hilfestellung des Partners aussprechen.",
+            "Sarkastische Witze über Schwachstellen des Partners vor Freunden machen, um die Stimmung zu lockern."
+          ],
+          "richtig_index": 0,
+          "richtig": "Den Partner bei der Heimkehr bewusst mindestens 20 Sekunden lang umarmen.",
+          "erklaerung": "Kleine Verbindungsrituale wie bewusste Begrüßungen und Umarmungen wirken als positive Einzahlungen auf das Beziehungskonto.",
+          "tipp": "Achte auf alltägliche Gesten der Zuneigung, der emotionalen Unterstützung und des ehrlichen Interesses."
+        },
+        {
+          "nr": 11,
+          "frage": "Was passiert auf physiologischer Ebene beim „Mauern“ (Stonewalling), wenn ein Partner sich im Konflikt komplett verschließt?",
+          "optionen": [
+            "Der Partner ist emotional und körperlich so stark übererregt („Flooding“), dass der Rückzug als Überlebens- und Schutzmechanismus dient.",
+            "Der Partner befindet sich in einem Zustand absoluter körperlicher Tiefenentspannung und ignoriert das Thema aus Gleichgültigkeit.",
+            "Der Partner nutzt Mauern gezielt, um im Kopf komplexe logische Gegenargumente vorzubereiten.",
+            "Mauern tritt ausschließlich bei Personen auf, die ihrem Partner bewusst Schaden zufügen möchten."
+          ],
+          "richtig_index": 0,
+          "richtig": "Der Partner ist emotional und körperlich so stark übererregt („Flooding“), dass der Rückzug als Überlebens- und Schutzmechanismus dient.",
+          "erklaerung": "Mauern ist meist keine böse Absicht, sondern das Resultat hoher physiologischer Belastung (z. B. Herzfrequenz über 100 BpM), die Denk- und Kommunikationsprozesse blockiert.",
+          "tipp": "Denke an das Konzept der emotionalen und körperlichen Überflutung („Flooding“)."
+        },
+        {
+          "nr": 12,
+          "frage": "Was beinhaltet das Gottman-Prinzip „Sich vom Partner beeinflussen lassen“ („Accepting Influence“)?",
+          "optionen": [
+            "Die Bereitschaft, die Meinungen, Gefühle und Wünsche des Partners in eigene Entscheidungen einzubeziehen und Macht zu teilen.",
+            "Eigene Wünsche und Werte vollständig aufzugeben, um dem Partner in allem recht zu geben.",
+            "Den Partner durch geschickte Verhandlungstechniken dazu zu bringen, stets die eigenen Pläne zu übernehmen.",
+            "Wichtige Lebensentscheidungen stets alleine zu fällen, um den Partner vor Verantwortung zu schützen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Die Bereitschaft, die Meinungen, Gefühle und Wünsche des Partners in eigene Entscheidungen einzubeziehen und Macht zu teilen.",
+          "erklaerung": "Untersuchungen zeigen, dass Beziehungen besonders stabil sind, wenn Partner bereit sind, Kompromisse einzugehen und die Perspektive des anderen anzuerkennen.",
+          "tipp": "Es geht um Partnerschaftlichkeit, Respekt für die Sichtweise des anderen und das Teilen von Entscheidungsmacht."
+        },
+        {
+          "nr": 13,
+          "frage": "Bei wiederkehrenden, festgefahrenen Streits empfiehlt Gottman die Übung „Träume im Konflikt“ („Dreams Within Conflict“). Welche Elemente gehören zu dieser Vorgehensweise?",
+          "optionen": [
+            "Ein Partner erklärt, welcher persönliche Traum, tiefere Wert oder welche Lebensgeschichte hinter seiner Position steht.",
+            "Der zuhörende Partner stellt neugierige, verständnisvolle Fragen, ohne zu debattieren oder sofort nach Lösungen zu suchen.",
+            "Beide Partner debattieren so lange, bis einer seine Position als falsch anerkennt und aufgibt.",
+            "Das Thema wird endgültig als verboten erklärt und darf nie wieder angesprochen werden."
+          ],
+          "richtig_index": 0,
+          "richtig": "Ein Partner erklärt, welcher persönliche Traum, tiefere Wert oder welche Lebensgeschichte hinter seiner Position steht.",
+          "erklaerung": "Ziel der Übung ist es, die Verankerung des Standpunkts in der persönlichen Biografie oder den Überzeugungen verständlich zu machen.",
+          "tipp": "Fokussiere auf das Ergründen der tieferen Werte hinter einer Position, statt auf das Gewinnen einer Debatte."
+        }
+      ]
+    },
+    {
+      "id": "quiz-2",
+      "titel": "Gottman-Methode Quiz (2)",
+      "anzahl": 12,
+      "fragen": [
+        {
+          "nr": 1,
+          "frage": "Was besagt die sogenannte 5:1-Regel (Gottman-Konstante) für eine stabile und harmonische Partnerschaft?",
+          "optionen": [
+            "Für jede negative Interaktion benötigt eine Beziehung mindestens fünf positive Interaktionen, um das Gleichgewicht zu halten.",
+            "Ein Paar sollte pro Tag mindestens fünf tiefgründige Gespräche führen und maximal ein Gespräch über Haushaltsfragen.",
+            "Auf fünf Jahre glücklicher Ehe folgt statistisch gesehen mindestens ein Jahr mit erhöhter Konfliktintensität.",
+            "Um einen Konflikt zu vermeiden, sollte ein Partner fünfmal nachgeben, bevor er einmal Kritik äußert."
+          ],
+          "richtig_index": 0,
+          "richtig": "Für jede negative Interaktion benötigt eine Beziehung mindestens fünf positive Interaktionen, um das Gleichgewicht zu halten.",
+          "erklaerung": "Diese Formel beschreibt das notwendige Verhältnis von positiven zu negativen Interaktionen, um einen emotionalen Puffer aufzubauen und Beziehungsglück langfristig zu sichern.",
+          "tipp": "Denke an das Bild eines gemeinsamen Bankkontos und das Gleichgewicht zwischen Einzahlungen und Belastungen."
+        },
+        {
+          "nr": 2,
+          "frage": "Welche der folgenden Verhaltensweisen gehören zu den von John Gottman identifizierten „vier apokalyptischen Reitern“, die das Beziehungsende ankündigen können?",
+          "optionen": [
+            "Verachtung (wie Sarkasmus, Zynismus oder Augenrollen)",
+            "Mauern / Rückzug (sich emotional abkoppeln und dichtmachen)",
+            "Defensivität / Abwehrhaltung (Verantwortung abstreiten oder sofort den Spieß umdrehen)",
+            "Kritik an der Persönlichkeit statt am konkreten Verhalten",
+            "Akzeptieren von unlösbaren Unterschieden im Lebensstil"
+          ],
+          "richtig_index": 0,
+          "richtig": "Verachtung (wie Sarkasmus, Zynismus oder Augenrollen)",
+          "erklaerung": "Verachtung signalisiert dem Partner Minderwertigkeit und gilt als der destruktivste Kommunikationskiller.",
+          "tipp": "Überlege, welche Kommunikationsmuster den Respekt auflösen und Gespräche zum Eskalieren oder Abbrechen bringen."
+        },
+        {
+          "nr": 3,
+          "frage": "Was versteht man in der Gottman-Methode unter dem Begriff „Partner-Landkarte“ (Love Map)?",
+          "optionen": [
+            "Das vertiefte Wissen über die innere psychologische Welt, die Sorgen, Träume und Vorlieben des Partners.",
+            "Ein gemeinsam erstellter Finanz- und Urlaubsplan für die nächsten Jahre.",
+            "Die Aufteilung von häuslichen Aufgaben und Zuständigkeiten im Alltag.",
+            "Eine grafische Übersicht aller bisherigen Streitthemen und deren Auslöser."
+          ],
+          "richtig_index": 0,
+          "richtig": "Das vertiefte Wissen über die innere psychologische Welt, die Sorgen, Träume und Vorlieben des Partners.",
+          "erklaerung": "Die Partner-Landkarte bildet das Fundament der Beziehung und umfasst das ständige Aktualisieren des Wissens über das Innenleben des Gegenübers.",
+          "tipp": "Der Begriff bezieht sich auf das Wissen über das persönliche und emotionale Innenleben deines Partners."
+        },
+        {
+          "nr": 4,
+          "frage": "Welchem Anteil an Beziehungskonflikten liegen laut Gottmans Forschung sogenannte „ewige Probleme“ (perpetual problems) zugrunde, die auf unveränderlichen Persönlichkeits- und Werteunterschieden basieren?",
+          "optionen": [
+            "Etwa 69 Prozent",
+            "Etwa 25 Prozent",
+            "Etwa 50 Prozent",
+            "Nahezu 100 Prozent"
+          ],
+          "richtig_index": 0,
+          "richtig": "Etwa 69 Prozent",
+          "erklaerung": "Studien zeigten, dass der Großteil aller Beziehungsstreitigkeiten wiederkehrende Differenzen betrifft, die man managen, aber nicht endgültig lösen kann.",
+          "tipp": "Denke daran, dass mehr als zwei Drittel aller Konflikte in langjährigen Partnerschaften auf dauerhaften Unterschieden beruhen."
+        },
+        {
+          "nr": 5,
+          "frage": "Was beschreibt das Konzept der „Bids for Connection“ (Angebote zur Verbindung) und welche Reaktionen darauf sind möglich?",
+          "optionen": [
+            "Sie sind kleine alltägliche Signale oder Fragen, um Aufmerksamkeit, Interesse oder Nähe zu suchen.",
+            "Sich dem Angebot zuzuwenden („Turn-Towards“) stärkt die emotionale Bindung und füllt das Beziehungs-Konto auf.",
+            "Sich abzuwenden („Turn-Away“) oder es abzuweisen schwächt die emotionale Verbindung im Laufe der Zeit.",
+            "Bids for Connection treten ausschließlich bei der Versöhnung nach schweren Ehekrisen auf."
+          ],
+          "richtig_index": 0,
+          "richtig": "Sie sind kleine alltägliche Signale oder Fragen, um Aufmerksamkeit, Interesse oder Nähe zu suchen.",
+          "erklaerung": "Ein Angebot zur Verbindung kann eine kleine Bemerkung, ein Lächeln oder das Ausdrücken einer Bitte um Zuwendung sein.",
+          "tipp": "Überlege, wie alltägliche Kleinigkeiten und Mikro-Reaktionen das emotionale Klima einer Beziehung prägen."
+        },
+        {
+          "nr": 6,
+          "frage": "Wie wirkt sich ein gut gefülltes „emotionales Bankkonto“ positiv auf Meinungsverschiedenheiten aus?",
+          "optionen": [
+            "Es schafft eine positive Perspektive, wodurch Streitigkeiten weniger verletzend verlaufen und Reparaturversuche besser greifen.",
+            "Es verhindert das Entstehen jeglicher Meinungsverschiedenheiten im Alltag vollkommen.",
+            "Es zwingt die Partner dazu, emotionale Verletzungen komplett zu verdrängen.",
+            "Es gibt dem Partner mit dem höheren Guthaben das Recht, Grundsatzentscheidungen allein zu treffen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Es schafft eine positive Perspektive, wodurch Streitigkeiten weniger verletzend verlaufen und Reparaturversuche besser greifen.",
+          "erklaerung": "Durch angesammelte Positivität unterstellen sich Partner auch bei Konflikten eher Wohlwollen und finden schneller wieder zueinander.",
+          "tipp": "Betrachte, welchen Einfluss das Ausmaß an im Alltag erlebter Zuneigung auf den Verlauf von Reibereien hat."
+        },
+        {
+          "nr": 7,
+          "frage": "Was versteht man unter einem „Reparaturversuch“ (Repair Attempt) im Rahmen eines Beziehungsstreits?",
+          "optionen": [
+            "Eine Aussage oder Handlung, die darauf abzielt, aufkommende Spannungen zu entschärfen oder die Deeskalation einzuleiten.",
+            "Ein nach dem Streit verfasstes Entschuldigungsschreiben zur vertraglichen Bereinigung des Differenzpunktes.",
+            "Das Zugeständnis aller Forderungen des anderen zur sofortigen Konfliktbeendigung.",
+            "Eine fachliche Intervention, die ausschließlich von Paartherapeuten durchgeführt werden kann."
+          ],
+          "richtig_index": 0,
+          "richtig": "Eine Aussage oder Handlung, die darauf abzielt, aufkommende Spannungen zu entschärfen oder die Deeskalation einzuleiten.",
+          "erklaerung": "Reparaturversuche sind Notbremsen im Konflikt – wie Humor, eine Entschuldigung oder das Ausdrücken einer Auszeit-Bitte.",
+          "tipp": "Denke an Gesten wie ein kurzes Lachen, ein Innehalten oder Sätze wie „Lass uns kurz durchatmen“, wenn ein Gespräch zu hitzig wird."
+        },
+        {
+          "nr": 8,
+          "frage": "Welche der folgenden Komponenten gehören zum Freundschaftsquadranten (den unteren Stufen) im Modell des „gesunden Beziehungshauses“?",
+          "optionen": [
+            "Partner-Landkarten erstellen (Love Maps)",
+            "Zuneigung und Bewunderung pflegen (Fondness & Admiration)",
+            "Einander im Alltag zuwenden statt abwenden (Turning towards)",
+            "Vollständige Übereinstimmung bei allen beruflichen Karriereentscheidungen erzwingen"
+          ],
+          "richtig_index": 0,
+          "richtig": "Partner-Landkarten erstellen (Love Maps)",
+          "erklaerung": "Das gegenseitige Kennen der inneren Welt bildet das Fundament für die Freundschaft.",
+          "tipp": "Fokussiere dich auf die ersten drei Ebenen, die das Fundament für Romantik und emotionale Intimität legen."
+        },
+        {
+          "nr": 9,
+          "frage": "Was beinhaltet das Prinzip „Einfluss akzeptieren“ (Accepting Influence) in einer Partnerschaft?",
+          "optionen": [
+            "Die Bereitschaft, die Wünsche und Perspektiven des Partners bei Entscheidungen ernst zu nehmen und Macht zu teilen.",
+            "Die vollständige Übernahme der Lebensentwürfe des Partners unter Verzicht auf eigene Träume.",
+            "Das passive Nachgeben bei Streits, um Auseinandersetzungen aus dem Weg zu gehen.",
+            "Die Kontrolle über das Verhalten des Partners abzugeben, indem man ihn vollständig ignoriert."
+          ],
+          "richtig_index": 0,
+          "richtig": "Die Bereitschaft, die Wünsche und Perspektiven des Partners bei Entscheidungen ernst zu nehmen und Macht zu teilen.",
+          "erklaerung": "Paare, die Einfluss voneinander akzeptieren, handeln als gleichberechtigtes Team und respektieren die Meinung des anderen.",
+          "tipp": "Gottman stellte fest, dass die Akzeptanz von Einfluss eng mit dem Teilen von Verantwortung und Entscheidungsmacht zusammenhängt."
+        },
+        {
+          "nr": 10,
+          "frage": "Mit welcher Genauigkeit konnten John Gottman und sein Forschungsteam im „Love Lab“ das Scheidungsrisiko von Paaren anhand von Beobachtungs- und Physiologiedaten vorhersagen?",
+          "optionen": [
+            "Über 90 Prozent",
+            "Ungefähr 50 Prozent",
+            "Zirkapreis 70 Prozent",
+            "Exakt 100 Prozent ohne jegliche Ausnahme"
+          ],
+          "richtig_index": 0,
+          "richtig": "Über 90 Prozent",
+          "erklaerung": "Aufgrund jahrzehntelanger wissenschaftlicher Analysen von Interaktionsmustern lag die Trefferquote bei über 90%.",
+          "tipp": "Erinnere dich daran, dass die Vorhersagekraft der Forschung weit über dem reinen Zufall liegt."
+        },
+        {
+          "nr": 11,
+          "frage": "Wie unterscheidet sich ein „sanfter Start“ (Soft Start-up) bei Konflikten von der konstruktionshemmenden Kritik?",
+          "optionen": [
+            "Ein sanfter Start nutzt Ich-Botschaften und beschreibt eigene Gefühle sowie konkrete Bedürfnisse.",
+            "Ein sanfter Start verzichtet auf Schuldzuweisungen und den Angriff des Partner-Charakters.",
+            "Harte Kritik nutzt verallgemeinernde Begriffe wie „Du machst immer…“ oder „Nie hörst du zu…“.",
+            "Ein sanfter Start bedeutet, schwierige Themen lieber gar nicht anzusprechen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Ein sanfter Start nutzt Ich-Botschaften und beschreibt eigene Gefühle sowie konkrete Bedürfnisse.",
+          "erklaerung": "Wer sanft startet, spricht über sich selbst und was benötigt wird, ohne dem Gegenüber Vorwürfe zu machen.",
+          "tipp": "Achte darauf, wie das Problem artikuliert wird: Steht das eigene Bedürfnis oder der Angriff auf das Gegenüber im Vordergrund?"
+        },
+        {
+          "nr": 12,
+          "frage": "Was steht im Zentrum der Stufe „Gemeinsamen Sinn schaffen“ (Creating Shared Meaning) ganz oben im gesunden Beziehungshaus?",
+          "optionen": [
+            "Das Aufrechterhalten von gemeinsamen Werten, Ritualen, Lebenszielen und einer verbindenden Paarkultur.",
+            "Das Aufstellen eines strikten Zeitplans für gemeinsame Freizeitaktivitäten.",
+            "Die vollständige Angleichung aller persönlichen Hobbys beider Partner.",
+            "Die einseitige Verpflichtung zur Verwirklichung der Träume nur eines Partners."
+          ],
+          "richtig_index": 0,
+          "richtig": "Das Aufrechterhalten von gemeinsamen Werten, Ritualen, Lebenszielen und einer verbindenden Paarkultur.",
+          "erklaerung": "Hier geht es um das Gefühl von „Wir“, das Schaffen gemeinsamer Traditionen und die gegenseitige Unterstützung von Lebensträumen.",
+          "tipp": "Denke an Rituale, gemeinsame Narrative, Philosophie und das Gefühl eines gemeinsamen Lebensweges."
+        }
+      ]
+    },
+    {
+      "id": "quiz-3",
+      "titel": "Paartherapie Quiz",
+      "anzahl": 12,
+      "fragen": [
+        {
+          "nr": 1,
+          "frage": "Ein Paar erlebt im Alltag immer wieder kleine Konflikte. Welches Mindestverhältnis von positiven zu negativen Interaktionen ist nach Gottmans Modell des „emotionalen Bankkontos“ notwendig, um eine stabile und glückliche Beziehung aufrechtzuerhalten?",
+          "optionen": [
+            "Mindestens 5 positive Interaktionen auf 1 negative Interaktion",
+            "Genau 1 positive Interaktion auf 1 negative Interaktion",
+            "Mindestens 10 positive Interaktionen auf 1 negative Interaktion",
+            "Mindestens 2 positive Interaktionen auf 5 negative Interaktionen"
+          ],
+          "richtig_index": 0,
+          "richtig": "Mindestens 5 positive Interaktionen auf 1 negative Interaktion",
+          "erklaerung": "Gottmans Forschung zeigt, dass mindestens fünf liebevolle und positive Gesten nötig sind, um die verletzende Wirkung einer einzigen negativen Interaktion auszugleichen.",
+          "tipp": "Denke an die magische Formel, die als „Gottman-Konstante“ bekannt ist."
+        },
+        {
+          "nr": 2,
+          "frage": "Welche der folgenden Verhaltensweisen zählen nach John Gottman zu den „vier apokalyptischen Reitern“, die eine Partnerschaft langfristig zerstören können? (Wähle alle zutreffenden Antworten)",
+          "optionen": [
+            "Kritik (Angriff auf den Charakter oder die Person)",
+            "Verachtung (Sarkasmus, Spott oder Herabwürdigung)",
+            "Defensivität / Abwehr (Rechtfertigung und Gegenangriff)",
+            "Mauern / Stonewalling (Emotionaler und körperlicher Rückzug)",
+            "Sachliche Konstruktivität (Gemeinsames Erarbeiten von Kompromissen)"
+          ],
+          "richtig_index": 0,
+          "richtig": "Kritik (Angriff auf den Charakter oder die Person)",
+          "erklaerung": "Kritik richtet sich gegen den Charakter des Partners statt gegen ein konkretes Verhalten und gehört zu den destruktiven Mustern.",
+          "tipp": "Erinnere dich an die vier destruktiven Kommunikationsmuster, die Gottman als Vorboten einer Scheidung identifiziert hat."
+        },
+        {
+          "nr": 3,
+          "frage": "Lisa ist verärgert, weil ihr Partner seine Tasche im Flur liegen gelassen hat. Welche der folgenden Aussagen ist eine lösungsorientierte Ich-Botschaft und vermeidet den Reiter der „Kritik“?",
+          "optionen": [
+            "„Mir ist Ordnung im Flur wichtig. Würdest du deine Tasche bitte ins Schlafzimmer tragen?“",
+            "„Du bist immer so unordentlich und lässt ständig deinen Kram überall herumstehen!“",
+            "„Es war ja klar, dass du wieder zu faul warst, deine Sachen wegzuräumen.“",
+            "„Ist schon gut, ich räume deinen Müll wie immer alleine weg.“"
+          ],
+          "richtig_index": 0,
+          "richtig": "„Mir ist Ordnung im Flur wichtig. Würdest du deine Tasche bitte ins Schlafzimmer tragen?“",
+          "erklaerung": "Diese Formulierung beschreibt das persönliche Bedürfnis und eine konkrete Bitte, ohne den Charakter des Gegenübers anzugreifen.",
+          "tipp": "Suche nach einer Formulierung, die ein spezifisches Verhalten anspricht, anstatt den Charakter der Person abzuwerten."
+        },
+        {
+          "nr": 4,
+          "frage": "Welches Kommunikationsverhalten wurde in Gottmans Studien im „Love Lab“ als der einzeln betrachtet stärkste Prädiktor für das Scheitern einer Beziehung identifiziert?",
+          "optionen": [
+            "Verachtung",
+            "Defensivität",
+            "Unterschiedliche Urlaubsinteressen",
+            "Gelegentliches Schweigen nach einem Arbeitstag"
+          ],
+          "richtig_index": 0,
+          "richtig": "Verachtung",
+          "erklaerung": "Verachtung signalisiert dem Partner Wertlosigkeit und zerstört das emotionale Fundament einer Beziehung am nachhaltigsten.",
+          "tipp": "Gesucht ist das Muster, das sich in Augenrollen, Sarkasmus und Spott äußert."
+        },
+        {
+          "nr": 5,
+          "frage": "Während eines Streits stellt ein Partner plötzlich komplett auf stur, schaut auf sein Handy und reagiert nicht mehr. Welches Phänomen liegt diesem „Mauern“ (Stonewalling) physiologisch meist zugrunde?",
+          "optionen": [
+            "Eine emotionale Überforderung des Nervensystems („Flooding“)",
+            "Absichtliche böswillige Manipulation des Partners",
+            "Ein Zeichen dafür, dass der Konflikt gelöst ist",
+            "Das erfolgreiche Anwenden einer Ich-Botschaft"
+          ],
+          "richtig_index": 0,
+          "richtig": "Eine emotionale Überforderung des Nervensystems („Flooding“)",
+          "erklaerung": "Mauern entsteht häufig als Schutzreflex, wenn der Körper durch anhaltenden Stress emotional überflutet ist.",
+          "tipp": "Denke daran, wie der Körper auf extrem hohen Stress und Überreizung in Konfliktsituationen reagiert."
+        },
+        {
+          "nr": 6,
+          "frage": "Ein Partner bemerkt im Alltag: „Schau mal, da drüben ist ein schöner Vogel!“ Welche Reaktionen beschreiben nach Gottmans Konzept der „Bids for Connection“ mögliche Antworten auf solche Kontaktversuche? (Wähle alle zutreffenden Antworten)",
+          "optionen": [
+            "Sich zuwenden („Turning Towards“): Aufschauen und interessiert antworten.",
+            "Sich abwenden („Turning Away“): Das Angebot ignorieren oder weiter auf das Smartphone schauen.",
+            "Sich dagegen wenden („Turning Against“): Genervt reagieren, z. B. „Stör mich nicht mit so etwas!“",
+            "Einen Reparaturversuch starten: Das Thema sofort auf die Steuererklärung lenken."
+          ],
+          "richtig_index": 0,
+          "richtig": "Sich zuwenden („Turning Towards“): Aufschauen und interessiert antworten.",
+          "erklaerung": "Das Eingehen auf kleine Signale baut emotionale Nähe auf und stärkt die Bindung.",
+          "tipp": "Gottman unterscheidet drei Richtungen, wie ein Partner auf kleine Alltagsangebote antworten kann."
+        },
+        {
+          "nr": 7,
+          "frage": "Was versteht man im Modell des „Sound Relationship House“ unter dem Begriff „Love Maps“ (Liebes-Landkarten)?",
+          "optionen": [
+            "Das Wissen über die innere Welt, Sorgen, Wünsche und Vorlieben des Partners",
+            "Ein fester Haushaltsplan zur fairen Aufteilung der Pflichten",
+            "Ein Terminplan für gemeinsame Urlaube und Ausflüge",
+            "Eine Liste unlösbarer Konflikte im Beziehungsalltag"
+          ],
+          "richtig_index": 0,
+          "richtig": "Das Wissen über die innere Welt, Sorgen, Wünsche und Vorlieben des Partners",
+          "erklaerung": "Love Maps repräsentieren den mentalen Raum, in dem Informationen über das Leben und die Gefühle des Partners gespeichert sind.",
+          "tipp": "Es geht um das Fundament des Beziehungshauses, bei dem man einander wirklich gut kennt."
+        },
+        {
+          "nr": 8,
+          "frage": "Gottmans Forschung zeigt, dass sich rund 69 % aller Beziehungs-Konflikte um sogenannte „ewige Probleme“ (perpetual problems) drehen. Wie gehen glückliche Paare mit diesen unlösbaren Differenzen um?",
+          "optionen": [
+            "Sie akzeptieren die grundlegenden Unterschiede und lernen, gelassen und humorvoll damit umzugehen.",
+            "Sie diskutieren so lange, bis einer seine Persönlichkeit komplett ändert.",
+            "Sie schweigen das Thema für immer tot, damit kein Streit entsteht.",
+            "Sie versuchen, den Partner durch Manipulation von der eigenen Meinung zu überzeugen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Sie akzeptieren die grundlegenden Unterschiede und lernen, gelassen und humorvoll damit umzugehen.",
+          "erklaerung": "Da ewige Probleme auf tiefen Persönlichkeitsunterschieden beruhen, geht es um einen respektvollen Umgang statt um eine endgültige Auflösung.",
+          "tipp": "Denke daran, dass Persönlichkeitsmerkmale wie Frühaufsteher oder Nachteule sich selten verändern lassen."
+        },
+        {
+          "nr": 9,
+          "frage": "Mitten in einer hitzigen Diskussion macht ein Partner ein lustiges Gesicht oder sagt ruhig: „Stopp, lass uns kurz durchatmen und neu anfangen.“ Wie nennt Gottman eine solche Handlung?",
+          "optionen": [
+            "Einen Reparaturversuch (Repair Attempt)",
+            "Eine Abwehrhaltung (Defensivität)",
+            "Einen apokalyptischen Reiter der Verachtung",
+            "Ein Anzeichen von Mauern (Stonewalling)"
+          ],
+          "richtig_index": 0,
+          "richtig": "Einen Reparaturversuch (Repair Attempt)",
+          "erklaerung": "Reparaturversuche sind Deeskalationssignale, die Spannung abbauen und das Gespräch wieder auf eine konstruktive Bahn lenken.",
+          "tipp": "Gesucht ist ein Begriff für Initiativen, die einen eskalierenden Streit wieder entschärfen sollen."
+        },
+        {
+          "nr": 10,
+          "frage": "Welche der folgenden Praktiken sind nach den Gottman-Prinzipien effektiv, um Zuneigung und Wertschätzung im Beziehungsalltag zu stärken? (Wähle alle zutreffenden Antworten)",
+          "optionen": [
+            "Regelmäßiges Ausdrücken von Dankbarkeit für alltägliche Kleinigkeiten",
+            "Kleine tägliche Rituale wie eine mehrsekündige Umarmung bei der Begrüßung",
+            "Ein regelmäßiges Gespräch über persönliche Sorgen und Wünsche („Check-in“)",
+            "Fehler des Partners sofort vor Freunden aufzeigen, um Besserung zu erzwingen"
+          ],
+          "richtig_index": 0,
+          "richtig": "Regelmäßiges Ausdrücken von Dankbarkeit für alltägliche Kleinigkeiten",
+          "erklaerung": "Das Aussprechen von Dankbarkeit verhindert, dass positive Taten zur Selbstverständlichkeit verkommen.",
+          "tipp": "Suche nach Handlungen, die das emotionale Paar-Konto positiv aufladen."
+        },
+        {
+          "nr": 11,
+          "frage": "In Gottmans Langzeitstudien zeigten erfolgreiche Paare („Masters“) einen klaren Unterschied zu Paaren, die sich später trennten („Disasters“). Wie hoch war die Zuwendungsrate der „Masters“ auf kleine Alltagsangebote („Bids for Connection“)?",
+          "optionen": [
+            "Etwa 86 %",
+            "Etwa 33 %",
+            "Genau 50 %",
+            "100 %"
+          ],
+          "richtig_index": 0,
+          "richtig": "Etwa 86 %",
+          "erklaerung": "Glückliche Paare wandten sich in den Studien in der großen Mehrheit der Fälle (ca. 86 %) den Signalen des Partners zu.",
+          "tipp": "Die erfolgreichen Paare erzielten eine sehr hohe Quote von weit über vier Fünfteln."
+        },
+        {
+          "nr": 12,
+          "frage": "Was bedeutet Gottmans Prinzip „Sich vom Partner beeinflussen lassen“ (Accepting Influence)?",
+          "optionen": [
+            "Die Wünsche und Perspektiven des Partners bei Entscheidungen anzuerkennen und Macht zu teilen",
+            "Sich dem Partner in allen Belangen unterzuordnen, um Streit zu meiden",
+            "Den Partner dazu zu bringen, stets der eigenen Meinung zuzustimmen",
+            "Entscheidungen ausschließlich nach Bauchgefühl ohne Rücksprache zu treffen"
+          ],
+          "richtig_index": 0,
+          "richtig": "Die Wünsche und Perspektiven des Partners bei Entscheidungen anzuerkennen und Macht zu teilen",
+          "erklaerung": "Einfluss zu akzeptieren bedeutet, auf Augenhöhe zu agieren und die Meinung des Gegenübers in eigene Entscheidungen einzubeziehen.",
+          "tipp": "Denke an Respekt und Gleichberechtigung bei gemeinsamen Entscheidungen."
+        }
+      ]
+    },
+    {
+      "id": "quiz-4",
+      "titel": "Gottman-Methode für glückliche Beziehungen (Quiz)",
+      "anzahl": 10,
+      "fragen": [
+        {
+          "nr": 1,
+          "frage": "Was besagt die von John Gottman formulierte 5:1-Regel (auch bekannt als Gottman-Konstante) für eine stabile Partnerschaft?",
+          "optionen": [
+            "Auf jede negative Interaktion in der Beziehung sollten mindestens fünf positive Interaktionen kommen.",
+            "Paare sollten pro Woche fünf Stunden miteinander verbringen und eine Stunde über Konflikte sprechen.",
+            "Für fünf Jahre der Partnerschaft wird statistisch ein Jahr Krisenzeit prognostiziert.",
+            "Nach fünf Streits sollte das Paar mindestens ein klärendes Therapeutengespräch in Anspruch nehmen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Auf jede negative Interaktion in der Beziehung sollten mindestens fünf positive Interaktionen kommen.",
+          "erklaerung": "Gottmans Forschung zeigt, dass stabile und glückliche Paare ein emotionales Pufferkonto pflegen, bei dem negative Momente durch ein deutliches Übergewicht an Zuneigung, Lob oder Humor im Verhältnis 5:1 ausgeglichen werden.",
+          "tipp": "Denke an das Gleichgewicht auf dem 'emotionalen Paar-Konto' zwischen Einzahlungen und Belastungen."
+        },
+        {
+          "nr": 2,
+          "frage": "Welche der folgenden Kommunikationsmuster zählen zu den von John Gottman identifizierten „vier apokalyptischen Reitern“, die Beziehungen nachhaltig schädigen können?",
+          "optionen": [
+            "Kritik (Angriff auf die Persönlichkeit oder den Charakter des Partners statt auf ein konkretes Verhalten)",
+            "Verachtung (Sarkasmus, Augenrollen, Spott und Blicke von oben herab)",
+            "Defensivität / Abwehrhaltung (Schützen der eigenen Person durch Gegenangriffe oder Opferrollen)",
+            "Mauern / Stonewalling (emotionales Abschalten, Rückzug und Verweigern der Reaktion)",
+            "Aktives Zuhören (Paraphrasieren und Nachfragen zum Verständnis der Partnerperspektive)"
+          ],
+          "richtig_index": 0,
+          "richtig": "Kritik (Angriff auf die Persönlichkeit oder den Charakter des Partners statt auf ein konkretes Verhalten)",
+          "erklaerung": "Kritik richtet sich im Gegensatz zu einer sachlichen Beschwerde gegen das Wesen der Person und leitet oft destruktive Streitmuster ein.",
+          "tipp": "Gesucht sind vier spezifische Verhaltensweisen, die Konflikte verschärfen und Beziehungsstabilität bedrohen."
+        },
+        {
+          "nr": 3,
+          "frage": "Was versteht John Gottman unter dem Konzept der „Partner-Landkarten“ (Love Maps)?",
+          "optionen": [
+            "Das gespeicherte und stets aktualisierte Wissen über die innere Welt, Vorlieben, Sorgen und Träume des Partners.",
+            "Ein visuelles Diagramm, das festlegt, wer welche Aufgaben im Haushalt übernimmt.",
+            "Eine gemeinsame Liste von Urlaubszielen und Orten, die das Paar in der Zukunft besuchen möchte.",
+            "Eine Bewertungsskala zur Ermittlung der sexuellen Kompatibilität am Anfang einer Beziehung."
+          ],
+          "richtig_index": 0,
+          "richtig": "Das gespeicherte und stets aktualisierte Wissen über die innere Welt, Vorlieben, Sorgen und Träume des Partners.",
+          "erklaerung": "Eine ausgeprägte Partner-Landkarte bedeutet, dass man das emotionale und psychologische Profil des Partners gut kennt und sich kontinuierlich dafür interessiert.",
+          "tipp": "Es geht um die Frage, wie gut du die Sorgen, Hobbys und Einstellungen deines Partners im Detail kennst."
+        },
+        {
+          "nr": 4,
+          "frage": "Wie reagieren Paare mit hoher Beziehungszufriedenheit laut Gottmans Beobachtungen im Alltag auf sogenannte „Bids for Connection“ (Angebote zur Verbindung)?",
+          "optionen": [
+            "Sie wenden sich den kleinen Kontaktversuchen aufmerksam und neugierig zu (Turning Towards).",
+            "Sie ignorieren kleine Signale bewusst, um emotionale Energie für wichtige Themen aufzusparen.",
+            "Sie antworten bevorzugt mit sachlichen Lösungsvorschlägen, um das Gespräch schnell zu beenden.",
+            "Sie lenken das Gespräch sofort auf eigene Anliegen um, um die Gesprächsführung zu übernehmen."
+          ],
+          "richtig_index": 0,
+          "richtig": "Sie wenden sich den kleinen Kontaktversuchen aufmerksam und neugierig zu (Turning Towards).",
+          "erklaerung": "Stabile Paare beantworten kleine Signale – wie einen Satz über den Sonnenuntergang oder eine Frage – in der großen Mehrheit der Fälle mit Zuwendung.",
+          "tipp": "Achte darauf, wie Paare auf kleine alltägliche Aufmerksamkeitsfragen oder Gesten antworten."
+        },
+        {
+          "nr": 5,
+          "frage": "Welcher der vier apokalyptischen Reiter gilt in Gottmans Studien als der stärkste Einzelindikator für eine bevorstehende Scheidung oder Trennung?",
+          "optionen": [
+            "Verachtung",
+            "Kritik",
+            "Defensivität",
+            "Mauern"
+          ],
+          "richtig_index": 0,
+          "richtig": "Verachtung",
+          "erklaerung": "Verachtung speist sich aus langfristig aufgestauten negativen Gedanken und signalisiert Überlegenheiten, was die emotionale Bindung am stärksten zersetzt.",
+          "tipp": "Dieser Reiter zeigt sich durch Abwertung, Sarkasmus oder das Gefühl, moralisch über dem Partner zu stehen."
+        },
+        {
+          "nr": 6,
+          "frage": "Welche Vorgehensweisen unterstützen Paare nach den Gottman-Prinzipien dabei, lösbare Probleme in ihrer Partnerschaft effektiv zu bewältigen?",
+          "optionen": [
+            "Einen sanften Gesprächseinstieg (Softened Startup) nutzen",
+            "Reparaturversuche während des Gesprächs senden und annehmen",
+            "Den Einfluss des Partners akzeptieren und Kompromisse eingehen",
+            "Fehler des anderen tolerieren und Selbstberuhigung anwenden",
+            "Das Thema so lange kritisieren, bis der Partner nachgibt"
+          ],
+          "richtig_index": 0,
+          "richtig": "Einen sanften Gesprächseinstieg (Softened Startup) nutzen",
+          "erklaerung": "Sanfte Gesprächseinstiege formulieren eigene Gefühle und Bedürfnisse ohne Vorwürfe, was die Eskalationsgefahr drastisch senkt.",
+          "tipp": "Denke an Prinzip 5 der 7 Geheimnisse und die spezifischen Kommunikationswerkzeuge für Konflikte."
+        },
+        {
+          "nr": 7,
+          "frage": "Welche Erkenntnis gewann Gottman bezüglich der Natur von Beziehungskonflikten in Langzeitpartnerschaften?",
+          "optionen": [
+            "Etwa 69 % aller Konflikte drehen sich um Unstimmigkeiten, die auf Persönlichkeitsunterschieden oder Grundwerten basieren und nicht endgültig „gelöst“ werden können.",
+            "Alle Beziehungskonflikte lassen sich mit den richtigen Gesprächstechniken restlos beseitigen.",
+            "Glückliche Paare zeichnen sich dadurch aus, dass sie absolut keine Meinungsverschiedenheiten haben.",
+            "Das Auftreten unlösbarer Probleme ist das sicherste Zeichen dafür, dass eine Ehe geschieden wird."
+          ],
+          "richtig_index": 0,
+          "richtig": "Etwa 69 % aller Konflikte drehen sich um Unstimmigkeiten, die auf Persönlichkeitsunterschieden oder Grundwerten basieren und nicht endgültig „gelöst“ werden können.",
+          "erklaerung": "Diese dauerhaften („ewigen“) Probleme erfordern kein erzwungenes Lösen, sondern ein verständnisvolles Management und das Ergründen der dahinterliegenden Träume.",
+          "tipp": "Unterscheide zwischen lösbaren Aufgabenstellungen und tief verankerten Persönlichkeitsunterschieden."
+        },
+        {
+          "nr": 8,
+          "frage": "Warum misst die Gottman-Methode dem „sanften Gesprächseinstieg“ (Softened Startup) eine so hohe Bedeutung bei?",
+          "optionen": [
+            "Die ersten drei Minuten eines Konfliktgesprächs sagen zu ca. 96 % den Ausgang der gesamten Diskussion voraus.",
+            "Durch einen sanften Einstieg wird verhindert, dass der Partner überhaupt bemerkt, dass ein Problem existiert.",
+            "Ein sanfter Einstieg garantiert, dass der Partner sofort allen Forderungen ohne Diskussion zustimmt.",
+            "Er verpflichtet beide Partner dazu, das Gespräch nach spätestens drei Minuten zu beenden."
+          ],
+          "richtig_index": 0,
+          "richtig": "Die ersten drei Minuten eines Konfliktgesprächs sagen zu ca. 96 % den Ausgang der gesamten Diskussion voraus.",
+          "erklaerung": "Ein harter, vorwurfsvoller Einstieg führt fast zwangsläufig zu Abwehr oder Gegenangriff, während ein sanfter Start den Ton für eine konstruktive Lösung setzt.",
+          "tipp": "Achte darauf, wie entscheidend der Anfangsmoment einer Diskussion für den Verlauf des restlichen Gesprächs ist."
+        },
+        {
+          "nr": 9,
+          "frage": "Was versteht man unter einem „Reparaturversuch“ (Repair Attempt) im Kontext eines Ehestreits?",
+          "optionen": [
+            "Jede Handlung, Aussage oder humorvolle Geste, die darauf abzielt, die Deeskalation einzuleiten und emotionale Überflutung abzuwenden.",
+            "Das nachträgliche Kaufen von Aufmerksamkeiten oder Geschenken nach einem Streit.",
+            "Das schriftliche Zugestehen der eigenen Schuld auf einem Formular.",
+            "Der Wechsel des Streit-Themas zu einem völlig unrelated Inhalt."
+          ],
+          "richtig_index": 0,
+          "richtig": "Jede Handlung, Aussage oder humorvolle Geste, die darauf abzielt, die Deeskalation einzuleiten und emotionale Überflutung abzuwenden.",
+          "erklaerung": "Reparaturversuche sind Notbremsen im Streit (z. B. „Lass uns kurz umarmen“ oder ein Lächeln), die das Gespräch vor dem völligen Abgleiten bewahren.",
+          "tipp": "Denke an kleine Gesten während einer hitzigen Diskussion, die die Wogen glätten sollen."
+        },
+        {
+          "nr": 10,
+          "frage": "Welche Grundpfeiler gehören zum Modell des „Sound Relationship House“ (Beziehungshaus) von Gottman?",
+          "optionen": [
+            "Partner-Landkarten aufbauen (Love Maps)",
+            "Zuneigung und Bewunderung pflegen (Fondness & Admiration)",
+            "Gemeinsame Bedeutungssysteme und Rituale erschaffen (Shared Meaning)",
+            "Vertrauen und Commitment als schützendes Dach",
+            "Vollständige Vermeidung jeglicher Meinungsverschiedenheiten"
+          ],
+          "richtig_index": 0,
+          "richtig": "Partner-Landkarten aufbauen (Love Maps)",
+          "erklaerung": "Love Maps bilden das Fundament des Beziehungshauses zur Pflege des gegenseitigen Wissens.",
+          "tipp": "Wähle die Ebenen aus, die das Fundament, die Wände und das Dach des stabilen Beziehungshauses bilden."
+        }
+      ]
+    }
+  ]
+}

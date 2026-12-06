@@ -3,24 +3,52 @@ import { createPortal } from "react-dom";
 import { Meditation as MeditationCine, Podcast as PodcastCine } from "./MediaScreens";
 import HeuteHero from "./HeuteHero";
 import Entdecken, { Karussell } from "./Entdecken";
+import HeuteVideos from "./HeuteVideos";
+import S2gRadio from "./S2gRadio";
+import Challenges from "./Challenges";
+import Shop from "./Shop";
+import Schlaf from "./Schlaf";
+import Favoriten, { Herz } from "./Favoriten";
+import Advent from "./Advent";
+import { adventStand } from "./advent";
+import KartenStapel from "./KartenStapel";
+import { Kopf } from "./BereichVideo";
+import Willkommen from "./Willkommen";
+import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
+import { haptik } from "./haptik";
+import Programme from "./Programme";
+import Beziehung from "./Beziehung";
+import { PROGRAMME, programmStand } from "./programme";
+import { PRODUKTE, euro } from "./shop";
+import { IlhoKarte } from "./IlhoFigur";
+import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
 import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema } from "./themen";
 import Tarot from "./Tarot";
 import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
-import { ExpertinnenKarussell, ExpertinProfil } from "./Expertinnen";
+import MeineDokumente from "./MeineDokumente";
+import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKarte, useExpertinnen } from "./Expertinnen";
+import MitgliedSeite from "./MitgliedSeite";
+import Yoga from "./Yoga";
+import HeuteRegale from "./HeuteRegale";
+import { MenueKnopf, MitgliederMenue, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, ForenKarten, Forum, Empfehlung } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
-import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege } from "./IlhoAgent";
+import Tagesfaden, { fadenStand } from "./Tagesfaden";
+import { DerinIlho, DerinIlhoKarte, tiefKontext, appWissen } from "./DerinIlho";
+import { istWetterFrage, wetterInfo } from "./wetter";
+import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, IlhoKennenlernen, IlhoWissen, usePassendeBeitraege, brauchtUpdate } from "./IlhoAgent";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
+import { meinKontoStatus } from "./supabase";
 import { supabase, ladeAppState, speichereAppState, punkteVergeben, punkteEinloesen, punkteUebernehmen, speichereDossierEntwurf, gibDossierFrei, ladeEigenesDossier, logEvent, speichereSessionNotiz, gibSessionNotizFrei, ladeSessionNotizen, merkeInhalt, sucheInhalte, recherchiere, brauchtZweitenFaktor, bindungBeenden, tagesAktivitaet, ladeTageserinnerung, speichereTageserinnerung, ladeInhaltsUebersicht, holeAudio, ladeStimmProfil, speichereStimmProfil, widerrufeStimme, STIMME_EINWILLIGUNG_TEXT,
   ladeMeineBindung, mitCoachVerbinden, ladeNachrichten, sendeNachricht, abonniereNachrichten, markiereGelesen,
   ladeFreieSlots, ladeMeineTermine, terminBuchen, terminStornieren,
@@ -34,7 +62,7 @@ import { supabase, ladeAppState, speichereAppState, punkteVergeben, punkteEinloe
   rolleWunschMerken, rolleAbgleichen, coachRolleSetzen, coachCodePruefen, coachCodeEinloesen,
   ladeGemeinschaft, zaehleGemeinschaft, gemeinschaftDateiUrl, gemeinschaftGesehen,
   gemeinschaftHerz, ladeMeineHerzen, beduerfnisMerken, beduerfnisVergessen,
-  meineBeduerfnisse, istAdmin } from "./supabase";
+  meineBeduerfnisse, istAdmin, sendeTeamNachricht, sitzungsToken } from "./supabase";
 
 /* ─────────────────────────────────────────────
    smile2go · v2 — Coaching & Persönlichkeitsentwicklung
@@ -416,36 +444,37 @@ async function ladeWetter(setWetter) {
 }
 
 /* Mondphase — lokal berechnet (synodischer Monat 29,53 Tage) */
+const MONDPHASEN = [
+  { e: "🌑", n: "Neumond", imp: "Zeit für Neuanfänge — setze heute eine Intention." },
+  { e: "🌒", n: "Zunehmende Sichel", imp: "Erste Schritte wagen. Dein Vorhaben nimmt Form an." },
+  { e: "🌓", n: "Erstes Viertel", imp: "Dranbleiben — Hindernisse sind Wegweiser, keine Stoppschilder." },
+  { e: "🌔", n: "Zunehmender Mond", imp: "Deine Energie wächst. Nutze den Schwung." },
+  { e: "🌕", n: "Vollmond", imp: "Zeit der Fülle und Klarheit. Was darfst du loslassen?" },
+  { e: "🌖", n: "Abnehmender Mond", imp: "Dankbarkeit & Ernte. Würdige, was du geschafft hast." },
+  { e: "🌗", n: "Letztes Viertel", imp: "Loslassen und vergeben — mach Raum für Neues." },
+  { e: "🌘", n: "Abnehmende Sichel", imp: "Ruhe & Rückzug. Tanke Kraft für den nächsten Zyklus." },
+];
 const mondphase = () => {
   const synodic = 29.53058867;
   const ref = Date.UTC(2000, 0, 6, 18, 14); // Neumond 06.01.2000
   const days = (Date.now() - ref) / 864e5;
   const p = ((days % synodic) + synodic) % synodic;
   const idx = Math.floor((p / synodic) * 8 + 0.5) % 8;
-  const phasen = [
-    { e: "🌑", n: "Neumond", imp: "Zeit für Neuanfänge — setze heute eine Intention." },
-    { e: "🌒", n: "Zunehmende Sichel", imp: "Erste Schritte wagen. Dein Vorhaben nimmt Form an." },
-    { e: "🌓", n: "Erstes Viertel", imp: "Dranbleiben — Hindernisse sind Wegweiser, keine Stoppschilder." },
-    { e: "🌔", n: "Zunehmender Mond", imp: "Deine Energie wächst. Nutze den Schwung." },
-    { e: "🌕", n: "Vollmond", imp: "Zeit der Fülle und Klarheit. Was darfst du loslassen?" },
-    { e: "🌖", n: "Abnehmender Mond", imp: "Dankbarkeit & Ernte. Würdige, was du geschafft hast." },
-    { e: "🌗", n: "Letztes Viertel", imp: "Loslassen und vergeben — mach Raum für Neues." },
-    { e: "🌘", n: "Abnehmende Sichel", imp: "Ruhe & Rückzug. Tanke Kraft für den nächsten Zyklus." },
-  ];
-  return phasen[idx];
+  return { ...MONDPHASEN[idx], i: idx };
 };
 
 /* Claude-KI-Anbindung (im Prototyp live) */
-async function askLuma(messages, system, max_tokens) {
+async function askLuma(messages, system, max_tokens, anbieter) {
   // Sicher: kein API-Key im Browser. Läuft über die Supabase Edge Function "ai".
   const url = import.meta.env?.VITE_AI_FUNCTION_URL;
   if (!url) return "Ich bin gleich für dich da — sobald ilho verbunden ist.";
   try {
     const anon = import.meta.env?.VITE_SUPABASE_ANON_KEY || "";
+    const token = (await sitzungsToken()) || anon;
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon },
-      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}) }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anon },
+      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}) }),
     });
     const data = await res.json();
     return (data.text || "").trim();
@@ -665,7 +694,7 @@ const AbschnittTitel = ({ children, unter, style }) => (
 /* Eine Zeile auf "Heute": Zeichen, Titel, eine leise Unterzeile. Antippbar
    ist sie ein Knopf, sonst nur Text. Aus dieser einen Form sind alle drei
    Bloecke gebaut — darum sieht die Seite aus einem Guss aus. */
-const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
+const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel, pfeil }) => {
   const d = dunkel ? DUNKEL_TON.pflaume : null;
   const inhalt = (
     <>
@@ -676,6 +705,11 @@ const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
         <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600, lineHeight: 1.35, color: d ? d.schrift : C.espresso }}>{titel}</span>
         {unter && <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, lineHeight: 1.5, color: d ? d.leise : C.ink, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>{unter}</span>}
       </span>
+      {pfeil && (
+        <span style={{ flex: "0 0 auto", alignSelf: "center", color: d ? d.zeichen : C.gold, display: "inline-flex" }}>
+          <Ikon n="pfeilRechts" size={20} />
+        </span>
+      )}
     </>
   );
   const stil = { display: "flex", gap: 13, alignItems: "flex-start", width: "100%", textAlign: "left", background: "none", border: "none", padding: 0, margin: 0, ...style };
@@ -685,18 +719,50 @@ const HeuteZeile = ({ ikon, sym, titel, unter, onClick, style, dunkel }) => {
 };
 
 /* Der Gefuehlskompass auf "Heute": keine eigene Karte mehr, sondern eine Zeile
-   im Feld des Energie-Kompass, direkt unter den Zahlen. */
+   im Feld des Energie-Kompass, direkt unter den Zahlen.
+
+   Sie traegt Rahmen, Flaeche und Pfeil: darueber steht das gewaehlte
+   Energie-Wort ("Freudig") in derselben fetten Schrift, und das ist nur eine
+   Anzeige. Diese Zeile dagegen oeffnet etwas — das muss man ihr ansehen. */
 const GefuehlsZeileHeute = ({ daten, onCheckin, onOeffnen, dunkel }) => {
   const st = gefuehlsStand(daten);
   return (
     <HeuteZeile
       dunkel={dunkel}
+      pfeil
+      style={{
+        padding: "14px 14px 14px 16px", borderRadius: 16, boxSizing: "border-box",
+        border: `1.5px solid ${dunkel ? DUNKEL_TON.pflaume.zeichen : C.gold}`,
+        background: "rgba(255,255,255,.16)",
+      }}
       ikon="herz"
       titel="Wie fühlst du dich gerade?"
       unter={st.nachfrage ? "Eine kurze Nachfrage zu deiner Übung wartet auf dich."
         : st.um ? `Zuletzt um ${st.um}${st.worte ? `: ${st.worte}` : ""}`
         : "Gefühl benennen, eine kleine Übung — unter einer Minute."}
       onClick={st.nachfrage || st.um ? onOeffnen : onCheckin}
+    />
+  );
+};
+
+/* Der Tagesfaden auf "Heute": eine zweite Zeile direkt unter dem Gefuehlskompass. */
+const FadenZeileHeute = ({ daten, onOeffnen, dunkel }) => {
+  const st = fadenStand(daten);
+  return (
+    <HeuteZeile
+      dunkel={dunkel}
+      pfeil
+      style={{
+        padding: "14px 14px 14px 16px", borderRadius: 16, boxSizing: "border-box", marginTop: 10,
+        border: `1.5px solid ${dunkel ? DUNKEL_TON.pflaume.zeichen : C.gold}`,
+        background: "rgba(255,255,255,.16)",
+      }}
+      ikon="weg"
+      titel="Tagesfaden — was war heute?"
+      unter={st.heuteDa ? "Heute festgehalten. Tippe, um ihn zu öffnen."
+        : st.morgen ? `Dein Faden für heute: ${st.morgen}`
+        : "Drei Minuten am Abend. Mit Privat-Modus."}
+      onClick={onOeffnen}
     />
   );
 };
@@ -992,11 +1058,24 @@ function FeldMitIcon({ icon, children }) {
 // startMode und startRolle kommen von der Website: ein Link wie
 // app.smile2go.app/?start=coach oeffnet direkt die passende Registrierung,
 // damit eine Besucherin nicht noch einmal suchen muss, wo sie hingehoert.
+/* Supabase-Auth-Fehler (englisch) → verständlicher deutscher Text. */
+function authFehlerText(m) {
+  m = String(m || "");
+  if (/rate limit|too many/i.test(m)) return "Es wurden gerade zu viele E-Mails angefordert. Bitte versuch es in einer Stunde noch einmal.";
+  if (/already registered/i.test(m)) return "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.";
+  if (/invalid login credentials/i.test(m)) return "E-Mail oder Passwort stimmt nicht.";
+  if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine E-Mail — der Link ist in deinem Postfach.";
+  if (/password/i.test(m) && /short|weak|at least|characters/i.test(m)) return "Dein Passwort ist zu kurz oder zu einfach.";
+  return "Das hat nicht geklappt. Bitte versuch es noch einmal.";
+}
+
 function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
   const [mode, setMode] = useState(startMode);
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [dsgvo, setDsgvo] = useState(false);
+  const [alter18, setAlter18] = useState(false);
+  const [recht, setRecht] = useState(null); // "impressum" | "datenschutz" | "agb" — Rechtstexte ohne Anmeldung
   const [geburt, setGeburt] = useState("");
   const [ilhoOn, setIlhoOn] = useState(true);
   const [optin, setOptin] = useState(false);
@@ -1042,7 +1121,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     setErr("");
     if (!email.includes("@")) return setErr("Bitte gib eine gültige E-Mail-Adresse ein.");
     if (pw.length < 8) return setErr("Dein Passwort braucht mindestens 8 Zeichen.");
-    if (mode === "register" && !dsgvo) return setErr("Bitte stimme der Datenschutzerklärung zu.");
+    if (mode === "register" && !dsgvo) return setErr("Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.");
+    if (mode === "register" && !alter18) return setErr("Bitte bestätige, dass du mindestens 18 Jahre alt bist.");
     if (mode === "register" && rolle === "coach") {
       if (!coachCode.trim()) return setErr("Bitte gib deinen Coach-Code ein. Du hast ihn von smile2go bekommen.");
       setBusy(true);
@@ -1067,7 +1147,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
           email, password: pw,
           options: { data: { geburtsdatum: geburt, ilho_aktiv: ilhoOn, rolle, ...(rolle === "coach" ? { coach_code: coachCode.trim().toUpperCase() } : {}) } },
         });
-        if (error) { setErr(error.message); setBusy(false); return; }
+        if (error) { setErr(authFehlerText(error.message)); setBusy(false); return; }
         if (data?.session) {
           onLogin(email, sternzeichenAusDatum(geburt), ilhoOn);
         } else {
@@ -1075,7 +1155,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
-        if (error) { setErr(error.message === "Invalid login credentials" ? "E-Mail oder Passwort ist falsch." : error.message); setBusy(false); return; }
+        if (error) { setErr(authFehlerText(error.message)); setBusy(false); return; }
         onLogin(email);
       }
     } catch (e) {
@@ -1090,7 +1170,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     // (Datenschutz-Zustimmung, bei Coachinnen ein gültiger Code). Die Rolle
     // wird gemerkt und nach der Rückkehr von Google in rolleAbgleichen() eingelöst.
     if (mode === "register") {
-      if (!dsgvo) return setErr("Bitte stimme zuerst der Datenschutzerklärung zu.");
+      if (!dsgvo) return setErr("Bitte bestätige zuerst, dass du die Datenschutzerklärung gelesen hast.");
+      if (!alter18) return setErr("Bitte bestätige zuerst, dass du mindestens 18 Jahre alt bist.");
       if (rolle === "coach") {
         if (!coachCode.trim()) return setErr("Bitte gib deinen Coach-Code ein. Du hast ihn von smile2go bekommen.");
         setBusy(true);
@@ -1117,6 +1198,14 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     if (error) { setErr("Noch nicht bestätigt — bitte klicke zuerst den Link in deiner E-Mail."); return; }
     if (data?.session) onLogin(email, sternzeichenAusDatum(geburt), ilhoOn);
   };
+
+  if (recht)
+    return (
+      <div style={{ minHeight: "100vh" }}>
+        <div style={{ padding: "16px 20px 0" }}><Btn small ghost onClick={() => setRecht(null)}>‹ Zurück</Btn></div>
+        {recht === "impressum" ? <Impressum /> : recht === "agb" ? <Nutzungsbedingungen /> : <Datenschutz />}
+      </div>
+    );
 
   if (optin)
     return (
@@ -1246,7 +1335,14 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
       {mode === "register" && (
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.5, marginBottom: 14, cursor: "pointer" }}>
           <input type="checkbox" checked={dsgvo} onChange={(e) => setDsgvo(e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold, flexShrink: 0, marginTop: 1 }} />
-          <span>Ich stimme der <u>Datenschutzerklärung</u> zu. Meine Daten werden DSGVO-konform in der EU gespeichert.</span>
+          <span>Ich habe die <u role="button" onClick={(e) => { e.preventDefault(); setRecht("datenschutz"); }}>Datenschutzerklärung</u> gelesen. Meine Daten werden DSGVO-konform in der EU gespeichert.</span>
+        </label>
+      )}
+
+      {mode === "register" && (
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.5, marginBottom: 14, cursor: "pointer" }}>
+          <input type="checkbox" checked={alter18} onChange={(e) => setAlter18(e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold, flexShrink: 0, marginTop: 1 }} />
+          <span>Ich bin mindestens 18 Jahre alt.</span>
         </label>
       )}
 
@@ -1285,8 +1381,16 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
       )}
 
       <p style={{ textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 20, lineHeight: 1.6 }}>
-        🇪🇺 Hosting in der EU · DSGVO-konform · Jederzeit kündbar
+        🇪🇺 Hosting in der EU · DSGVO-konform
       </p>
+      <div style={{ textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 8 }}>
+        {[["impressum", "Impressum"], ["datenschutz", "Datenschutz"], ["agb", "Nutzungsbedingungen"]].map(([k, t], i) => (
+          <span key={k}>
+            {i > 0 && " · "}
+            <button onClick={() => setRecht(k)} style={{ background: "none", border: "none", padding: "8px 2px", cursor: "pointer", font: "inherit", color: C.ink, textDecoration: "underline", textUnderlineOffset: 3 }}>{t}</button>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1424,97 +1528,83 @@ const TILE_KATALOG = {
   mail: { icon: "📧", t: "Nachrichten", s: "Dein Postfach öffnen", mail: true },
 };
 
-function Heute({ name, go, metime, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, twinTon = "" }) {
+/* Leiste direkt unter dem Titelbild: links die Challenges, rechts das s2go Radio. */
+function HeuteLeiste({ go }) {
+  const stil = { display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum, background: "#FDF4FA", border: `1px solid ${C.line}`, borderRadius: 20, padding: "8px 13px" };
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "12px 20px 0" }}>
+      <button onClick={() => go("challenges")} style={{ ...stil, cursor: "pointer" }}><Ikon n="pokal" size={14} />Challenges</button>
+      <S2gRadio stil={stil} panelStil={{ flex: "1 0 100%", marginTop: 2 }} />
+    </div>
+  );
+}
+
+function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho, bindung, openExpertin, openThema }) {
+  const serie = serieStand(prefs?.serie);
+  const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
+  const advent = adventStand(prefs);
+  // „Challenges & Shop“: gestapelte Karten. Erst die Monatsaktion, dann Challenges,
+  // dann das Neueste aus dem Shop (die zuletzt in shop.js eingetragenen Produkte), dann der Rest.
+  const neuImShop = PRODUKTE.filter((x) => x.verfuegbar !== false).slice(-3).reverse();
+  const stapel = [
+    advent.aktiv && { id: "advent", video: "karte_advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: "Alle ansehen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
+    ...CHALLENGE_LISTE.filter((c) => !c.ende || c.ende >= tagISO()).map((c, i) => ({ id: `ch-${c.id}`, video: "karte_challenge", titel: `${c.titel}: mitmachen & Lichtpunkte sammeln`, ikon: "pokal", hinweis: [c.dauer, c.thema].filter(Boolean).join(" · "), von: c.von, knopf: "Mitmachen", farben: [["#4A1942", "#C2526E", "#F0A04B"], ["#2A1B4D", "#8E4C85", "#5BC0BE"]][i % 2], aktion: () => go("challenges") })),
+    ...neuImShop.map((x) => ({ id: `neu-${x.id}`, titel: x.name, ikon: "tasche", hinweis: `Neu im Shop · ${euro(x.preis)}`, von: "smile2go Shop", knopf: "Ansehen", farben: ["#2A1B4D", x.farbe || "#C1913C", "#E0559A"], aktion: () => go("shop") })),
+    { id: "laden", titel: "Kerzen, Klangschalen & Seifen für deine Rituale", ikon: "tasche", hinweis: "Neu im smile2go Shop", von: "smile2go Shop", knopf: "Shoppen", farben: ["#2A1B4D", "#C1913C", "#E0559A"], aktion: () => go("shop") },
+    { id: "shop", video: "karte_shop", titel: "Lichtpunkte einlösen & Belohnungen sichern", ikon: "geschenk", hinweis: `Du hast ${punkte} Lichtpunkte`, von: "smile2go Shop", knopf: "Einlösen", farben: ["#14213D", "#5B4FCF", "#E0559A"], aktion: openPunkte },
+    { id: "kurse", video: "karte_kurse", titel: "Kurse, Retreats & Angebote entdecken", ikon: "tasche", hinweis: "Von unseren Coachinnen und Expertinnen", von: "smile2go Shop", knopf: "Ansehen", farben: ["#3D1F2F", "#C1913C", "#C2526E"], aktion: () => go("kurse") },
+  ].filter(Boolean);
+  // Laufendes Programm: der heutige Tag steht in der Karte unten.
+  const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
-  /* Morning notification: 7-8am ilho prep alert */
-  useEffect(() => {
-    const now = new Date();
-    const hour = now.getHours();
-    const lastNotif = localStorage.getItem("ilho_notif_date");
-    const today = now.toDateString();
-
-    if (hour >= 7 && hour < 9 && lastNotif !== today && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-      new Notification("Dein Tag ist vorbereitet", {
-        body: "ilho hat deine Tageskarte, Mantra & Atemritual bereit. Komm in smile2go!",
-        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23FFD700'/></svg>",
-      });
-      localStorage.setItem("ilho_notif_date", today);
-    }
-  }, []);
+  // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
   const di = dayIndex();
   const mot = MOTIVATION[di % MOTIVATION.length];
   const hour = new Date().getHours();
   const gruss = hour < 11 ? "Guten Morgen" : hour < 18 ? "Schön, dass du da bist" : "Guten Abend";
   const heuteStr = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
-  /* ilho-Logik: bestimme den heutigen Fokus */
-  const determineUniqueFocus = () => {
-    const items = [
-      { k: "journal", icon: "📔", t: "Journaling", done: entries?.some((e) => e.date === heuteStr), nav: "tagebuch", sec: "heute", p: "+10", priority: 100 },
-      { k: "challenge", icon: "🏆", t: "Challenge", done: ch369?.letzterTag === new Date().toDateString(), nav: "aufgaben", p: "+20", priority: 90 },
-      { k: "horoskop", icon: "⭐", t: "Horoskop", done: !!horo?.text, nav: "orakel", p: "+3", priority: 50 },
-    ];
-    const pending = items.filter((x) => !x.done);
-    return pending.length > 0 ? pending[0] : null;
-  };
-
-  const uniqueFocus = determineUniqueFocus();
 
   return (
     <div style={{ padding: "0 20px 20px" }}>
-      {/* Block 2 — erhoben: was ilho vorbereitet hat. Jede Zeile hat dieselbe
-          Form; was man antippen kann, fuehrt an seinen Ort. */}
-      <Entdecken go={go} setJournalSec={setJournalSec} />
-
+      {/* Reihenfolge der Seite: erst die Antwort auf ihren Check-in (ein
+          Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
+          Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
+          rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
+      {/* 03.12.2026 (Wunsch ilho): Statt der ilho-Karte („ilho schläft …") steht
+          oben ihr eigener Platz — dasselbe, was sie im Profil für die Leiste wählt. */}
+      <MeinPlatzKarte prefs={prefs} go={go} />
+      {/* 03.12.2026 (Wunsch ilho): Die frühere Liste (Programm, Neu diese Woche,
+          Tageskarte, Mantra, Atem, Schlaf, Me-Time) ist mit „Für dich vorbereitet“
+          zusammengelegt — oben eine kurze Reihe zum Antippen, darunter die Videos.
+          „Challenges & Shop“ steht ganz unten, nach „Entdecken“. */}
       <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
-      <Card style={{ marginBottom: 32, background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)", border: "1px solid #EACBDF" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <WochenChallenge go={go} />
-          <MeTimeZeile metime={metime} go={go} />
-          <HeuteZeile
-            ikon="karte"
-            titel={heutigeKarte ? "Deine Tageskarte" : "Deine Tageskarte wartet"}
-            unter={heutigeKarte ? `${heutigeKarte.n} — heute gezogen.` : "Du hast sie heute noch nicht gezogen."}
-            onClick={() => go("orakel")}
-          />
-          <HeuteZeile ikon="sonne" titel="Dein Mantra · mit Musik und Natur" unter={mot.t} onClick={() => go("mantra")} />
-          <HeuteZeile ikon="kerze" titel="Zwei Minuten Atem" unter="Wenn der Kopf zu voll ist." onClick={() => go("meditation")} />
-        </div>
-      </Card>
+      <FuerDichReihe go={go} metime={metime} laufend={laufend} heutigeKarte={heutigeKarte} />
+      <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
+        if (z.sec) setJournalSec?.(z.sec);
+        setJournalRitual?.(z.ritual || null);
+        go(z.nav);
+      }} />
 
-      {/* Block 3 — flach: der eine Schritt, darunter der Stand. */}
-      <AbschnittTitel>Dein einziger Schritt heute</AbschnittTitel>
-      {uniqueFocus ? (
-        <HeuteZeile
-          sym={uniqueFocus.icon}
-          titel={uniqueFocus.t}
-          unter={`${uniqueFocus.p} Lichtpunkte`}
-          onClick={() => {
-            if (uniqueFocus.sec && setJournalSec) setJournalSec(uniqueFocus.sec);
-            go(uniqueFocus.nav);
-          }}
-          style={{ background: "linear-gradient(135deg, #FFF6E8 0%, #FBE7CF 100%)", border: "1px solid #F0D3AE", borderLeft: `5px solid ${C.gold}`, borderRadius: 24, padding: 22, boxShadow: "0 14px 30px -22px rgba(150,95,40,.45)" }}
-        />
-      ) : (
-        <HeuteZeile
-          ikon="haken"
-          titel="Alles erledigt"
-          unter="Du hast heute alles geschafft. Ruh dich aus — du hast es verdient."
-          style={{ background: "linear-gradient(135deg, #FFF6E8 0%, #FBE7CF 100%)", border: "1px solid #F0D3AE", borderLeft: `5px solid ${C.gold}`, borderRadius: 24, padding: 22, boxShadow: "0 14px 30px -22px rgba(150,95,40,.45)" }}
-        />
-      )}
-      <div style={{ display: "flex", gap: 9, flexWrap: "wrap", alignItems: "center", marginTop: 14 }}>
-        {[
-          { k: "serie", inhalt: <><Ikon n="flamme" size={14} />{streak} Tage Serie</> },
-          { k: "punkte", inhalt: <>{punkte} Sonnenstrahlen</>, auf: openPunkte },
-        ].map((c) => {
-          const stil = { display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600, color: C.plum, background: "#FDF4FA", border: `1px solid ${C.line}`, borderRadius: 22, padding: "9px 14px" };
-          return c.auf
-            ? <button key={c.k} onClick={c.auf} style={{ ...stil, cursor: "pointer" }}>{c.inhalt}</button>
-            : <span key={c.k} style={stil}>{c.inhalt}</span>;
-        })}
+      {/* 04.12.2026 (Wunsch ilho): Ihre Coachin bzw. die Expertin der Woche —
+          Vertrauen statt Verkauf, darum ohne Preise. */}
+      <DeineCoachinKarte C={C} bindung={bindung} go={go} openExpertin={openExpertin} />
+
+      {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
+          ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
+      {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026).
+          Meditation fehlt hier bewusst: sie steht gleich darunter in „Entdecken“. */}
+      {/* 06.12.2026 (Wunsch ilho): Regale mit „Alle anzeigen ›“ statt der einen
+          Reihe „Lernen, Hören & Sehen“ — Wissen, Yoga, Loslassen, Unruhe, Tools, Journaling. */}
+      <HeuteRegale C={C} go={go} openThema={openThema} />
+
+      <div style={{ marginTop: 4 }}>
+        <Entdecken go={go} setJournalSec={setJournalSec} />
       </div>
+
+      <AbschnittTitel>Challenges & Shop</AbschnittTitel>
+      <KartenStapel karten={stapel} />
     </div>
   );
 }
@@ -1562,10 +1652,14 @@ function journalKontext(entries) {
   return letzte.length ? `\n(Aus ihrem Journal, mit ihrer Erlaubnis — beziehe dich behutsam darauf, wenn es passt:\n${letzte.join("\n").slice(0, 1200)})` : "";
 }
 
-function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go }) {
+function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", entries = [], prefs = {}, setPrefs, go, punkte, ch369, wissen = "" }) {
   const [input, setInput] = useState("");
   // Ihr persoenliches Profil bei ilho — liegt in prefs, also bei ihrem App-Zustand.
   const profil = prefs.ilhoProfil || leeresProfil();
+  // Dein ilho: eigener Name für ilho, eigener Rufname für sie.
+  const tief = profil.tief?.aktiv ? profil.tief : null;
+  const name = tief?.rufname || kontoName;
+  const ilhoName = tief?.ilhoName || "ilho";
   const setProfil = (p) => setPrefs && setPrefs({ ...prefs, ilhoProfil: p });
   const [kennenOffen, setKennenOffen] = useState(false);
   const [spaeter, setSpaeter] = useState(false);
@@ -1581,6 +1675,45 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
   };
   const [busy, setBusy] = useState(false);
   const [grenzenOffen, setGrenzenOffen] = useState(false);
+  // ＋-Menü: Foto, Datei, neues Gespräch
+  const [plusOffen, setPlusOffen] = useState(false);
+  const [anhang, setAnhang] = useState(null); // { art: "bild"|"datei", name, daten, vorschau }
+  const [anhangHinweis, setAnhangHinweis] = useState("");
+  const fotoRef = useRef(null);
+  const dateiRef = useRef(null);
+  const neuesGespraech = () => { if (busy) return; setMsgs([]); setInput(""); setAnhang(null); setPlusOffen(false); };
+  const bildLesen = (file, max) => new Promise((ok) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const f = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * f); cv.height = Math.round(img.height * f);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      ok(cv.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(null); };
+    img.src = url;
+  });
+  const dateiGewaehlt = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    setPlusOffen(false); setAnhangHinweis("");
+    if (!file) return;
+    if (file.type.startsWith("image/")) {
+      const daten = await bildLesen(file, 1280);
+      const vorschau = await bildLesen(file, 240);
+      if (!daten) { setAnhangHinweis("Dieses Bild konnte ich nicht öffnen."); return; }
+      setAnhang({ art: "bild", name: file.name, daten, vorschau });
+      return;
+    }
+    const textArt = file.type.startsWith("text/") || /\.(txt|md|csv|json|tsv|log)$/i.test(file.name);
+    if (!textArt) { setAnhangHinweis("Diese Datei kann ich noch nicht lesen. Schick mir Text-Dateien (.txt, .md, .csv) oder ein Foto davon."); return; }
+    if (file.size > 400000) { setAnhangHinweis("Die Datei ist zu groß — bitte höchstens etwa 400 KB."); return; }
+    const daten = (await file.text()).slice(0, 12000);
+    setAnhang({ art: "datei", name: file.name, daten });
+  };
   // Sprechen statt tippen — das Textfeld bleibt, dies kommt daneben.
   const [hoert, setHoert] = useState(false);
   const [gehoert, setGehoert] = useState("");   // vorlaeufig, waehrend sie spricht
@@ -1618,19 +1751,52 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
 
   const send = async () => {
     const text = input.trim();
-    if (!text || busy) return;
-    const next = [...msgs, { role: "user", content: text }];
+    const mitAnhang = anhang;
+    if ((!text && !mitAnhang) || busy) return;
+    const sichtbar = text || (mitAnhang?.art === "bild" ? "📷 Foto" : `📄 ${mitAnhang?.name}`);
+    const next = [...msgs, {
+      role: "user", content: sichtbar,
+      ...(mitAnhang?.art === "bild" ? { bild: mitAnhang.vorschau } : {}),
+      ...(mitAnhang?.art === "datei" ? { datei: mitAnhang.name } : {}),
+    }];
     setMsgs(next);
     setInput("");
+    setAnhang(null);
+    setAnhangHinweis("");
     setBusy(true);
     try {
       const ctx = energie ? `\n(Kontext: Die Nutzerin heißt ${name}, ihre heutige Energie: ${energie.t} ${energie.v}/10.)` : `\n(Kontext: Die Nutzerin heißt ${name}.)`;
       // Nur role/content an die KI — lokale Felder wie "bewertung" bleiben in der App.
       const gedaechtnis = prefs.ilhoJournal ? journalKontext(entries) : "";
-      const roh = await askLuma(next.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend));
-      const { text: reply, oeffne, merke } = verarbeiteAntwort(roh);
+      // Echtes Wetter statt Raten — nur wenn sie danach fragt. Der Ort wird für die nächste Frage gemerkt.
+      let wetterNotiz = "";
+      let profilNeu = profil;
+      if (istWetterFrage(text)) {
+        const w = await wetterInfo(text, profil.ort || tief?.wohnort || "");
+        wetterNotiz = w.text;
+        if (w.ort && w.ort !== profil.ort) profilNeu = { ...profil, ort: w.ort };
+      }
+      // Nur die letzten Nachrichten mitschicken, beginnend mit einer von ihr.
+      let verlauf = next.slice(-16);
+      while (verlauf.length > 1 && verlauf[0].role !== "user") verlauf = verlauf.slice(1);
+      // Die Wetter-Notiz hängt an ihrer letzten Nachricht (nur für die KI, nicht sichtbar) — so wird sie sicher beachtet.
+      // Ihre letzte Nachricht: Wetter-Notiz, Datei-Inhalt oder Foto anhängen (nur für die KI, nicht sichtbar).
+      let letzte = text || (mitAnhang?.art === "bild" ? "Schau dir bitte dieses Foto an." : "Schau dir bitte diese Datei an.");
+      if (wetterNotiz) letzte += `\n\n${wetterNotiz}`;
+      if (mitAnhang?.art === "datei") letzte += `\n\n[Datei „${mitAnhang.name}" — Inhalt:]\n${mitAnhang.daten}`;
+      const inhalt = mitAnhang?.art === "bild"
+        ? [{ type: "text", text: letzte }, { type: "image_url", image_url: mitAnhang.daten }]
+        : letzte;
+      verlauf = [...verlauf.slice(0, -1), { role: "user", content: inhalt }];
+      const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
+        punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
+        challengeHeute: ch369?.letzterTag === new Date().toDateString(),
+      }) + tiefKontext(profil, wissen), undefined, "mistral");
+      const { text: rohText, oeffne, merke } = verarbeiteAntwort(roh);
+      const reply = ohneMarkdown(rohText);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
-      if (gemerkt) setProfil(notizDazu(profil, gemerkt));
+      if (gemerkt) profilNeu = notizDazu(profilNeu, gemerkt);
+      if (profilNeu !== profil) setProfil(profilNeu);
       setMsgs([...next, { role: "assistant", content: reply || "Ich bin hier. Erzähl mir mehr davon. 🤍", ...(oeffne && go ? { oeffne } : {}), ...(gemerkt ? { gemerkt } : {}) }]);
     } catch {
       setMsgs([...next, { role: "assistant", content: "Gerade kann ich dich nicht erreichen — versuch es gleich noch einmal." }]);
@@ -1646,18 +1812,29 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <div style={{ width: 46, height: 46, borderRadius: "50%", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}><Sym e="✨" size={22} /></div>
           <div>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>ilho</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>{ilhoName}</div>
             <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.sage, fontWeight: 600 }}>
-              ● Dein KI-Assistent · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
+              ● {tief ? "Dein eigener KI-Begleiter" : "Dein KI-Assistent"} · {twinTon ? "im Ton deiner Coachin" : "immer für dich da"}
             </div>
           </div>
+
         </div>
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px" }}>
         {setPrefs && (kennenOffen || (msgs.length === 0 && !profil.fertig && !spaeter)) && (
-          <IlhoKennenlernen C={C} name={name} beduerfnisse={BEDUERFNISSE} profil={profil} onFertig={kennenFertig}
+          <IlhoKennenlernen C={C} name={name} beduerfnisse={BEDUERFNISSE} profil={profil} onFertig={kennenFertig} update={brauchtUpdate(profil)}
             onSpaeter={() => { setSpaeter(true); setKennenOffen(false); }} />
+        )}
+        {setPrefs && brauchtUpdate(profil) && !kennenOffen && !spaeter && (
+          <div style={{ background: C.goldPale, border: `1px solid ${C.gold}`, borderRadius: 14, padding: "12px 14px", marginBottom: 14, fontFamily: "system-ui, sans-serif" }}>
+            <div style={{ fontWeight: 700, color: C.plum, fontSize: 15.5, marginBottom: 4 }}>✨ ilho hat ein Update</div>
+            <div style={{ fontSize: 15, color: C.ink, lineHeight: 1.5, marginBottom: 10 }}>Ich kann dich jetzt besser begleiten. Eine neue Frage — dauert zehn Sekunden.</div>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              <button onClick={() => setKennenOffen(true)} style={{ border: "none", borderRadius: 20, padding: "9px 16px", background: C.plum, color: "#fff", fontWeight: 600, fontSize: 15, cursor: "pointer" }}>Jetzt ansehen</button>
+              <button onClick={() => setSpaeter(true)} style={{ border: "none", background: "none", color: C.ink, fontSize: 14.5, cursor: "pointer", textDecoration: "underline" }}>Später</button>
+            </div>
+          </div>
         )}
         {msgs.length === 0 && !kennenOffen && (profil.fertig || spaeter || !setPrefs) && (
           <div style={{ textAlign: "center", padding: "30px 10px" }}>
@@ -1688,7 +1865,10 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
               color: m.role === "user" ? "#fff" : C.espresso,
               fontFamily: "system-ui, sans-serif", fontSize: 17.5, lineHeight: 1.55,
               whiteSpace: "pre-wrap",
-            }}>{m.content}</div>
+            }}>
+              {m.bild && <img src={m.bild} alt="Dein Foto" style={{ display: "block", maxWidth: "100%", borderRadius: 12, marginBottom: m.content && m.content !== "📷 Foto" ? 8 : 0 }} />}
+              {m.bild && m.content === "📷 Foto" ? null : m.content}
+            </div>
             {m.role === "assistant" && (
               <div style={{ display: "flex", gap: 4, alignSelf: "flex-end", marginLeft: 6 }}>
                 {[["gut", "👍", "Hilfreich"], ["schlecht", "👎", "Nicht hilfreich"]].map(([wert, zeichen, label]) => (
@@ -1748,13 +1928,46 @@ function Luma({ name, energie, msgs, setMsgs, twin, twinTon = "", entries = [], 
           }}>{grenzenOffen ? "✕ Hinweis schließen" : "ⓘ Was ilho kann und über dich weiß"}</button>
         </div>
       )}
-      <div style={{ padding: "10px 14px 12px", borderTop: msgs.length > 0 ? "none" : `1px solid ${C.line}`, background: C.cream, display: "flex", gap: 8 }}>
+      {(anhang || anhangHinweis) && (
+        <div style={{ padding: "8px 14px 0", background: C.cream, fontFamily: "system-ui, sans-serif" }}>
+          {anhang && (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "6px 10px" }}>
+              {anhang.art === "bild" ? <img src={anhang.vorschau} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} /> : <span style={{ fontSize: 20 }}>📄</span>}
+              <span style={{ fontSize: 14, color: C.espresso, maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{anhang.name}</span>
+              <button onClick={() => setAnhang(null)} aria-label="Anhang entfernen" style={{ border: "none", background: "none", color: C.ink, fontSize: 16, cursor: "pointer" }}>✕</button>
+            </div>
+          )}
+          {anhangHinweis && <div style={{ fontSize: 14, color: C.plum, lineHeight: 1.4 }}>{anhangHinweis}</div>}
+        </div>
+      )}
+      <div style={{ position: "relative", padding: "10px 14px 12px", borderTop: msgs.length > 0 ? "none" : `1px solid ${C.line}`, background: C.cream, display: "flex", gap: 8 }}>
+        <input ref={fotoRef} type="file" accept="image/*" onChange={dateiGewaehlt} style={{ display: "none" }} />
+        <input ref={dateiRef} type="file" accept=".txt,.md,.csv,.json,.tsv,.log,text/*,image/*" onChange={dateiGewaehlt} style={{ display: "none" }} />
+        {plusOffen && (
+          <div style={{ position: "absolute", left: 14, bottom: 68, zIndex: 5, background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, boxShadow: "0 8px 26px rgba(58,42,34,.18)", padding: 6, minWidth: 220, fontFamily: "system-ui, sans-serif" }}>
+            {[
+              ["📷", "Foto hochladen", () => fotoRef.current?.click()],
+              ["📄", "Datei hochladen", () => dateiRef.current?.click()],
+              ["💬", "Neues Gespräch", neuesGespraech],
+            ].map(([icon, t, fn]) => (
+              <button key={t} onClick={fn} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", border: "none", background: "none", padding: "11px 12px", borderRadius: 12, fontSize: 16, color: C.espresso, cursor: "pointer", textAlign: "left" }}>
+                <span style={{ fontSize: 18 }}>{icon}</span>{t}
+              </button>
+            ))}
+          </div>
+        )}
+        <button onClick={() => setPlusOffen((o) => !o)} aria-label="Mehr: Foto, Datei, neues Gespräch" aria-expanded={plusOffen} style={{
+          width: 48, height: 48, borderRadius: "50%", flexShrink: 0, cursor: "pointer",
+          border: `1.5px solid ${plusOffen ? C.gold : C.line}`, background: plusOffen ? C.goldPale : C.card, color: C.plum,
+          fontSize: 26, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center",
+          transform: plusOffen ? "rotate(45deg)" : "none", transition: "transform .2s",
+        }}>+</button>
         <input
           value={hoert && gehoert ? (input ? input.trim() + " " + gehoert : gehoert) : input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder={hoert ? "ilho hört zu …" : "Schreib ilho …"}
-          style={{ flex: 1, padding: "13px 16px", fontSize: 18, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${hoert ? C.rose : C.line}`, borderRadius: 22, background: C.card, color: hoert && gehoert ? C.ink : C.espresso, outline: "none", transition: "border-color .2s" }}
+          style={{ flex: 1, minWidth: 0, padding: "13px 16px", fontSize: 18, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${hoert ? C.rose : C.line}`, borderRadius: 22, background: C.card, color: hoert && gehoert ? C.ink : C.espresso, outline: "none", transition: "border-color .2s" }}
         />
         {mikroMoeglich && (
           <button
@@ -2179,20 +2392,14 @@ function Orakel({ drawn, setDrawn, energie, horo, setHoro, addPunkte, setMeinZei
               cursor: "pointer",
             }}
           >
-            {/* Rückseite */}
+            {/* Rückseite: Pflaume mit Lotus und Mondphasen (media.js › KARTEN_RUECKSEITE) */}
             <div style={{
-              position: "absolute", inset: 0, backfaceVisibility: "hidden",
-              borderRadius: 18, background: "linear-gradient(165deg, #2A2E6E 0%, #15163A 100%)",
+              position: "absolute", inset: 0, backfaceVisibility: "hidden", overflow: "hidden",
+              borderRadius: 18, background: `#5A2550 url(${KARTEN_RUECKSEITE}) center / cover no-repeat`,
               border: "2px solid #D9B56A", boxShadow: "0 22px 50px rgba(0,0,0,.55), 0 0 40px rgba(217,181,106,.18)",
-              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18,
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end",
             }}>
-              <div style={{ position: "absolute", inset: 9, borderRadius: 12, border: "1px solid rgba(217,181,106,.55)" }} />
-              <svg width="120" height="120" viewBox="0 0 120 120" fill="none" stroke="#D9B56A" strokeWidth="1" style={{ animation: "floaty 3s ease-in-out infinite" }}>
-                <circle cx="60" cy="60" r="22" /><circle cx="60" cy="60" r="34" strokeDasharray="2 4" />
-                {Array.from({ length: 16 }).map((_, i) => { const w = (i * Math.PI) / 8; return <line key={i} x1={60 + Math.cos(w) * 40} y1={60 + Math.sin(w) * 40} x2={60 + Math.cos(w) * (i % 2 ? 50 : 58)} y2={60 + Math.sin(w) * (i % 2 ? 50 : 58)} />; })}
-                <path d="M66 46a15 15 0 1 0 0 28a12 12 0 1 1 0-28z" fill="#D9B56A" stroke="none" />
-              </svg>
-              <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", color: "#F3E6C4", fontSize: 18 }}>Tippe zum Ziehen</div>
+              <div style={{ width: "100%", padding: "34px 0 22px", textAlign: "center", background: "linear-gradient(180deg, rgba(58,20,52,0) 0%, rgba(58,20,52,.82) 100%)", fontFamily: "Georgia, serif", fontStyle: "italic", color: "#F3E6C4", fontSize: 18, textShadow: "0 1px 6px rgba(0,0,0,.5)" }}>Tippe zum Ziehen</div>
             </div>
             {/* Vorderseite */}
             <div style={{
@@ -2611,11 +2818,12 @@ function Kurse({ bindung, aufBindung, addPunkte }) {
 
 /* ── Journal-Hub: Tagebuch · Aufgaben · 3-6-9 · Money Mind ── */
 
-function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec }) {
+function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, setMm, briefe, setBriefe, briefPost, setBriefPost, akarte, setAkarte, addPunkte, streak, punkte, initialSec, initialRitual }) {
   const [sec, setSec] = useState(initialSec || "heute");
 
   const chips = [
     { k: "heute", t: "📔 Journaling" },
+    { k: "meditation", t: "🧘 Meditation" },
     { k: "rituale", t: "🔮 Rituale" },
     { k: "brief", t: "💌 Zukunftsbrief" },
     { k: "money", t: "💰 Fülle" },
@@ -2657,7 +2865,11 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
           </Federkiel>
         </BookOpen>
       )}
-      {sec === "rituale" && <Rituale ritual={ritual} setRitual={setRitual} addPunkte={addPunkte} />}
+      {sec === "meditation" && <>
+        <MeditationCine addPunkte={(n, l) => addPunkte(n, l || "Meditation abgeschlossen")} />
+        <GefuehrteMeditationen addPunkte={addPunkte} />
+      </>}
+      {sec === "rituale" && <Rituale ritual={ritual} setRitual={setRitual} addPunkte={addPunkte} startRitual={initialRitual} />}
       {sec === "brief" && <Brief briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} addPunkte={addPunkte} />}
       {sec === "money" && <MoneyMind mm={mm} setMm={setMm} addPunkte={addPunkte} />}
     </div>
@@ -3026,7 +3238,7 @@ function RitualVideo({ video, poster, titel, grund = "#1c1024" }) {
   );
 }
 
-function Rituale({ ritual, setRitual, addPunkte }) {
+function Rituale({ ritual, setRitual, addPunkte, startRitual }) {
   const RITUALE = [
     {
       k: "raeu",
@@ -3081,7 +3293,7 @@ function Rituale({ ritual, setRitual, addPunkte }) {
       ],
     },
   ];
-  const [offen, setOffen] = useState("raeu");
+  const [offen, setOffen] = useState(startRitual || "raeu");
   const toggleR = (k) => {
     if (!ritual[k] && addPunkte) addPunkte(2, "Ritual genährt");
     setRitual({ ...ritual, [k]: !ritual[k] });
@@ -3328,65 +3540,42 @@ const isoTag = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 const deDatum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 function BriefUmschlag({ onOffen }) {
+  // Echter Umschlag (Foto) — beim Tippen spielt ein kurzer Clip: Siegel bricht, Klappe geht auf, Brief gleitet heraus.
   const [auf, setAuf] = useState(false);
+  const [clipBereit, setClipBereit] = useState(false);
+  const vidRef = useRef(null);
+  const fertigRef = useRef(false);
+  const weiter = () => { if (fertigRef.current) return; fertigRef.current = true; onOffen(); };
   const oeffnen = () => {
     if (auf) return;
     setAuf(true);
-    setTimeout(onOffen, 1700);
+    const v = vidRef.current;
+    // Notfall: falls der Clip nicht laeuft, trotzdem weiter
+    const notfall = setTimeout(weiter, 6500);
+    if (!v) { clearTimeout(notfall); setTimeout(weiter, 900); return; }
+    v.currentTime = 0;
+    v.play().catch(() => { clearTimeout(notfall); setTimeout(weiter, 900); });
   };
-  const funken = [
-    { l: "8%", t: "18%", d: 0 }, { l: "88%", t: "12%", d: 0.6 }, { l: "18%", t: "82%", d: 1.1 },
-    { l: "80%", t: "78%", d: 0.3 }, { l: "50%", t: "4%", d: 0.9 }, { l: "94%", t: "48%", d: 1.4 }, { l: "3%", t: "50%", d: 0.5 },
-  ];
   return (
-    <div style={{ textAlign: "center", padding: "10px 0 6px" }}>
+    <div style={{ textAlign: "center", padding: "4px 0 6px" }}>
       <style>{`
-        @keyframes s2gFunke { 0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(25deg); } }
-        @keyframes s2gSchweben { 0%,100% { transform: translateY(0) rotateX(8deg) rotateY(-10deg); } 50% { transform: translateY(-8px) rotateX(4deg) rotateY(8deg); } }
-        @keyframes s2gSiegel { to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } }
-        @keyframes s2gAura { 0%,100% { opacity: .45; transform: scale(.92); } 50% { opacity: .85; transform: scale(1.05); } }
+        @keyframes s2gUmschlagAtmen { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+        @keyframes s2gTippHinweis { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
       `}</style>
       <div onClick={oeffnen} role="button" aria-label="Zukunftsbrief öffnen"
-        style={{ position: "relative", width: 260, height: 190, margin: "70px auto 18px", perspective: 900, cursor: auf ? "default" : "pointer" }}>
-        {/* Feen-Aura */}
-        <div style={{ position: "absolute", inset: -30, borderRadius: "50%", background: `radial-gradient(circle, rgba(246,234,211,.95), rgba(194,82,110,.18) 55%, transparent 72%)`, animation: "s2gAura 3.2s ease-in-out infinite" }} />
-        {funken.map((f, i) => (
-          <div key={i} style={{ position: "absolute", left: f.l, top: f.t, fontSize: i % 2 ? 13 : 18, color: C.gold, animation: `s2gFunke 2.4s ${f.d}s ease-in-out infinite`, pointerEvents: "none", zIndex: 6 }}>✦</div>
-        ))}
-        <div style={{ position: "absolute", inset: 0, animation: auf ? "none" : "s2gSchweben 4s ease-in-out infinite", transform: auf ? "rotateX(10deg)" : undefined, transition: "transform .6s" }}>
-          {/* Rückseite */}
-          <div style={{ position: "absolute", inset: 0, borderRadius: 14, background: `linear-gradient(160deg, ${C.plum}, ${C.rose})`, boxShadow: "0 26px 40px -18px rgba(138,63,90,.6)", zIndex: 1 }} />
-          {/* Briefpapier */}
-          <div style={{
-            position: "absolute", left: "9%", width: "82%", height: "80%", bottom: "8%", borderRadius: 8,
-            background: `linear-gradient(180deg, #FFFFFF, ${C.card})`, boxShadow: "0 4px 14px rgba(0,0,0,.12)",
-            transform: auf ? "translateY(-50%)" : "translateY(0)", transition: "transform 1s .55s cubic-bezier(.2,.8,.2,1)", zIndex: 2,
-            padding: "16px 14px", textAlign: "left", fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 16, color: C.plum,
-          }}>
-            Liebe Ich, …
-            <div style={{ marginTop: 10, height: 1, background: C.line }} />
-            <div style={{ marginTop: 10, height: 1, background: C.line }} />
-            <div style={{ marginTop: 10, height: 1, background: C.line, width: "70%" }} />
-          </div>
-          {/* Vordertasche */}
-          <div style={{ position: "absolute", inset: 0, borderRadius: 14, zIndex: 3, clipPath: "polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%)", background: `linear-gradient(200deg, ${C.goldSoft}, ${C.rose} 85%)` }} />
-          {/* Klappe */}
-          <div style={{
-            position: "absolute", left: 0, top: 0, width: "100%", height: "60%", transformOrigin: "top center",
-            clipPath: "polygon(0 0, 100% 0, 50% 100%)", background: `linear-gradient(180deg, ${C.gold}, ${C.goldSoft})`,
-            transform: auf ? "perspective(600px) rotateX(180deg)" : "perspective(600px) rotateX(0deg)", zIndex: auf ? 1 : 4, filter: auf ? "brightness(.85)" : "none",
-            transition: "transform .8s cubic-bezier(.4,.1,.2,1), z-index 0s .4s", borderRadius: "14px 14px 0 0",
-          }} />
-          {/* Siegel */}
-          <div style={{
-            position: "absolute", left: "50%", top: "58%", transform: "translate(-50%, -50%)", zIndex: 5,
-            width: 46, height: 46, borderRadius: "50%", background: `radial-gradient(circle at 35% 30%, #E07A93, ${C.plum})`,
-            boxShadow: "0 4px 10px rgba(0,0,0,.25), inset 0 2px 3px rgba(255,255,255,.35)", display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#FFF3F0", fontSize: 20, animation: auf ? "s2gSiegel .5s forwards" : "none",
-          }}>♡</div>
-        </div>
+        style={{
+          position: "relative", width: "100%", maxWidth: 340, aspectRatio: "1 / 1", margin: "0 auto 14px",
+          borderRadius: 18, overflow: "hidden", cursor: auf ? "default" : "pointer", background: "#EFD9DF",
+          boxShadow: "0 22px 40px -20px rgba(138,63,90,.55)",
+          animation: auf ? "none" : "s2gUmschlagAtmen 4.5s ease-in-out infinite",
+        }}>
+        <img src={BRIEF_UMSCHLAG.bild} alt="Versiegelter Umschlag" draggable={false}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        <video ref={vidRef} src={BRIEF_UMSCHLAG.video} muted playsInline preload="auto"
+          onCanPlay={() => setClipBereit(true)} onEnded={() => setTimeout(weiter, 700)}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: auf && clipBereit ? 1 : 0, transition: "opacity .25s" }} />
       </div>
-      <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: C.plum }}>
+      <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: C.plum, animation: auf ? "none" : "s2gTippHinweis 2.6s ease-in-out infinite" }}>
         {auf ? "Dein Brief öffnet sich …" : "Tippe auf den Umschlag, um deinen Brief zu öffnen"}
       </div>
     </div>
@@ -3634,6 +3823,10 @@ function MoneyMind({ mm, setMm, addPunkte }) {
 
   return (
     <div>
+      {/* Gefuehrtes Video: so funktioniert Fülle (Schritte stehen im Video) */}
+      <Card style={{ marginBottom: 14, padding: 0, overflow: "hidden", background: "#1c1024" }}>
+        <RitualVideo video={FUELLE_VIDEO.video} poster={FUELLE_VIDEO.poster} titel="Fülle" />
+      </Card>
       <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, #3E5C46, ${C.sage} 160%)`, border: "none" }}>
         <Eyebrow color={C.goldPale}>💰 Fülle-Affirmation des Tages</Eyebrow>
         <p style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 19, color: "#F5FAF2", lineHeight: 1.5 }}>
@@ -4440,7 +4633,7 @@ Zu "stilproben": Wähle aus ihren Antworten — vor allem aus den eingefügten e
     // Dieselbe zentrale Ton-Funktion wie im echten ilho — damit die Probe zeigt,
     // was die Klientin später wirklich hört (Entwurf wird zum Test als freigegeben behandelt).
     const ton = tonalitaetsZusatz({ ...dossier, freigegeben: true });
-    const reply = await askLuma(next, ILHO_SYSTEM + ton);
+    const reply = await askLuma(next, ILHO_SYSTEM + ton, undefined, "mistral");
     setProbeMsgs([...next, { role: "assistant", content: reply }]);
   };
 
@@ -5004,12 +5197,11 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       setFotoHinweis("Dieses Foto konnte nicht geladen werden — bitte ein anderes (JPG oder PNG) versuchen.");
     }
   };
-  const [erinnerung, setErinnerung] = useState({ aktiv: true, uhrzeit: "19:00" });
+  const [erinnerung, setErinnerung] = useState({ aktiv: true, uhrzeit: "19:00", morgenAktiv: true, morgenUhrzeit: "08:00", challengeAktiv: true });
   const [erinnerungInfo, setErinnerungInfo] = useState("");
   const [push, setPush] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushHinweis, setPushHinweis] = useState("");
-  const [plan, setPlan] = useState("Starter");
   const [dsgvoHinweis, setDsgvoHinweis] = useState("");
   const [loeschDialog, setLoeschDialog] = useState(false);
   const [loeschWort, setLoeschWort] = useState("");
@@ -5025,7 +5217,12 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
     setErinnerung(e);
     if (!supabase) return;
     const ok = await speichereTageserinnerung(e);
-    setErinnerungInfo(ok ? (e.aktiv ? `✓ Täglich um ${e.uhrzeit} — nur wenn heute noch etwas offen ist.` : "Tägliche Erinnerung ist aus.") : "Konnte nicht gespeichert werden.");
+    const was = "morgenAktiv" in neu || "morgenUhrzeit" in neu
+      ? (e.morgenAktiv ? `✓ Morgen-Impuls um ${e.morgenUhrzeit}.` : "Morgen-Impuls ist aus.")
+      : "challengeAktiv" in neu
+        ? (e.challengeAktiv ? "✓ Du bekommst Bescheid, wenn ein neues Wochenritual da ist." : "Challenge-Hinweise sind aus.")
+        : (e.aktiv ? `✓ Abends um ${e.uhrzeit} — nur wenn heute noch etwas offen ist.` : "Abend-Erinnerung ist aus.");
+    setErinnerungInfo(ok ? was : "Konnte nicht gespeichert werden.");
     setTimeout(() => setErinnerungInfo(""), 3500);
   };
 
@@ -5072,12 +5269,6 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", borderBottom: `1px solid ${C.line}` }}>{children}</div>
   );
   const Label = ({ children }) => <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, fontWeight: 600 }}>{children}</div>;
-
-  const plans = [
-    { n: "Starter", p: "29 €", f: "Spruch, Orakel, Tagebuch, Mondkalender" },
-    { n: "Pro", p: "49 €", f: "+ ilho-Chat, Kurse, Challenges, Musik" },
-    { n: "Business", p: "99 €", f: "+ Coach-Tools & Personalisierung" },
-  ];
 
   const nameShown = anon ? "Anonym" : (alias.trim() || (email ? email.split("@")[0].replace(/[._\d]/g, " ").trim() : "Mein Profil"));
   // Echte Links aus dem Profil der Coachin — kein Platzhalter, der nirgends hinführt.
@@ -5130,6 +5321,8 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       </div>
 
       <div style={{ padding: "16px 20px 26px" }}>
+        {/* Dein ilho — ilho zum eigenen Begleiter machen */}
+        <DerinIlhoKarte C={C} prefs={prefs} onOeffnen={() => go("derinilho")} />
         {/* Mein Bereich — was nur dich betrifft, an einem Ort. */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
@@ -5137,6 +5330,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             { icon: "🤍", t: "Me-Time", s: "Termin mit dir selbst", tab: "metime" },
             { icon: "🌿", t: "Wochenbericht", s: "Deine Woche für deine Coachin", tab: "wochenbericht" },
             { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
+            { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
           ].map((x) => (
             <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
               <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
@@ -5145,6 +5339,60 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             </Card>
           ))}
         </div>
+
+        {/* Community — aus „Mehr" hierher gezogen (03.12.2026): Feed, Kreis und die Kanäle. */}
+        <Eyebrow color={C.plum}>Community</Eyebrow>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 10px" }}>
+          {[
+            { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
+            { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
+          ].map((x) => (
+            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
+              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+            </Card>
+          ))}
+        </div>
+        {COMMUNITY_KANAELE.some((k) => k.url) && <Card style={{ marginBottom: 20, paddingTop: 4, paddingBottom: 4 }}>
+          {COMMUNITY_KANAELE.filter((k) => k.url).map((k, i, liste) => {
+            const zeile = { display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < liste.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" };
+            const inhalt = (
+              <>
+                <span style={{ fontSize: 19 }}><Sym e={k.icon} size={18} /></span>
+                <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{k.t}</span>
+                {k.url
+                  ? <span style={{ color: C.gold, fontSize: 19 }}>›</span>
+                  : <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Link folgt</span>}
+              </>
+            );
+            return k.url
+              ? <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={zeile}>{inhalt}</a>
+              : <div key={k.t} style={{ ...zeile, opacity: 0.7 }}>{inhalt}</div>;
+          })}
+        </Card>}
+
+        {/* Deine Vorlagen & Mediathek — aus „Mehr" hierher gezogen (01.12.2026). */}
+        <Eyebrow color={C.plum}>Deine Vorlagen & Mediathek</Eyebrow>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
+          {[
+            { icon: "📁", t: "Mediathek", s: "Materialien deiner Coachin & deine Dateien", tab: "media" },
+            { icon: "📓", t: "Tagebuch & Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+            { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
+          ].map((x) => (
+            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
+              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+            </Card>
+          ))}
+        </div>
+
+        {/* Mein Platz — der vierte Reiter der unteren Leiste */}
+        {setPrefs && <>
+          <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
+          <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
+        </>}
 
         {/* Design — Farbthema waehlen, wie hell/dunkel */}
         <Eyebrow color={C.plum}>Design</Eyebrow>
@@ -5195,20 +5443,31 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           {pushHinweis && (
             <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", lineHeight: 1.5, padding: "0 0 12px" }}>{pushHinweis}</div>
           )}
-          <Row>
-            <Label>Tägliche Erinnerung</Label>
-            <button onClick={() => erinnerungSetzen({ aktiv: !erinnerung.aktiv })} style={{ width: 52, height: 30, borderRadius: 20, border: "none", cursor: "pointer", position: "relative", background: erinnerung.aktiv ? C.rose : C.line }}>
-              <span style={{ position: "absolute", top: 3, left: erinnerung.aktiv ? 25 : 3, width: 24, height: 24, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
-            </button>
-          </Row>
-          {erinnerung.aktiv && (
-            <Row>
-              <Label>Um</Label>
-              <input type="time" value={erinnerung.uhrzeit} onChange={(e) => e.target.value && erinnerungSetzen({ uhrzeit: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
-            </Row>
-          )}
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: erinnerungInfo ? C.sage : C.ink, lineHeight: 1.5, padding: "0 0 12px" }}>
-            {erinnerungInfo || (push ? "Einmal am Tag, sanft: was heute noch offen ist (Tagebuch, Stille, Dankbarkeit). Hast du schon alles gemacht, bleibt dein Handy still." : "Schalte oben Push ein, damit die Erinnerung auf dein Handy kommt.")}
+          {[
+            { k: "morgenAktiv", z: "morgenUhrzeit", t: "Morgen-Impuls", s: "Tageskarte & dein Challenge-Tag, persönlich für dich" },
+            { k: "challengeAktiv", t: "Neue Challenge", s: "Montags, wenn dein neues Wochenritual freigeschaltet ist" },
+            { k: "aktiv", z: "uhrzeit", t: "Abend-Erinnerung", s: "Nur wenn heute noch etwas offen ist" },
+          ].map((x) => (
+            <div key={x.k}>
+              <Row>
+                <div style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+                  <Label>{x.t}</Label>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{x.s}</div>
+                </div>
+                <button aria-label={`${x.t} ${erinnerung[x.k] ? "ausschalten" : "einschalten"}`} onClick={() => erinnerungSetzen({ [x.k]: !erinnerung[x.k] })} style={{ flexShrink: 0, width: 52, height: 30, borderRadius: 20, border: "none", cursor: "pointer", position: "relative", background: erinnerung[x.k] ? C.rose : C.line }}>
+                  <span style={{ position: "absolute", top: 3, left: erinnerung[x.k] ? 25 : 3, width: 24, height: 24, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
+                </button>
+              </Row>
+              {x.z && erinnerung[x.k] && (
+                <Row>
+                  <Label>Um</Label>
+                  <input type="time" value={erinnerung[x.z]} onChange={(e) => e.target.value && erinnerungSetzen({ [x.z]: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
+                </Row>
+              )}
+            </div>
+          ))}
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: erinnerungInfo ? C.sage : C.ink, lineHeight: 1.5, padding: "12px 0" }}>
+            {erinnerungInfo || (push ? "Höchstens eine Nachricht am Morgen und eine am Abend. Hast du schon alles gemacht, bleibt dein Handy still." : "Schalte oben Push ein, damit die Erinnerungen auf dein Handy kommen.")}
           </div>
         </Card>
 
@@ -5287,33 +5546,18 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           </>
         )}
 
-        {/* Abo & Käufe */}
-        <Eyebrow color={C.plum}>Abo & Käufe</Eyebrow>
-        <div style={{ display: "grid", gap: 10, marginTop: 8, marginBottom: 16 }}>
-          {plans.map((p) => {
-            const active = plan === p.n;
-            return (
-              <Card key={p.n} onClick={() => setPlan(p.n)} style={{ borderColor: active ? C.rose : C.line, background: active ? C.roseSoft : C.card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 18, color: C.espresso }}>{p.n} {active && "✓"}</div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2 }}>{p.f}</div>
-                </div>
-                <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.plum, whiteSpace: "nowrap" }}>{p.p}<span style={{ fontSize: 12.5, fontFamily: "system-ui, sans-serif", color: C.ink }}>/Monat</span></div>
-              </Card>
-            );
-          })}
-        </div>
-
         {/* Hilfe & Info */}
         <Eyebrow color={C.plum}>Hilfe & Info</Eyebrow>
         <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
           {[
             { t: "📖 App-Guide", fn: () => go("appguide") },
+            ...(istCoach ? [
             { t: "🤝 KI Coach Twin (Beta)", fn: () => go("coachtwin") },
             { t: "📝 Session-Notiz (Coach-Werkstatt)", fn: () => go("sessionnotiz") },
             { t: "🧠 Wissensarchiv (Coach-Werkstatt)", fn: () => go("wissen") },
             { t: "🔎 Recherche mit Quellen (Coach-Werkstatt)", fn: () => go("recherche") },
             { t: "🛠️ KI-Werkstatt: Übungen, Programme, Content (Coach)", fn: () => go("werkstatt") },
+            ] : []),
             { t: "💬 Support kontaktieren", fn: () => go("team") },
             { t: "🆘 In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112", fn: null },
             { t: "📄 Datenschutzerklärung", fn: () => go("datenschutz") },
@@ -6114,6 +6358,7 @@ function Office({ office, setOffice, addPunkte }) {
       {/* Käufe */}
       <Eyebrow color={C.plum}>🛍️ Meine Käufe</Eyebrow>
       <div style={{ marginTop: 8, marginBottom: 20 }}>
+        {office.kaeufe.length === 0 && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink }}>Noch keine Käufe.</p>}
         {office.kaeufe.map((k, i) => (
           <Card key={i} style={{ marginBottom: 9, display: "flex", gap: 12, alignItems: "center", padding: 14 }}>
             <span style={{ fontSize: 20 }}><Sym e="🌕" size={20} /></span>
@@ -6856,16 +7101,51 @@ function Impressum() {
     </RechtSeite>
   );
 }
+function Nutzungsbedingungen() {
+  return (
+    <RechtSeite title="Nutzungsbedingungen">
+      <Absatz h="1 · Geltung">Diese Bedingungen gelten für die Nutzung der App smile2go, angeboten von Ilham Savran, Justinus-Kerner-Str. 22, 80686 München.</Absatz>
+      <Absatz h="2 · Was smile2go ist">smile2go begleitet dich bei Persönlichkeitsentwicklung, Achtsamkeit und Ritualen. smile2go ist kein medizinisches Produkt und ersetzt keine ärztliche, psychotherapeutische oder rechtliche Beratung.</Absatz>
+      <Absatz h="3 · ilho — dein KI-Begleiter">ilho ist eine künstliche Intelligenz. Antworten können unvollständig oder falsch sein. Triff wichtige Entscheidungen nicht allein auf Grundlage von ilho. In Krisen: TelefonSeelsorge 0800 111 0 111 oder Notruf 112.</Absatz>
+      <Absatz h="4 · Dein Konto">Halte deine Zugangsdaten geheim. Du kannst dein Konto jederzeit im Profil löschen.</Absatz>
+      <Absatz h="5 · Respektvoller Umgang">In Gemeinschaft und Nachrichten gilt: keine Beleidigungen, keine Werbung ohne Erlaubnis, keine Inhalte, die andere verletzen. Wir dürfen solche Inhalte entfernen.</Absatz>
+      <Absatz h="6 · Änderungen">Wir können diese Bedingungen anpassen. Über wesentliche Änderungen informieren wir dich in der App.</Absatz>
+    </RechtSeite>
+  );
+}
 function Datenschutz() {
   return (
     <RechtSeite title="Datenschutzerklärung">
       <Absatz h="1 · Verantwortliche Stelle">Ilham Savran, Justinus-Kerner-Str. 22, 80686 München. Kontakt Datenschutz: [E-Mail].</Absatz>
       <Absatz h="2 · Welche Daten wir verarbeiten">Kontodaten (E-Mail, Anzeigename), deine Eingaben (Tagebuch, Energie-Check, Ziele, Aufgaben, Nachrichten) und Nutzungsdaten. Angaben zu Stimmung und Energie können Gesundheitsdaten i. S. d. Art. 9 DSGVO sein und werden nur mit deiner ausdrücklichen Einwilligung verarbeitet.</Absatz>
       <Absatz h="3 · Zwecke & Rechtsgrundlage">Bereitstellung der App und Coaching-Begleitung (Art. 6 Abs. 1 b DSGVO), gesetzliche Pflichten (Art. 6 Abs. 1 c) sowie deine Einwilligung für sensible Daten und KI-Funktionen (Art. 6 Abs. 1 a · Art. 9 Abs. 2 a).</Absatz>
-      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (Textanalyse), Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
+      <Absatz h="4 · Hosting & Auftragsverarbeiter">Speicherung in der EU (Supabase, Region Frankfurt). Weitere Dienstleister mit AVV nach Art. 28 DSGVO: KI-Anbieter (ilho-Gespräche: Mistral AI, Paris, Frankreich; weitere KI-Funktionen: Anthropic). Fragst du ilho nach dem Wetter, wird nur der Ortsname an Open-Meteo (Schweiz) übermittelt, Zahlungsdienstleister, E-Mail- und Push-Dienst.</Absatz>
       <Absatz h="5 · Deine Rechte">Auskunft (15), Berichtigung (16), Löschung (17), Einschränkung (18), Datenübertragbarkeit (20), Widerspruch (21). Einwilligungen jederzeit mit Wirkung für die Zukunft widerrufbar. Beschwerderecht bei einer Aufsichtsbehörde.</Absatz>
       <Absatz h="6 · Speicherdauer">Wir speichern deine Daten, solange dein Konto besteht. Bei Kontolöschung werden alle zugeordneten Daten entfernt (Recht auf Vergessen), soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</Absatz>
     </RechtSeite>
+  );
+}
+
+/* ── Geführte Meditationen · eigene Audios unter dem Meditations-Video ── */
+function GefuehrteMeditationen({ addPunkte, prefs, setPrefs }) {
+  return (
+    <div style={{ padding: "22px 20px 0", maxWidth: 440, margin: "0 auto" }}>
+      <Eyebrow>Geführte Meditationen</Eyebrow>
+      <H size={23} style={{ marginBottom: 12 }}>Nimm dir Zeit für dich</H>
+      {GEFUEHRTE_MEDITATIONEN.map((m) => (
+        <Card key={m.id} style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+            <div style={{ flex: 1, fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>{m.icon} {m.t}</div>
+            <Herz prefs={prefs} setPrefs={setPrefs} eintrag={{ id: `meditation-${m.id}`, art: "Meditation", t: m.t, ziel: { nav: "meditation" } }} />
+          </div>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55, margin: "0 0 10px" }}>{m.s}</p>
+          <Hoerspur src={m.src} titel={`Anhören · ca. ${m.dauer} Min`} beiEnde={() => addPunkte?.(5, `${m.t} abgeschlossen`)} />
+        </Card>
+      ))}
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, opacity: 0.75, margin: "0 0 8px", textAlign: "center" }}>
+        Am besten mit Kopfhörern, an einem ruhigen Ort.
+      </p>
+    </div>
   );
 }
 
@@ -7284,7 +7564,13 @@ const PAKETE = [
 
 function Pakete({ addPunkte, go }) {
   const [angefragt, setAngefragt] = useState(null);
-  const anfragen = (p) => { setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt"); };
+  const [fehler, setFehler] = useState(null);
+  const anfragen = async (p) => {
+    setFehler(null);
+    const ok = supabase ? await sendeTeamNachricht(`Paket-Anfrage: ${p.t} (${p.preis})`) : null;
+    if (!ok) return setFehler(p.t);
+    setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt");
+  };
   return (
     <div style={{ padding: "20px 20px" }}>
       <Eyebrow>Coaching-Pakete</Eyebrow>
@@ -7306,6 +7592,7 @@ function Pakete({ addPunkte, go }) {
               {angefragt === p.t
                 ? <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: C.sage }}>✓ Anfrage gesendet — deine Coachin meldet sich 🤍</div>
                 : <Btn small onClick={() => anfragen(p)}>{p.cta}</Btn>}
+              {fehler === p.t && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", marginTop: 8 }}>Das hat nicht geklappt — schreib uns bitte unter „Nachricht ans Team“.</div>}
             </div>
           </div>
         </Card>
@@ -7941,6 +8228,23 @@ function NavIcon({ art, aktiv, hell }) {
     <svg {...g}><circle cx="12" cy="12" r="2.4" fill={hell || aktiv ? f : "none"} />
       <path d="M12 9.6c0-2.3-.8-4.1 0-5.4.8 1.3 0 3.1 0 5.4ZM14.4 12c2.3 0 4.1-.8 5.4 0-1.3.8-3.1 0-5.4 0ZM12 14.4c0 2.3.8 4.1 0 5.4-.8-1.3 0-3.1 0-5.4ZM9.6 12c-2.3 0-4.1.8-5.4 0 1.3-.8 3.1 0 5.4 0ZM13.7 10.3c1.6-1.6 3.1-2.7 4.4-2.6-.1 1.3-1.2 2.8-2.8 4.4ZM13.7 13.7c1.6 1.6 2.7 3.1 2.6 4.4-1.3-.1-2.8-1.2-4.4-2.8ZM10.3 13.7c-1.6 1.6-3.1 2.7-4.4 2.6.1-1.3 1.2-2.8 2.8-4.4ZM10.3 10.3C8.7 8.7 7.6 7.2 7.7 5.9c1.3.1 2.8 1.2 4.4 2.8Z" /></svg>
   );
+  if (art === "expertin") return (
+    <svg {...g}><circle cx="10" cy="8" r="3.4" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .16 : 0} />
+      <path d="M3.6 20c.5-3.6 3.1-5.8 6.4-5.8 1.4 0 2.6.4 3.6 1" />
+      <path d="m18 13.2.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" fill={aktiv ? f : "none"} /></svg>
+  );
+  if (art === "ilho") return (
+    <svg {...g}><path d="m11 3.4 1.8 4.6 4.6 1.8-4.6 1.8L11 16.2l-1.8-4.6-4.6-1.8 4.6-1.8Z" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .2 : 0} />
+      <path d="m18.2 14.6.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8Z" /></svg>
+  );
+  if (art === "schlaf") return (
+    <svg {...g}><path d="M17.8 15.6A7.2 7.2 0 1 1 8.4 6.2a5.6 5.6 0 0 0 9.4 9.4Z" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .16 : 0} />
+      <path d="M15 3.4h4l-4 4.2h4" /></svg>
+  );
+  if (art === "meditation") return (
+    <svg {...g}><circle cx="12" cy="5.4" r="2.2" fill={aktiv ? f : "none"} />
+      <path d="M12 8.8v5M7.6 11.6l4.4 2.2 4.4-2.2M4.4 19.2c1.6-2.2 4.4-3.2 7.6-3.2s6 1 7.6 3.2" /></svg>
+  );
   if (art === "journal") return (
     <svg {...g}><path d="M5 4.6A1.6 1.6 0 0 1 6.6 3H18a1 1 0 0 1 1 1v15.5a1 1 0 0 1-1 1H6.6A1.6 1.6 0 0 1 5 18.9Z" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .14 : 0} />
       <path d="M8.6 7.6h6.8M8.6 11.2h6.8M8.6 14.8h4" /></svg>
@@ -8130,13 +8434,26 @@ function LaufRegal({ children, laeuft = true, zurueck = false, tempo = 0.4 }) {
 
 /* WhatsApp-Community: hier den Einladungslink eintragen (chat.whatsapp.com/…). */
 const WHATSAPP_COMMUNITY = "";
+
+/* Kanäle der Community (Profil › Community). Leere url = „Link folgt".
+   Links hier eintragen, sobald die Konten stehen. */
+const COMMUNITY_KANAELE = [
+  { icon: "🌐", t: "Community-Website", url: "" }, // https://starkefrauenwiedu.de, sobald veröffentlicht
+  { icon: "📸", t: "Instagram", url: "" },
+  { icon: "🎵", t: "TikTok", url: "" },
+  { icon: "▶️", t: "YouTube", url: "" },
+  { icon: "💬", t: "WhatsApp-Community", url: WHATSAPP_COMMUNITY },
+];
 const WhatsAppZeichen = () => (
   <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", background: "#25D366", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
   </span>
 );
 
-function Gemeinschaft({ go, bindung, openExpertin }) {
+function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon = false, addPunkte, punkte = 0 }) {
+  const [forum, setForum] = useState(null);       // offener Forum-Kanal
+  const expertinnen = useExpertinnen();
+  const [menueOffen, setMenueOffen] = useState(false);
   const [bed, setBed] = useState(null);
   const [detail, setDetail] = useState(null);
   const [zahlen, setZahlen] = useState({});
@@ -8144,7 +8461,6 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
   const [liste, setListe] = useState(null);
   const [herzen, setHerzen] = useState([]);
   const [wegFrage, setWegFrage] = useState(false);
-  const [geteilt, setGeteilt] = useState("");
   const [alle, setAlle] = useState([]);         // alle Beitraege — fuer Suche und "Zuletzt hinzugefuegt"
   const [suche, setSuche] = useState("");
   const [alleOffen, setAlleOffen] = useState(false);
@@ -8227,16 +8543,7 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
     if (el && isFinite(el.duration)) el.currentTime = Math.max(0, Math.min(el.duration, el.currentTime + s));
   };
 
-  const einladen = async () => {
-    const text = "Ich bin bei smile2go — da sammeln Coachinnen Übungen, Audios und Impulse, die für alle Frauen frei sind. Magst du auch etwas beitragen?";
-    const url = window.location.origin;
-    try {
-      if (navigator.share) { await navigator.share({ title: "smile2go", text, url }); return; }
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      setGeteilt("Einladung kopiert — du kannst sie jetzt einfügen.");
-      setTimeout(() => setGeteilt(""), 4000);
-    } catch { /* abgebrochen — nichts tun */ }
-  };
+
 
   /* Brotkrume statt zweitem Zurück-Pfeil, damit sie nicht mit dem globalen
      Zurück-Knopf der App konkurriert. */
@@ -8336,6 +8643,23 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
       }}>{spielt ? "❚❚" : "▶"}</button>
     </div>
   );
+
+  const zurEmpfehlung = () => { setSuche(""); setAlleOffen(false); setBed(null); setDetail(null); setForum(null); setTimeout(() => document.getElementById("empfehlen")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+  const menue = <MitgliederMenue C={C} offen={menueOffen} zu={() => setMenueOffen(false)} go={go} onForum={(k) => { setDetail(null); setBed(null); setForum(k); }} onEmpfehlen={zurEmpfehlung} onSeite={() => openSeite?.(null)} punkte={punkte} name={anon ? "" : alias} />;
+
+  /* ── Forum (Austausch, Chat, Fahrgemeinschaft) ── */
+  if (forum) {
+    return (
+      <div>
+        {menue}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 0" }}>
+          <div style={{ flex: 1, minWidth: 0 }}><Krume pfad="‹ Community" auf={() => setForum(null)} /></div>
+          <MenueKnopf C={C} onClick={() => setMenueOffen(true)} />
+        </div>
+        <Forum C={C} kanal={forum} wechseln={setForum} alias={alias} anon={anon} addPunkte={addPunkte} onMitglied={openSeite} />
+      </div>
+    );
+  }
 
   /* ── 3 · Hören / Lesen ── */
   if (detail) {
@@ -8586,9 +8910,14 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
     ? alle.filter((x) => [x.titel, x.einleitung, x.coach_name, BED[x.beduerfnis]?.t].some((t) => (t || "").toLowerCase().includes(wort))).slice(0, 30)
     : [];
   const APP_TOENE = ["unruhig", "neuanfang", "schlaflos", "kraftlos", "einsam", "selbstzweifel", "trennung", "angst", "koerper"];
-  const appRegale = MEHR_GRUPPEN.filter((g) => ["Üben & Ankommen", "Seele & Rituale", "Wachsen & Spielen"].includes(g.g));
+  // „Üben & Ankommen" steht jetzt im Themen-Karussell unter „Mehr" — hier
+  // nur noch die Rituale; in der Suche bleiben die Übungen auffindbar.
+  const appRegale = MEHR_GRUPPEN.filter((g) => WOCHEN_GRUPPEN.includes(g.g));
+  const expTreffer = wort
+    ? expertinnen.filter((e) => [e.name, e.schwerpunkt, e.text, ...(e.schwerpunkte || [])].some((t) => (t || "").toLowerCase().includes(wort)))
+    : [];
   const appTreffer = wort
-    ? appRegale.flatMap((g) => g.items).filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
+    ? [...UEBEN_ANKOMMEN, ...appRegale.flatMap((g) => g.items)].filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
     : [];
   const AppKarte = ({ x, kopie }) => (
     <button onClick={() => go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} style={{ flex: "0 0 auto", width: 132, padding: 0, border: "none", background: "none", textAlign: "left", cursor: "pointer", scrollSnapAlign: "start" }}>
@@ -8713,7 +9042,10 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
     <div style={{ padding: "26px 20px 28px" }}>
       {audioEl}
 <style>{`.gem-regal { scrollbar-width: none; } .gem-regal::-webkit-scrollbar { display: none; }`}</style>
-      {/* FuF · Frauen unterstützen Frauen — Logo oben, darunter die Plakate zum Wischen. */}
+      {menue}
+      {/* Mitglieder-Menü links oben (Wunsch ilho, 06.12.2026) */}
+      <div style={{ marginBottom: 16 }}><MenueKnopf C={C} onClick={() => setMenueOffen(true)} /></div>
+      {/* FuF · Frauen unterstützen Frauen — Logo oben. */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
         <img src={FUF_LOGO} alt="Frauen unterstützen Frauen" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", objectPosition: "50% 22%", border: `1.5px solid ${C.line}`, background: "#FBF7F2", flexShrink: 0 }} />
         <div>
@@ -8722,38 +9054,31 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
         </div>
       </div>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.62, margin: "0 0 18px" }}>
-        {gesamt > 0
-          ? `${gesamt} Beiträge, geschenkt von Coachinnen. Frei für dich — ganz gleich, ob du eine Begleitung hast oder nicht.`
-          : "Hier sammeln sich die Beiträge, die Coachinnen für alle Frauen einbringen."}
+        Hier ist mehr als in der App: Kurse, Angebote und Challenges unserer Expertinnen, Foren zum Austausch und alle Neuigkeiten.
       </p>
 
-      {/* WhatsApp-Community — Link traegt ilho in WHATSAPP_COMMUNITY ein. */}
-      {WHATSAPP_COMMUNITY ? (
-        <a href={WHATSAPP_COMMUNITY} target="_blank" rel="noopener noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 52, borderRadius: 16, background: "#E9F8EF", border: "1.5px solid #BFE8CF", textDecoration: "none", marginBottom: 22 }}>
-          <WhatsAppZeichen />
-          <span style={{ flex: 1 }}>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600, color: "#14532D" }}>WhatsApp-Community beitreten</span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: "#3F6B51", marginTop: 2 }}>Neuigkeiten, Live-Kreise und Termine direkt aufs Handy</span>
-          </span>
-          <span style={{ color: "#1F8A4C", fontSize: 20 }}>›</span>
-        </a>
-      ) : (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", minHeight: 52, borderRadius: 16, background: "#F2FAF5", border: "1.5px dashed #BFE8CF", marginBottom: 22 }}>
-          <WhatsAppZeichen />
-          <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: "#3F6B51" }}>WhatsApp-Community · Link folgt in Kürze</span>
-        </div>
-      )}
-
-      <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
-      <ExpertinnenKarussell titel="Unsere Expertinnen" onOeffnen={openExpertin} stil={{ marginBottom: 26 }} />
-
+      {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
+      <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} onForum={setForum} />
+      <Neuigkeiten C={C} go={go} />
 
       {(
         <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
-          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Thema, Coachin oder Wort suchen" autoComplete="off" aria-label="Community durchsuchen"
+          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
             style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
         </label>
+      )}
+
+      {!wort && !alleOffen && (
+        <>
+          {/* 3 · Von unseren Expertinnen */}
+          {/* „Unsere Expertinnen“ vorerst ausgeblendet — Coachinnen und
+              Expertinnen findet sie über die Suche darüber. */}
+          <ExpertinnenAngebote C={C} go={go} />
+          {/* 4 · Foren */}
+          <ForenKarten C={C} onForum={setForum} />
+          <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
+        </>
       )}
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
@@ -8766,9 +9091,25 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
         </>
       ) : wort ? (
         <>
-          <Abschnitt rechts={`${treffer.length + appTreffer.length} Treffer`}>Gefunden</Abschnitt>
+          <Abschnitt rechts={`${treffer.length + appTreffer.length + expTreffer.length} Treffer`}>Gefunden</Abschnitt>
+          {expTreffer.length > 0 && (
+            <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
+              {expTreffer.map((e) => (
+                <button key={e.id} onClick={() => openExpertin?.(e)} style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "12px 14px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
+                  {e.bild
+                    ? <img src={e.bild} alt="" style={{ width: 54, height: 54, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
+                    : <span style={{ width: 54, height: 54, borderRadius: "50%", background: C.plum, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 22, flexShrink: 0 }}>{e.name.charAt(0)}</span>}
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>{e.name}</span>
+                    <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, marginTop: 2 }}>Expertin · {e.schwerpunkt}</span>
+                  </span>
+                  <span style={{ color: C.plum, fontSize: 20 }}>›</span>
+                </button>
+              ))}
+            </div>
+          )}
           {appTreffer.length > 0 && <Regal>{appTreffer.map((x) => <AppKarte key={x.tab} x={x} />)}</Regal>}
-          {treffer.length === 0 && appTreffer.length === 0 ? (
+          {treffer.length === 0 && appTreffer.length === 0 && expTreffer.length === 0 ? (
             <Card><p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, margin: 0 }}>Dazu gibt es noch nichts. Versuch ein anderes Wort.</p></Card>
           ) : treffer.length === 0 ? null : (
             <div style={{ display: "grid", gap: 12 }}>{treffer.map((x) => <NeuKarte key={x.id} b={x} breit />)}</div>
@@ -8778,21 +9119,9 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
       ) : vorhanden.length === 0 ? (
         <>
           <ThemenRegal />
-          <MehrKarte />
           <AppRegale />
-          <Card style={{ background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 7, lineHeight: 1.25 }}>
-              Kennst du eine Coachin?
-            </div>
-            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.65, margin: "0 0 15px" }}>
-              Jede Coachin, die hier etwas einbringt, macht diesen Ort für alle Frauen reicher —
-              und wird selbst gefunden. Wenn du eine kennst, lade sie ein.
-            </p>
-            <Btn small onClick={einladen}>↗ Eine Coachin einladen</Btn>
-            {geteilt && (
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, marginTop: 11, fontWeight: 600 }}>{geteilt}</div>
-            )}
-          </Card>
+          <MehrKarte />
+          <Empfehlung C={C} />
         </>
       ) : (
         <>
@@ -8817,9 +9146,13 @@ function Gemeinschaft({ go, bindung, openExpertin }) {
             );
           })}
 
-          <MehrKarte />
-
           <AppRegale />
+
+          {/* 5 · Kennst du eine Coachin? — Empfehlung mit 10 € */}
+          <Empfehlung C={C} />
+
+          {/* Die Community-Karte bleibt ganz unten. */}
+          <MehrKarte />
 
           <MiniLeiste />
 
@@ -9127,7 +9460,7 @@ function ThemaCoachinnen({ bed, go }) {
   );
 }
 
-function ThemaScreen({ id, go, bindung }) {
+function ThemaScreen({ id, go, bindung, prefs, setPrefs, addPunkte }) {
   const th = THEMEN.find((x) => x.id === id) || THEMEN[0];
   const wissen = THEMA_WISSEN[th.id];
   return (
@@ -9144,6 +9477,8 @@ function ThemaScreen({ id, go, bindung }) {
         {th.text}
       </p>
 
+      {th.id === "beziehung" && <Beziehung C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} farbe={th.farbe} />}
+
       {wissen && (
         <>
           <Eyebrow color={C.plum}>Was die Forschung sagt</Eyebrow>
@@ -9156,8 +9491,12 @@ function ThemaScreen({ id, go, bindung }) {
             </p>
           </Card>
 
-          <Eyebrow color={C.plum}>Übung zum Thema</Eyebrow>
-          <ThemaUebung u={wissen.uebung} farbe={th.farbe} />
+          {th.id !== "beziehung" && (
+            <>
+              <Eyebrow color={C.plum}>Übung zum Thema</Eyebrow>
+              <ThemaUebung u={wissen.uebung} farbe={th.farbe} />
+            </>
+          )}
 
           <Eyebrow color={C.plum}>Von Coachinnen</Eyebrow>
           <ThemaCoachinnen bed={wissen.bed} go={go} />
@@ -9176,6 +9515,7 @@ function ThemaScreen({ id, go, bindung }) {
           </Card>
         ))}
       </div>
+      <CommunityLink go={go} text={`„${th.t}" in der Community`} />
 
       {th.hilfen && (
         <>
@@ -9226,11 +9566,29 @@ function ThemaScreen({ id, go, bindung }) {
   );
 }
 
-const WOCHEN_GRUPPEN = ["Seele & Rituale", "Wachsen & Spielen"];
+/* Seele & Rituale und Wachsen & Spielen stehen seit 01.12.2026 gemeinsam
+   unter „Demnächst" (Wunsch ilho) — der Wochen-Rhythmus bleibt. */
+const WOCHEN_GRUPPEN = ["Demnächst"];
 const WOCHEN_BONUS = 20;
 // Diese Übungen sind nie gesperrt. Sie bleiben trotzdem in der Rotation,
 // damit sich die Reihenfolge der übrigen Wochen-Türen nicht verschiebt.
 const IMMER_OFFEN = ["schatten"];
+
+/* Freischaltung der Seelen-Rituale — ein Schalter für alle Sperren.
+   "alle"   = alles offen (Stand 25.11.2026, Wunsch ilho: erst alles füllen und zeigen)
+   "punkte" = jedes Ritual öffnet sich ab seiner Lichtpunkte-Schwelle (RITUAL_SCHWELLEN)
+   "woche"  = die alte Wochentür: pro Woche genau eine offene Übung
+   Die Wochentür mit ihrem +20-Bonus bleibt in jedem Modus als Hervorhebung erhalten. */
+const RITUAL_FREISCHALTUNG = "alle";
+// Lichtpunkte, ab denen ein Ritual im Modus "punkte" offen ist. Start-Guthaben: 120.
+const RITUAL_SCHWELLEN = {
+  schatten: 0, archetyp: 0, flamme: 0, wochenorakel: 0,
+  mondrituale: 150, intuition: 150,
+  zukunftsich: 200, reisen: 200,
+  jahreskreis: 300, tarot: 300,
+  leere: 400, rueckblick: 500,
+};
+const ritualSchwelle = (tab) => RITUAL_SCHWELLEN[tab] ?? 0;
 
 /* Die Wochentür: eine Übung pro Woche, für alle gleich. Sie wird an drei
    Stellen gebraucht — oben auf "Heute", im Menü und in der Gruppe selbst. */
@@ -9243,15 +9601,13 @@ function wochenTuer() {
 }
 
 function WochenChallenge({ go }) {
-  const jetzt = useSekundenTakt(true);
   const { item } = wochenTuer();
   if (!item) return null;
-  const countdown = restZeit(naechsterMontag(jetzt).getTime(), jetzt);
   return (
     <HeuteZeile
       sym={item.icon}
-      titel="Dein Ritual diese Woche"
-      unter={`${item.t} · noch ${countdown}`}
+      titel="Neu diese Woche"
+      unter={`${item.t} ist für dich offen`}
       onClick={() => go(item.tab)}
     />
   );
@@ -9290,29 +9646,31 @@ function useSekundenTakt(aktiv = true) {
   return jetzt;
 }
 
+/* „Üben & Ankommen" ist keine Menü-Gruppe mehr: die Übungen stehen als
+   Bildkarten im Themen-Karussell unter „Mehr" (Wunsch ilho, 25.11.2026). */
+const UEBEN_ANKOMMEN = [
+  { icon: "🧘", t: "Meditation", s: "Geführt & still · für jeden Tag", tab: "meditation", bild: ENTDECKEN_BILDER.meditation },
+  { icon: "🌿", t: "Qigong", s: "Die Acht Brokate · zehn ruhige Minuten", tab: "qigong", bild: ENTDECKEN_BILDER.qigong },
+  { icon: "🖐️", t: "Achtsamkeit", s: "Atem, Sinne & Körperreise für zwischendurch", tab: "achtsamkeit", bild: ENTDECKEN_BILDER.achtsamkeit },
+  { icon: "🤍", t: "Dankbarkeit", s: "Drei Dinge am Tag · dein Rückblick", tab: "dankbarkeit", bild: DANKBARKEIT_POSTER },
+  { icon: "🕊️", t: "Loslassen", s: "Was darf gehen? · ablegen & freigeben", tab: "loslassen", bild: ENTDECKEN_BILDER.loslassen },
+];
+
+/* Reihenfolge: „Seele & Rituale" ist die Hauptgruppe und steht oben.
+   03.12.2026: Schlaf & Programme liegen unter „Demnächst"; die Community
+   (Feed, Freundinnen-Kreis, Kanäle) wohnt im Profil, nicht mehr hier.
+   Coaching und Termin buchen sind raus — Termine bucht sie im Profil der
+   Coachin/Expertin. Vorlagen & Mediathek wohnen im Profil (Tipp aufs Profilfoto). */
 const MEHR_GRUPPEN = [
-    { g: "Deine Coachin", items: [
-      { icon: "🌸", t: "Coaching", s: "Deine Begleitung, Pakete & Fortschritt", tab: "coaching" },
-      { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
-      { icon: "📅", t: "Termin buchen", s: "Zeit für dich", tab: "buchen" },
-      { icon: "📁", t: "Mediathek", s: "Materialien deiner Coachin & deine Dateien", tab: "media" },
+    { g: "Übungen", items: [
+      { icon: "🤍", t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
+      { icon: "🧭", t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
+      { icon: "🧘‍♀️", t: "Meditation", s: "Ankommen & atmen", tab: "meditation" },
+      { icon: "📔", t: "Journal", s: "Schreiben, Rituale, Briefe", tab: "tagebuch" },
+      { icon: "🔮", t: "Orakel", s: "Deine Tageskarte & Horoskop", tab: "orakel" },
+      { icon: "☀️", t: "Mantra", s: "Ein Satz für heute", tab: "mantra" },
     ] },
-    { g: "Deine Vorlagen", items: [
-      { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
-      { icon: "📓", t: "Tagebuch & Vorlagen", s: "Deine Schreib-Vorlagen an einem Ort", tab: "tagebuch" },
-    ] },
-    { g: "Fortschritt & Challenge", items: [
-      { icon: "🏆", t: "Challenges & Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
-      { icon: "✨", t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
-      { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
-    ] },
-    { g: "Üben & Ankommen", items: [
-      { icon: "🌿", t: "Qigong", s: "Die Acht Brokate · zehn ruhige Minuten", tab: "qigong" },
-      { icon: "🖐️", t: "Achtsamkeit", s: "Atem, Sinne & Körperreise für zwischendurch", tab: "achtsamkeit" },
-      { icon: "🤍", t: "Dankbarkeit", s: "Drei Dinge am Tag · dein Rückblick", tab: "dankbarkeit" },
-      { icon: "🕊️", t: "Loslassen", s: "Was darf gehen? · ablegen & freigeben", tab: "loslassen" },
-    ] },
-    { g: "Seele & Rituale", items: [
+    { g: "Demnächst", items: [
       { icon: "🦋", t: "Archetypen-Test", s: "Welche innere Kraft leitet dich?", tab: "archetyp" },
       { icon: "🕰️", t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
       { icon: "🖤", t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
@@ -9322,36 +9680,64 @@ const MEHR_GRUPPEN = [
       { icon: "🎡", t: "Jahreskreis", s: "Die acht Feste des Jahres", tab: "jahreskreis" },
       { icon: "🃏", t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
       { icon: "🕊️", t: "Ritual der Leere", s: "24 Stunden ohne App — bewusst", tab: "leere" },
-    ] },
-    { g: "Wachsen & Spielen", items: [
       { icon: "🛤️", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
       { icon: "🔮", t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
       { icon: "📖", t: "Jahres-Rückblick", s: "Dein Jahr in Karten & Worten", tab: "rueckblick" },
+      { icon: "🌙", t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
+      { icon: "🛤️", t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
     ] },
-    { g: "Community", items: [
-      { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
-      { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
+    { g: "Deine Coachin", items: [
+      { icon: "💬", t: "Coach-Chat", s: "Schreib ihr, wenn dich etwas bewegt", tab: "coach" },
+    ] },
+    { g: "Challenges & Fortschritt", items: [
+      { icon: "🏆", t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
+      { icon: "🎯", t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
+      { icon: "✨", t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
+      { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
+    ] },
+    { g: "Shop", items: [
+      { icon: "🕯️", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen für deine Rituale", tab: "shop" },
+      { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
+      { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
     { g: "Konto", items: [
-      { icon: "👤", t: "Profil & Einstellungen", s: "Mein Bereich, Benachrichtigung, Abo, DSGVO", tab: "profil" },
+      { icon: "❤️", t: "Favoriten", s: "Alles, was du dir gemerkt hast", tab: "favoriten" },
+      { icon: "👤", t: "Profil & Einstellungen", s: "Mein Bereich, Vorlagen, Mediathek, DSGVO", tab: "profil" },
       { icon: "💼", t: "Mein Office", s: "Deine Marke, Angebote & Rechnungen", tab: "office" },
       { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
+      { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
     ] },
 ];
 
-function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
-  const [auf, setAuf] = useState("Deine Coachin");
+/* Kleiner Weg in die Community — unter Themen- und Expertinnen-Bildern. */
+function CommunityLink({ go, text = "In der Community" }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
+      <button onClick={() => go("community")} style={{
+        display: "inline-flex", alignItems: "center", gap: 7, minHeight: 42, padding: "0 16px", borderRadius: 999,
+        border: `1.5px solid ${C.line}`, background: C.card, cursor: "pointer",
+        fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 600, color: C.plum,
+      }}>
+        <Ikon n="sprechblase" size={15} />{text} ›
+      </button>
+    </div>
+  );
+}
+
+function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0, istCoach = false }) {
+  const [auf, setAuf] = useState(null);
   // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
   const gruppen = MEHR_GRUPPEN
-    .map((gr) => ({ ...gr, items: gr.items.filter((it) => it.tab !== "coach" || bindung?.coach_id) }))
+    .map((gr) => ({ ...gr, items: gr.items.filter((it) => (it.tab !== "coach" || bindung?.coach_id) && (it.tab !== "office" || istCoach)) }))
     .filter((gr) => gr.items.length > 0);
   // Alle Übungen der Wochen-Gruppen in einer Reihe — daraus rotiert die offene Tür.
   const wochenPool = gruppen.filter((gr) => WOCHEN_GRUPPEN.includes(gr.g)).flatMap((gr) => gr.items);
   const woche = wochenNummer();
   const offenIdx = wochenPool.length ? ((woche % wochenPool.length) + wochenPool.length) % wochenPool.length : 0;
   const offenTab = wochenPool[offenIdx]?.tab;
-  const jetzt = useSekundenTakt(true);
-  const countdown = restZeit(naechsterMontag(jetzt).getTime(), jetzt);
+  // Kein Countdown mehr — nur eine ruhige Nachricht, wann das Nächste kommt.
+  const [jetzt] = useState(() => Date.now());
+  const naechstesIdx = wochenPool.length ? (offenIdx + 1) % wochenPool.length : 0;
 
   const [belohnt, setBelohnt] = useState(() => {
     try { return localStorage.getItem("s2g_woche_bonus"); } catch { return null; }
@@ -9371,7 +9757,20 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
     return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
   };
 
+  // Ist diese Übung gerade zu? Hängt allein am Schalter RITUAL_FREISCHALTUNG.
+  const istGesperrt = (tab, offen) => {
+    if (offen || IMMER_OFFEN.includes(tab)) return false;
+    if (RITUAL_FREISCHALTUNG === "punkte") return punkte < ritualSchwelle(tab);
+    if (RITUAL_FREISCHALTUNG === "woche") return true;
+    return false;
+  };
+
   const antippen = (x, gesperrt, offen) => {
+    if (gesperrt && RITUAL_FREISCHALTUNG === "punkte") {
+      const fehlt = ritualSchwelle(x.tab) - punkte;
+      setHinweis({ tab: x.tab, text: `„${x.t}" öffnet sich ab ${ritualSchwelle(x.tab)} Lichtpunkten — dir fehlen noch ${fehlt}. Sammle sie mit deinen Ritualen und Challenges.` });
+      return;
+    }
     if (gesperrt) {
       const w = wartetWochen(x.tab);
       setHinweis({
@@ -9388,42 +9787,29 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
       addPunkte?.(WOCHEN_BONUS, "Deine Woche geöffnet");
     }
     if (x.tab === "__punkte") { openPunkte?.(); return; }
+    if (x.tab.startsWith("thema:")) { openThema?.(x.tab.slice(6)); return; }
     go(x.tab);
   };
 
   return (
     <div style={{ padding: "26px 20px" }}>
-      <style>{`@keyframes wocheGlanz { 0%,100% { box-shadow: 0 4px 16px rgba(193,145,60,.22); } 50% { box-shadow: 0 6px 26px rgba(193,145,60,.5); } }`}</style>
       <Eyebrow>Mehr</Eyebrow>
 
-      {/* Was die Coachinnen anbieten steht vor dem eigenen Werkzeugkasten —
-          das ist der Grund, warum es die Plattform gibt. */}
-      <H size={25} style={{ marginBottom: 10 }}>Was unsere Coachinnen anbieten</H>
-      <Card onClick={() => go("kurse")} style={{ marginBottom: 24, display: "flex", gap: 13, alignItems: "center", background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})`, border: `1px solid ${C.goldSoft}` }}>
-        <div style={{ width: 46, height: 46, borderRadius: 13, background: C.card, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}><Sym e="🎓" size={22} /></div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17.5, color: C.espresso }}>
-            {bindung?.coach_name || "Kurse, Pakete & Retreats"}
-          </div>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2 }}>
-            {bindung?.coach_name
-              ? "Kurse, Pakete und Retreats deiner Coachin"
-              : "Verbinde dich mit einer Coachin, dann steht hier ihr Angebot"}
-          </div>
-        </div>
-        <span style={{ color: C.gold, fontSize: 20 }}>›</span>
-      </Card>
-
       {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
-          Wischbar wie „Entdecken" auf Heute. */}
+          Dazwischen die Übungen aus „Üben & Ankommen" als eigene Bildkarten. */}
       <Karussell
         titel="Themen & Bereiche"
         unter="Was beschäftigt dich gerade?"
-        karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id] }))}
-        onOeffnen={(k) => openThema?.(k.key)}
-        stil={{ marginBottom: 22 }}
+        karten={[
+          ...THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" })),
+          ...UEBEN_ANKOMMEN.map((x) => ({ key: "ueben:" + x.tab, titel: x.t, unter: x.s, bild: x.bild, art: "Üben" })),
+        ]}
+        onOeffnen={(k) => (k.key.startsWith("ueben:") ? go(k.key.slice(6)) : openThema?.(k.key))}
+        stil={{ marginBottom: 8 }}
       />
-      <ExpertinnenKarussell onOeffnen={openExpertin} stil={{ marginBottom: 22 }} />
+      <CommunityLink go={go} text="Zu den Themen in der Community" />
+      <ExpertinnenKarussell onOeffnen={openExpertin} stil={{ marginBottom: 8 }} />
+      <CommunityLink go={go} text="Expertinnen in der Community" />
       {gruppen.map((gr) => {
         const rhythmus = WOCHEN_GRUPPEN.includes(gr.g);
         const ersterBlock = rhythmus && gr.g === gruppen.find((g) => WOCHEN_GRUPPEN.includes(g.g))?.g;
@@ -9440,9 +9826,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
             <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17.5, fontWeight: 700, color: C.espresso }}>{gr.g}</span>
             {rhythmus && auf !== gr.g && wochenPool[offenIdx] && (
               <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.gold, textAlign: "right", lineHeight: 1.3 }}>
-                {wochenPool[offenIdx].t}
-                <br />
-                <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontVariantNumeric: "tabular-nums" }}>{countdown}</span>
+                Neu: {wochenPool[offenIdx].t}
               </span>
             )}
             <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.mut }}>{gr.items.length}</span>
@@ -9461,17 +9845,15 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
               background: C.goldPale, border: `1px solid ${C.line}`,
             }}>
               <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>
-                Jede Woche öffnet sich <b>eine</b> Tür. Diese Woche: <b style={{ color: C.plum }}>{wochenPool[offenIdx]?.t}</b>
-              </span>
-              <span style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 14.5, color: C.gold, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-                {countdown}
+                <b style={{ color: C.plum }}>Neuigkeit:</b> Diese Woche ist <b style={{ color: C.plum }}>{wochenPool[offenIdx]?.t}</b> für dich offen.
+                {wochenPool.length > 1 && <> Am Montag, {oeffnetAm(1)}, kommt <b>{wochenPool[naechstesIdx]?.t}</b> dazu.</>}
               </span>
             </div>
           )}
           <div style={{ marginTop: 8 }}>
             {gr.items.map((x) => {
               const offen = rhythmus && x.tab === offenTab;
-              const gesperrt = rhythmus && !offen && !IMMER_OFFEN.includes(x.tab);
+              const gesperrt = rhythmus && istGesperrt(x.tab, offen);
               return (
               <div key={x.t}>
                 <Card
@@ -9481,7 +9863,6 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
                     opacity: gesperrt ? 0.42 : 1,
                     border: offen ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
                     background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
-                    animation: offen ? "wocheGlanz 3.2s ease-in-out infinite" : "none",
                   }}
                 >
                   <div style={{
@@ -9498,20 +9879,18 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin }) {
                         background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff",
                         fontFamily: "system-ui, sans-serif", fontSize: 12.5, fontWeight: 700,
                       }}>
-                        {schonBelohnt ? `✓ +${WOCHEN_BONUS} geholt` : `Jetzt offen · +${WOCHEN_BONUS} ✨`}
+                        {schonBelohnt ? `✓ +${WOCHEN_BONUS} geholt` : `Diese Woche offen · +${WOCHEN_BONUS} ✨`}
                       </div>
                     )}
                   </div>
                   {offen ? (
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, color: C.ink, opacity: 0.75 }}>noch offen</div>
-                      <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 15, color: C.gold, fontVariantNumeric: "tabular-nums" }}>{countdown}</div>
-                    </div>
+                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
                   ) : gesperrt ? (
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
                       <div style={{ fontSize: 18 }}><Sym e="🔒" size={15} /></div>
                       <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: C.ink, whiteSpace: "nowrap" }}>
-                        {wartetWochen(x.tab) === 1 ? "nächste Woche" : `in ${wartetWochen(x.tab)} Wochen`}
+                        {RITUAL_FREISCHALTUNG === "punkte" ? `ab ${ritualSchwelle(x.tab)} ✨`
+                          : `ab ${oeffnetAm(wartetWochen(x.tab))}`}
                       </div>
                     </div>
                   ) : (
@@ -9940,6 +10319,35 @@ Regeln: Erfinde keine konkreten Fakten über ihr Leben, die oben nicht stehen. S
           </div>
         </Card>
       )}
+      {msgs.length === 0 && (
+        <>
+          <Card style={{ marginBottom: 12 }}>
+            <Eyebrow color={C.espresso}>So kommst du in Kontakt</Eyebrow>
+            {[
+              "Setz dich ruhig hin und atme dreimal langsam aus.",
+              "Stell dir vor, du öffnest eine Tür, und dahinter sitzt du selbst, zehn Jahre älter, entspannt und freundlich.",
+              "Stell ihr eine Frage, die dich gerade wirklich beschäftigt. Es gibt keine falsche Frage.",
+            ].map((s, i) => (
+              <div key={i} style={{ display: "flex", gap: 10, padding: "5px 0", fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55 }}>
+                <span style={{ color: C.gold, fontWeight: 700 }}>{i + 1}.</span><span>{s}</span>
+              </div>
+            ))}
+          </Card>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, letterSpacing: 1.5, textTransform: "uppercase", color: C.gold, fontWeight: 700, margin: "4px 0 8px" }}>Fragen zum Antippen</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+            {[
+              "Worauf bist du am meisten stolz?",
+              "Was hätte ich mir früher erlauben sollen?",
+              "Welche Sorge von heute war am Ende unwichtig?",
+              "Wie fühlt sich ein ganz normaler Tag bei dir an?",
+              "Was soll ich diese Woche anders machen?",
+              "Wer ist dir wirklich wichtig geblieben?",
+            ].map((f) => (
+              <button key={f} onClick={() => setInput(f)} style={{ padding: "8px 13px", borderRadius: 18, border: `1.5px solid ${C.line}`, background: C.card, cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.espresso, textAlign: "left" }}>{f}</button>
+            ))}
+          </div>
+        </>
+      )}
       {msgs.map((m, i) => (
         <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start", marginBottom: 10 }}>
           <div style={{
@@ -9965,6 +10373,9 @@ Regeln: Erfinde keine konkreten Fakten über ihr Leben, die oben nicht stehen. S
         />
         <Mikro size={44} onText={(t) => setInput((prev) => (prev ? prev + " " : "") + t)} />
         <Btn onClick={senden} disabled={busy || !input.trim()}>➤</Btn>
+      </div>
+      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, opacity: 0.7, marginTop: 10, lineHeight: 1.5 }}>
+        Dein Zukunfts-Ich ist eine KI-Begleitung zur Selbstreflexion. Es kennt nur, was du in der App geschrieben hast, und ersetzt kein Gespräch mit deiner Coachin.
       </div>
     </div>
   );
@@ -10256,6 +10667,21 @@ const ARCHETYPEN = {
   entdeckerin: { name: "Die Entdeckerin", icon: "🧭", farbe: "#8E4A63", satz: "Ich folge meiner Neugier, wohin sie auch führt.", text: "Enge macht dich unruhig, Weite macht dich lebendig. Deine Kraft ist Unabhängigkeit. Dein Wachstum: Bindung als Abenteuer begreifen, nicht als Käfig." },
   weise: { name: "Die Weise", icon: "🦉", farbe: "#5C7A99", satz: "Ich vertraue dem, was ich erkenne.", text: "Du suchst Tiefe statt Lärm und siehst Zusammenhänge, wo andere nur Chaos sehen. Deine Kraft ist Klarheit. Dein Wachstum: dem Herzen so viel Stimme geben wie dem Kopf." },
 };
+/* Vertiefung je Archetyp: Gaben, Schattenseite, ein kleines Ritual und eine Journal-Frage. */
+const ARCHETYP_TIEFE = {
+  herrscherin: { gaben: ["Überblick", "Verantwortung", "Entscheidungskraft"], schatten: "Wenn alles an dir hängt, wird Kontrolle zur Last. Dann fällt es schwer, um Hilfe zu bitten.", ritual: "Gib heute bewusst eine Aufgabe ab, ohne sie zu kontrollieren. Beobachte, was in dir passiert.", frage: "Wo halte ich fest, weil ich Angst habe, dass es sonst zerbricht?" },
+  schoepferin: { gaben: ["Fantasie", "Ausdruck", "Mut zum Neuen"], schatten: "Der innere Anspruch an Perfektion lässt Ideen unfertig in der Schublade liegen.", ritual: "Mach heute zehn Minuten etwas mit den Händen: zeichnen, kochen, schreiben. Ohne Ziel, ohne Bewertung.", frage: "Welche Idee wartet schon lange darauf, dass ich sie zeige?" },
+  fuersorgliche: { gaben: ["Wärme", "Geduld", "Halt geben"], schatten: "Du gibst, bis nichts mehr übrig ist, und merkst deine eigene Erschöpfung zuletzt.", ritual: "Bevor du heute jemandem hilfst, frag dich: Was brauche ich gerade selbst? Gib dir das zuerst.", frage: "Wer kümmert sich eigentlich um mich, und lasse ich es zu?" },
+  bodenstaendige: { gaben: ["Echtheit", "Verlässlichkeit", "Gemeinschaftssinn"], schatten: "Aus Angst, nicht mehr dazuzugehören, machst du dich kleiner, als du bist.", ritual: "Sag heute einmal laut, was du wirklich denkst, auch wenn es nicht der Mehrheit entspricht.", frage: "Wo passe ich mich an, obwohl ich eigentlich anders fühle?" },
+  liebende: { gaben: ["Empathie", "Hingabe", "Verbindung"], schatten: "Du spürst die Gefühle anderer so stark, dass deine eigenen darin verschwinden.", ritual: "Leg eine Hand aufs Herz und sag dir drei Dinge, die du an dir liebst.", frage: "Wo sage ich Ja, obwohl mein Herz Nein sagt?" },
+  frohnatur: { gaben: ["Humor", "Leichtigkeit", "Gegenwart"], schatten: "Ein Witz kommt schneller als die Träne. Schwere Gefühle bleiben so unbesucht.", ritual: "Nimm dir heute fünf Minuten, in denen du nichts aufheitern musst. Spür einfach, was da ist.", frage: "Welches Gefühl lache ich gerade weg?" },
+  heldin: { gaben: ["Mut", "Ausdauer", "Gerechtigkeitssinn"], schatten: "Du kämpfst auch dort, wo Ruhe klüger wäre, und trägst zu viel allein.", ritual: "Leg heute eine Pause ein, bevor du müde bist. Ruhe ist keine Niederlage.", frage: "Welchen Kampf darf ich heute ruhen lassen?" },
+  rebellin: { gaben: ["Freiheitsdrang", "Klarheit", "Veränderungskraft"], schatten: "Widerstand wird zur Gewohnheit, auch gegen das, was dir eigentlich guttut.", ritual: "Brich heute eine kleine Routine, die dir nicht mehr dient, und setz etwas Eigenes an ihre Stelle.", frage: "Wogegen kämpfe ich, und wofür will ich eigentlich stehen?" },
+  magierin: { gaben: ["Intuition", "Vision", "Wandlung"], schatten: "Die Vision ist so groß, dass der erste kleine Schritt unsichtbar bleibt.", ritual: "Schreib deine Vision in einem Satz auf und darunter den kleinsten Schritt, den du heute gehen kannst.", frage: "Was will durch mich in die Welt kommen?" },
+  unschuldige: { gaben: ["Vertrauen", "Optimismus", "Reinheit des Herzens"], schatten: "Um die Harmonie zu schützen, übersiehst du, was dich verletzt.", ritual: "Schreib eine Enttäuschung auf und daneben, was du trotzdem weiter glaubst.", frage: "Wo schaue ich weg, um mir mein heiles Bild zu bewahren?" },
+  entdeckerin: { gaben: ["Neugier", "Unabhängigkeit", "Weitblick"], schatten: "Wenn es eng wird, gehst du, bevor du herausfindest, was Bleiben dir schenken könnte.", ritual: "Geh heute einen Weg, den du noch nie gegangen bist, und nimm dir Zeit zum Schauen.", frage: "Wovor laufe ich weg, und wohin laufe ich wirklich?" },
+  weise: { gaben: ["Klarheit", "Wissen", "Besonnenheit"], schatten: "Du denkst Gefühle durch, statt sie zu fühlen, und wartest auf die perfekte Gewissheit.", ritual: "Triff heute eine kleine Entscheidung nur aus dem Bauch heraus.", frage: "Was weiß mein Herz längst, das mein Kopf noch prüft?" },
+};
 const ARCHETYP_BLOCKS = ["Sicherheit & Stabilität", "Zugehörigkeit & Verbindung", "Veränderung & Risiko", "Unabhängigkeit & Erkenntnis"];
 const ARCHETYP_FRAGEN = [
   // Block 1: Sicherheit & Stabilität
@@ -10308,8 +10734,9 @@ function ArchetypTest({ archetyp, setArchetyp, addPunkte }) {
     const neu = { ...punkteMap, [key]: (punkteMap[key] || 0) + wert };
     setPunkteMap(neu);
     if (schritt + 1 < ARCHETYP_FRAGEN.length) { setSchritt(schritt + 1); return; }
-    const best = Object.entries(neu).sort((a, b) => b[1] - a[1])[0][0];
-    setArchetyp({ key: best, name: ARCHETYPEN[best].name, datum: new Date().toLocaleDateString("de-DE") });
+    const rang = Object.entries(neu).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    const best = rang[0];
+    setArchetyp({ key: best, name: ARCHETYPEN[best].name, neben: rang.slice(1, 3), datum: new Date().toLocaleDateString("de-DE") });
     setSchritt(-1);
     addPunkte(15, "Archetyp entdeckt");
   };
@@ -10326,6 +10753,41 @@ function ArchetypTest({ archetyp, setArchetyp, addPunkte }) {
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink, lineHeight: 1.7 }}>{a.text}</p>
           <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, opacity: 0.7, marginTop: 10 }}>Entdeckt am {archetyp.datum}</div>
         </Card>
+        {ARCHETYP_TIEFE[archetyp.key] && (() => {
+          const t = ARCHETYP_TIEFE[archetyp.key];
+          return (<>
+            <Card style={{ marginTop: 14 }}>
+              <Eyebrow color={C.espresso}>Deine Gaben</Eyebrow>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+                {t.gaben.map((g) => (
+                  <span key={g} style={{ padding: "6px 12px", borderRadius: 20, background: C.goldPale, border: `1px solid ${C.line}`, fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.espresso }}>{g}</span>
+                ))}
+              </div>
+              <div style={{ marginTop: 16 }}><Eyebrow color={C.espresso}>Deine Schattenseite</Eyebrow></div>
+              <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.65, margin: "4px 0 0" }}>{t.schatten}</p>
+            </Card>
+            <Card style={{ marginTop: 12, background: C.goldPale }}>
+              <Eyebrow color={C.espresso}>Dein Ritual für heute</Eyebrow>
+              <p style={{ fontFamily: "Georgia, serif", fontSize: 17.5, color: C.espresso, lineHeight: 1.6, margin: "4px 0 12px" }}>{t.ritual}</p>
+              <Eyebrow color={C.espresso}>Frage fürs Journal</Eyebrow>
+              <p style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 17.5, color: C.espresso, lineHeight: 1.6, margin: "4px 0 0" }}>„{t.frage}“</p>
+            </Card>
+          </>);
+        })()}
+        {(archetyp.neben || []).length > 0 && (
+          <Card style={{ marginTop: 12 }}>
+            <Eyebrow color={C.espresso}>Deine Nebenkräfte</Eyebrow>
+            {archetyp.neben.map((k) => ARCHETYPEN[k] && (
+              <div key={k} style={{ display: "flex", gap: 12, alignItems: "center", padding: "8px 0" }}>
+                <Sym e={ARCHETYPEN[k].icon} size={24} />
+                <div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16.5, color: ARCHETYPEN[k].farbe }}>{ARCHETYPEN[k].name}</div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink }}>{ARCHETYPEN[k].satz}</div>
+                </div>
+              </div>
+            ))}
+          </Card>
+        )}
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.7, margin: "14px 0" }}>
           Dein Archetyp begleitet dich ab jetzt: Dein Zukunfts-Ich kennt ihn, und deine Reflexionen dürfen in seiner Sprache zu dir sprechen.
         </p>
@@ -10367,42 +10829,122 @@ function ArchetypTest({ archetyp, setArchetyp, addPunkte }) {
 }
 
 /* ── Gemeinsame Flamme — kollektives Streak-Ritual (Community-Vorschau) ── */
+const FLAMMEN_SAETZE = [
+  "Ich bin nicht allein auf meinem Weg.",
+  "Mein Licht muss nicht groß sein, um zu wärmen.",
+  "Heute halte ich die Flamme für eine Frau, die es gerade schwer hat.",
+  "Was ich in mir pflege, wächst auch zwischen uns.",
+  "Ich darf leuchten, ohne mich zu erklären.",
+  "Jede von uns trägt einen Funken, zusammen sind wir ein Feuer.",
+  "Ich gebe weiter, was mich gestärkt hat.",
+  "Auch an dunklen Tagen bleibt ein Rest Glut.",
+  "Ich vertraue darauf, dass mein kleiner Beitrag zählt.",
+  "Heute schenke ich mir selbst ein bisschen Wärme.",
+  "Wir halten einander, auch ohne uns zu kennen.",
+  "Mein Licht ist willkommen, so wie es heute ist.",
+  "Ich lasse mich wärmen, statt immer nur zu wärmen.",
+  "Zusammen brennt es sich ruhiger.",
+];
+const FLAMMEN_STUFEN = [
+  { ab: 1, icon: "🕯️", t: "Erster Funke" },
+  { ab: 7, icon: "✨", t: "Eine Woche Licht" },
+  { ab: 21, icon: "🌟", t: "21 Tage Glut" },
+  { ab: 40, icon: "🔥", t: "40 Tage Feuer" },
+  { ab: 108, icon: "☀️", t: "108 Tage Sonne" },
+];
 function Flamme({ flamme, setFlamme, addPunkte }) {
   const heute = new Date().toDateString();
   const beigetragen = flamme?.letzterTag === heute;
   const tage = flamme?.tage || 0;
+  const [widmung, setWidmung] = useState("");
+  const [schritt, setSchritt] = useState(0); // 0 Ankommen · 1 Atmen · 2 Licht-Satz
+  const tagIdx = Math.floor(Date.now() / 864e5);
+  const satz = FLAMMEN_SAETZE[tagIdx % FLAMMEN_SAETZE.length];
   const beitragen = () => {
     if (beigetragen) return;
-    setFlamme({ letzterTag: heute, tage: tage + 1 });
+    const w = widmung.trim();
+    setFlamme({ ...(flamme || {}), letzterTag: heute, tage: tage + 1, widmungen: [...(w ? [{ text: w, datum: new Date().toLocaleDateString("de-DE") }] : []), ...(flamme?.widmungen || [])].slice(0, 30) });
+    setWidmung("");
     addPunkte(3, "Dein Licht brennt mit");
   };
+  const schritte = [
+    { t: "Ankommen", text: "Setz dich bequem hin. Wenn du magst, zünde eine echte Kerze an, oder schau einfach auf die Flamme hier." },
+    { t: "Atmen", text: "Atme dreimal langsam ein und noch langsamer aus. Mit jedem Ausatmen sinken deine Schultern ein Stück." },
+    { t: "Licht-Satz", text: `Sprich leise mit: „${satz}"` },
+  ];
+  const naechsteStufe = FLAMMEN_STUFEN.find((s) => s.ab > tage);
   return (
     <div style={{ padding: "26px 20px" }}>
       <style>{`@keyframes flicker { 0%,100% { transform: scale(1) rotate(-1deg); opacity: 1; } 30% { transform: scale(1.08) rotate(1.5deg); opacity: .92; } 60% { transform: scale(.96) rotate(-.5deg); opacity: .97; } }`}</style>
       <Eyebrow color={C.plum}>Gemeinsame Flamme</Eyebrow>
       <H size={25}>Ein Licht, das uns allen gehört</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 18px" }}>
-        Die Flamme brennt, solange jeden Tag genug von uns ihr Ritual vollenden. Dein Beitrag zählt — für alle.
+        Die Flamme brennt, solange jeden Tag genug von uns ihr Ritual vollenden. Ein Moment am Tag reicht. Dein Beitrag zählt, für dich und für alle.
       </p>
       <Card style={{ textAlign: "center", background: "#2E2320", border: "1px solid #4A3A30" }}>
         <div style={{ fontSize: 74, animation: "flicker 2.2s ease-in-out infinite", display: "inline-block", filter: "drop-shadow(0 0 18px rgba(230,190,108,.65))" }}><Sym e="🕯️" size={56} /></div>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: "#F0E4D6", marginTop: 10 }}>Die Flamme brennt</div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: "#C9A98C", marginTop: 6 }}>
-          {beigetragen ? "Dein Licht brennt heute mit. 🤍" : "Gib heute dein Licht dazu."}
+        <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 17, color: "#E6CFA4", marginTop: 10, lineHeight: 1.55 }}>„{satz}“</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#C9A98C", marginTop: 8 }}>
+          {beigetragen ? "Dein Licht brennt heute mit. 🤍" : "Licht-Satz des Tages"}
         </div>
       </Card>
-      <div style={{ marginTop: 14 }}>
-        <Btn full onClick={beitragen} disabled={beigetragen}>
-          {beigetragen ? "Dein Licht brennt heute schon 🤍" : "🕯️ Mein Licht dazugeben"}
-        </Btn>
-      </div>
-      <Card style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink }}>Deine Beiträge zur Flamme</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>{tage} Tage</div>
+
+      {!beigetragen && (
+        <Card style={{ marginTop: 14 }}>
+          <Eyebrow color={C.espresso}>Das Flammen-Ritual · Schritt {schritt + 1} von 3</Eyebrow>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, margin: "4px 0 6px" }}>{schritte[schritt].t}</div>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.65, margin: "0 0 12px" }}>{schritte[schritt].text}</p>
+          {schritt < 2 ? (
+            <Btn full ghost onClick={() => setSchritt(schritt + 1)}>Weiter</Btn>
+          ) : (
+            <>
+              <input value={widmung} onChange={(e) => setWidmung(e.target.value)} placeholder="Wem widmest du dein Licht heute? (optional)"
+                style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: `1.5px solid ${C.line}`, fontFamily: "system-ui, sans-serif", fontSize: 16.5, outline: "none", background: C.cream, color: C.espresso, marginBottom: 10 }} />
+              <Btn full onClick={beitragen}>🕯️ Mein Licht dazugeben</Btn>
+            </>
+          )}
+        </Card>
+      )}
+      {beigetragen && (
+        <div style={{ marginTop: 14 }}>
+          <Btn full disabled>Dein Licht brennt heute schon 🤍</Btn>
         </div>
-        <div style={{ fontSize: 30 }}>{tage >= 21 ? "🌟" : tage >= 7 ? "✨" : "🕯️"}</div>
+      )}
+
+      <Card style={{ marginTop: 14 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink }}>Deine Beiträge zur Flamme</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>{tage} Tage</div>
+          </div>
+          <div style={{ fontSize: 30 }}>{tage >= 21 ? "🌟" : tage >= 7 ? "✨" : "🕯️"}</div>
+        </div>
+        <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }}>
+          {FLAMMEN_STUFEN.map((s) => (
+            <div key={s.ab} title={s.t} style={{ flex: "1 1 50px", textAlign: "center", padding: "8px 4px", borderRadius: 12, background: tage >= s.ab ? C.goldPale : C.beige, opacity: tage >= s.ab ? 1 : 0.55 }}>
+              <div style={{ fontSize: 20 }}><Sym e={s.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, color: C.espresso, marginTop: 2 }}>{s.ab} T</div>
+            </div>
+          ))}
+        </div>
+        {naechsteStufe && (
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 10 }}>
+            Noch {naechsteStufe.ab - tage} {naechsteStufe.ab - tage === 1 ? "Tag" : "Tage"} bis „{naechsteStufe.t}“.
+          </div>
+        )}
       </Card>
+
+      {(flamme?.widmungen || []).length > 0 && (
+        <Card style={{ marginTop: 14 }}>
+          <Eyebrow color={C.espresso}>Wem dein Licht galt</Eyebrow>
+          {flamme.widmungen.slice(0, 5).map((w, i) => (
+            <div key={i} style={{ fontFamily: "Georgia, serif", fontSize: 17, color: C.espresso, padding: "5px 0" }}>
+              {w.text} <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>· {w.datum}</span>
+            </div>
+          ))}
+        </Card>
+      )}
     </div>
   );
 }
@@ -10497,6 +11039,30 @@ function FreundinnenKreis({ kreis, setKreis, streak, addPunkte }) {
 }
 
 /* ── Mondkalender — Rituale zu Voll- und Neumond ── */
+/* Tage bis zum nächsten Neu- bzw. Vollmond (gleiche Rechnung wie mondphase). */
+const mondTageBis = () => {
+  const synodic = 29.53058867;
+  const days = (Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5;
+  const p = ((days % synodic) + synodic) % synodic;
+  const voll = synodic / 2;
+  return { neu: Math.round(synodic - p) % 30, voll: Math.round(p <= voll ? voll - p : synodic - p + voll) };
+};
+const MOND_RITUALE = {
+  neu: { icon: "🌑", t: "Neumond-Ritual: säen", schritte: [
+    "Räume einen kleinen Platz frei und zünde, wenn du magst, eine Kerze an.",
+    "Frag dich: Was will in den nächsten vier Wochen in mein Leben kommen?",
+    "Schreib eine Intention in der Gegenwart, als wäre sie schon wahr: „Ich …“",
+    "Lies sie dir dreimal laut vor. Spür, wo sie sich im Körper zeigt.",
+    "Speichere sie unten. In 14 Tagen, zum Vollmond, erinnere ich dich daran.",
+  ] },
+  voll: { icon: "🌕", t: "Vollmond-Ritual: loslassen", schritte: [
+    "Geh, wenn möglich, kurz ans Fenster oder nach draußen und schau in den Mond.",
+    "Frag dich: Was hat sich in den letzten Wochen gezeigt, das ich nicht mehr tragen will?",
+    "Schreib es ehrlich auf. Niemand liest mit, es wird nicht gespeichert.",
+    "Tipp auf „Loslassen“ und sieh zu, wie die Worte verglühen.",
+    "Danke dir selbst für etwas, das in diesem Zyklus gewachsen ist.",
+  ] },
+};
 function Mondrituale({ mondrit, setMondrit, addPunkte }) {
   const m = mondphase();
   const istVoll = m.n === "Vollmond";
@@ -10517,6 +11083,8 @@ function Mondrituale({ mondrit, setMondrit, addPunkte }) {
     addPunkte(10, "Neumond-Intention");
   };
   const faellige = intentionen.filter((i) => i.erinnerungTs && i.erinnerungTs <= Date.now());
+  const bis = mondTageBis();
+  const [anleitung, setAnleitung] = useState(m.i >= 2 && m.i <= 5 ? "voll" : "neu");
   return (
     <div style={{ padding: "26px 20px" }}>
       <style>{`@keyframes moonBurn { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); filter: blur(5px); } }`}</style>
@@ -10526,6 +11094,10 @@ function Mondrituale({ mondrit, setMondrit, addPunkte }) {
         <div style={{ fontSize: 54 }}><Sym e={m.e} size={54} /></div>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 20, color: C.espresso, marginTop: 6 }}>{m.n}</div>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginTop: 8 }}>{m.imp}</div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 18, marginTop: 12, fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.espresso }}>
+          <span>🌑 Neumond {m.i === 0 || bis.neu === 0 ? "jetzt" : `in ${bis.neu} T`}</span>
+          <span>🌕 Vollmond {m.i === 4 || bis.voll === 0 ? "jetzt" : `in ${bis.voll} T`}</span>
+        </div>
       </Card>
       {faellige.length > 0 && (
         <Card style={{ marginBottom: 14, border: `2px solid ${C.gold}` }}>
@@ -10550,6 +11122,33 @@ function Mondrituale({ mondrit, setMondrit, addPunkte }) {
           <Btn full onClick={losRitual} disabled={!text.trim() || burning}>🔥 Loslassen</Btn>
           <Btn full ghost onClick={intentionSetzen} disabled={!text.trim() || burning}>🌱 Intention setzen</Btn>
         </div>
+      </Card>
+      <Card style={{ marginTop: 14 }}>
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          {["neu", "voll"].map((k) => (
+            <button key={k} onClick={() => setAnleitung(k)} style={{ flex: 1, padding: "10px 0", borderRadius: 12, cursor: "pointer", border: `1.5px solid ${anleitung === k ? C.gold : C.line}`, background: anleitung === k ? C.goldPale : C.card, fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>
+              {MOND_RITUALE[k].icon} {k === "neu" ? "Neumond" : "Vollmond"}
+            </button>
+          ))}
+        </div>
+        <Eyebrow color={C.espresso}>{MOND_RITUALE[anleitung].t}</Eyebrow>
+        {MOND_RITUALE[anleitung].schritte.map((st, i) => (
+          <div key={i} style={{ display: "flex", gap: 10, padding: "6px 0", fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55 }}>
+            <span style={{ color: C.gold, fontWeight: 700, minWidth: 16 }}>{i + 1}.</span><span>{st}</span>
+          </div>
+        ))}
+      </Card>
+      <Card style={{ marginTop: 14 }}>
+        <Eyebrow color={C.espresso}>Die acht Mondphasen</Eyebrow>
+        {MONDPHASEN.map((ph, i) => (
+          <div key={ph.n} style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "8px 8px", margin: "0 -8px", borderRadius: 10, background: i === m.i ? C.goldPale : "transparent" }}>
+            <Sym e={ph.e} size={22} />
+            <div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 15.5, color: C.espresso }}>{ph.n}{i === m.i ? " · jetzt" : ""}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>{ph.imp}</div>
+            </div>
+          </div>
+        ))}
       </Card>
       {intentionen.length > 0 && (
         <Card style={{ marginTop: 14 }}>
@@ -10727,7 +11326,19 @@ const JAHRESFESTE = [
   { n: "Samhain", d: "31. Oktober", md: [9, 31], icon: "🌑", was: "Schleier & Ahninnen", ritual: "Schreib einen Brief an eine Frau vor dir, die dich geprägt hat." },
   { n: "Wintersonnenwende", d: "21. Dezember", md: [11, 21], icon: "❄️", was: "Stille & Neubeginn", ritual: "In der längsten Nacht: Was willst du im neuen Jahr nicht mehr mitnehmen?" },
 ];
+/* Vertiefung je Fest: worum es geht, ein Ritual in Schritten, eine Journal-Frage. */
+const JAHRESFESTE_TIEFE = {
+  "Imbolc": { bedeutung: "Mitten im Winter werden die Tage spürbar länger. Imbolc ist das Fest der ersten Regung unter der Erde: noch nichts ist zu sehen, aber etwas bereitet sich vor.", schritte: ["Lüfte einen Raum gründlich und räume eine kleine Ecke auf.", "Zünde eine weiße Kerze an.", "Schreib drei Dinge auf, die in diesem Jahr in dir erwachen dürfen."], frage: "Was in mir ist bereit, langsam aufzuwachen?" },
+  "Frühlings-Tagundnachtgleiche": { bedeutung: "Tag und Nacht sind gleich lang. Das Licht gewinnt ab jetzt. Ein Fest der Balance und des Aufbruchs.", schritte: ["Säe Samen in einen Topf, Kresse reicht.", "Leg zu jedem Samen still einen Wunsch.", "Stell den Topf ans Fenster und gieß ihn jeden Tag bewusst."], frage: "Wo in meinem Leben fehlt gerade Gleichgewicht?" },
+  "Beltane": { bedeutung: "Die Natur steht in voller Blüte. Beltane feiert Lebensfreude, Sinnlichkeit und die Kraft, die aus Freude entsteht.", schritte: ["Pflück oder kauf ein paar Blumen nur für dich.", "Tanz zu einem Lied, das dich glücklich macht.", "Iss etwas langsam und mit allen Sinnen."], frage: "Was macht mich lebendig, und wann habe ich es zuletzt getan?" },
+  "Sommersonnenwende": { bedeutung: "Der längste Tag des Jahres. Die Sonne steht am höchsten. Ein Fest der Fülle und des Feierns, bevor die Tage wieder kürzer werden.", schritte: ["Steh früh auf oder bleib lange draußen und schau ins Licht.", "Schreib deine drei größten Erfolge dieses Halbjahres auf.", "Feiere einen davon mit etwas Kleinem, das dir Freude macht."], frage: "Worauf bin ich in diesem Jahr stolz?" },
+  "Lughnasadh": { bedeutung: "Das erste Korn wird geerntet. Lughnasadh fragt: Was trägt schon Früchte, und wofür bin ich dankbar?", schritte: ["Back oder kauf ein Brot und teile es mit jemandem.", "Sag dabei laut, wofür du dankbar bist.", "Notiere, was du dieses Jahr schon geerntet hast."], frage: "Welche Früchte meiner Arbeit übersehe ich gerade?" },
+  "Herbst-Tagundnachtgleiche": { bedeutung: "Wieder sind Tag und Nacht gleich lang. Jetzt gewinnt die Dunkelheit. Zeit, die Ernte einzubringen und loszulassen, was nicht mehr trägt.", schritte: ["Sammle ein paar Herbstblätter.", "Schreib auf jedes ein Wort für etwas, das du loslassen willst.", "Gib die Blätter der Erde oder dem Wind zurück."], frage: "Was darf jetzt ruhen, damit ich Kraft sammle?" },
+  "Samhain": { bedeutung: "Das alte keltische Neujahr. Die Nächte sind lang. Samhain ehrt die, die vor uns waren, und alles, was zu Ende gegangen ist.", schritte: ["Stell ein Foto oder einen Gegenstand einer Frau auf, die dich geprägt hat.", "Zünde eine Kerze daneben an.", "Schreib ihr einen kurzen Brief: Was hast du von ihr mitgenommen?"], frage: "Welches Erbe der Frauen vor mir will ich weitertragen, und welches nicht?" },
+  "Wintersonnenwende": { bedeutung: "Die längste Nacht. Ab morgen kehrt das Licht zurück. Ein Fest der Stille, der Innenschau und der Hoffnung.", schritte: ["Mach am Abend alle Lichter aus und sitz eine Weile im Dunkeln.", "Zünde dann eine einzige Kerze an.", "Schreib auf, was du nicht ins neue Jahr mitnehmen willst, und was du dir wünschst."], frage: "Welches Licht will ich ins neue Jahr tragen?" },
+};
 function Jahreskreis({ feste, setFeste, addPunkte }) {
+  const [auf, setAuf] = useState(null);
   const jetzt = new Date();
   const jahr = jetzt.getFullYear();
   const mitDatum = JAHRESFESTE.map((f) => {
@@ -10761,8 +11372,22 @@ function Jahreskreis({ feste, setFeste, addPunkte }) {
           </div>
         )}
       </Card>
-      {mitDatum.slice(1).map((f) => (
-        <Card key={f.n} style={{ marginBottom: 10, display: "flex", gap: 14, alignItems: "center" }}>
+      {JAHRESFESTE_TIEFE[naechstes.n] && (
+        <Card style={{ marginBottom: 14 }}>
+          <Eyebrow color={C.espresso}>Worum es geht</Eyebrow>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.65, margin: "4px 0 12px" }}>{JAHRESFESTE_TIEFE[naechstes.n].bedeutung}</p>
+          <Eyebrow color={C.espresso}>Dein Ritual</Eyebrow>
+          {JAHRESFESTE_TIEFE[naechstes.n].schritte.map((st, i) => (
+            <div key={i} style={{ display: "flex", gap: 10, padding: "4px 0", fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55 }}>
+              <span style={{ color: C.gold, fontWeight: 700 }}>{i + 1}.</span><span>{st}</span>
+            </div>
+          ))}
+          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 17, color: C.espresso, lineHeight: 1.6, marginTop: 10 }}>„{JAHRESFESTE_TIEFE[naechstes.n].frage}“</div>
+        </Card>
+      )}
+      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, letterSpacing: 1.5, textTransform: "uppercase", color: C.gold, fontWeight: 700, margin: "4px 0 10px" }}>Das ganze Jahr · zum Aufklappen</div>
+      {mitDatum.slice(1).map((f) => (<div key={f.n}>
+        <Card onClick={() => setAuf(auf === f.n ? null : f.n)} style={{ marginBottom: auf === f.n ? 0 : 10, display: "flex", gap: 14, alignItems: "center", cursor: "pointer" }}>
           <div style={{ width: 46, height: 46, borderRadius: 14, background: C.beige, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}><Sym e={f.icon} size={22} /></div>
           <div style={{ flex: 1 }}>
             <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17.5, color: C.espresso }}>{f.n} {gefeiert.includes(f.n) ? "🤍" : ""}</div>
@@ -10770,7 +11395,14 @@ function Jahreskreis({ feste, setFeste, addPunkte }) {
           </div>
           <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.gold, fontWeight: 700 }}>{f.tage} T</div>
         </Card>
-      ))}
+        {auf === f.n && JAHRESFESTE_TIEFE[f.n] && (
+          <div style={{ padding: "12px 16px 14px", margin: "0 0 10px", background: C.goldPale, borderRadius: "0 0 16px 16px", border: `1px solid ${C.line}`, borderTop: "none" }}>
+            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.6, margin: "0 0 8px" }}>{JAHRESFESTE_TIEFE[f.n].bedeutung}</p>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 16.5, color: C.espresso, lineHeight: 1.55 }}>{f.ritual}</div>
+            <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 16, color: C.espresso, marginTop: 8 }}>„{JAHRESFESTE_TIEFE[f.n].frage}“</div>
+          </div>
+        )}
+      </div>))}
     </div>
   );
 }
@@ -10824,6 +11456,25 @@ function RitualDerLeere({ leere, setLeere, addPunkte }) {
             </div>
             <Btn full onClick={starten}>Stille beginnen</Btn>
           </Card>
+          <Card style={{ marginTop: 14 }}>
+            <Eyebrow color={C.espresso}>Ideen für deinen stillen Tag</Eyebrow>
+            {[
+              ["🚶‍♀️", "Ein langer Spaziergang ohne Kopfhörer"],
+              ["📓", "Auf Papier schreiben statt tippen"],
+              ["🍵", "Eine Mahlzeit ganz in Ruhe, ohne Bildschirm"],
+              ["📚", "Ein Buch, das schon lange wartet"],
+              ["🛁", "Ein warmes Bad oder eine lange Dusche"],
+              ["☎️", "Eine Freundin anrufen statt schreiben"],
+              ["😴", "Früher schlafen gehen, ohne schlechtes Gewissen"],
+            ].map(([i, t]) => (
+              <div key={t} style={{ display: "flex", gap: 10, alignItems: "center", padding: "5px 0", fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink }}>
+                <Sym e={i} size={18} /><span>{t}</span>
+              </div>
+            ))}
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, opacity: 0.75, marginTop: 8, lineHeight: 1.5 }}>
+              Tipp: Sag deinen Liebsten vorher Bescheid, dann musst du dich nicht erklären.
+            </div>
+          </Card>
           {(leere?.meilensteine || 0) > 0 && (
             <Card style={{ marginTop: 14, background: C.goldPale }}>
               <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.espresso }}>
@@ -10845,6 +11496,14 @@ const WOCHEN_ORAKEL = [
   { karte: "Die klare Stimme", icon: "🗣️", text: "Sprich diese Woche einmal aus, was du sonst schluckst. Ruhig, klar, ohne Rechtfertigung.", coach: "Ein Satz reicht. Du musst niemanden überzeugen, nur dich selbst hören." },
   { karte: "Der stille Garten", icon: "🌿", text: "Nicht alles muss wachsen. Manches darf einfach ruhen und Wurzeln schlagen.", coach: "Wenn du dich gerade unproduktiv fühlst: Wurzeln sieht man nicht. Sie zählen trotzdem." },
   { karte: "Das offene Fenster", icon: "🪟", text: "Eine Möglichkeit steht offen — kleiner, als du erwartet hast. Schau genau hin.", coach: "Die großen Türen sind selten. Die kleinen Fenster übersehen wir dauernd." },
+  { karte: "Die Wurzel", icon: "🌳", text: "Woher kommst du, und was davon trägt dich heute noch? Diese Woche geht es um deine Kraftquellen.", coach: "Wenn alles wackelt, schau nicht nach oben, schau nach unten. Was hält dich?" },
+  { karte: "Der Spiegel", icon: "🪞", text: "Was dich an anderen stört, erzählt oft etwas über dich. Schau diese Woche freundlich hin.", coach: "Nicht urteilen, nur bemerken. Das reicht schon für eine ganze Woche." },
+  { karte: "Die Pause", icon: "⏸️", text: "Bevor du antwortest, atme einmal. Diese Woche gehört dem Moment dazwischen.", coach: "Ein Atemzug Abstand verändert mehr Gespräche, als du denkst." },
+  { karte: "Das Netz", icon: "🕸️", text: "Du musst es nicht allein schaffen. Bitte diese Woche bewusst um eine Kleinigkeit.", coach: "Hilfe annehmen ist auch eine Fähigkeit. Übe sie im Kleinen." },
+  { karte: "Die Ernte", icon: "🌾", text: "Schau zurück: Was hast du in den letzten Monaten geschafft, ohne es zu feiern?", coach: "Ihr seid so schnell beim nächsten Ziel. Bleibt diese Woche einmal beim Erreichten stehen." },
+  { karte: "Der Kompass", icon: "🧭", text: "Eine Entscheidung wartet. Frag nicht, was richtig ist, frag, was zu dir passt.", coach: "Es gibt selten den einen richtigen Weg. Es gibt deinen." },
+  { karte: "Die Welle", icon: "🌊", text: "Gefühle kommen und gehen. Diese Woche lässt du sie da sein, ohne sie festzuhalten.", coach: "Eine Welle bricht immer. Du musst nur nicht gegen sie anschwimmen." },
+  { karte: "Der Funke", icon: "✨", text: "Etwas will dich begeistern. Folge diese Woche einer kleinen Neugier, ohne Zweck.", coach: "Freude braucht keinen Nutzen. Sie ist der Nutzen." },
 ];
 function WochenOrakel({ wo, setWo, addPunkte }) {
   const kw = kalenderwoche();
@@ -10887,28 +11546,30 @@ function WochenOrakel({ wo, setWo, addPunkte }) {
    die App führt durch die Bewegungen und zählt mit, mehr nicht.             */
 
 const BROKATE = [
-  { nr: 1, t: "Den Himmel stützen", s: "Beide Hände heben sich über den Kopf", atem: "Einatmen beim Heben, ausatmen beim Senken", wdh: "6 ×",
+  { nr: 1, hinweis: "Schultern sinken lassen, auch wenn die Arme oben sind.", t: "Den Himmel stützen", s: "Beide Hände heben sich über den Kopf", atem: "Einatmen beim Heben, ausatmen beim Senken", wdh: "6 ×",
     text: "Steh locker, Füße hüftbreit. Verschränke die Finger vor dem Bauch, drehe die Handflächen nach oben und schiebe sie über den Kopf, als würdest du den Himmel stützen. Streck dich sanft, schau den Händen nach. Dann öffne die Arme und senke sie in einem großen Bogen." },
-  { nr: 2, t: "Den Bogen spannen", s: "Blick über die Fingerspitzen in die Weite", atem: "Ausatmen beim Spannen", wdh: "je Seite 5 ×",
+  { nr: 2, hinweis: "Die Knie bleiben über den Füßen, nicht über die Zehen hinaus.", t: "Den Bogen spannen", s: "Blick über die Fingerspitzen in die Weite", atem: "Ausatmen beim Spannen", wdh: "je Seite 5 ×",
     text: "Geh in einen leichten Reitsitz. Kreuze die Arme vor der Brust, ziehe die eine Hand wie eine Bogensehne zur Seite, die andere zeigt mit ausgestrecktem Zeigefinger in die Ferne. Der Blick folgt dem Finger." },
-  { nr: 3, t: "Milz und Magen weiten", s: "Eine Hand hebt, eine sinkt", atem: "Ruhig und gleichmäßig", wdh: "je Seite 6 ×",
+  { nr: 3, t: "Milz und Magen weiten", s: "Eine Hand hebt, eine sinkt", atem: "Einatmen beim Heben, ausatmen beim Senken", wdh: "je Seite 6 ×",
     text: "Eine Handfläche schiebt nach oben zum Himmel, die andere drückt nach unten zur Erde. Beide Handgelenke bleiben weich. Dann die Seite wechseln — wie eine langsame Welle durch den Rumpf." },
-  { nr: 4, t: "Nach hinten schauen", s: "Kopf dreht sich, Schultern bleiben weich", atem: "Einatmen beim Drehen", wdh: "je Seite 5 ×",
+  { nr: 4, hinweis: "Nur so weit drehen, wie es angenehm ist — der Nacken bleibt weich.", t: "Nach hinten schauen", s: "Kopf dreht sich, Schultern bleiben weich", atem: "Einatmen beim Drehen", wdh: "je Seite 5 ×",
     text: "Stell dich aufrecht, Arme locker. Drehe den Kopf langsam nach links, als wolltest du über die Schulter etwas hinter dir sehen. Halte drei Atemzüge, komm zurück, wechsle die Seite." },
-  { nr: 5, t: "Kopf und Rumpf wiegen", s: "Löst Hitze und Unruhe", atem: "Lang ausatmen", wdh: "je Seite 5 ×",
+  { nr: 5, hinweis: "Bei Bluthochdruck oder Schwindel den Kopf nicht tief senken.", t: "Kopf und Rumpf wiegen", s: "Löst Hitze und Unruhe", atem: "Lang ausatmen", wdh: "je Seite 5 ×",
     text: "Breiter Stand, Hände auf den Oberschenkeln. Neige den Oberkörper zur Seite und wiege ihn in einem weichen Bogen nach vorn zur anderen Seite. Nichts erzwingen — es darf ganz klein sein." },
-  { nr: 6, t: "Mit den Händen die Füße greifen", s: "Dehnt den Rücken", atem: "Ausatmen beim Beugen", wdh: "6 ×",
+  { nr: 6, hinweis: "Bei Rückenproblemen die Bewegung kleiner machen, Knie dürfen weich sein.", t: "Mit den Händen die Füße greifen", s: "Dehnt den Rücken", atem: "Ausatmen beim Beugen", wdh: "6 ×",
     text: "Streck die Arme über den Kopf, roll dann Wirbel für Wirbel nach vorn und lass die Hände Richtung Füße wandern. Nur so weit, wie es angenehm ist. Roll genauso langsam wieder auf." },
   { nr: 7, t: "Mit Blick und Faust zuschlagen", s: "Weckt die Kraft", atem: "Kräftig ausatmen beim Stoß", wdh: "je Seite 6 ×",
     text: "Reitsitz, Fäuste an der Hüfte, Handrücken nach unten. Stoß eine Faust langsam nach vorn, die Augen weit, und zieh sie ebenso langsam zurück. Der Boden trägt dich." },
-  { nr: 8, t: "Auf den Zehen wippen", s: "Der Abschluss — sieben Mal", atem: "Einatmen beim Heben", wdh: "7 ×",
-    text: "Füße parallel, Arme locker. Heb die Fersen, halte kurz oben, und lass sie sanft fallen, sodass eine kleine Erschütterung durch den Körper geht. Zum Schluss still stehen und nachspüren." },
+  { nr: 8, hinweis: "Setz die Fersen langsam auf — sanft, nicht hart.", t: "Auf den Zehen wippen", s: "Der Abschluss — sieben Mal", atem: "Einatmen beim Heben", wdh: "7 ×",
+    text: "Füße parallel, Arme locker. Heb die Fersen, halte kurz oben, und setz sie langsam wieder auf, sodass eine leichte Welle durch den Körper geht. Zum Schluss still stehen und nachspüren." },
 ];
 
 function Qigong({ qigong, setQigong, addPunkte }) {
   const [aktiv, setAktiv] = useState(null);
   const [laufend, setLaufend] = useState(false);
   const [sek, setSek] = useState(0);
+  const [abend, setAbend] = useState(false); // Abendritual: nur Brokat 5 + 8
+  const liste = abend ? BROKATE.filter((b) => b.nr === 5 || b.nr === 8) : BROKATE;
 
   useEffect(() => {
     if (!laufend) return;
@@ -10922,20 +11583,24 @@ function Qigong({ qigong, setQigong, addPunkte }) {
 
   const beenden = () => {
     const minuten = Math.max(1, Math.round(sek / 60));
-    setQigong([{ datum: heute, minuten, uebungen: BROKATE.length }, ...(qigong || []).filter((e) => e.datum !== heute)]);
+    setQigong([{ datum: heute, minuten, uebungen: liste.length }, ...(qigong || []).filter((e) => e.datum !== heute)]);
     tagesAktivitaet("qigong");
     addPunkte?.(10, "Qigong geübt");
-    setLaufend(false); setSek(0); setAktiv(null);
+    setLaufend(false); setSek(0); setAktiv(null); setAbend(false);
   };
 
   return (
     <div style={{ padding: "22px 20px" }}>
       <Eyebrow color={C.plum}>Qigong</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Die Acht Brokate</H>
-      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 10 }}>
         Acht ruhige Bewegungen, zusammen etwa zehn Minuten. Du brauchst nichts außer
-        einem Platz zum Stehen. Bewege dich nur so weit, wie es sich gut anfühlt — bei
-        Schmerzen hör auf und frag jemanden vom Fach.
+        einem Platz zum Stehen. Die Bewegung folgt dem Atem, nicht umgekehrt. Nach jedem
+        Brokat bleib etwa 30 Sekunden stehen, die Hände vor dem Unterbauch, und spür nach.
+      </p>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.55, marginBottom: 16 }}>
+        Bewege dich nur so weit, wie es sich gut anfühlt. Bei Schmerzen hör auf und frag
+        jemanden vom Fach. Qigong ersetzt keine ärztliche Behandlung.
       </p>
 
       <Card style={{ marginBottom: 16, display: "flex", gap: 14, alignItems: "center", background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
@@ -10953,7 +11618,18 @@ function Qigong({ qigong, setQigong, addPunkte }) {
           : <Btn small onClick={() => { setLaufend(true); setSek(0); setAktiv(1); }}>Starten</Btn>}
       </Card>
 
-      {BROKATE.map((b) => {
+      <Card style={{ marginBottom: 16, background: abend ? C.goldPale : C.card, borderColor: abend ? C.gold : C.line }}>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17, color: C.espresso }}>🌙 Abendritual · 3 Minuten</div>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "6px 0 10px" }}>
+          Nur zwei Brokate für den Abend: „Kopf und Rumpf wiegen“ gibt die Unruhe nach unten ab,
+          „Auf den Zehen wippen“ erdet dich. Danach still stehen und nachspüren.
+        </p>
+        {abend
+          ? <Btn small ghost onClick={() => { setAbend(false); setAktiv(null); }}>Alle acht zeigen</Btn>
+          : <Btn small onClick={() => { setAbend(true); if (!laufend) { setLaufend(true); setSek(0); } setAktiv(5); }}>Abendritual starten</Btn>}
+      </Card>
+
+      {liste.map((b) => {
         const auf = aktiv === b.nr;
         return (
           <Card key={b.nr} style={{ marginBottom: 10, borderColor: auf ? C.gold : C.line }}>
@@ -10967,8 +11643,14 @@ function Qigong({ qigong, setQigong, addPunkte }) {
             </div>
             {auf && (
               <div style={{ marginTop: 10, animation: "fadeUp .3s ease" }}>
+                {QIGONG_VIDEOS[b.nr] && (
+                  <video key={b.nr} src={QIGONG_VIDEOS[b.nr].video} poster={QIGONG_VIDEOS[b.nr].poster}
+                    autoPlay muted loop playsInline preload="metadata" aria-label={`Bewegung: ${b.t}`}
+                    style={{ display: "block", width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 14, background: C.beige, marginBottom: 12 }} />
+                )}
                 <p style={{ fontFamily: "Georgia, serif", fontSize: 17.5, color: C.espresso, lineHeight: 1.7, margin: "0 0 8px" }}>{b.text}</p>
                 <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, fontWeight: 600 }}>🌬️ {b.atem}</div>
+                {b.hinweis && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 6, lineHeight: 1.5 }}>Achte darauf: {b.hinweis}</div>}
               </div>
             )}
           </Card>
@@ -11629,6 +12311,38 @@ function MeTimeZeile({ metime, go }) {
   );
 }
 
+/* „Für dich vorbereitet“ auf Heute: kurze Reihe zum seitlichen Wischen.
+   Je ein Feld: Zeichen + zwei, drei Worte. Was heute nicht dran ist, fehlt. */
+function FuerDichReihe({ go, metime, laufend, heutigeKarte }) {
+  const { item: tuer } = wochenTuer();
+  const heuteIso = new Date().toISOString().slice(0, 10);
+  const mt = (metime || []).find((t) => t.datum === heuteIso && !t.erledigt);
+  const felder = [
+    laufend && { k: "programm", ikon: "weg", t: `Programm · Tag ${laufend.st.tagNr}`, ziel: "programme" },
+    mt && { k: "metime", sym: "🤍", t: `Me-Time · ${mt.uhrzeit}`, ziel: "metime" },
+    tuer && { k: "tuer", sym: tuer.icon, t: `Neu: ${tuer.t}`, ziel: tuer.tab },
+    { k: "karte", ikon: "karte", t: heutigeKarte ? "Deine Tageskarte" : "Tageskarte ziehen", ziel: "orakel" },
+    { k: "mantra", ikon: "sonne", t: "Mantra", ziel: "mantra" },
+    { k: "atem", ikon: "kerze", t: "2 Min. Atem", ziel: "meditation" },
+    { k: "schlaf", ikon: "mond", t: "Schlaf", ziel: "schlaf" },
+  ].filter(Boolean);
+  return (
+    <div style={{ display: "flex", gap: 8, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -20px 14px", padding: "2px 20px 6px", scrollbarWidth: "none" }}>
+      {felder.map((f) => (
+        <button key={f.k} type="button" onClick={() => go(f.ziel)} style={{
+          flex: "0 0 auto", scrollSnapAlign: "start", display: "inline-flex", alignItems: "center", gap: 7,
+          minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer",
+          border: "1px solid #EACBDF", background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)",
+          fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600, color: C.espresso, whiteSpace: "nowrap",
+        }}>
+          <span style={{ color: C.gold, display: "inline-flex" }}>{f.ikon ? <Ikon n={f.ikon} size={16} /> : <Sym e={f.sym} size={16} />}</span>
+          {f.t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /* ── Jahres-Rückblick ── */
 function Jahresrueckblick({ entries, qigong, dank, losgelassen, punkte, streak, drawn, reisen, feste }) {
   const jahr = new Date().getFullYear();
@@ -11756,12 +12470,67 @@ function PasswortNeu({ onFertig }) {
   );
 }
 
-const ROOTS = ["heute", "orakel", "gemeinschaft", "tagebuch", "mehr"];
-const TITLES = { team: "smile2go-Team", expertin: "Expertin", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+/* Der vierte Reiter gehoert ihr: was sie jeden Tag oeffnet, legt sie selbst
+   dorthin (Profil › Mein Platz oder lange auf den Reiter druecken). */
+const MEIN_PLATZ = [
+  { k: "tagebuch", art: "journal", t: "Journal", s: "Heute festhalten" },
+  { k: "orakel", art: "orakel", t: "Orakel", s: "Deine Tageskarte" },
+  { k: "derinilho", art: "ilho", t: "ilho", s: "Dein Begleiter" },
+  { k: "schlaf", art: "schlaf", t: "Schlaf", s: "Geschichten & Klänge" },
+  { k: "meditation", art: "meditation", t: "Meditation", s: "Ankommen & atmen" },
+];
+const meinPlatz = (prefs) => MEIN_PLATZ.find((x) => x.k === prefs?.meinPlatz) || MEIN_PLATZ[0];
+const wurzeln = () => ["heute", "expertinnen", "gemeinschaft", "meinecoachin", "mehr"];
+
+function MeinPlatzKarte({ prefs, go }) {
+  const p = meinPlatz(prefs);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "0 0 22px", padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
+      <button onClick={() => go(p.k)} style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minHeight: 52, border: "none", background: "none", padding: 0, cursor: "pointer", textAlign: "left" }}>
+        <span style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(194,82,110,.1)" }}>
+          <NavIcon art={p.art} aktiv />
+        </span>
+        <span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Mein Täglich</span>
+          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso }}>{p.t}</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>{p.s}</span>
+        </span>
+      </button>
+      <button onClick={() => go("profil")} style={{ minHeight: 40, padding: "0 12px", borderRadius: 20, border: `1.5px solid ${C.line}`, background: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum }}>Ändern</button>
+    </div>
+  );
+}
+
+function PlatzWahl({ prefs, setPrefs, onFertig }) {
+  const jetzt = meinPlatz(prefs).k;
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+      {MEIN_PLATZ.map((x) => {
+        const an = x.k === jetzt;
+        return (
+          <button key={x.k} onClick={() => { setPrefs((p) => ({ ...p, meinPlatz: x.k })); onFertig?.(x.k); }} style={{
+            display: "flex", alignItems: "center", gap: 10, minHeight: 58, padding: "8px 12px", borderRadius: 16, cursor: "pointer", textAlign: "left",
+            border: an ? `2px solid ${C.plum}` : `1px solid ${C.line}`, background: an ? "rgba(194,82,110,.08)" : C.card,
+          }}>
+            <NavIcon art={x.art} aktiv={an} />
+            <span>
+              <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>{x.t}</span>
+              <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink }}>{x.s}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
+const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
   const [bindung, setBindung] = useState(null);
+  const [platzOffen, setPlatzOffen] = useState(false);
+  const platzTimer = useRef(null);
   const [istCoach, setIstCoach] = useState(false);
   const [cloudAus, setCloudAus] = useState(false);
   // Der Link aus der E-Mail kommt in zwei Formen zurueck: als Fragment mit
@@ -11802,35 +12571,16 @@ export default function IlhoApp() {
   const [pkModal, setPkModal] = useState(false);
   const [tools, setTools] = useState({ gcal: true, health: false, notion: false, spotify: false, zoom: false, whatsapp: true });
   const [kursWahl, setKursWahl] = useState([]);
-  const [ziele, setZiele] = useState([
-    { id: 1, titel: "Mehr Ruhe im Alltag", bereich: "Selbstfürsorge", faellig: "31.08.", warum: "Ich will abends abschalten können — ohne schlechtes Gewissen.", fortschritt: 40, meilen: [
-      { t: "7 Tage Morgenritual gehalten", done: true },
-      { t: "Handy-freie Stunde am Abend", done: true },
-      { t: "1 Retreat-Tag gebucht", done: false },
-      { t: "Wöchentlicher Journal-Rückblick", done: false },
-      { t: "Grenzen bei der Arbeit gesetzt", done: false },
-    ] },
-    { id: 2, titel: "Selbstvertrauen stärken", bereich: "Persönlichkeit", faellig: "30.09.", warum: "Ich möchte in Meetings ruhig für meine Ideen einstehen.", fortschritt: 20, meilen: [
-      { t: "Stärken-Liste erstellt", done: true },
-      { t: "3 Erfolge pro Woche notiert", done: false },
-      { t: "Einmal bewusst „Nein“ gesagt", done: false },
-      { t: "Positive Affirmation etabliert", done: false },
-      { t: "Feedback-Gespräch geführt", done: false },
-    ] },
-  ]);
-  const [aufgaben, setAufgaben] = useState([
-    { id: 1, titel: "Energie-Check heute ausfüllen", von: "coach", erledigt: false, faellig: "heute" },
-    { id: 2, titel: "3-6-9 Dankbarkeit — heutige Runde abschließen", von: "coach", erledigt: false, faellig: "heute" },
-    { id: 3, titel: "Brief an dein zukünftiges Ich schreiben", von: "coach", erledigt: false, faellig: "So" },
-    { id: 4, titel: "Morgenmeditation gehört", von: "ich", erledigt: true, faellig: "" },
-  ]);
+  const [ziele, setZiele] = useState([]);
+  const [aufgaben, setAufgaben] = useState([]);
   const [coachMsgs, setCoachMsgs] = useState([]);
-  const [office, setOffice] = useState({ briefkopf: null, docs: [], kaeufe: [{ t: "Online-Retreat: Vollmond-Nacht", p: "49 €", d: "Mai 2026" }] });
-  const [termine, setTermine] = useState([{ z: "09:00", t: "Morgenmeditation" }]);
+  const [office, setOffice] = useState({ briefkopf: null, docs: [], kaeufe: [] });
+  const [termine, setTermine] = useState([]);
   const [toast, setToast] = useState(null);
   const [alias, setAlias] = useState("");
   const [anon, setAnon] = useState(false);
   const [journalSec, setJournalSec] = useState("heute");
+  const [journalRitual, setJournalRitual] = useState(null); // Ritual, das Rituale beim Oeffnen vorwaehlt (z. B. aus dem Video auf Heute)
   const [intake, setIntake] = useState(null);
   const [checkins, setCheckins] = useState([]);
   const [ilhoOpen, setIlhoOpen] = useState(false);
@@ -11852,7 +12602,9 @@ export default function IlhoApp() {
   const [feste, setFeste] = useState([]);
   const [leere, setLeere] = useState(null);
   const [wo, setWo] = useState(null);
-  const streak = 7;
+  // Echte Serie mit Jokern (serie.js) — ein Tag zählt, sobald sie etwas getan hat.
+  const serie = serieStand(prefs.serie);
+  const streak = serie.tage;
 
   // Lichtpunkte: mit Backend zaehlt der Server (Regeln + Tageslimit, siehe
   // Migration 20261124_lichtpunkte.sql). Ohne Backend oder ohne Migration
@@ -11860,6 +12612,14 @@ export default function IlhoApp() {
   // sollen nachvollziehbar sein, nicht wie ein Spielautomat wirken.
   const zeigePunkte = (vorher, nachher, n, label, limit) => {
     const ms = MEILENSTEINE.find((m) => vorher < m && nachher >= m);
+    if (n > 0) {
+      haptik(ms ? "erfolg" : "punkt");
+      const sn = serieNachAktivitaet(prefs.serie);
+      if (sn.geaendert) {
+        setPrefs((p) => ({ ...p, serie: sn.serie }));
+        if (sn.meldung) setTimeout(() => { setToast(sn.meldung); setTimeout(() => setToast(null), 3600); }, ms ? 3600 : 3000);
+      }
+    }
     setToast(ms ? `🎉 ${ms} Lichtpunkte — Meilenstein erreicht!`
       : n > 0 ? `+${n} ✨ ${label}`
       : limit ? "🌙 Für heute hast du alle Lichtpunkte gesammelt — morgen geht's weiter."
@@ -11883,17 +12643,22 @@ export default function IlhoApp() {
       zeigePunkte(vorher, r.gesamt, r.vergeben, label, r.limit);
     }).catch(lokal);
   };
-  const punkteEinloesenUI = (p, t) => {
-    const fertig = (ok, gesamt) => {
-      if (ok) setPunkte(gesamt);
-      setToast(ok ? `🎁 ${t} — eingelöst!` : "Dafür reichen deine Lichtpunkte noch nicht.");
-      setTimeout(() => setToast(null), 2600);
-      if (ok) setPkModal(false);
-    };
-    punkteEinloesen(p, t).then((r) => {
-      if (r) fertig(r.ok, r.gesamt);
-      else fertig(punkte >= p, punkte - p);
-    }).catch(() => fertig(punkte >= p, punkte - p));
+  const punkteEinloesenUI = async (p, t) => {
+    // Erst auf dem Server abbuchen (nie ins Minus), dann dem Team Bescheid geben.
+    let r = null;
+    try { r = await punkteEinloesen(p, t); } catch { r = null; }
+    if (r && !r.ok) {
+      setToast("Dafür reichen deine Lichtpunkte noch nicht.");
+      setTimeout(() => setToast(null), 2600); setPkModal(false);
+      return;
+    }
+    const ok = supabase ? await sendeTeamNachricht(`Einlösung: ${t} (${p} Lichtpunkte)`) : null;
+    if (r) setPunkte(r.gesamt);
+    else if (ok) setPunkte((x) => x - p);
+    setToast(ok ? "🎁 Eingelöst — das Team meldet sich bei dir unter „Nachricht ans Team“."
+      : r ? "🎁 Eingelöst — bitte schreib dem Team kurz unter „Nachricht ans Team“, welche Belohnung du gewählt hast."
+      : "Einlösen hat nicht geklappt.");
+    setTimeout(() => setToast(null), 4000); setPkModal(false);
   };
 
   const name = useMemo(() => {
@@ -11959,6 +12724,7 @@ export default function IlhoApp() {
     try { anwendenState(JSON.parse(localStorage.getItem("s2g_state") || "null")); } catch (e) {}
   }, []);
   useEffect(() => {
+    if (abmeldungLaeuft) return;
     try {
       localStorage.setItem("s2g_state", JSON.stringify({ user, entries, ziele, aufgaben, energie, ch369, briefe, briefPost, mm, punkte, ritual, alias, anon, kursWahl, prefs, meinZeichen, drawn, horo, akarte, coachMsgs, termine, lumaMsgs, intake, checkins, ilhoAktiv, archetyp, qigong, metime, achtsam, dank, losgelassen, flamme, zkMsgs, kreis, mondrit, caches, intu, reisen, feste, leere, wo, office }));
     } catch (e) {}
@@ -11984,6 +12750,26 @@ export default function IlhoApp() {
     });
     return () => sub?.subscription?.unsubscribe();
   }, []);
+
+  // Freischaltung & Sperre (s2g.admin): neue Konten warten auf die Freischaltung
+  // nach dem Kennenlerngespräch; gesperrte Konten fallen heraus. Unbekannt = durchlassen.
+  const [kontoStatus, setKontoStatus] = useState(null);   // null | { freigeschaltet, gesperrt }
+  useEffect(() => {
+    if (!supabase || !user || mfaFaktor) { setKontoStatus(null); return; }
+    let aktiv = true;
+    const pruefen = () => meinKontoStatus().then((st) => {
+      if (!aktiv) return;
+      setKontoStatus(st);
+      if (st?.gesperrt) supabase.auth.signOut().catch(() => {});
+    });
+    pruefen();
+    const t = setInterval(pruefen, 5 * 60 * 1000);
+    const sicht = () => { if (document.visibilityState === "visible") pruefen(); };
+    document.addEventListener("visibilitychange", sicht);
+    return () => { aktiv = false; clearInterval(t); document.removeEventListener("visibilitychange", sicht); };
+  }, [user, mfaFaktor]);
+  const kontoGesperrt = !!kontoStatus?.gesperrt;
+  const kontoWartet = !!kontoStatus && !kontoStatus.gesperrt && kontoStatus.freigeschaltet === false;
 
   // Echte Cloud-Persistenz: sobald eine echte Supabase-Nutzerin eingeloggt ist, wird ihr
   // gesamter App-Zustand (Journal, Mood, Challenge, Streak, ...) geräteübergreifend geladen
@@ -12014,6 +12800,8 @@ export default function IlhoApp() {
   const [twin, setTwin] = useState(null);
   const [themaId, setThemaId] = useState(null);
   const [expertin, setExpertin] = useState(null);
+  const [seiteId, setSeiteId] = useState(null);   // null = eigene Mitglieder-Seite
+  const openSeite = (id = null) => { setSeiteId(id); go("seite"); };
   const openExpertin = (e) => { if (e?.tab) { go(e.tab); return; } setExpertin(e); go("expertin"); };
   useEffect(() => {
     if (!supabase || !user || !bindung?.coach_id) { setTwin(null); return; }
@@ -12080,6 +12868,7 @@ export default function IlhoApp() {
   const goRoot = (next) => {
     setStack([]);
     if (next === "tagebuch") setJournalSec("heute");
+    setJournalRitual(null);
     setTab(next);
   };
   const back = () => {
@@ -12089,11 +12878,14 @@ export default function IlhoApp() {
     setTab(prev);
   };
 
+  const ROOTS = wurzeln(prefs);
+  const platz = meinPlatz(prefs);
   const isSub = !ROOTS.includes(tab);
 
   const NAV = [
     { k: "heute", art: "heute", t: "Heute" },
-    { k: "orakel", art: "orakel", t: "Orakel" },
+    /* 03.12.2026 (Wunsch ilho): hier stand „Journal“ — jetzt die Expertinnen. */
+    { k: "expertinnen", art: "expertin", t: "Expertin" },
     /* Der mittlere Knopf ist der wichtigste der App — er steht groesser und
        hoeher als die anderen. Dort stand bisher Coaching: etwas, das nur
        die Frauen betrifft, die schon eine Begleitung haben. Die meisten
@@ -12102,7 +12894,8 @@ export default function IlhoApp() {
        Coaching bleibt erreichbar — ueber Mehr und ueber jeden Beitrag,
        an dem der Name einer Coachin steht. */
     { k: "gemeinschaft", art: "gemeinschaft", t: "Community", center: true },
-    { k: "tagebuch", art: "journal", t: "Journal" },
+    /* Coach: eigene Coachin (Chat, Termin) und alle Expertinnen an einem Ort. */
+    { k: "meinecoachin", art: "coaching", t: "Coachin" },
     { k: "mehr", art: "mehr", t: "Mehr" },
   ];
 
@@ -12145,6 +12938,34 @@ export default function IlhoApp() {
           <div style={{ padding: "60px 24px", animation: "fadeUp .5s ease" }}>
             <Card><ZweiFaktorAbfrage C={C} faktorId={mfaFaktor} onOk={() => setMfaFaktor(null)} onAbbruch={() => { supabase.auth.signOut(); setUser(null); setMfaFaktor(null); }} /></Card>
           </div>
+        ) : kontoGesperrt ? (
+          <div style={{ padding: "60px 24px", animation: "fadeUp .5s ease" }}>
+            <Card>
+              <Eyebrow>Konto gesperrt</Eyebrow>
+              <p style={{ fontFamily: "Georgia, serif", fontSize: 17, color: C.ink, lineHeight: 1.6, margin: "6px 0 14px" }}>
+                Dein Zugang zu smile2go ist im Moment gesperrt. Wenn du glaubst, dass das ein Irrtum ist, melde dich bitte beim smile2go-Team.
+              </p>
+              <Btn ghost onClick={() => { supabase?.auth.signOut(); setUser(null); setKontoStatus(null); }}>Zur Anmeldung</Btn>
+            </Card>
+          </div>
+        ) : user && kontoWartet ? (
+          <div style={{ padding: "48px 20px", animation: "fadeUp .5s ease" }}>
+            <Card>
+              <Eyebrow>Fast geschafft</Eyebrow>
+              <p style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.ink, lineHeight: 1.6, margin: "6px 0 10px" }}>
+                Schön, dass du da bist 🤍 Dein Konto ist angelegt. Freigeschaltet wird es nach eurem kostenlosen Kennenlerngespräch — so stellen wir sicher, dass smile2go ein geschützter Raum bleibt.
+              </p>
+              <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.6, margin: "0 0 14px" }}>
+                Hast du eine Frage oder möchtest du einen Termin? Schreib uns hier — wir antworten dir in diesem Verlauf.
+              </p>
+              <TeamNachrichten />
+              <MeineDokumente warteseite />
+              <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+                <Btn small onClick={() => meinKontoStatus().then(setKontoStatus)}>Neu prüfen</Btn>
+                <Btn small ghost onClick={() => { supabase?.auth.signOut(); setUser(null); setKontoStatus(null); }}>Abmelden</Btn>
+              </div>
+            </Card>
+          </div>
         ) : !user ? (
           <div style={{ animation: "fadeUp .5s ease" }}><Auth startMode={startWunsch ? "register" : "login"} startRolle={startWunsch || "klientin"} onLogin={(mail, zeichen, ilho) => { setUser(mail); if (zeichen) setMeinZeichen(zeichen); if (typeof ilho === "boolean") setIlhoAktiv(ilho); }} /></div>
         ) : (
@@ -12166,6 +12987,14 @@ export default function IlhoApp() {
                 </button>
                 <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, fontWeight: 600 }}>{TITLES[tab]}</span>
               </div>
+            )}
+
+            {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
+              <Willkommen name={anzeigeName} beiEnde={({ grund, punkte: p, ziel }) => {
+                setPrefs((pr) => ({ ...pr, willkommen: { grund, datum: tagISO() } }));
+                if (p) addPunkte(p, "Willkommen bei smile2go");
+                if (ziel) go(ziel);
+              }} />
             )}
 
             {pkModal && (
@@ -12217,18 +13046,28 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><div style={{ padding: "28px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div><Heute metime={metime} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} twinTon={twinTon} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
-              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
+              {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
               {tab === "coaching" && <><MediaBanner video={S2GVID.coaching} poster={S2GIMG.coaching} title="Deine Begleitung" subtitle="Achtsam begleitet" /><CoachingHub go={go} bindung={bindung} aufBindung={aufBindung} /></>}
               {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} />}
               {tab === "impressum" && <Impressum />}
               {tab === "datenschutz" && <Datenschutz />}
-              {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
-              {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} />}
+              {tab === "agb" && <Nutzungsbedingungen />}
+              {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
+              {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
+              {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
+              {tab === "shop" && <Shop go={go} email={user || ""} prefs={prefs} setPrefs={setPrefs} />}
+              {tab === "schlaf" && <Schlaf addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} />}
+              {tab === "favoriten" && <Favoriten C={C} prefs={prefs} setPrefs={setPrefs} oeffne={(z) => { if (z.sec) setJournalSec(z.sec); setJournalRitual(z.ritual || null); go(z.nav || "heute"); }} />}
+              {tab === "advent" && <Advent prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
+              {tab === "programme" && <Programme C={C} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} go={go} />}
               {tab === "aufgaben" && <><MediaBanner video={S2GVID.aufgaben} poster={S2GIMG.aufgaben} title="Aufgaben" subtitle="Schritt für Schritt" height={190} /><Aufgaben aufgaben={aufgaben} setAufgaben={setAufgaben} addPunkte={addPunkte} go={go} ch369={ch369} setCh369={setCh369} akarte={akarte} setAkarte={setAkarte} /></>}
               {tab === "appguide" && <><MediaBanner video={S2GVID.appguide} poster={S2GIMG.appguide} title="App-Guide" subtitle="Dein Wegweiser" height={190} /><AppGuide /></>}
               {tab === "kurse" && <><MediaBanner video={S2GVID.kurse} poster={S2GIMG.kurse} title="Deine Kurse" subtitle="Weiterlernen, wo du warst" height={200} /><Kurse bindung={bindung} aufBindung={aufBindung} addPunkte={addPunkte} /></>}
@@ -12236,16 +13075,24 @@ export default function IlhoApp() {
               {tab === "coach" && <><MediaBanner video={S2GVID.coach} poster={S2GIMG.coach} title="Coach-Chat" subtitle="Du wirst gehört" height={190} /><CoachChat bindung={bindung} aufBindung={aufBindung} /></>}
               {tab === "media" && <><MediaBanner video={S2GVID.mediathek} poster={S2GIMG.mediathek} title="Mediathek" subtitle="Deine Inhalte, dein Raum" height={200} /><Mediathek uploads={uploads} setUploads={setUploads} tools={tools} setTools={setTools} office={office} setOffice={setOffice} bindung={bindung} /></>}
               {tab === "team" && <TeamNachrichten />}
+              {tab === "dokumente" && <MeineDokumente />}
+              {tab === "seite" && <MitgliedSeite C={C} userId={seiteId} go={go} alias={anon ? "" : alias} />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
-              {tab === "meditation" && <MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} />}
+              {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
               {tab === "podcast" && <PodcastCine addPunkte={addPunkte} />}
               {tab === "community" && <><MediaBanner video={S2GVID.community} poster={S2GIMG.community} title="Community" subtitle="Gemeinsam leuchten" height={190} /><Community addPunkte={addPunkte} alias={alias} anon={anon} bindung={bindung} /></>}
               {tab === "fortschritt" && <><MediaBanner video={S2GVID.fortschritt} poster={S2GIMG.fortschritt} title="Mein Fortschritt" subtitle="Du wächst" height={190} /><Fortschritt streak={streak} entries={entries} punkte={punkte} energie={energie} aufgaben={aufgaben} ch369={ch369} checkins={checkins} setCheckins={setCheckins} addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} twinTon={twinTon} go={go} /></>}
               {tab === "fragebogen" && <><MediaBanner video={S2GVID.fragebogen} poster={S2GIMG.fragebogen} title="Fragebogen" subtitle="Lerne dich kennen" height={190} /><Fragebogen intake={intake} setIntake={setIntake} addPunkte={addPunkte} /></>}
               {tab === "pakete" && <><MediaBanner video={S2GVID.pakete} poster={S2GIMG.pakete} title="Pakete" subtitle="Wähle dein Geschenk an dich" height={190} /><Pakete addPunkte={addPunkte} go={go} /></>}
               {tab === "office" && <Office office={office} setOffice={setOffice} addPunkte={addPunkte} />}
-              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={() => { if (supabase) supabase.auth.signOut(); setUser(null); setStack([]); setTab("heute"); }} /></>}
+              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
+                // Abmelden: Mitglieds-Daten vom Gerät entfernen und neu laden, damit nichts ins nächste Konto wandert.
+                abmeldungLaeuft = true;
+                try { if (supabase) await supabase.auth.signOut(); } catch {}
+                try { Object.keys(localStorage).filter((k) => k.startsWith("s2g_") && k !== "s2g_thema" && k !== "s2g_stimme_an").forEach((k) => localStorage.removeItem(k)); } catch {}
+                window.location.reload();
+              }} /></>}
               {tab === "coachdash" && <CoachDashboard name={anzeigeName} streak={streak} entries={entries} ch369={ch369} drawn={drawn} horo={horo} energie={energie} aufgaben={aufgaben} checkins={checkins} go={go} />}
               {tab === "coachtwin" && <CoachTwinInterview addPunkte={addPunkte} />}
               {tab === "sessionnotiz" && <SessionIntelligenz addPunkte={addPunkte} />}
@@ -12258,7 +13105,9 @@ export default function IlhoApp() {
               {tab === "archetyp" && <ArchetypTest archetyp={archetyp} setArchetyp={setArchetyp} addPunkte={addPunkte} />}
               {tab === "flamme" && <Flamme flamme={flamme} setFlamme={setFlamme} addPunkte={addPunkte} />}
               {tab === "gefuehle" && <Gefuehlskompass key={gefStart} C={C} daten={prefs.gefuehle} setDaten={(g) => setPrefs((p) => ({ ...p, gefuehle: g }))} energie={energie} start={gefStart} onZurueck={back} />}
+              {tab === "tagesfaden" && <Tagesfaden C={C} daten={prefs.tagesfaden} setDaten={(t) => setPrefs((p) => ({ ...p, tagesfaden: t }))} frag={askLuma} addPunkte={addPunkte} onZurueck={back} />}
               {tab === "metime" && <MeTime metime={metime} setMetime={setMetime} addPunkte={addPunkte} />}
+              {tab === "yoga" && <Yoga C={C} addPunkte={addPunkte} />}
               {tab === "qigong" && <Qigong qigong={qigong} setQigong={setQigong} addPunkte={addPunkte} />}
               {tab === "achtsamkeit" && <Achtsamkeit achtsam={achtsam} setAchtsam={setAchtsam} addPunkte={addPunkte} name={anzeigeName} />}
               {tab === "dankbarkeit" && <Dankbarkeit dank={dank} setDank={setDank} addPunkte={addPunkte} />}
@@ -12296,12 +13145,19 @@ export default function IlhoApp() {
                       <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 8, fontWeight: 700, letterSpacing: "-0.02em", marginTop: 1 }}>{n.t}</span>
                     </button>
                   );
+                const druck = n.platz ? {
+                  onPointerDown: () => { platzTimer.current = setTimeout(() => { platzTimer.current = "lang"; setPlatzOffen(true); }, 550); },
+                  onPointerUp: () => { if (platzTimer.current !== "lang") clearTimeout(platzTimer.current); },
+                  onPointerLeave: () => { if (platzTimer.current !== "lang") clearTimeout(platzTimer.current); },
+                  onContextMenu: (e) => e.preventDefault(),
+                } : {};
                 return (
-                  <button key={n.k} onClick={() => goRoot(n.k)} style={{
+                  <button key={n.k} {...druck} onClick={() => { if (platzTimer.current === "lang") { platzTimer.current = null; return; } goRoot(n.k); }} style={{
                     background: active ? "rgba(194,82,110,.1)" : "none", borderRadius: 16, border: "none", cursor: "pointer",
                     display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                     minWidth: 56, minHeight: 50, padding: "6px 4px",
                     color: active ? C.plum : C.ink, opacity: active ? 1 : 0.7,
+                    WebkitTouchCallout: "none", userSelect: "none",
                   }}>
                     <NavIcon art={n.art} aktiv={active} />
                     <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: active ? 700 : 500, letterSpacing: 0.3 }}>{n.t}</span>
@@ -12310,6 +13166,16 @@ export default function IlhoApp() {
                 );
               })}
             </nav>
+
+            {platzOffen && (
+              <div onClick={() => setPlatzOffen(false)} style={{ position: "fixed", inset: 0, zIndex: 40, background: "rgba(42,23,48,.35)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+                <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: C.card, borderRadius: "24px 24px 0 0", padding: "20px 18px calc(24px + env(safe-area-inset-bottom, 0px))" }}>
+                  <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>Mein Täglich</div>
+                  <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 14px" }}>Was öffnest du jeden Tag? Das legst du hierhin.</p>
+                  <PlatzWahl prefs={prefs} setPrefs={setPrefs} onFertig={(k) => { setPlatzOffen(false); goRoot(k); }} />
+                </div>
+              </div>
+            )}
 
             {/* S.O.S. — immer sichtbarer Halt-Button (unten links) */}
             {!sosOpen && (
@@ -12345,10 +13211,11 @@ export default function IlhoApp() {
                     <div onClick={() => setIlhoOpen(false)} style={{ position: "absolute", inset: 0, background: "rgba(58,42,34,.35)", backdropFilter: "blur(2px)", pointerEvents: "auto" }} />
                     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "auto", background: C.cream, borderRadius: "22px 22px 0 0", maxHeight: "82vh", overflowY: "auto", boxShadow: "0 -8px 30px rgba(58,42,34,.22)", animation: "fadeUp .3s ease" }}>
                       <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", background: C.cream, borderBottom: `1px solid ${C.line}` }}>
-                        <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ ilho · dein Begleiter</div>
+                        <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ {prefs.ilhoProfil?.tief?.aktiv ? prefs.ilhoProfil.tief.ilhoName || "ilho" : "ilho"} · dein Begleiter</div>
                         <button onClick={() => setIlhoOpen(false)} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: "50%", width: 34, height: 34, fontSize: 18, cursor: "pointer", color: C.ink }}><Sym e="✕" size={15} /></button>
                       </div>
-                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} go={(k) => { setIlhoOpen(false); go(k); }} />
+                      <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} punkte={punkte} ch369={ch369}
+                        wissen={prefs.ilhoProfil?.tief?.einwilligung?.appDaten ? appWissen({ entries, ziele, aufgaben, checkins, energie, archetyp, meinZeichen, dank, achtsam, qigong, metime, losgelassen, punkte, ch369, bindung }) : ""} go={(k) => { setIlhoOpen(false); go(k); }} />
                     </div>
                   </>
                 )}

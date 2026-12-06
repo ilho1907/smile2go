@@ -413,27 +413,32 @@ export async function terminStornieren(terminId) {
 
 // ── Community ──────────────────────────────────────────────────────────────
 
-export async function ladeFeed(limit = 50) {
+// kanal: "allgemein" | "chat" | "fahrgemeinschaft" — ohne Kanal kommt alles.
+export async function ladeFeed(limit = 50, kanal = null) {
   if (!supabase) return [];
-  const { data, error } = await supabase
+  let q = supabase
     .from("community_feed")
-    .select("id, alias, text, herzen, created_at, user_id")
+    .select("id, alias, text, herzen, created_at, user_id, kanal")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (kanal) q = q.eq("kanal", kanal);
+  const { data, error } = await q;
   if (error) { console.warn("ladeFeed:", error.message); return []; }
   return data || [];
 }
 
-export async function schreibeBeitrag(text, alias = "Anonym") {
+export async function schreibeBeitrag(text, alias = "Anonym", kanal = "allgemein") {
   const user = await nutzerin();
   if (!user) return null;
   const { data, error } = await supabase
     .from("community_posts")
-    .insert({ user_id: user.id, alias, text })
-    .select("id, alias, text, created_at, user_id")
+    .insert({ user_id: user.id, alias, text, kanal })
+    .select("id, alias, text, created_at, kanal")
     .single();
   if (error) { console.warn("schreibeBeitrag:", error.message); return null; }
-  return { ...data, herzen: 0 };
+  // user_id nicht aus der Tabelle lesen (Spalte ist für Mitglieder gesperrt,
+  // damit „Anonym" anonym bleibt) — es ist ohnehin die eigene.
+  return { ...data, user_id: user.id, herzen: 0 };
 }
 
 export async function herzSetzen(postId) {
@@ -532,13 +537,13 @@ export async function loescheKonto(bestaetigung) {
 
 // ── Passwort ───────────────────────────────────────────────────────────────
 
-export async function passwortZuruecksetzen(email) {
+export async function passwortZuruecksetzen(email, pfad = window.location.pathname) {
   if (!supabase) throw new Error("Keine Verbindung");
   // Kein Hash im redirectTo: Supabase haengt seine eigenen Token als Fragment an
   // (#access_token=...&type=recovery) und ueberschreibt dabei ein vorhandenes Fragment.
   // Deshalb steht die Markierung in der Query - die ueberlebt.
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-    redirectTo: `${window.location.origin}${window.location.pathname}?pw=neu`,
+    redirectTo: `${window.location.origin}${pfad}?pw=neu`,
   });
   if (error) throw new Error(error.message);
 }
@@ -578,16 +583,24 @@ export function tagesAktivitaet(tag) {
 export async function ladeTageserinnerung() {
   const user = await nutzerin();
   if (!user) return null;
-  const { data } = await supabase.from("tageserinnerung").select("aktiv, uhrzeit").eq("user_id", user.id).maybeSingle();
-  return data ? { aktiv: data.aktiv, uhrzeit: String(data.uhrzeit).slice(0, 5) } : null;
+  const { data } = await supabase.from("tageserinnerung")
+    .select("aktiv, uhrzeit, morgen_aktiv, morgen_uhrzeit, challenge_aktiv").eq("user_id", user.id).maybeSingle();
+  return data ? {
+    aktiv: data.aktiv, uhrzeit: String(data.uhrzeit).slice(0, 5),
+    morgenAktiv: data.morgen_aktiv ?? true, morgenUhrzeit: String(data.morgen_uhrzeit ?? "08:00").slice(0, 5),
+    challengeAktiv: data.challenge_aktiv ?? true,
+  } : null;
 }
 
-export async function speichereTageserinnerung({ aktiv, uhrzeit }) {
+// Abend-Erinnerung (aktiv/uhrzeit), Morgen-Impuls (morgenAktiv/morgenUhrzeit)
+// und Challenge-Push (challengeAktiv) — alles in einer Zeile pro Nutzerin.
+export async function speichereTageserinnerung({ aktiv, uhrzeit, morgenAktiv = true, morgenUhrzeit = "08:00", challengeAktiv = true }) {
   const user = await nutzerin();
   if (!user) return false;
   const zeitzone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin";
   const { error } = await supabase.from("tageserinnerung").upsert(
-    { user_id: user.id, aktiv, uhrzeit, zeitzone, updated_at: new Date().toISOString() },
+    { user_id: user.id, aktiv, uhrzeit, zeitzone, morgen_aktiv: morgenAktiv, morgen_uhrzeit: morgenUhrzeit,
+      challenge_aktiv: challengeAktiv, updated_at: new Date().toISOString() },
     { onConflict: "user_id" },
   );
   if (error) console.warn("speichereTageserinnerung:", error.message);
@@ -708,7 +721,11 @@ async function adminRpc(name, args) {
 }
 export const adminKennzahlen = () => adminRpc("admin_kennzahlen");
 export const adminWachstum = () => adminRpc("admin_wachstum").then((d) => d || []);
-export const adminMitglieder = (suche = "", limit = 100) => adminRpc("admin_mitglieder", { p_suche: suche, p_limit: limit }).then((d) => d || []);
+// v2 liefert Name + Freischaltung/Sperre; ältere Datenbank ohne v2 → alte Liste
+export const adminMitglieder = (suche = "", limit = 100) =>
+  adminRpc("admin_mitglieder_v2", { p_suche: suche, p_limit: limit })
+    .catch(() => adminRpc("admin_mitglieder", { p_suche: suche, p_limit: limit }))
+    .then((d) => d || []);
 export const adminSessions = () => adminRpc("admin_sessions").then((d) => d || []);
 export const adminMeldungen = () => adminRpc("admin_meldungen").then((d) => d || []);
 export const adminMeldungErledigen = (postId, ausblenden) => adminRpc("admin_meldung_erledigen", { p_post: postId, p_ausblenden: ausblenden });
@@ -729,6 +746,105 @@ export async function adminTeamSenden(userId, text) {
   return id;
 }
 export const adminTeamRundnachricht = (text) => adminRpc("admin_team_rundnachricht", { p_text: text });
+
+// ── Mitglied-Verwaltung (s2g.admin → Profil) ─────────────────────────────────
+export const adminMitgliedDetail = (userId) => adminRpc("admin_mitglied_detail", { p_user: userId });
+export const adminMitgliedFreischalten = (userId, an) => adminRpc("admin_mitglied_freischalten", { p_user: userId, p_an: an });
+export const adminMitgliedNotiz = (userId, text) => adminRpc("admin_mitglied_notiz", { p_user: userId, p_text: text });
+export const adminCoachRolle = (userId, an) => adminRpc("admin_coach_rolle", { p_user: userId, p_an: an });
+export const adminWartendeAnzahl = () => adminRpc("admin_wartende_anzahl").then((n) => Number(n || 0)).catch(() => 0);
+
+// Aktionen mit Service-Key → Edge Function „admin-konto“ (prüft selbst, ob Admin).
+// aktion: "sperren" | "entsperren" | "zwei_faktor_reset" | "loeschen"
+export async function adminKonto(userId, aktion, extra = {}) {
+  const basis = import.meta.env?.VITE_AI_FUNCTION_URL;
+  if (!supabase || !basis) throw new Error("Keine Verbindung");
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Nicht angemeldet");
+  const res = await fetch(basis.replace(/\/ai\/?$/, "/admin-konto"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "",
+    },
+    body: JSON.stringify({ user_id: userId, aktion, ...extra }),
+  });
+  let d = {};
+  try { d = await res.json(); } catch { /* leer */ }
+  if (!res.ok) throw new Error(d?.error || "Aktion fehlgeschlagen");
+  return d;
+}
+export const adminMitgliedSperren = (userId, sperren, grund = "") => adminKonto(userId, sperren ? "sperren" : "entsperren", { grund });
+
+export const adminMitgliedAktivitaet = (userId) => adminRpc("admin_mitglied_aktivitaet", { p_user: userId });
+export const adminDateiLink = (userId, bucket, pfad) => adminKonto(userId, "datei_link", { bucket, pfad }).then((d) => d.url);
+
+// ilho im Admin-Bereich: bekommt nur Konto-Metadaten und Zähler (keine Inhalte)
+// und schlägt Schritte vor. Ausführen tut immer die Admin per Klick.
+export const ILHO_ADMIN_AKTIONEN = ["freischalten", "passwort_link", "bestaetigung", "zwei_faktor_reset", "coach_code", "nachricht", "sperren"];
+const ILHO_ADMIN_SYSTEM = `Du bist ilho, die KI-Assistenz im Admin-Bereich von smile2go (Frauen-Coaching-App, DACH).
+Die Admin fragt dich zu EINEM Konto. Du siehst nur Konto-Metadaten, Zähler und Status – keine privaten Inhalte (Journal, Gespräche).
+Antworte auf Deutsch, knapp: höchstens 6 kurze Stichpunkte. Benenne Auffälligkeiten (z. B. nie angemeldet, Punkte gesunken,
+Sync-Problem, unbestätigte E-Mail) und schlage konkrete nächste Schritte vor. Erfinde nichts, was nicht in den Daten steht.
+Wenn der Nutzerin eine Nachricht helfen würde, schreibe einen kurzen, warmen Entwurf in Du-Form (max. 3 Sätze)
+in eine eigene Zeile, beginnend mit "ENTWURF:".
+Ganz am Ende, in einer eigenen Zeile, "AKTIONEN:" gefolgt von passenden IDs, kommagetrennt, nur aus:
+${ILHO_ADMIN_AKTIONEN.join(", ")}. Sperren nur bei klaren Hinweisen (z. B. gemeldete Beiträge). Löschen schlägst du nie vor.
+Wenn nichts zu tun ist: "AKTIONEN: keine".`;
+
+export async function adminIlho(kontext, frage = "") {
+  const basis = import.meta.env?.VITE_AI_FUNCTION_URL;
+  if (!supabase || !basis) throw new Error("Keine Verbindung");
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Nicht angemeldet");
+  const res = await fetch(basis, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "" },
+    body: JSON.stringify({
+      system: ILHO_ADMIN_SYSTEM,
+      max_tokens: 600,
+      messages: [{ role: "user", content: `Konto-Daten (JSON):\n${JSON.stringify(kontext)}\n\n${frage || "Was fällt dir auf und was soll ich tun?"}` }],
+    }),
+  });
+  let d = {};
+  try { d = await res.json(); } catch { /* leer */ }
+  if (!res.ok) throw new Error(d?.error || "ilho ist gerade nicht erreichbar");
+  const text = d?.content?.[0]?.text || d?.text || d?.antwort || "";
+  const zeilen = text.split("\n");
+  const aktZeile = zeilen.find((z) => /^\s*AKTIONEN:/i.test(z)) || "";
+  const entZeile = zeilen.find((z) => /^\s*ENTWURF:/i.test(z)) || "";
+  const aktionen = aktZeile.replace(/^\s*AKTIONEN:/i, "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => ILHO_ADMIN_AKTIONEN.includes(x));
+  const antwort = zeilen.filter((z) => z !== aktZeile && z !== entZeile).join("\n").trim();
+  return { antwort, aktionen, entwurf: entZeile.replace(/^\s*ENTWURF:/i, "").trim() };
+}
+
+// Bestätigungsmail erneut senden (E-Mail noch nicht bestätigt)
+export async function adminBestaetigungErneut(email) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/` } });
+  if (error) throw new Error(error.message);
+}
+
+// Persönlichen Coach-Code erzeugen und ihr als Team-Nachricht (mit Push) schicken
+export async function adminCoachCodeSenden(userId, email) {
+  const code = await adminRpc("admin_coach_code_erzeugen", { p_notiz: `für ${email}`, p_tage: 30 });
+  if (!code) throw new Error("Code konnte nicht erzeugt werden");
+  await adminTeamSenden(userId, `Dein persönlicher Coach-Code für smile2go: ${code}\nGib ihn unter Profil → „Ich bin Coachin“ ein. Er gilt 30 Tage und nur einmal.`);
+  return code;
+}
+
+// Für die Mitglieder-App: freigeschaltet? gesperrt?
+// Fehlt die Funktion (Migration noch nicht eingespielt) oder ist das Netz weg,
+// lieber durchlassen als alle aussperren → null = „keine Einschränkung bekannt“.
+export async function meinKontoStatus() {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc("mein_konto_status");
+    if (error || !data) return null;
+    return data;
+  } catch { return null; }
+}
 
 export async function ladeTeamNachrichten() {
   const user = await nutzerin();
@@ -882,6 +998,19 @@ export async function ladeAngebote(coachId) {
     .eq("aktiv", true)
     .order("reihenfolge", { ascending: true });
   if (error) { console.warn("ladeAngebote:", error.message); return []; }
+  return data || [];
+}
+
+// Alle sichtbaren Angebote aller Coachinnen (RLS: nur freigegebene Gemeinschaft).
+export async function ladeAlleAngebote() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("angebote")
+    .select("id, coach_id, typ, titel, untertitel, thema, preis_cent, waehrung, einheiten")
+    .eq("aktiv", true)
+    .order("reihenfolge", { ascending: true })
+    .limit(200);
+  if (error) { console.warn("ladeAlleAngebote:", error.message); return []; }
   return data || [];
 }
 
@@ -1521,6 +1650,322 @@ export async function ladeExpertinnen(limit = 30) {
     .limit(limit);
   if (error) { console.warn("ladeExpertinnen:", error.message); return []; }
   return (data || []).filter((c) => (c.name || "").trim());
+}
+
+// ── Office / Dokumente (s2g.admin → Office · Mitglied → Meine Dokumente) ─────
+// Bucket „dokumente“ ist privat: Team-Dateien unter team/…, Unterlagen eines
+// Mitglieds unter <user_id>/…. Geöffnet wird nur über signierte Links.
+export const DOKUMENT_KATEGORIEN = {
+  onboarding: "Onboarding", vertrag: "Vertrag / Einwilligung", bewerbung: "Expertinnen-Bewerbung", sonstiges: "Sonstiges",
+};
+const dateiSauber = (name) => (name || "datei").replace(/[^\w.\-]+/g, "_").slice(-90);
+
+export const adminDokumente = () => adminRpc("admin_dokumente").then((d) => d || []);
+export const adminDokumenteNeu = () => adminRpc("admin_dokumente_neu").then((d) => Number(d || 0));
+
+// Team legt ein Dokument an: Datei (File/Blob) oder Link
+export async function adminDokumentAnlegen({ titel, beschreibung = "", kategorie = "onboarding", datei = null, dateiname = "", link = "", bestaetigung = false }) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  if (!titel?.trim()) throw new Error("Bitte einen Titel angeben");
+  const zeile = { titel: titel.trim(), beschreibung: beschreibung.trim() || null, kategorie, quelle: "team", bestaetigung_noetig: !!bestaetigung, status: "geprueft" };
+  if (datei) {
+    const name = dateiSauber(dateiname || datei.name);
+    const pfad = `team/${Date.now()}-${name}`;
+    const { error } = await supabase.storage.from("dokumente").upload(pfad, datei, { upsert: false, contentType: datei.type || undefined });
+    if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
+    Object.assign(zeile, { art: "datei", pfad, dateiname: name, groesse: datei.size ?? null });
+  } else {
+    let url = link.trim();
+    if (!/^https?:\/\//i.test(url)) throw new Error("Der Link muss mit https:// beginnen");
+    Object.assign(zeile, { art: "link", link: url });
+  }
+  const { data, error } = await supabase.from("dokumente").insert(zeile).select().single();
+  if (error) {
+    if (zeile.pfad) await supabase.storage.from("dokumente").remove([zeile.pfad]);
+    throw new Error(error.message);
+  }
+  return data;
+}
+
+export async function adminDokumentLoeschen(dok) {
+  if (!supabase) return false;
+  if (dok.pfad) await supabase.storage.from("dokumente").remove([dok.pfad]);
+  const { error } = await supabase.from("dokumente").delete().eq("id", dok.id);
+  return !error;
+}
+
+export async function adminDokumentStatus(id, status) {
+  const { error } = await supabase.from("dokumente").update({ status }).eq("id", id);
+  return !error;
+}
+
+// Link zum Öffnen: Datei → signierter Link (Standard 5 Min.), Link-Dokument → Link selbst
+export async function dokumentOeffnenLink(dok, sekunden = 300) {
+  if (dok.art === "link") return dok.link;
+  return dateiLink(dok.pfad, "dokumente", sekunden);
+}
+
+// An ein Mitglied in der App freigeben (+ Team-Nachricht mit Push)
+export async function adminDokumentAnMitglied(dok, userId) {
+  const { error } = await supabase.from("dokument_freigaben").insert({ dokument_id: dok.id, user_id: userId });
+  if (error) throw new Error(error.message);
+  await adminTeamSenden(userId, `📄 Neues Dokument vom smile2go-Team: „${dok.titel}“\nDu findest es unter Profil → Meine Dokumente.${dok.bestaetigung_noetig ? "\nBitte lies es und bestätige es dort." : ""}`);
+}
+
+// Für eine Person außerhalb der App: Freigabe merken + Link mit Ablaufdatum
+export async function adminDokumentExtern(dok, email, tage = 7) {
+  const link = dok.art === "link" ? dok.link : await dateiLink(dok.pfad, "dokumente", tage * 86400);
+  if (!link) throw new Error("Link konnte nicht erzeugt werden");
+  const { error } = await supabase.from("dokument_freigaben").insert({ dokument_id: dok.id, email: email.trim() });
+  if (error) throw new Error(error.message);
+  return link;
+}
+
+// ── Mitglied ──
+export async function meineDokumente() {
+  const user = await nutzerin();
+  if (!user) return { erhalten: [], eigene: [] };
+  const [{ data: fr, error: e1 }, { data: eig, error: e2 }] = await Promise.all([
+    supabase.from("dokument_freigaben").select("id, gesendet, geoeffnet, bestaetigt, dokumente(*)").eq("user_id", user.id).order("gesendet", { ascending: false }),
+    supabase.from("dokumente").select("*").eq("user_id", user.id).eq("quelle", "mitglied").order("erstellt", { ascending: false }),
+  ]);
+  if (e1 || e2) { console.warn("meineDokumente:", (e1 || e2).message); return null; }
+  return { erhalten: (fr || []).filter((f) => f.dokumente), eigene: eig || [] };
+}
+
+export async function dokumentHochladen(datei, kategorie = "sonstiges", titel = "") {
+  const user = await nutzerin();
+  if (!user || !datei) throw new Error("Nicht angemeldet");
+  if (datei.size > 20 * 1024 * 1024) throw new Error("Die Datei ist größer als 20 MB");
+  const name = dateiSauber(datei.name);
+  const pfad = `${user.id}/${Date.now()}-${name}`;
+  const { error } = await supabase.storage.from("dokumente").upload(pfad, datei, { upsert: false, contentType: datei.type || undefined });
+  if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
+  const { error: e2 } = await supabase.from("dokumente").insert({
+    titel: titel.trim() || name, kategorie, art: "datei", pfad, dateiname: name, groesse: datei.size, quelle: "mitglied", user_id: user.id, status: "neu",
+  });
+  if (e2) { await supabase.storage.from("dokumente").remove([pfad]); throw new Error(e2.message); }
+}
+
+export const dokumentMarkieren = (freigabeId, bestaetigen = false) =>
+  supabase?.rpc("dokument_markieren", { p_freigabe: freigabeId, p_bestaetigen: bestaetigen });
+
+// ilho schreibt einen Dokument-Entwurf (Onboarding, Willkommen, Regeln …)
+export async function adminIlhoDokument(auftrag) {
+  const basis = import.meta.env?.VITE_AI_FUNCTION_URL;
+  if (!supabase || !basis) throw new Error("Keine Verbindung");
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Nicht angemeldet");
+  const res = await fetch(basis, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "" },
+    body: JSON.stringify({
+      system: `Du bist ilho und schreibst für das smile2go-Team (Coaching-Plattform für Frauen) interne und externe Dokumente:
+Onboarding-Unterlagen, Willkommensbriefe, Abläufe, Checklisten. Deutsch, Du-Form, warm und klar, keine Floskeln.
+Gliederung mit kurzen Überschriften in eigenen Zeilen (ohne #) und Aufzählungen mit "- ".
+Erfinde keine Fakten (keine Preise, Daten, Namen, Adressen, Rechtsaussagen) — setze stattdessen [BITTE ERGÄNZEN].
+Keine Rechtsberatung; bei Verträgen nur Struktur und Platzhalter. Gib nur den Dokumenttext zurück.`,
+      max_tokens: 1500,
+      messages: [{ role: "user", content: auftrag }],
+    }),
+  });
+  let d = {};
+  try { d = await res.json(); } catch { /* leer */ }
+  if (!res.ok) throw new Error(d?.error || "ilho ist gerade nicht erreichbar");
+  return (d?.content?.[0]?.text || d?.text || "").trim();
+}
+
+// ── s2go Radio: Stückliste (Tabelle radio_stuecke, Bucket „radio“) ──
+// Für das Radio: geordnete Liste { name, src, vol }; null = keine Cloud oder leer.
+export async function ladeRadioStuecke() {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from("radio_stuecke").select("titel, src, vol").order("position").order("created_at");
+  if (error || !data?.length) return null;
+  return data.map((s) => ({ name: s.titel, src: s.src, vol: s.vol ?? 1 }));
+}
+
+export async function adminRadioListe() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("radio_stuecke").select("*").order("position").order("created_at");
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+// Stück anlegen: entweder Datei hochladen oder vorhandene Adresse (src) übernehmen.
+export async function adminRadioHinzufuegen({ titel, datei = null, src = "", vol = 1, position = 0 }) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const zeile = { titel: (titel || "").trim() || "Ohne Titel", vol, position };
+  if (datei) {
+    const pfad = `${Date.now()}-${dateiSauber(datei.name)}`;
+    const { error } = await supabase.storage.from("radio").upload(pfad, datei, { upsert: false, contentType: datei.type || "audio/mpeg" });
+    if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
+    zeile.pfad = pfad;
+    zeile.src = supabase.storage.from("radio").getPublicUrl(pfad).data.publicUrl;
+  } else {
+    if (!src) throw new Error("Keine Datei");
+    zeile.src = src;
+  }
+  const { data, error } = await supabase.from("radio_stuecke").insert(zeile).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function adminRadioLoeschen(stueck) {
+  if (!supabase) return false;
+  if (stueck.pfad) await supabase.storage.from("radio").remove([stueck.pfad]);
+  const { error } = await supabase.from("radio_stuecke").delete().eq("id", stueck.id);
+  return !error;
+}
+
+export async function adminRadioAendern(id, felder) {
+  const { error } = await supabase.from("radio_stuecke").update(felder).eq("id", id);
+  return !error;
+}
+
+// Neue Reihenfolge speichern: ids in der gewünschten Abfolge.
+export async function adminRadioReihenfolge(ids) {
+  const fehler = (await Promise.all(ids.map((id, i) => supabase.from("radio_stuecke").update({ position: i }).eq("id", id)))).filter((r) => r.error);
+  return fehler.length === 0;
+}
+
+// ── Empfehlungen: „Kennst du eine Coachin?" ─────────────────────────────────
+// 10 € Dankeschön, sobald die Coachin Mitglied mit Paket ist und drei Monate
+// bleibt. Den Status pflegt das Team (RLS: nur ist_admin() darf ändern).
+export async function empfehlungSenden({ coachin_name, kontakt = "", thema = "" }) {
+  const user = await nutzerin();
+  if (!user) return null;
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .insert({ user_id: user.id, coachin_name: coachin_name.trim(), kontakt: kontakt.trim() || null, thema: thema.trim() || null })
+    .select("id, coachin_name, status, created_at")
+    .single();
+  if (error) { console.warn("empfehlungSenden:", error.message); return null; }
+  return data;
+}
+
+export async function meineEmpfehlungen() {
+  if (!supabase) return [];
+  const user = await nutzerin();
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .select("id, coachin_name, status, mitglied_seit, praemie_cent, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) { console.warn("meineEmpfehlungen:", error.message); return []; }
+  return data || [];
+}
+
+// Admin: alle Empfehlungen, neueste zuerst (RLS lässt das nur für ist_admin() zu).
+export async function adminEmpfehlungen() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .select("id, user_id, coachin_name, kontakt, thema, status, mitglied_seit, praemie_cent, created_at")
+    .order("created_at", { ascending: false });
+  if (error) { console.warn("adminEmpfehlungen:", error.message); return []; }
+  return data || [];
+}
+
+// Admin: Status einer Empfehlung setzen. „mitglied“ ohne Datum → heute;
+// zurück auf „empfohlen“ oder „abgelehnt“ → Datum wird geleert.
+export async function adminEmpfehlungSetzen(id, { status, mitglied_seit } = {}) {
+  if (!supabase || !id) return false;
+  const zeile = {};
+  if (status) zeile.status = status;
+  if (mitglied_seit !== undefined) zeile.mitglied_seit = mitglied_seit || null;
+  if (status === "mitglied" && !mitglied_seit) {
+    // Lokales Datum (nicht UTC), damit kurz nach Mitternacht der richtige Tag steht
+    const h = new Date();
+    zeile.mitglied_seit = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+  }
+  if (status === "empfohlen" || status === "abgelehnt") zeile.mitglied_seit = null;
+  if (Object.keys(zeile).length === 0) return false;
+  // .select(): ohne Treffer (z. B. RLS greift) meldet Supabase keinen Fehler — darum die Zeile zurückholen
+  const { data, error } = await supabase.from("empfehlungen").update(zeile).eq("id", id).select("id");
+  if (error) { console.warn("adminEmpfehlungSetzen:", error.message); return false; }
+  return (data || []).length > 0;
+}
+
+// ── Mitglieder-Seiten (Community › Mein Profil) ─────────────────────────────
+// Eigene Seite je Mitglied: Profil, Links, Fotos & Videos, Angebote, Events.
+const SEITE_FELDER = "user_id, anzeigename, ort, spruch, ueber_mich, titelbild_pfad, links, angebote, events, medien, sichtbar, created_at";
+
+export async function meineUserId() {
+  if (!supabase) return null;
+  const user = await nutzerin();
+  return user?.id || null;
+}
+
+export async function ladeMitgliedSeite(userId = null) {
+  if (!supabase) return null;
+  const id = userId || (await meineUserId());
+  if (!id) return null;
+  const { data, error } = await supabase.from("mitglied_seiten").select(SEITE_FELDER).eq("user_id", id).maybeSingle();
+  if (error) { console.warn("ladeMitgliedSeite:", error.message); return null; }
+  return data;
+}
+
+export async function speichereMitgliedSeite(seite) {
+  const user = await nutzerin();
+  if (!user) return { fehler: "Bitte melde dich an." };
+  const zeile = {
+    user_id: user.id,
+    anzeigename: (seite.anzeigename || "").trim(),
+    ort: (seite.ort || "").trim() || null,
+    spruch: (seite.spruch || "").trim() || null,
+    ueber_mich: (seite.ueber_mich || "").trim() || null,
+    titelbild_pfad: seite.titelbild_pfad || null,
+    links: seite.links || {},
+    angebote: seite.angebote || [],
+    events: seite.events || [],
+    medien: seite.medien || [],
+    sichtbar: seite.sichtbar !== false,
+    updated_at: new Date().toISOString(),
+  };
+  const { data, error } = await supabase.from("mitglied_seiten").upsert(zeile, { onConflict: "user_id" }).select(SEITE_FELDER).single();
+  if (error) { console.warn("speichereMitgliedSeite:", error.message); return { fehler: "Speichern hat nicht geklappt." }; }
+  return { seite: data };
+}
+
+export async function ladeMitgliedSeiten(limit = 60) {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("mitglied_seiten")
+    .select("user_id, anzeigename, ort, spruch, titelbild_pfad, angebote")
+    .eq("sichtbar", true)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) { console.warn("ladeMitgliedSeiten:", error.message); return []; }
+  return data || [];
+}
+
+export function profilMedienUrl(pfad) {
+  if (!supabase || !pfad) return null;
+  return supabase.storage.from("profil-medien").getPublicUrl(pfad).data.publicUrl;
+}
+
+export async function profilFotoHochladen(datei) {
+  const user = await nutzerin();
+  if (!user) return { fehler: "Bitte melde dich an." };
+  if (!/^image\/(jpeg|png|webp)$/.test(datei.type)) return { fehler: "Bitte ein Foto als JPG, PNG oder WebP wählen." };
+  if (datei.size > 8 * 1024 * 1024) return { fehler: "Das Foto ist größer als 8 MB." };
+  const endung = datei.type.split("/")[1].replace("jpeg", "jpg");
+  const pfad = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${endung}`;
+  const { error } = await supabase.storage.from("profil-medien").upload(pfad, datei, { upsert: false, contentType: datei.type });
+  if (error) { console.warn("profilFotoHochladen:", error.message); return { fehler: "Hochladen hat nicht geklappt." }; }
+  return { pfad };
+}
+
+export async function profilFotoLoeschen(pfad) {
+  if (!supabase || !pfad) return;
+  await supabase.storage.from("profil-medien").remove([pfad]);
+}
+
+/* Zugangs-Token der angemeldeten Nutzerin (für die Edge Function "ai"); ohne Sitzung null. */
+export async function sitzungsToken() {
+  if (!supabase) return null;
+  try { return (await supabase.auth.getSession()).data.session?.access_token || null; } catch { return null; }
 }
 
 // ── Lichtpunkte (Server) ────────────────────────────────────────────────────

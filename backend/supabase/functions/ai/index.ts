@@ -3,13 +3,20 @@
 // ilho / Coaching-Intelligenz — Claude-Proxy mit Tageslimit.
 // Der ANTHROPIC_API_KEY bleibt AUSSCHLIESSLICH serverseitig (nie im Browser).
 // Deploy:  supabase functions deploy ai --use-api
-// Secrets: ANTHROPIC_API_KEY, optional KI_TAGESLIMIT (Standard 30)
+// Secrets: ANTHROPIC_API_KEY, optional KI_TAGESLIMIT (Standard 30),
+//          optional KI_NUR_ANGEMELDET ("1" = nur mit Nutzer-JWT, sonst 401),
+//          optional MISTRAL_API_KEY (+ MISTRAL_MODELL, Standard mistral-small-latest)
+// Chat mit anbieter:"mistral" läuft über Mistral (EU). Ohne MISTRAL_API_KEY oder bei
+// einem Fehler fällt die Antwort still auf Claude zurück — ilho bleibt erreichbar.
 // ─────────────────────────────────────────────────────────────
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const TAGESLIMIT = Number(Deno.env.get("KI_TAGESLIMIT") ?? "30");
+const MISTRAL_API_KEY = Deno.env.get("MISTRAL_API_KEY") ?? "";
+const MISTRAL_MODELL = Deno.env.get("MISTRAL_MODELL") ?? "mistral-small-latest";
+const NUR_ANGEMELDET = Deno.env.get("KI_NUR_ANGEMELDET") === "1";
 const MAX_TOKENS_HART = 2500; // Werkstatt-Programme brauchen mehr als ein Chat-Satz
 
 // ── Recherche-Modus (Coach-Werkstatt) ────────────────────────
@@ -86,6 +93,48 @@ async function recherchieren(frage: string, tiefe: string) {
   return { text: text.trim(), quellen };
 }
 
+// ── Chat über Mistral (EU-Anbieter) ──────────────────────────
+// Gibt den Antworttext zurück oder null, wenn Mistral nicht antworten konnte.
+async function chatMitMistral(system: unknown, messages: any[], maxTokens: number): Promise<string | null> {
+  if (!MISTRAL_API_KEY) return null;
+  try {
+    const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${MISTRAL_API_KEY}` },
+      body: JSON.stringify({
+        model: MISTRAL_MODELL,
+        max_tokens: maxTokens,
+        messages: [
+          ...(typeof system === "string" && system ? [{ role: "system", content: system }] : []),
+          ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const t = d?.choices?.[0]?.message?.content;
+    return typeof t === "string" && t.trim() ? t.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Fotos kommen im Mistral-Format ({ type: "image_url", image_url: "data:…" }) — für den Claude-Fallback umbauen.
+function fuerClaude(m: any) {
+  if (!Array.isArray(m?.content)) return m;
+  return {
+    role: m.role,
+    content: m.content.map((t: any) => {
+      if (t?.type !== "image_url") return t;
+      const url = typeof t.image_url === "string" ? t.image_url : t.image_url?.url || "";
+      const treffer = url.match(/^data:(image\/[a-z+.-]+);base64,(.*)$/i);
+      return treffer
+        ? { type: "image", source: { type: "base64", media_type: treffer[1], data: treffer[2] } }
+        : { type: "text", text: "[Bild nicht lesbar]" };
+    }),
+  };
+}
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -123,8 +172,12 @@ async function zaehlen(userId: string): Promise<number> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
+  if (NUR_ANGEMELDET && !userIdAus(req.headers.get("authorization"))) {
+    return json({ fehler: "anmeldung_noetig" }, 401);
+  }
+
   try {
-    const { messages, system, max_tokens = 800, modus, frage, tiefe } = await req.json();
+    const { messages, system, max_tokens = 800, modus, frage, tiefe, anbieter } = await req.json();
 
     if (modus === "recherche") {
       const userId = userIdAus(req.headers.get("authorization"));
@@ -153,6 +206,12 @@ Deno.serve(async (req) => {
       }
     }
 
+    const maxTok = Math.min(Number(max_tokens) || 800, MAX_TOKENS_HART);
+    if (anbieter === "mistral") {
+      const mistralText = await chatMitMistral(system, messages, maxTok);
+      if (mistralText) return json({ text: mistralText, anbieter: "mistral" });
+    }
+
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -162,9 +221,9 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: "claude-haiku-4-5-20251001",
-        max_tokens: Math.min(Number(max_tokens) || 800, MAX_TOKENS_HART),
+        max_tokens: maxTok,
         system,
-        messages,
+        messages: messages.map(fuerClaude),
       }),
     });
 
@@ -175,7 +234,11 @@ Deno.serve(async (req) => {
       .join("\n")
       .trim();
 
-    return json({ text: text || "Ich bin hier. Erzähl mir mehr davon. 🤍" });
+    if (!res.ok || !text) {
+      console.error("ai: Anbieter-Fehler", res.status, JSON.stringify(data?.error ?? data));
+      return json({ text: "Ich bin hier. Erzähl mir mehr davon. 🤍", fehler: true });
+    }
+    return json({ text });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

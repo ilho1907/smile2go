@@ -23,8 +23,27 @@ export const RITUAL_VIDEOS = {
   "körper": { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/3b95841c-f3b6-4e2c-be4e-e6d93ac1e838.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/f5099337-a0f8-4096-b976-77fe330135ae.jpg", grund: "#FBF4EF" },
 };
 
-// Zukunftsbrief: gefuehrtes Schritt-Video (Higgsfield-Bilder, 23.11.2026)
-export const BRIEF_VIDEO = { video: "/media/video/brief_ritual.mp4", poster: "/media/video/brief_ritual_poster.jpg" };
+// Qigong · Die Acht Brokate: kurze stumme Bewegungs-Loops je Uebung (Higgsfield Bild + Kling 3.0, 24.11.2026).
+// Schluessel = Nummer der Uebung in BROKATE (App.jsx). 540x540, ohne Ton, Ende per Ueberblendung an den Anfang gefuegt
+// (nahtlose Schleife); Nr. 6 laeuft vor und zurueck (Abrollen und Aufrollen).
+export const QIGONG_VIDEOS = {
+  1: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/f268390a-d61c-4c31-8b45-655f149e6c2d.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/5d686207-1188-4264-bc54-644450e10274.jpg" },
+  2: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/3a758e28-0a22-4a46-b264-e37481962266.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/d80be38c-887f-4adc-8327-1a3a9e9cb026.jpg" },
+  3: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/4706a7fc-88f0-4a7a-9bb7-de9579077af0.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/e9883e60-066a-4c27-a435-d57cfcb8f96d.jpg" },
+  4: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/57de5e38-4da2-4c4c-9c38-549dc533c41a.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/5609350e-f454-4dda-a9be-e0897277d363.jpg" },
+  5: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/e8a05459-654e-4ed4-8df1-55ba85d1f07d.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/d371f754-4931-4b68-a202-cf616353110b.jpg" },
+  6: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/89a9ea48-2ff5-4763-b1e4-9fc107cc8df5.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/5cc6b1e4-6183-44d3-8fe2-800b2a1594f8.jpg" },
+  7: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/e2de31ef-bf29-4a1a-b3c6-9cbb5c936eb8.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/75f25a14-0ac3-43b2-88ba-962fd07368f9.jpg" },
+  8: { video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/b9d8541e-dc30-43cb-aae0-cd2892b43b3e.mp4", poster: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/42c8f816-c6f3-4166-a590-59f159b4f6fe.jpg" },
+};
+
+// Zukunftsbrief & Fülle: gefuehrte Schritt-Videos mit Kling-Bewegungsclips (Higgsfield, 25.11.2026).
+// Die Schritte stehen als Text im Video; Musik ist im Code erzeugt.
+const HFC = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7";
+export const BRIEF_VIDEO = { video: `${HFC}/34adafa4-1006-4c86-8afd-7779f415891a.mp4`, poster: `${HFC}/04c6503a-a146-43e7-9010-07a464ca5b9c.jpg` };
+// Zukunftsbrief-Umschlag: Foto (= erstes Bild des Clips) + Oeffnen-Clip (Kling, Start- und Endbild, 25.11.2026)
+export const BRIEF_UMSCHLAG = { bild: `${HFC}/a94dd43e-d98f-4be1-9f67-2bf2d9014e79.jpg`, video: `${HFC}/c2502355-182f-4e07-b87e-f86ea4b78c56.mp4` };
+export const FUELLE_VIDEO = { video: `${HFC}/89740c91-2613-4ff5-b440-1191e52eac28.mp4`, poster: `${HFC}/aea88864-8f64-4079-8e44-86a4eb5f5c74.jpg` };
 
 // Orakel-Kartenbilder (Higgsfield · nano_banana_pro, 4K, 3:4) — 44-Karten-Göttinnen-Deck, einheitlicher 8K-3D-HD-Kartenstil
 export const KARTEN = {
@@ -85,9 +104,9 @@ export const IMG = {
   journal:     "/media/img/welcome.jpg",
   rituale:     "/media/img/lichtpunkte.jpg",
   brief:       "/media/img/welcome.jpg",
-  fuelle:      "/media/img/lichtpunkte.jpg",
+  fuelle:      "/media/img/fuelle.jpg",
   mediathek:   "/media/img/podcast.jpg",
-  heute:       "/media/img/welcome.jpg",
+  heute:       "/media/img/heute_wunderkerzen.jpg",
   mehr:        "/media/img/lichtpunkte.jpg",
   ziele:       "/media/img/lichtpunkte.jpg",
   aufgaben:    "/media/img/welcome.jpg",
@@ -110,9 +129,10 @@ export const VIDEO = {
   journal:     "/media/video/welcome_klein.mp4",
   rituale:     "/media/video/lichtpunkte_klein.mp4",
   brief:       "/media/video/welcome_klein.mp4",
-  fuelle:      "/media/video/lichtpunkte_klein.mp4",
+  // Fülle-Kopf: Higgsfield (gpt_image_2_6 + Kling 3.0), nahtlose 3,8-s-Schleife, ohne Ton
+  fuelle:      "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/032cd247-5366-467e-8ebd-edd49040f9d0.mp4",
   mediathek:   "/media/video/podcast_klein.mp4",
-  heute:       "/media/video/welcome_klein.mp4",
+  heute:       "/media/video/heute_wunderkerzen.mp4",
   mehr:        "/media/video/lichtpunkte_klein.mp4",
   ziele:       "/media/video/lichtpunkte_klein.mp4",
   aufgaben:    "/media/video/welcome_klein.mp4",
@@ -140,6 +160,12 @@ export const AUDIO = {
   tagebuch:    "/media/audio/tagebuch.mp3",
   koerperreise: "/media/audio/koerperreise.mp3",
 };
+
+// Geführte Meditationen (eigene Aufnahmen, lokal in /public/media/audio/)
+export const GEFUEHRTE_MEDITATIONEN = [
+  { id: "mond", icon: "🌙", t: "Mond-Meditation", s: "Komm im sanften Licht des Mondes ganz bei dir an.", dauer: 29, src: "/media/audio/mond_meditation.mp3" },
+  { id: "solarplexus", icon: "☀️", t: "Solarplexus-Chakra", s: "Stärke deine innere Kraft, deinen Mut und dein Vertrauen.", dauer: 22, src: "/media/audio/solarplexus_meditation.mp3" },
+];
 
 // Sprach-Prompts (Voiceover-Texte, passend zu den Audios)
 export const VOICE = {
@@ -170,6 +196,10 @@ export const ENTDECKEN_BILDER = {
   wasser:      `${HF}/hf_20261117_011216_35c1d788-019e-4e9b-bb71-c6cd58e129cb.png`,
   tarot:       `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
 };
+
+// Kachel-Regale auf Heute (HeuteRegale.jsx): 28 Bilder als ein Sprite, 6 × 5 Felder à 264 × 224
+// (20 neu mit gpt_image_2_6 4:3 am 06.12.2026, 8 aus Entdecken/Themen). Reihenfolge der Felder steht in HeuteRegale.jsx.
+export const HEUTE_KACHELN = "/media/img/heute-kacheln.jpg";
 
 // Themen-Karussell unter „Mehr" (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026)
 export const THEMEN_BILDER = {
@@ -206,16 +236,114 @@ export const MANTRA_MEDIEN = {
   musik:  `${HF}/hf_20261117_015703_202ccf5d-3ddf-4f9e-a2c0-1e94231fea85.mp3`,
   poster: `${HF}/hf_20261117_004715_61e2b7af-9804-45ba-9d73-d1ba7bb242f4.png`,
 };
+// Auswahl im Mantra-Raum. Erster Eintrag = bisherige Musik.
+export const MANTRA_MUSIK = [
+  { name: "Stille Weite", src: MANTRA_MEDIEN.musik, vol: 0.7 },
+  // ElevenLabs Music v2.5, je 3 Min, instrumental (25.11.2026); vol gleicht die Lautheit an
+  { name: "Klangschalen", src: `${HF}/hf_20261125_052751_f383d791-9386-452a-83c2-65486aee17f5.mp3`, vol: 1 },
+  { name: "Herzöffnung", src: `${HF}/hf_20261125_052750_28b38bb8-88e5-4bc4-8c26-5d6fc6952dae.mp3`, vol: 0.45 },
+  { name: "Mondabend", src: `${HF}/hf_20261125_052750_f9c7f82d-8959-44c8-ab88-d2e1c091d440.mp3`, vol: 0.65 },
+];
+
+// Videos der neuen Bereiche (Schlaf, Programme, Advent, Willkommen, Karten, Challenges).
+// Hier nur die Links eintragen: video = stumme Schleife (mp4), poster = Standbild (jpg).
+// Leer = der Bereich bleibt ohne Video. Prompts: Projekt-Dok „video-prompts-neue-bereiche“.
+const leer = () => ({ video: "", poster: "" });
+export const BEREICH_VIDEOS = {
+  schlaf_kopf: leer(),            // Kopf des Schlaf-Bereichs
+  schlaf_see: leer(),             // Geschichte „Das Haus am See“
+  schlaf_garten: leer(),          // Geschichte „Der Garten im Mondlicht“
+  schlaf_zug: leer(),             // Geschichte „Der Nachtzug“
+  programm_stress7: leer(),       // „7 Tage weniger Stress“
+  programm_selbstwert21: leer(),  // „21 Tage Selbstwert“
+  advent_kopf: leer(),            // Adventskalender
+  willkommen_hintergrund: leer(), // Willkommen (erste 60 Sekunden)
+  karte_advent: leer(),           // Karten „Challenges & Shop“ auf Heute
+  karte_challenge: leer(),
+  karte_shop: leer(),
+  karte_kurse: leer(),
+  challenges_kopf: leer(),        // Challenges-Seite
+};
+
+// s2go Radio (Heute, rechts unter dem Titelbild). Hier den YouTube-Link eintragen —
+// Video, Live-Stream oder Playlist des Kanals, z. B. "https://www.youtube.com/watch?v=XXXX".
+// Leer = es laufen die eigenen Stücke: zuerst `stuecke`, danach MANTRA_MUSIK.
+export const S2G_RADIO = {
+  youtube: "",
+  stuecke: [
+    { name: "Powerzoom", src: "/media/radio/powerzoom.mp3", vol: 0.7 }, // von ilho (03.12.2026)
+  ],
+};
 
 // Tarot-Bereich mit Expertin (17.11.2026). Ivonnes Video, Foto, Text und Link hier eintragen.
 export const TAROT_MEDIEN = {
   titelbild: `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
   expertin: {
     name: "Ivonne",
+    anzeigename: "Dr. Ivonne",
+    kurz: "Tarot · Musik",   // Zeile unter dem Namen neben ihrer Karte (Heute)
     rolle: "Tarot-Expertin",
-    video: "",   // z. B. "/media/video/ivonne_tarot.mp4"
+    tags: ["Tarot", "Intuition", "Energiearbeit", "Musik", "Musiklehrerin"],
+    video: "/media/video/ivonne_tarot.mp4",   // Kartenlegen am Tisch (30.11.2026)
+    // Alle Videos von Ivonne, erstes = Hauptvideo. Neues Video = neuer Eintrag.
+    videos: [
+      { titel: "Karte des Tages", src: "/media/video/ivonne_tarot.mp4", poster: "/media/video/ivonne_tarot_poster.jpg", dauer: "0:34" },
+      { titel: "Eine Legung mit Ivonne", src: "/media/video/ivonne_legung_klein.mp4", poster: "/media/video/ivonne_legung_poster.jpg", dauer: "10:48" },
+    ],
+    // Ivonnes Musik zur Karte (aus ihrem Video, 30.11.2026)
+    musik: [
+      { titel: "Ivonnes Musik", src: "/media/audio/ivonne_musik.mp3", dauer: "0:34" },
+    ],
     foto: "",
-    text: "",
+    text: "Ich bin eine Spätaufgewachte. Vor fünf Jahren dachte ich noch, ich hätte alle Schlüssel des Lebens gefunden, doch das Universum hatte einen anderen Plan für mich. Bequem war dieser Weg nicht. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gefunden, um mit Energie zu kommunizieren. Meine Intuition lässt mich zwischen den Zeilen lesen, und ich hoffe, euch damit eine Hilfe zu sein.",
+    // Ivonnes eigene Links. url leer = „folgt“ (Knopf ist sichtbar, aber noch ohne Ziel).
+    links: [
+      { art: "instagram", name: "Instagram", url: "" },
+      { art: "youtube",   name: "YouTube",   url: "" },
+      { art: "spotify",   name: "Spotify",   url: "" },
+      { art: "web",       name: "Website",   url: "" },
+    ],
     link: "",
+    angebot: "", // Ablauf, Dauer, Preis ihrer Legungen
+    termin: "",  // Buchungslink
   },
+};
+
+// Kartenrücken des Orakels: Pflaume, Lotus und Mondphasen in Gold (Higgsfield, 2× hochskaliert).
+// Wird in der Orakel-Bühne (App.jsx) und beim Ziehen (KarteVollbild.jsx) gezeigt.
+export const KARTEN_RUECKSEITE = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/0b690392-c90f-4072-abe4-9710daa7b725.jpg";
+
+// Heute › „Für dich vorbereitet": die zuletzt hinzugekommenen Videos, seitlich zum Wischen.
+// `experte: "Name"` zeigt das Video zusätzlich in „Von unseren Expertinnen kürzlich hinzugefügt“.
+// NEUES VIDEO = ein Eintrag in dieser Liste, mit `datum` (JJJJ-MM-TT). Mehr nicht:
+// Heute sortiert nach Datum, neueste zuerst, und zeigt die ersten NEUE_VIDEOS_ANZAHL.
+// Bei gleichem Datum steht der weiter unten eingetragene Eintrag vorn.
+// poster = Standbild der Karte · vorschau = kurzes stummes Video, das in der Karte läuft (optional) · ziel: nav = Bildschirm (wie go() in App.jsx),
+// sec = Abschnitt im Journal, ritual = Ritual in „Rituale".
+export const NEUE_VIDEOS_ANZAHL = 8;
+export const NEUE_VIDEOS = [
+  { id: "mantra",      datum: "2026-11-17", art: "Mantra",      titel: "Mantra-Raum",        poster: MANTRA_MEDIEN.poster,                 ziel: { nav: "mantra" } },
+  { id: "dankbarkeit", datum: "2026-11-20", art: "Dankbarkeit", titel: "Dankbarkeit",        poster: DANKBARKEIT_POSTER,                                   ziel: { nav: "dankbarkeit" } },
+  { id: "kerze",       datum: "2026-11-23", art: "Ritual",      titel: "Kerze & Räuchern",   poster: RITUAL_VIDEOS.raeu.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "raeu" } },
+  { id: "natur",       datum: "2026-11-24", art: "Ritual",      titel: "Zeit in der Natur",  poster: RITUAL_VIDEOS.natur.poster,           ziel: { nav: "tagebuch", sec: "rituale", ritual: "natur" } },
+  { id: "mond",        datum: "2026-11-24", art: "Ritual",      titel: "Mondritual",         poster: RITUAL_VIDEOS.mond.poster,            ziel: { nav: "tagebuch", sec: "rituale", ritual: "mond" } },
+  { id: "koerper",     datum: "2026-11-24", art: "Ritual",      titel: "Körper & Wasser",    poster: RITUAL_VIDEOS["körper"].poster,       ziel: { nav: "tagebuch", sec: "rituale", ritual: "körper" } },
+  { id: "qigong",      datum: "2026-11-24", art: "Bewegung",    titel: "Qigong am Morgen",   poster: QIGONG_VIDEOS[1].poster,              ziel: { nav: "qigong" } },
+  { id: "fuelle",      datum: "2026-11-25", art: "Journal",     titel: "Fülle",              poster: FUELLE_VIDEO.poster,                  ziel: { nav: "tagebuch", sec: "money" } },
+  { id: "ivonne",      datum: "2026-11-30", art: "Tarot",       titel: "Tarot mit Ivonne",   experte: "Ivonne", poster: "/media/video/ivonne_legung_poster.jpg", vorschau: "/media/video/ivonne_karte_klein.mp4", ziel: { nav: "tarot" } },
+  { id: "brief",       datum: "2026-11-25", art: "Journal",     titel: "Zukunftsbrief",      poster: BRIEF_VIDEO.poster,                   ziel: { nav: "tagebuch", sec: "brief" } },
+];
+
+// Videos im Thema Beziehung (Beziehung.jsx). Schlüssel: "haus", "modul-01" …
+// "modul-11", "satz", "spiel", "quiz", "karten". Eintrag: { video, poster }.
+// Leer = an der Stelle erscheint kein Video. Die Videos kommen vom Video Agent
+// (Auftrag „BEZIEHUNG“), mit KI-Videoclips (Higgsfield/Kling) im Hintergrund;
+// sie liegen auf dem Higgsfield-CDN wie das Fülle-Video.
+const BZ_CDN = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/";
+const bz = (video, poster) => ({ video: BZ_CDN + video + ".mp4", poster: BZ_CDN + poster + ".jpg" });
+export const BEZIEHUNG_VIDEOS = {
+  "modul-02": bz("096e8627-3708-4959-a148-9b984d14bd44", "8a046a22-c8bb-4196-b259-348de0316460"), // 5:1-Formel
+  "modul-03": bz("45268d04-598d-4820-8488-2cb9909d5ba9", "cc8c79a4-b7d9-4397-b34e-8ec0b834514c"), // Bids
+  "modul-08": bz("fbac337a-2ca1-4007-8228-d77b84d3b2e1", "e84b1530-b000-496c-a8e8-5a0ffb377d98"), // Die vier Reiter
+  "modul-10": bz("f06ca044-5f4b-4758-b5cc-e35a85fd9570", "5e3b1c54-235b-4be5-876f-5dda74d53b1d"), // Puls 100
 };
