@@ -60,7 +60,7 @@ import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gib
   rolleWunschMerken, rolleAbgleichen, coachRolleSetzen, coachCodePruefen, coachCodeEinloesen,
   ladeGemeinschaft, zaehleGemeinschaft, gemeinschaftDateiUrl, gemeinschaftGesehen,
   gemeinschaftHerz, ladeMeineHerzen, beduerfnisMerken, beduerfnisVergessen,
-  meineBeduerfnisse, istAdmin } from "./supabase";
+  meineBeduerfnisse, istAdmin, sendeTeamNachricht, sitzungsToken } from "./supabase";
 
 /* ─────────────────────────────────────────────
    smile2go · v2 — Coaching & Persönlichkeitsentwicklung
@@ -468,9 +468,10 @@ async function askLuma(messages, system, max_tokens, anbieter) {
   if (!url) return "Ich bin gleich für dich da — sobald ilho verbunden ist.";
   try {
     const anon = import.meta.env?.VITE_SUPABASE_ANON_KEY || "";
+    const token = (await sitzungsToken()) || anon;
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anon },
       body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}) }),
     });
     const data = await res.json();
@@ -1055,11 +1056,24 @@ function FeldMitIcon({ icon, children }) {
 // startMode und startRolle kommen von der Website: ein Link wie
 // app.smile2go.app/?start=coach oeffnet direkt die passende Registrierung,
 // damit eine Besucherin nicht noch einmal suchen muss, wo sie hingehoert.
+/* Supabase-Auth-Fehler (englisch) → verständlicher deutscher Text. */
+function authFehlerText(m) {
+  m = String(m || "");
+  if (/rate limit|too many/i.test(m)) return "Es wurden gerade zu viele E-Mails angefordert. Bitte versuch es in einer Stunde noch einmal.";
+  if (/already registered/i.test(m)) return "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an oder setze dein Passwort zurück.";
+  if (/invalid login credentials/i.test(m)) return "E-Mail oder Passwort stimmt nicht.";
+  if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine E-Mail — der Link ist in deinem Postfach.";
+  if (/password/i.test(m) && /short|weak|at least|characters/i.test(m)) return "Dein Passwort ist zu kurz oder zu einfach.";
+  return "Das hat nicht geklappt. Bitte versuch es noch einmal.";
+}
+
 function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
   const [mode, setMode] = useState(startMode);
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [dsgvo, setDsgvo] = useState(false);
+  const [alter18, setAlter18] = useState(false);
+  const [recht, setRecht] = useState(null); // "impressum" | "datenschutz" | "agb" — Rechtstexte ohne Anmeldung
   const [geburt, setGeburt] = useState("");
   const [ilhoOn, setIlhoOn] = useState(true);
   const [optin, setOptin] = useState(false);
@@ -1105,7 +1119,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     setErr("");
     if (!email.includes("@")) return setErr("Bitte gib eine gültige E-Mail-Adresse ein.");
     if (pw.length < 8) return setErr("Dein Passwort braucht mindestens 8 Zeichen.");
-    if (mode === "register" && !dsgvo) return setErr("Bitte stimme der Datenschutzerklärung zu.");
+    if (mode === "register" && !dsgvo) return setErr("Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.");
+    if (mode === "register" && !alter18) return setErr("Bitte bestätige, dass du mindestens 18 Jahre alt bist.");
     if (mode === "register" && rolle === "coach") {
       if (!coachCode.trim()) return setErr("Bitte gib deinen Coach-Code ein. Du hast ihn von smile2go bekommen.");
       setBusy(true);
@@ -1130,7 +1145,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
           email, password: pw,
           options: { data: { geburtsdatum: geburt, ilho_aktiv: ilhoOn, rolle, ...(rolle === "coach" ? { coach_code: coachCode.trim().toUpperCase() } : {}) } },
         });
-        if (error) { setErr(error.message); setBusy(false); return; }
+        if (error) { setErr(authFehlerText(error.message)); setBusy(false); return; }
         if (data?.session) {
           onLogin(email, sternzeichenAusDatum(geburt), ilhoOn);
         } else {
@@ -1138,7 +1153,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
-        if (error) { setErr(error.message === "Invalid login credentials" ? "E-Mail oder Passwort ist falsch." : error.message); setBusy(false); return; }
+        if (error) { setErr(authFehlerText(error.message)); setBusy(false); return; }
         onLogin(email);
       }
     } catch (e) {
@@ -1153,7 +1168,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     // (Datenschutz-Zustimmung, bei Coachinnen ein gültiger Code). Die Rolle
     // wird gemerkt und nach der Rückkehr von Google in rolleAbgleichen() eingelöst.
     if (mode === "register") {
-      if (!dsgvo) return setErr("Bitte stimme zuerst der Datenschutzerklärung zu.");
+      if (!dsgvo) return setErr("Bitte bestätige zuerst, dass du die Datenschutzerklärung gelesen hast.");
+      if (!alter18) return setErr("Bitte bestätige zuerst, dass du mindestens 18 Jahre alt bist.");
       if (rolle === "coach") {
         if (!coachCode.trim()) return setErr("Bitte gib deinen Coach-Code ein. Du hast ihn von smile2go bekommen.");
         setBusy(true);
@@ -1180,6 +1196,14 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     if (error) { setErr("Noch nicht bestätigt — bitte klicke zuerst den Link in deiner E-Mail."); return; }
     if (data?.session) onLogin(email, sternzeichenAusDatum(geburt), ilhoOn);
   };
+
+  if (recht)
+    return (
+      <div style={{ minHeight: "100vh" }}>
+        <div style={{ padding: "16px 20px 0" }}><Btn small ghost onClick={() => setRecht(null)}>‹ Zurück</Btn></div>
+        {recht === "impressum" ? <Impressum /> : recht === "agb" ? <Nutzungsbedingungen /> : <Datenschutz />}
+      </div>
+    );
 
   if (optin)
     return (
@@ -1309,7 +1333,14 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
       {mode === "register" && (
         <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.5, marginBottom: 14, cursor: "pointer" }}>
           <input type="checkbox" checked={dsgvo} onChange={(e) => setDsgvo(e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold, flexShrink: 0, marginTop: 1 }} />
-          <span>Ich stimme der <u>Datenschutzerklärung</u> zu. Meine Daten werden DSGVO-konform in der EU gespeichert.</span>
+          <span>Ich habe die <u role="button" onClick={(e) => { e.preventDefault(); setRecht("datenschutz"); }}>Datenschutzerklärung</u> gelesen. Meine Daten werden DSGVO-konform in der EU gespeichert.</span>
+        </label>
+      )}
+
+      {mode === "register" && (
+        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.5, marginBottom: 14, cursor: "pointer" }}>
+          <input type="checkbox" checked={alter18} onChange={(e) => setAlter18(e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold, flexShrink: 0, marginTop: 1 }} />
+          <span>Ich bin mindestens 18 Jahre alt.</span>
         </label>
       )}
 
@@ -1348,8 +1379,16 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
       )}
 
       <p style={{ textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 20, lineHeight: 1.6 }}>
-        🇪🇺 Hosting in der EU · DSGVO-konform · Jederzeit kündbar
+        🇪🇺 Hosting in der EU · DSGVO-konform
       </p>
+      <div style={{ textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 8 }}>
+        {[["impressum", "Impressum"], ["datenschutz", "Datenschutz"], ["agb", "Nutzungsbedingungen"]].map(([k, t], i) => (
+          <span key={k}>
+            {i > 0 && " · "}
+            <button onClick={() => setRecht(k)} style={{ background: "none", border: "none", padding: "8px 2px", cursor: "pointer", font: "inherit", color: C.ink, textDecoration: "underline", textUnderlineOffset: 3 }}>{t}</button>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -5173,7 +5212,6 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
   const [push, setPush] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushHinweis, setPushHinweis] = useState("");
-  const [plan, setPlan] = useState("Starter");
   const [dsgvoHinweis, setDsgvoHinweis] = useState("");
   const [loeschDialog, setLoeschDialog] = useState(false);
   const [loeschWort, setLoeschWort] = useState("");
@@ -5241,12 +5279,6 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", borderBottom: `1px solid ${C.line}` }}>{children}</div>
   );
   const Label = ({ children }) => <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, fontWeight: 600 }}>{children}</div>;
-
-  const plans = [
-    { n: "Starter", p: "29 €", f: "Spruch, Orakel, Tagebuch, Mondkalender" },
-    { n: "Pro", p: "49 €", f: "+ ilho-Chat, Kurse, Challenges, Musik" },
-    { n: "Business", p: "99 €", f: "+ Coach-Tools & Personalisierung" },
-  ];
 
   const nameShown = anon ? "Anonym" : (alias.trim() || (email ? email.split("@")[0].replace(/[._\d]/g, " ").trim() : "Mein Profil"));
   // Echte Links aus dem Profil der Coachin — kein Platzhalter, der nirgends hinführt.
@@ -5332,9 +5364,9 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             </Card>
           ))}
         </div>
-        <Card style={{ marginBottom: 20, paddingTop: 4, paddingBottom: 4 }}>
-          {COMMUNITY_KANAELE.map((k, i) => {
-            const zeile = { display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < COMMUNITY_KANAELE.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" };
+        {COMMUNITY_KANAELE.some((k) => k.url) && <Card style={{ marginBottom: 20, paddingTop: 4, paddingBottom: 4 }}>
+          {COMMUNITY_KANAELE.filter((k) => k.url).map((k, i, liste) => {
+            const zeile = { display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < liste.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" };
             const inhalt = (
               <>
                 <span style={{ fontSize: 19 }}><Sym e={k.icon} size={18} /></span>
@@ -5348,7 +5380,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
               ? <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={zeile}>{inhalt}</a>
               : <div key={k.t} style={{ ...zeile, opacity: 0.7 }}>{inhalt}</div>;
           })}
-        </Card>
+        </Card>}
 
         {/* Deine Vorlagen & Mediathek — aus „Mehr" hierher gezogen (01.12.2026). */}
         <Eyebrow color={C.plum}>Deine Vorlagen & Mediathek</Eyebrow>
@@ -5524,33 +5556,18 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           </>
         )}
 
-        {/* Abo & Käufe */}
-        <Eyebrow color={C.plum}>Abo & Käufe</Eyebrow>
-        <div style={{ display: "grid", gap: 10, marginTop: 8, marginBottom: 16 }}>
-          {plans.map((p) => {
-            const active = plan === p.n;
-            return (
-              <Card key={p.n} onClick={() => setPlan(p.n)} style={{ borderColor: active ? C.rose : C.line, background: active ? C.roseSoft : C.card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 18, color: C.espresso }}>{p.n} {active && "✓"}</div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2 }}>{p.f}</div>
-                </div>
-                <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.plum, whiteSpace: "nowrap" }}>{p.p}<span style={{ fontSize: 12.5, fontFamily: "system-ui, sans-serif", color: C.ink }}>/Monat</span></div>
-              </Card>
-            );
-          })}
-        </div>
-
         {/* Hilfe & Info */}
         <Eyebrow color={C.plum}>Hilfe & Info</Eyebrow>
         <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
           {[
             { t: "📖 App-Guide", fn: () => go("appguide") },
+            ...(istCoach ? [
             { t: "🤝 KI Coach Twin (Beta)", fn: () => go("coachtwin") },
             { t: "📝 Session-Notiz (Coach-Werkstatt)", fn: () => go("sessionnotiz") },
             { t: "🧠 Wissensarchiv (Coach-Werkstatt)", fn: () => go("wissen") },
             { t: "🔎 Recherche mit Quellen (Coach-Werkstatt)", fn: () => go("recherche") },
             { t: "🛠️ KI-Werkstatt: Übungen, Programme, Content (Coach)", fn: () => go("werkstatt") },
+            ] : []),
             { t: "💬 Support kontaktieren", fn: () => go("team") },
             { t: "🆘 In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112", fn: null },
             { t: "📄 Datenschutzerklärung", fn: () => go("datenschutz") },
@@ -6351,6 +6368,7 @@ function Office({ office, setOffice, addPunkte }) {
       {/* Käufe */}
       <Eyebrow color={C.plum}>🛍️ Meine Käufe</Eyebrow>
       <div style={{ marginTop: 8, marginBottom: 20 }}>
+        {office.kaeufe.length === 0 && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink }}>Noch keine Käufe.</p>}
         {office.kaeufe.map((k, i) => (
           <Card key={i} style={{ marginBottom: 9, display: "flex", gap: 12, alignItems: "center", padding: 14 }}>
             <span style={{ fontSize: 20 }}><Sym e="🌕" size={20} /></span>
@@ -7556,7 +7574,13 @@ const PAKETE = [
 
 function Pakete({ addPunkte, go }) {
   const [angefragt, setAngefragt] = useState(null);
-  const anfragen = (p) => { setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt"); };
+  const [fehler, setFehler] = useState(null);
+  const anfragen = async (p) => {
+    setFehler(null);
+    const ok = supabase ? await sendeTeamNachricht(`Paket-Anfrage: ${p.t} (${p.preis})`) : null;
+    if (!ok) return setFehler(p.t);
+    setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt");
+  };
   return (
     <div style={{ padding: "20px 20px" }}>
       <Eyebrow>Coaching-Pakete</Eyebrow>
@@ -7578,6 +7602,7 @@ function Pakete({ addPunkte, go }) {
               {angefragt === p.t
                 ? <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: C.sage }}>✓ Anfrage gesendet — deine Coachin meldet sich 🤍</div>
                 : <Btn small onClick={() => anfragen(p)}>{p.cta}</Btn>}
+              {fehler === p.t && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", marginTop: 8 }}>Das hat nicht geklappt — schreib uns bitte unter „Nachricht ans Team“.</div>}
             </div>
           </div>
         </Card>
@@ -8629,7 +8654,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
     </div>
   );
 
-  const zurEmpfehlung = () => { setForum(null); setTimeout(() => document.getElementById("empfehlen")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
+  const zurEmpfehlung = () => { setSuche(""); setAlleOffen(false); setBed(null); setDetail(null); setForum(null); setTimeout(() => document.getElementById("empfehlen")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
   const menue = <MitgliederMenue C={C} offen={menueOffen} zu={() => setMenueOffen(false)} go={go} onForum={(k) => { setDetail(null); setBed(null); setForum(k); }} onEmpfehlen={zurEmpfehlung} onSeite={() => openSeite?.(null)} punkte={punkte} name={anon ? "" : alias} />;
 
   /* ── Forum (Austausch, Chat, Fahrgemeinschaft) ── */
@@ -9709,11 +9734,11 @@ function CommunityLink({ go, text = "In der Community" }) {
   );
 }
 
-function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0 }) {
+function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0, istCoach = false }) {
   const [auf, setAuf] = useState(null);
   // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
   const gruppen = MEHR_GRUPPEN
-    .map((gr) => ({ ...gr, items: gr.items.filter((it) => it.tab !== "coach" || bindung?.coach_id) }))
+    .map((gr) => ({ ...gr, items: gr.items.filter((it) => (it.tab !== "coach" || bindung?.coach_id) && (it.tab !== "office" || istCoach)) }))
     .filter((gr) => gr.items.length > 0);
   // Alle Übungen der Wochen-Gruppen in einer Reihe — daraus rotiert die offene Tür.
   const wochenPool = gruppen.filter((gr) => WOCHEN_GRUPPEN.includes(gr.g)).flatMap((gr) => gr.items);
@@ -12508,7 +12533,8 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     </div>
   );
 }
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", geocaching: "Orakel-Geocaching", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
+const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12555,31 +12581,11 @@ export default function IlhoApp() {
   const [pkModal, setPkModal] = useState(false);
   const [tools, setTools] = useState({ gcal: true, health: false, notion: false, spotify: false, zoom: false, whatsapp: true });
   const [kursWahl, setKursWahl] = useState([]);
-  const [ziele, setZiele] = useState([
-    { id: 1, titel: "Mehr Ruhe im Alltag", bereich: "Selbstfürsorge", faellig: "31.08.", warum: "Ich will abends abschalten können — ohne schlechtes Gewissen.", fortschritt: 40, meilen: [
-      { t: "7 Tage Morgenritual gehalten", done: true },
-      { t: "Handy-freie Stunde am Abend", done: true },
-      { t: "1 Retreat-Tag gebucht", done: false },
-      { t: "Wöchentlicher Journal-Rückblick", done: false },
-      { t: "Grenzen bei der Arbeit gesetzt", done: false },
-    ] },
-    { id: 2, titel: "Selbstvertrauen stärken", bereich: "Persönlichkeit", faellig: "30.09.", warum: "Ich möchte in Meetings ruhig für meine Ideen einstehen.", fortschritt: 20, meilen: [
-      { t: "Stärken-Liste erstellt", done: true },
-      { t: "3 Erfolge pro Woche notiert", done: false },
-      { t: "Einmal bewusst „Nein“ gesagt", done: false },
-      { t: "Positive Affirmation etabliert", done: false },
-      { t: "Feedback-Gespräch geführt", done: false },
-    ] },
-  ]);
-  const [aufgaben, setAufgaben] = useState([
-    { id: 1, titel: "Energie-Check heute ausfüllen", von: "coach", erledigt: false, faellig: "heute" },
-    { id: 2, titel: "3-6-9 Dankbarkeit — heutige Runde abschließen", von: "coach", erledigt: false, faellig: "heute" },
-    { id: 3, titel: "Brief an dein zukünftiges Ich schreiben", von: "coach", erledigt: false, faellig: "So" },
-    { id: 4, titel: "Morgenmeditation gehört", von: "ich", erledigt: true, faellig: "" },
-  ]);
+  const [ziele, setZiele] = useState([]);
+  const [aufgaben, setAufgaben] = useState([]);
   const [coachMsgs, setCoachMsgs] = useState([]);
-  const [office, setOffice] = useState({ briefkopf: null, docs: [], kaeufe: [{ t: "Online-Retreat: Vollmond-Nacht", p: "49 €", d: "Mai 2026" }] });
-  const [termine, setTermine] = useState([{ z: "09:00", t: "Morgenmeditation" }]);
+  const [office, setOffice] = useState({ briefkopf: null, docs: [], kaeufe: [] });
+  const [termine, setTermine] = useState([]);
   const [toast, setToast] = useState(null);
   const [alias, setAlias] = useState("");
   const [anon, setAnon] = useState(false);
@@ -12688,6 +12694,7 @@ export default function IlhoApp() {
     try { anwendenState(JSON.parse(localStorage.getItem("s2g_state") || "null")); } catch (e) {}
   }, []);
   useEffect(() => {
+    if (abmeldungLaeuft) return;
     try {
       localStorage.setItem("s2g_state", JSON.stringify({ user, entries, ziele, aufgaben, energie, ch369, briefe, briefPost, mm, punkte, ritual, alias, anon, kursWahl, prefs, meinZeichen, drawn, horo, akarte, coachMsgs, termine, lumaMsgs, intake, checkins, ilhoAktiv, archetyp, qigong, metime, achtsam, dank, losgelassen, flamme, zkMsgs, kreis, mondrit, caches, intu, reisen, feste, leere, wo, office }));
     } catch (e) {}
@@ -12973,7 +12980,12 @@ export default function IlhoApp() {
                 ch369={ch369}
                 checkins={checkins}
                 onClose={() => setPkModal(false)}
-                onEinloesen={(p, t) => { setPunkte((x) => x - p); setToast(`🎁 ${t} — eingelöst!`); setTimeout(() => setToast(null), 2600); setPkModal(false); }}
+                onEinloesen={async (p, t) => {
+                  const ok = supabase ? await sendeTeamNachricht(`Einlösung: ${t} (${p} Lichtpunkte)`) : null;
+                  if (ok) setPunkte((x) => x - p);
+                  setToast(ok ? "🎁 Eingelöst — das Team meldet sich bei dir unter „Nachricht ans Team“." : "Einlösen hat nicht geklappt.");
+                  setTimeout(() => setToast(null), 4000); setPkModal(false);
+                }}
               />
             )}
 
@@ -13018,7 +13030,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
@@ -13045,7 +13057,13 @@ export default function IlhoApp() {
               {tab === "fragebogen" && <><MediaBanner video={S2GVID.fragebogen} poster={S2GIMG.fragebogen} title="Fragebogen" subtitle="Lerne dich kennen" height={190} /><Fragebogen intake={intake} setIntake={setIntake} addPunkte={addPunkte} /></>}
               {tab === "pakete" && <><MediaBanner video={S2GVID.pakete} poster={S2GIMG.pakete} title="Pakete" subtitle="Wähle dein Geschenk an dich" height={190} /><Pakete addPunkte={addPunkte} go={go} /></>}
               {tab === "office" && <Office office={office} setOffice={setOffice} addPunkte={addPunkte} />}
-              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={() => { if (supabase) supabase.auth.signOut(); setUser(null); setStack([]); setTab("heute"); }} /></>}
+              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
+                // Abmelden: Mitglieds-Daten vom Gerät entfernen und neu laden, damit nichts ins nächste Konto wandert.
+                abmeldungLaeuft = true;
+                try { if (supabase) await supabase.auth.signOut(); } catch {}
+                try { Object.keys(localStorage).filter((k) => k.startsWith("s2g_") && k !== "s2g_thema" && k !== "s2g_stimme_an").forEach((k) => localStorage.removeItem(k)); } catch {}
+                window.location.reload();
+              }} /></>}
               {tab === "coachdash" && <CoachDashboard name={anzeigeName} streak={streak} entries={entries} ch369={ch369} drawn={drawn} horo={horo} energie={energie} aufgaben={aufgaben} checkins={checkins} go={go} />}
               {tab === "coachtwin" && <CoachTwinInterview addPunkte={addPunkte} />}
               {tab === "sessionnotiz" && <SessionIntelligenz addPunkte={addPunkte} />}

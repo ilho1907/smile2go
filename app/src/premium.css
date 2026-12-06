@@ -4,7 +4,7 @@
    Inhalte, Farben (C-Palette) und Logik bleiben unverändert.
    Entfernen = Import in main.jsx löschen → alter Look ist zurück.
    ───────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap');
+/* Schriften liegen in der App selbst (@fontsource, Import in main.jsx) — kein Abruf bei Google. */
 
 :root {
   --s2g-gold: #8E4C85;
@@ -24,7 +24,7 @@ html { overflow-x: hidden; }
 body, input, textarea, select, button { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
 [style*="system-ui"] { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
 [style*="Georgia"] {
-  font-family: 'Fraunces', Georgia, serif !important;
+  font-family: 'Fraunces Variable', Georgia, serif !important;
   font-optical-sizing: auto;
   letter-spacing: -0.005em;
 }

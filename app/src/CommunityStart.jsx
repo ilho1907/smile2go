@@ -143,10 +143,8 @@ export function KanaeleLeiste({ C, kanaele = [], onForum }) {
         {FOREN.map((f) => (
           <button key={f.id} onClick={() => onForum(f.id)} style={chip(true)}><span aria-hidden="true">{f.icon}</span>{f.t}</button>
         ))}
-        {kanaele.map((k) => k.url ? (
+        {kanaele.filter((k) => k.url).map((k) => (
           <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={chip(true)}><span aria-hidden="true">{k.icon}</span>{k.t} ↗</a>
-        ) : (
-          <span key={k.t} style={chip(false)} title="Link folgt in Kürze"><span aria-hidden="true">{k.icon}</span>{k.t} · folgt</span>
         ))}
       </div>
     </div>
@@ -287,6 +285,8 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
   const [neu, setNeu] = useState("");
   const [hinweis, setHinweis] = useState("");
   const [geherzt, setGeherzt] = useState({});
+  const [meldeId, setMeldeId] = useState(null);
+  const [grund, setGrund] = useState("");
   const name = anon ? "Anonym" : (alias?.trim() || "Anonym");
 
   useEffect(() => {
@@ -315,10 +315,10 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
     await herzSetzen(id);
   };
 
-  const melden = async (id) => {
-    const grund = window.prompt("Was stimmt mit diesem Beitrag nicht? (kurz)");
-    if (grund === null) return;
-    const ok = await meldeBeitrag(id, grund);
+  const melden = async () => {
+    if (grund.trim().length < 3) return;
+    const ok = await meldeBeitrag(meldeId, grund.trim());
+    setMeldeId(null); setGrund("");
     kurz(ok ? "Danke — wir schauen uns den Beitrag an." : "Melden hat nicht geklappt.");
   };
 
@@ -382,8 +382,15 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
           <p style={{ fontFamily: serif, fontSize: 17, color: C.espresso, lineHeight: 1.6, margin: "0 0 8px", whiteSpace: "pre-wrap" }}>{p.text}</p>
           <div style={{ display: "flex", gap: 16 }}>
             <button onClick={() => herz(p.id)} style={{ background: "none", border: "none", padding: 0, minHeight: 34, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 700, color: geherzt[p.id] ? C.plum : C.ink }}>{geherzt[p.id] ? "❤️" : "🤍"} {p.herzen || 0}</button>
-            <button onClick={() => melden(p.id)} style={{ background: "none", border: "none", padding: 0, minHeight: 34, cursor: "pointer", fontFamily: sans, fontSize: 14, color: C.ink, opacity: .7 }}>melden</button>
+            <button onClick={() => { setMeldeId(p.id); setGrund(""); }} style={{ background: "none", border: "none", padding: 0, minHeight: 34, cursor: "pointer", fontFamily: sans, fontSize: 14, color: C.ink, opacity: .7 }}>melden</button>
           </div>
+          {meldeId === p.id && (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
+              <input value={grund} onChange={(e) => setGrund(e.target.value)} placeholder="Was stimmt mit diesem Beitrag nicht? (kurz)" maxLength={300} style={{ flex: "1 1 200px", minWidth: 0, padding: "10px 12px", fontSize: 16, fontFamily: sans, border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none" }} />
+              <button onClick={melden} disabled={grund.trim().length < 3} style={{ minHeight: 40, padding: "0 15px", borderRadius: 20, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff", fontFamily: sans, fontSize: 15, fontWeight: 700, opacity: grund.trim().length < 3 ? .5 : 1 }}>Melden</button>
+              <button onClick={() => setMeldeId(null)} style={{ minHeight: 40, padding: "0 15px", borderRadius: 20, border: `1.5px solid ${C.line}`, cursor: "pointer", background: C.card, color: C.plum, fontFamily: sans, fontSize: 15, fontWeight: 600 }}>Abbrechen</button>
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -405,6 +412,7 @@ export function Empfehlung({ C, id = "empfehlen" }) {
   const [meine, setMeine] = useState([]);
   const [meldung, setMeldung] = useState("");
   const [sendet, setSendet] = useState(false);
+  const [erlaubt, setErlaubt] = useState(false);
 
   useEffect(() => { meineEmpfehlungen().then(setMeine); }, []);
 
@@ -416,6 +424,7 @@ export function Empfehlung({ C, id = "empfehlen" }) {
     if (!r) { setMeldung("Das hat nicht geklappt. Bist du angemeldet?"); return; }
     setMeine((m) => [r, ...m]);
     setForm({ coachin_name: "", kontakt: "", thema: "" });
+    setErlaubt(false);
     setOffen(false);
     setMeldung("Danke! Wir melden uns bei ihr und halten dich hier auf dem Laufenden.");
   };
@@ -441,11 +450,15 @@ export function Empfehlung({ C, id = "empfehlen" }) {
           <input value={form.coachin_name} onChange={(e) => setForm({ ...form, coachin_name: e.target.value })} placeholder="Ihr Name *" style={feld} maxLength={120} />
           <input value={form.kontakt} onChange={(e) => setForm({ ...form, kontakt: e.target.value })} placeholder="E-Mail, Instagram oder Website" style={feld} maxLength={200} />
           <input value={form.thema} onChange={(e) => setForm({ ...form, thema: e.target.value })} placeholder="Ihr Thema, z. B. Yoga, Trauer, Business" style={feld} maxLength={120} />
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "2px 0 10px", fontFamily: sans, fontSize: 15, color: C.espresso, lineHeight: 1.5 }}>
+            <input type="checkbox" checked={erlaubt} onChange={(e) => setErlaubt(e.target.checked)} style={{ width: 20, height: 20, flexShrink: 0, marginTop: 2, accentColor: C.gold }} />
+            Sie hat mir erlaubt, ihre Kontaktdaten weiterzugeben, und möchte von smile2go kontaktiert werden.
+          </label>
           <p style={{ fontFamily: sans, fontSize: 13.5, color: C.ink, lineHeight: 1.5, margin: "0 0 12px" }}>
-            Bitte nur mit ihrem Einverständnis. Wir nutzen die Angaben einmalig, um sie anzusprechen.
+            Wir schreiben ihr genau einmal und nennen dich als Empfehlende. Meldet sie sich nicht, löschen wir ihre Kontaktdaten nach 30 Tagen.
           </p>
           <div style={{ display: "flex", gap: 9 }}>
-            <button onClick={senden} disabled={sendet} style={{ flex: 1, minHeight: 48, borderRadius: 24, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff", fontFamily: sans, fontSize: 16, fontWeight: 700, opacity: sendet ? .6 : 1 }}>{sendet ? "Sende …" : "Empfehlen"}</button>
+            <button onClick={senden} disabled={sendet || !erlaubt} style={{ flex: 1, minHeight: 48, borderRadius: 24, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff", fontFamily: sans, fontSize: 16, fontWeight: 700, opacity: sendet || !erlaubt ? .6 : 1 }}>{sendet ? "Sende …" : "Empfehlen"}</button>
             <button onClick={() => setOffen(false)} style={{ flex: 1, minHeight: 48, borderRadius: 24, border: `1.5px solid ${C.line}`, cursor: "pointer", background: C.card, color: C.plum, fontFamily: sans, fontSize: 16, fontWeight: 600 }}>Abbrechen</button>
           </div>
         </div>

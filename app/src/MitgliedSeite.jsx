@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ladeMitgliedSeite, speichereMitgliedSeite, ladeMitgliedSeiten, meineUserId, profilMedienUrl, profilFotoHochladen, profilFotoLoeschen } from "./supabase";
+import { ladeMitgliedSeite, speichereMitgliedSeite, ladeMitgliedSeiten, meineUserId, profilMedienUrl, profilFotoHochladen, profilFotoLoeschen, sendeTeamNachricht } from "./supabase";
 
 /* Mitglieder-Seite (Wunsch ilho, 06.12.2026)
    Jede Frau hat in der Community eine eigene Seite — ganz oben ihre
@@ -33,6 +33,33 @@ const datumText = (iso) => {
   const d = new Date(iso);
   return isNaN(d) ? "Ohne Datum" : d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 };
+/* Grenzen wie in der Datenbank (mitglied_seiten). */
+const MAX_MEDIEN = 40;
+const MAX_ANGEBOTE = 20;
+const MAX_EVENTS = 30;
+
+/* Foto über ein Canvas neu als JPEG kodieren — dabei fallen EXIF und GPS weg.
+   Liefert null, wenn das nicht klappt. */
+const alsJpeg = (datei) => new Promise((fertig) => {
+  const url = URL.createObjectURL(datei);
+  const bild = new Image();
+  bild.onload = () => {
+    URL.revokeObjectURL(url);
+    try {
+      const faktor = Math.min(1, 1600 / Math.max(bild.naturalWidth, bild.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bild.naturalWidth * faktor);
+      canvas.height = Math.round(bild.naturalHeight * faktor);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bild, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => fertig(blob ? new File([blob], "foto.jpg", { type: "image/jpeg" }) : null), "image/jpeg", 0.85);
+    } catch { fertig(null); }
+  };
+  bild.onerror = () => { URL.revokeObjectURL(url); fertig(null); };
+  bild.src = url;
+});
 const leer = () => ({ anzeigename: "", ort: "", spruch: "", ueber_mich: "", titelbild_pfad: null, links: {}, angebote: [], events: [], medien: [], sichtbar: true });
 
 export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
@@ -45,10 +72,15 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
   const [arbeitet, setArbeitet] = useState(false);
   const titelRef = useRef(null);
   const fotoRef = useRef(null);
+  // Dateien erst nach dem Speichern löschen; bei „Abbrechen“ nur die neu hochgeladenen.
+  const zuLoeschen = useRef([]);
+  const neuHochgeladen = useRef([]);
+  const [grund, setGrund] = useState(null);        // null = Meldefeld zu
+  const [meldeHinweis, setMeldeHinweis] = useState("");
 
   useEffect(() => {
     let aktiv = true;
-    setSeite(undefined); setBearbeite(false);
+    setSeite(undefined); setBearbeite(false); setGrund(null); setMeldeHinweis("");
     Promise.all([meineUserId(), ladeMitgliedSeite(userId)]).then(([id, s]) => {
       if (!aktiv) return;
       setIch(id); setSeite(s || null);
@@ -61,7 +93,19 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
 
   const starteBearbeiten = () => {
     setEntwurf(seite ? JSON.parse(JSON.stringify({ ...leer(), ...seite, links: seite.links || {} })) : { ...leer(), anzeigename: alias || "" });
+    zuLoeschen.current = []; neuHochgeladen.current = [];
     setBearbeite(true);
+  };
+
+  const abbrechen = () => {
+    neuHochgeladen.current.forEach((pfad) => profilFotoLoeschen(pfad));
+    setBearbeite(false);
+  };
+
+  const melden = async () => {
+    const r = await sendeTeamNachricht(`Meldung Mitglieder-Seite ${seite.anzeigename} (${userId}): ${grund.trim()}`);
+    setGrund(null);
+    setMeldeHinweis(r ? "Danke — wir schauen uns die Seite an." : "Melden hat nicht geklappt.");
   };
 
   const speichern = async () => {
@@ -70,6 +114,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     const r = await speichereMitgliedSeite(entwurf);
     setArbeitet(false);
     if (r.fehler) { kurz(r.fehler); return; }
+    zuLoeschen.current.forEach((pfad) => profilFotoLoeschen(pfad));
     setSeite(r.seite); setBearbeite(false); kurz("Gespeichert.");
   };
 
@@ -78,11 +123,14 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     e.target.value = "";
     if (!datei) return;
     setArbeitet(true);
-    const r = await profilFotoHochladen(datei);
+    const jpeg = await alsJpeg(datei);
+    if (!jpeg) { setArbeitet(false); kurz("Das Foto konnte nicht verarbeitet werden."); return; }
+    const r = await profilFotoHochladen(jpeg);
     setArbeitet(false);
     if (r.fehler) { kurz(r.fehler); return; }
+    neuHochgeladen.current.push(r.pfad);
     if (ziel === "titel") {
-      if (entwurf.titelbild_pfad) profilFotoLoeschen(entwurf.titelbild_pfad);
+      if (entwurf.titelbild_pfad) zuLoeschen.current.push(entwurf.titelbild_pfad);
       setEntwurf((x) => ({ ...x, titelbild_pfad: r.pfad }));
     } else {
       setEntwurf((x) => ({ ...x, medien: [...x.medien, { typ: "foto", pfad: r.pfad, titel: "" }] }));
@@ -107,12 +155,16 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     const listeAendern = (k, i, teil) => setEntwurf((x) => ({ ...x, [k]: x[k].map((e, n) => (n === i ? { ...e, ...teil } : e)) }));
     const listeWeg = (k, i) => setEntwurf((x) => {
       const weg = x[k][i];
-      if (k === "medien" && weg?.pfad) profilFotoLoeschen(weg.pfad);
+      if (k === "medien" && weg?.pfad) zuLoeschen.current.push(weg.pfad);
       return { ...x, [k]: x[k].filter((_, n) => n !== i) };
     });
     const weg = (k, i) => (
       <button onClick={() => listeWeg(k, i)} style={{ background: "none", border: "none", padding: "6px 0", cursor: "pointer", fontFamily: sans, fontSize: 14.5, color: C.ink, textDecoration: "underline" }}>Entfernen</button>
     );
+    const medienVoll = entwurf.medien.length >= MAX_MEDIEN;
+    const angeboteVoll = entwurf.angebote.length >= MAX_ANGEBOTE;
+    const eventsVoll = entwurf.events.length >= MAX_EVENTS;
+    const grenze = (t) => <p style={{ fontFamily: sans, fontSize: 13.5, color: C.ink, lineHeight: 1.5, margin: "8px 0 0" }}>{t}</p>;
     return (
       <div style={{ padding: "20px 20px 30px" }}>
         <div style={{ fontFamily: serif, fontSize: 26, color: C.espresso, marginBottom: 4 }}>Meine Seite bearbeiten</div>
@@ -155,13 +207,15 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
           ))}
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button onClick={() => fotoRef.current?.click()} style={knopf(false)} disabled={arbeitet}>+ Foto</button>
+          <button onClick={() => fotoRef.current?.click()} style={{ ...knopf(false), opacity: medienVoll ? .5 : 1 }} disabled={arbeitet || medienVoll}>+ Foto</button>
           <button onClick={() => {
             const url = adresse(window.prompt("Link zu deinem Video (YouTube, Instagram, TikTok):") || "");
             if (url) setEntwurf((x) => ({ ...x, medien: [...x.medien, { typ: "video", url, titel: "" }] }));
-          }} style={knopf(false)}>+ Video-Link</button>
+          }} style={{ ...knopf(false), opacity: medienVoll ? .5 : 1 }} disabled={medienVoll}>+ Video-Link</button>
           <input ref={fotoRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => fotoWaehlen(e, "medien")} />
         </div>
+        {grenze("Nur Fotos, auf denen du selbst zu sehen bist oder für die du die Erlaubnis hast.")}
+        {medienVoll && grenze(`Du hast ${MAX_MEDIEN} Fotos und Videos — mehr geht nicht.`)}
 
         <div style={h2}>Meine Angebote</div>
         {entwurf.angebote.map((a, i) => (
@@ -176,7 +230,8 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
             {weg("angebote", i)}
           </div>
         ))}
-        <button onClick={() => setEntwurf((x) => ({ ...x, angebote: [...x.angebote, { typ: "kurs", titel: "", text: "", preis: "", link: "" }] }))} style={knopf(false)}>+ Angebot</button>
+        <button onClick={() => setEntwurf((x) => ({ ...x, angebote: [...x.angebote, { typ: "kurs", titel: "", text: "", preis: "", link: "" }] }))} style={{ ...knopf(false), opacity: angeboteVoll ? .5 : 1 }} disabled={angeboteVoll}>+ Angebot</button>
+        {angeboteVoll && grenze(`Du hast ${MAX_ANGEBOTE} Angebote — mehr geht nicht.`)}
 
         <div style={h2}>Events</div>
         {entwurf.events.map((ev, i) => (
@@ -192,7 +247,8 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
             {weg("events", i)}
           </div>
         ))}
-        <button onClick={() => setEntwurf((x) => ({ ...x, events: [...x.events, { art: "eigen", titel: "", datum: "", ort: "", link: "" }] }))} style={knopf(false)}>+ Event</button>
+        <button onClick={() => setEntwurf((x) => ({ ...x, events: [...x.events, { art: "eigen", titel: "", datum: "", ort: "", link: "" }] }))} style={{ ...knopf(false), opacity: eventsVoll ? .5 : 1 }} disabled={eventsVoll}>+ Event</button>
+        {eventsVoll && grenze(`Du hast ${MAX_EVENTS} Events — mehr geht nicht.`)}
 
         <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "24px 0 16px", fontFamily: sans, fontSize: 15.5, color: C.espresso }}>
           <input type="checkbox" checked={entwurf.sichtbar !== false} onChange={(e) => setze("sichtbar", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold }} />
@@ -202,7 +258,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
         {meldung && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginBottom: 12 }}>{meldung}</div>}
         <div style={{ display: "flex", gap: 10 }}>
           <button onClick={speichern} disabled={arbeitet} style={{ ...knopf(true), flex: 1, opacity: arbeitet ? .6 : 1 }}>{arbeitet ? "Moment …" : "Speichern"}</button>
-          <button onClick={() => setBearbeite(false)} style={{ ...knopf(false), flex: 1 }}>Abbrechen</button>
+          <button onClick={abbrechen} style={{ ...knopf(false), flex: 1 }}>Abbrechen</button>
         </div>
       </div>
     );
@@ -327,7 +383,22 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
           ) : nichts("Keine Homepage hinterlegt.")
         )}
 
-        {!eigene && <p style={{ fontFamily: sans, fontSize: 13.5, color: C.ink, textAlign: "center", margin: "26px 0 0" }}>Etwas stimmt hier nicht? <button onClick={() => go("team")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>Dem Team melden</button></p>}
+        {!eigene && (
+          <div style={{ textAlign: "center", margin: "26px 0 0" }}>
+            {grund === null ? (
+              <button onClick={() => { setGrund(""); setMeldeHinweis(""); }} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>Seite melden</button>
+            ) : (
+              <>
+                <input value={grund} onChange={(e) => setGrund(e.target.value)} placeholder="Was stimmt hier nicht? (kurz)" maxLength={300} style={feld} />
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button onClick={melden} disabled={grund.trim().length < 3} style={{ ...knopf(true), flex: 1, opacity: grund.trim().length < 3 ? .5 : 1 }}>Melden</button>
+                  <button onClick={() => setGrund(null)} style={{ ...knopf(false), flex: 1 }}>Abbrechen</button>
+                </div>
+              </>
+            )}
+            {meldeHinweis && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginTop: 10 }}>{meldeHinweis}</div>}
+          </div>
+        )}
       </div>
     </div>
   );

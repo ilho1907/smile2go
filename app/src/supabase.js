@@ -433,10 +433,12 @@ export async function schreibeBeitrag(text, alias = "Anonym", kanal = "allgemein
   const { data, error } = await supabase
     .from("community_posts")
     .insert({ user_id: user.id, alias, text, kanal })
-    .select("id, alias, text, created_at, user_id, kanal")
+    .select("id, alias, text, created_at, kanal")
     .single();
   if (error) { console.warn("schreibeBeitrag:", error.message); return null; }
-  return { ...data, herzen: 0 };
+  // user_id nicht aus der Tabelle lesen (Spalte ist für Mitglieder gesperrt,
+  // damit „Anonym" anonym bleibt) — es ist ohnehin die eigene.
+  return { ...data, user_id: user.id, herzen: 0 };
 }
 
 export async function herzSetzen(postId) {
@@ -1854,6 +1856,37 @@ export async function meineEmpfehlungen() {
   return data || [];
 }
 
+// Admin: alle Empfehlungen, neueste zuerst (RLS lässt das nur für ist_admin() zu).
+export async function adminEmpfehlungen() {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("empfehlungen")
+    .select("id, user_id, coachin_name, kontakt, thema, status, mitglied_seit, praemie_cent, created_at")
+    .order("created_at", { ascending: false });
+  if (error) { console.warn("adminEmpfehlungen:", error.message); return []; }
+  return data || [];
+}
+
+// Admin: Status einer Empfehlung setzen. „mitglied“ ohne Datum → heute;
+// zurück auf „empfohlen“ oder „abgelehnt“ → Datum wird geleert.
+export async function adminEmpfehlungSetzen(id, { status, mitglied_seit } = {}) {
+  if (!supabase || !id) return false;
+  const zeile = {};
+  if (status) zeile.status = status;
+  if (mitglied_seit !== undefined) zeile.mitglied_seit = mitglied_seit || null;
+  if (status === "mitglied" && !mitglied_seit) {
+    // Lokales Datum (nicht UTC), damit kurz nach Mitternacht der richtige Tag steht
+    const h = new Date();
+    zeile.mitglied_seit = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, "0")}-${String(h.getDate()).padStart(2, "0")}`;
+  }
+  if (status === "empfohlen" || status === "abgelehnt") zeile.mitglied_seit = null;
+  if (Object.keys(zeile).length === 0) return false;
+  // .select(): ohne Treffer (z. B. RLS greift) meldet Supabase keinen Fehler — darum die Zeile zurückholen
+  const { data, error } = await supabase.from("empfehlungen").update(zeile).eq("id", id).select("id");
+  if (error) { console.warn("adminEmpfehlungSetzen:", error.message); return false; }
+  return (data || []).length > 0;
+}
+
 // ── Mitglieder-Seiten (Community › Mein Profil) ─────────────────────────────
 // Eigene Seite je Mitglied: Profil, Links, Fotos & Videos, Angebote, Events.
 const SEITE_FELDER = "user_id, anzeigename, ort, spruch, ueber_mich, titelbild_pfad, links, angebote, events, medien, sichtbar, created_at";
@@ -1927,4 +1960,10 @@ export async function profilFotoHochladen(datei) {
 export async function profilFotoLoeschen(pfad) {
   if (!supabase || !pfad) return;
   await supabase.storage.from("profil-medien").remove([pfad]);
+}
+
+/* Zugangs-Token der angemeldeten Nutzerin (für die Edge Function "ai"); ohne Sitzung null. */
+export async function sitzungsToken() {
+  if (!supabase) return null;
+  try { return (await supabase.auth.getSession()).data.session?.access_token || null; } catch { return null; }
 }

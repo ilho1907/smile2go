@@ -2,7 +2,7 @@
 // Profil einer Expertin (zuerst Ivonne im Tarot-Bereich): Hauptvideo, Name,
 // Schwerpunkte, Über mich, ihre Links, ihre Videos und ihre Musik.
 // Alle Inhalte stehen in media.js (TAROT_MEDIEN.expertin). Ein Link mit
-// leerer url wird als „folgt“ gezeigt, damit man sieht, was noch kommt.
+// leerer url wird hier nicht gezeigt.
 import { useRef, useState } from "react";
 
 const GOLD = "#D9B56A";
@@ -45,17 +45,12 @@ export default function ExpertinProfil({ ex }) {
   const videos = ex.videos?.length ? ex.videos : ex.video ? [{ titel: ex.name, src: ex.video, poster: ex.foto }] : [];
   const [aktiv, setAktiv] = useState(0);
   const [mehr, setMehr] = useState(false);
-  const [hinweis, setHinweis] = useState("");
   const [spielt, setSpielt] = useState(-1);
   const [fortschritt, setFortschritt] = useState(0);
   const ton = useRef(null);
   const videoRef = useRef(null);
 
-  const zeigeHinweis = (name) => {
-    setHinweis(`${name}-Link folgt bald`);
-    clearTimeout(zeigeHinweis.t);
-    zeigeHinweis.t = setTimeout(() => setHinweis(""), 2200);
-  };
+  const links = (ex.links || []).filter((l) => l.url);
 
   const spiele = (i) => {
     const a = ton.current;
@@ -92,9 +87,9 @@ export default function ExpertinProfil({ ex }) {
           </div>
         </div>
 
-        {ex.links?.length > 0 && (
+        {links.length > 0 && (
           <div style={{ padding: "8px 18px 4px" }}>
-            <LinkReihe links={ex.links} onFolgt={zeigeHinweis} />
+            <LinkReihe links={links} />
           </div>
         )}
 
@@ -161,10 +156,6 @@ export default function ExpertinProfil({ ex }) {
             ))}
           </div>
         </>
-      )}
-
-      {hinweis && (
-        <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(96px + env(safe-area-inset-bottom, 0px))", transform: "translateX(-50%)", background: TIEF, color: CREME, border: `1px solid ${GOLD}`, fontFamily: SYS, fontSize: 14, padding: "9px 16px", borderRadius: 20, zIndex: 50, whiteSpace: "nowrap" }}>{hinweis}</div>
       )}
     </div>
   );

@@ -11,6 +11,7 @@ import {
   adminDokumente, adminDokumenteNeu, adminDokumentAnlegen, adminDokumentLoeschen, adminDokumentStatus, dokumentOeffnenLink,
   adminDokumentAnMitglied, adminDokumentExtern, adminIlhoDokument, DOKUMENT_KATEGORIEN,
   adminRadioListe, adminRadioHinzufuegen, adminRadioLoeschen, adminRadioAendern, adminRadioReihenfolge,
+  adminEmpfehlungen, adminEmpfehlungSetzen,
 } from "./supabase";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
@@ -159,7 +160,7 @@ export default function AdminDashboard() {
 
   const TABS = [
     ["uebersicht", "📊 Übersicht"], ["mitglieder", `👥 Mitglieder${wartend ? ` (${wartend} warten)` : ""}`],
-    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"],
+    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["empfehlungen", "🤝 Empfehlungen"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"],
     ["moderation", `🛡️ Moderation${k?.meldungen_offen ? ` (${k.meldungen_offen})` : ""}`],
     ["fairness", "⚖️ KI & Fairness"], ["system", "🛠️ System"],
   ];
@@ -203,6 +204,7 @@ export default function AdminDashboard() {
         {tab === "nachrichten" && <TeamNachrichten ziel={teamZiel} setZiel={setTeamZiel} setOffen={setTeamOffen} />}
         {tab === "office" && <Office onNeu={setDokNeu} />}
         {tab === "coachcodes" && <CoachCodes />}
+        {tab === "empfehlungen" && <Empfehlungen />}
         {tab === "sessions" && <Sessions />}
         {tab === "radio" && <Radio />}
         {tab === "moderation" && <Moderation />}
@@ -1176,6 +1178,122 @@ function Sessions() {
       ))}
       <Hinweis>Erinnerungen gehen automatisch 24 h und 1 h vorher per Push an Klientin und Coachin.</Hinweis>
     </Card>
+  );
+}
+
+// ── Empfehlungen: „Kennst du eine Coachin?“ ────────────────────────────────
+// Mitglieder empfehlen eine Coachin; das Team pflegt hier den Status.
+// 10 € Dankeschön, sobald die Coachin Mitglied mit Paket ist und 3 Monate bleibt.
+const EMPF_STATUS = {
+  empfohlen: ["Empfohlen", "gold"], mitglied: ["Mitglied", "rose"], faellig: ["10 € fällig", "warn"],
+  ausgezahlt: ["Ausgezahlt", "ok"], abgelehnt: ["Kein Abschluss", "rot"],
+};
+const euro = (cent) => (Number(cent || 0) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+// „YYYY-MM-DD“ als lokales Datum lesen — new Date("2026-12-06") wäre UTC
+const tagLokal = (iso) => { const [j, m, t] = String(iso).slice(0, 10).split("-").map(Number); return new Date(j, m - 1, t); };
+// + 3 Kalendermonate; gibt es den Tag im Zielmonat nicht (30.11. → Februar), gilt dessen letzter Tag
+const dreiMonateNach = (iso) => {
+  const d = tagLokal(iso);
+  const ziel = new Date(d.getFullYear(), d.getMonth() + 3, 1);
+  const letzter = new Date(ziel.getFullYear(), ziel.getMonth() + 1, 0).getDate();
+  ziel.setDate(Math.min(d.getDate(), letzter));
+  return ziel;
+};
+
+function Empfehlungen() {
+  const [liste, setListe] = useState(null);
+  const [filter, setFilter] = useState("alle");
+  const [busy, setBusy] = useState("");
+  const [meldung, setMeldung] = useState("");
+  const laden = () => adminEmpfehlungen().then(setListe);
+  useEffect(() => { laden(); }, []);
+
+  const setzen = async (e, status, frage) => {
+    if (busy) return;
+    if (frage && !window.confirm(frage)) return;
+    setBusy(e.id); setMeldung("");
+    const ok = await adminEmpfehlungSetzen(e.id, { status });
+    if (!ok) setMeldung("Speichern hat nicht geklappt.");
+    await laden();
+    setBusy("");
+  };
+
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const erreicht = (e) => e.status === "mitglied" && e.mitglied_seit && dreiMonateNach(e.mitglied_seit) <= heute;
+  const anzahl = (st) => (liste || []).filter((e) => e.status === st).length;
+  const gefiltert = (liste || []).filter((e) => filter === "alle" || e.status === filter);
+  const reif = (liste || []).filter(erreicht).length;
+  const knopf = { ...sys, fontSize: 13, fontWeight: 700, padding: "8px 13px", borderRadius: 16, cursor: "pointer", minHeight: 36, border: `1.5px solid ${C.line}`, background: C.card, color: C.espresso };
+  const voll = (farbe) => ({ ...knopf, border: "none", background: farbe, color: "#fff" });
+
+  return (
+    <>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+        <Kpi t="Empfohlen" v={zahl(anzahl("empfohlen"))} s="Team nimmt Kontakt auf" />
+        <Kpi t="Mitglied" v={zahl(anzahl("mitglied"))} s={reif ? `${zahl(reif)}× 3 Monate erreicht` : "3 Monate laufen"} accent={reif ? "#9A6A1F" : undefined} />
+        <Kpi t="Fällig" v={zahl(anzahl("faellig"))} s="Dankeschön auszahlen" accent={anzahl("faellig") ? C.plum : undefined} />
+        <Kpi t="Ausgezahlt" v={zahl(anzahl("ausgezahlt"))} s={euro((liste || []).filter((e) => e.status === "ausgezahlt").reduce((n, e) => n + Number(e.praemie_cent || 0), 0))} />
+        <Kpi t="Kein Abschluss" v={zahl(anzahl("abgelehnt"))} s="abgelehnt" />
+      </div>
+
+      <Card>
+        <Eyebrow color={C.plum}>🤝 Empfehlungen · „Kennst du eine Coachin?“</Eyebrow>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10, alignItems: "center" }}>
+          {[["alle", `Alle (${(liste || []).length})`], ...Object.entries(EMPF_STATUS).map(([key, [label]]) => [key, `${label} (${anzahl(key)})`])].map(([key, label]) => (
+            <button key={key} onClick={() => setFilter(key)} style={{ ...knopf, background: filter === key ? C.goldPale : C.card, borderColor: filter === key ? C.gold : C.line }}>{label}</button>
+          ))}
+          {meldung && <span style={{ ...sys, fontSize: 13, color: C.rot }}>{meldung}</span>}
+        </div>
+
+        {liste === null ? <Leer>Lade …</Leer> : liste.length === 0 ? <Leer>Noch keine Empfehlungen.</Leer> : gefiltert.length === 0 ? <Leer>Keine Empfehlungen mit diesem Status.</Leer> : gefiltert.map((e) => {
+          const [label, ton] = EMPF_STATUS[e.status] || [e.status, "gold"];
+          const reifJetzt = erreicht(e);
+          return (
+            <div key={e.id} style={{ padding: "13px 4px", borderBottom: `1px solid ${C.line}`, opacity: busy === e.id ? 0.6 : 1 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ ...sys, fontWeight: 700, fontSize: 15, color: C.espresso, wordBreak: "break-word" }}>{e.coachin_name}</span>
+                <Badge tone={ton}>{label}</Badge>
+                <span style={{ ...sys, fontSize: 12.5, color: C.ink }}>Dankeschön {euro(e.praemie_cent)}</span>
+              </div>
+              <div style={{ ...sys, fontSize: 13, color: C.ink, marginTop: 4, lineHeight: 1.55, wordBreak: "break-word" }}>
+                Kontakt: <span style={{ color: C.espresso }}>{e.kontakt || "–"}</span> · Thema: <span style={{ color: C.espresso }}>{e.thema || "–"}</span><br />
+                Eingetragen am {datum(e.created_at)} · Mitglied {String(e.user_id || "").slice(0, 8)}
+                {e.mitglied_seit && e.status !== "mitglied" && <> · Mitglied seit {datum(tagLokal(e.mitglied_seit))}</>}
+              </div>
+              {e.status === "mitglied" && (
+                <div style={{ ...sys, fontSize: 13, marginTop: 6, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", color: C.espresso }}>
+                  {e.mitglied_seit
+                    ? <span>Mitglied seit {datum(tagLokal(e.mitglied_seit))} · 3 Monate am {datum(dreiMonateNach(e.mitglied_seit))}</span>
+                    : <span>Mitglied — Datum fehlt</span>}
+                  {reifJetzt && <Badge tone="warn">⏰ 3 Monate erreicht — {euro(e.praemie_cent)} fällig</Badge>}
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 9 }}>
+                {e.status === "empfohlen" && (
+                  <>
+                    <button disabled={!!busy} onClick={() => setzen(e, "mitglied")} style={voll(C.sage)}>Ist Mitglied mit Paket</button>
+                    <button disabled={!!busy} onClick={() => setzen(e, "abgelehnt")} style={knopf}>Kein Abschluss</button>
+                  </>
+                )}
+                {e.status === "mitglied" && (
+                  <>
+                    <button disabled={!!busy} onClick={() => setzen(e, "faellig", reifJetzt ? null : "Die 3 Monate sind laut Datum noch nicht erreicht. Trotzdem als fällig markieren?")} style={reifJetzt ? voll(C.plum) : knopf}>3 Monate erreicht · {euro(e.praemie_cent)} fällig</button>
+                    <button disabled={!!busy} onClick={() => setzen(e, "empfohlen")} style={knopf}>Zurück auf empfohlen</button>
+                  </>
+                )}
+                {e.status === "faellig" && (
+                  <button disabled={!!busy} onClick={() => setzen(e, "ausgezahlt", `${euro(e.praemie_cent)} für die Empfehlung „${e.coachin_name}“ wirklich als ausgezahlt markieren?`)} style={voll(C.plum)}>{euro(e.praemie_cent)} ausgezahlt</button>
+                )}
+                {(e.status === "ausgezahlt" || e.status === "abgelehnt") && (
+                  <button disabled={!!busy} onClick={() => setzen(e, "empfohlen", e.status === "ausgezahlt" ? "Diese Empfehlung ist bereits ausgezahlt. Wirklich zurück auf empfohlen setzen?" : null)} style={knopf}>Zurück auf empfohlen</button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+        <Hinweis>Ablauf: empfohlen → Mitglied mit Paket → nach 3 Monaten fällig → ausgezahlt. Die Auszahlung selbst passiert außerhalb der App — hier wird sie nur festgehalten. „Zurück auf empfohlen“ löscht das Mitglied-seit-Datum.</Hinweis>
+      </Card>
+    </>
   );
 }
 

@@ -4,6 +4,7 @@
 // Der ANTHROPIC_API_KEY bleibt AUSSCHLIESSLICH serverseitig (nie im Browser).
 // Deploy:  supabase functions deploy ai --use-api
 // Secrets: ANTHROPIC_API_KEY, optional KI_TAGESLIMIT (Standard 30),
+//          optional KI_NUR_ANGEMELDET ("1" = nur mit Nutzer-JWT, sonst 401),
 //          optional MISTRAL_API_KEY (+ MISTRAL_MODELL, Standard mistral-small-latest)
 // Chat mit anbieter:"mistral" läuft über Mistral (EU). Ohne MISTRAL_API_KEY oder bei
 // einem Fehler fällt die Antwort still auf Claude zurück — ilho bleibt erreichbar.
@@ -15,6 +16,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const TAGESLIMIT = Number(Deno.env.get("KI_TAGESLIMIT") ?? "30");
 const MISTRAL_API_KEY = Deno.env.get("MISTRAL_API_KEY") ?? "";
 const MISTRAL_MODELL = Deno.env.get("MISTRAL_MODELL") ?? "mistral-small-latest";
+const NUR_ANGEMELDET = Deno.env.get("KI_NUR_ANGEMELDET") === "1";
 const MAX_TOKENS_HART = 2500; // Werkstatt-Programme brauchen mehr als ein Chat-Satz
 
 // ── Recherche-Modus (Coach-Werkstatt) ────────────────────────
@@ -170,6 +172,10 @@ async function zaehlen(userId: string): Promise<number> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
+  if (NUR_ANGEMELDET && !userIdAus(req.headers.get("authorization"))) {
+    return json({ fehler: "anmeldung_noetig" }, 401);
+  }
+
   try {
     const { messages, system, max_tokens = 800, modus, frage, tiefe, anbieter } = await req.json();
 
@@ -228,7 +234,11 @@ Deno.serve(async (req) => {
       .join("\n")
       .trim();
 
-    return json({ text: text || "Ich bin hier. Erzähl mir mehr davon. 🤍" });
+    if (!res.ok || !text) {
+      console.error("ai: Anbieter-Fehler", res.status, JSON.stringify(data?.error ?? data));
+      return json({ text: "Ich bin hier. Erzähl mir mehr davon. 🤍", fehler: true });
+    }
+    return json({ text });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
