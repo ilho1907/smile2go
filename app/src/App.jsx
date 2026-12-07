@@ -5419,29 +5419,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             </div>
           </Card>
         ) : (
-          <div style={{ marginTop: 8 }}><CoachVerbinden onVerbunden={aufBindung} /></div>
-        )}
-
-        {/* Coach-Bereich — nur fuer Nutzerinnen, die selbst begleiten */}
-        <Eyebrow color={C.plum}>Als Coachin arbeiten</Eyebrow>
-        {istCoach ? (
-          <Card style={{ marginTop: 8, marginBottom: 16, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 4 }}>Dein Coach-Bereich</div>
-            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "0 0 12px" }}>
-              Klientinnen, Nachrichten, Termine, Material und dein öffentliches Profil — alles
-              an einem Ort. Du kommst jederzeit wieder hierher zurück.
-            </p>
-            <Btn small onClick={() => { window.location.hash = "#coach"; }}>🤝 Zum Coach-Bereich</Btn>
-          </Card>
-        ) : (
-          <Card style={{ marginTop: 8, marginBottom: 16 }}>
-            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 0 12px" }}>
-              Begleitest du selbst Frauen? Mit deinem Coach-Code von smile2go schalten wir dir
-              deinen eigenen Coach-Bereich frei — mit Klientinnenliste, Nachrichten, Terminen und
-              deinem öffentlichen Profil. Deine eigene App bleibt genau so, wie sie ist.
-            </p>
-            <CoachCodeFreischalten alias={alias} onFrei={() => setIstCoach && setIstCoach(true)} />
-          </Card>
+          <div style={{ marginTop: 8 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div>
         )}
 
         {/* Persönlich */}
@@ -5451,16 +5429,14 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             <Label>📝 Willkommens-Fragebogen</Label>
             <span style={{ color: C.gold, fontSize: 19 }}>›</span>
           </div>
-        </Card>
-
-        {/* Einladen */}
-        <Eyebrow color={C.plum}>Weitersagen</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 16, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 4 }}>Eine Freundin einladen</div>
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "0 0 12px" }}>
-            Schick ihr den Link — sie meldet sich selbst an. Wir schreiben ihr nichts, solange sie das nicht ausdrücklich möchte.
-          </p>
-          <Btn small onClick={einladen}>↗ Einladung teilen</Btn>
+          {/* „Als Coachin arbeiten" ist entfallen (Wunsch ilho, 07.12.2026) —
+              wer schon Coachin ist, kommt hier weiter in ihren Bereich. */}
+          {istCoach && (
+            <div onClick={() => { window.location.hash = "#coach"; }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", cursor: "pointer", borderTop: `1px solid ${C.line}` }}>
+              <Label>🤝 Mein Coach-Bereich</Label>
+              <span style={{ color: C.gold, fontSize: 19 }}>›</span>
+            </div>
+          )}
         </Card>
 
         {/* Community & Connect — nur echte Links der eigenen Coachin */}
@@ -5579,7 +5555,7 @@ function CoachCodeFreischalten({ alias, onFrei }) {
 
 /* ── Coachin verbinden: Einladungscode einlösen ── */
 
-function CoachVerbinden({ onVerbunden, kompakt = false }) {
+function CoachVerbinden({ onVerbunden, kompakt = false, zeile = false, onExpertin }) {
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -5597,6 +5573,38 @@ function CoachVerbinden({ onVerbunden, kompakt = false }) {
     }
     setBusy(false);
   };
+
+  /* Profil (Wunsch ilho, 07.12.2026): kurz — Erklärung, daneben Feld und
+     Knopf in einer Zeile, darunter der Weg zu einer Expertin. */
+  if (zeile) return (
+    <Card style={{ marginBottom: 16 }}>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.5, margin: "0 0 10px" }}>
+        Du hast von deiner Coachin einen „Einladungscode“ bekommen? Gib ihn hier ein.
+      </p>
+      <div style={{ display: "flex", gap: 8 }}>
+        <input
+          aria-label="Einladungscode"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onKeyDown={(e) => e.key === "Enter" && einloesen()}
+          placeholder="„S2G-2026“"
+          autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+          style={{ flex: 1, minWidth: 0, boxSizing: "border-box", minHeight: 48, padding: "0 14px", fontSize: 17, letterSpacing: 1.2, fontWeight: 600, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.gold}55`, borderRadius: 14, background: "#FFFDF9", color: C.espresso, outline: "none" }}
+        />
+        <button onClick={einloesen} disabled={busy} style={{ flexShrink: 0, minHeight: 48, padding: "0 16px", borderRadius: 14, border: "none", cursor: "pointer", background: `linear-gradient(90deg, ${C.plum}, ${C.rose})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy ? "…" : "Code verbinden"}</button>
+      </div>
+      {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "#A8552F", marginTop: 8 }}>{err}</div>}
+      {onExpertin && (
+        <button onClick={onExpertin} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: 12, paddingTop: 12, border: "none", borderTop: `1px solid ${C.line}`, background: "none", cursor: "pointer", textAlign: "left" }}>
+          <span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: C.espresso }}>Expertin verbinden</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink }}>Noch keinen Code? Such dir eine Coachin oder Expertin aus.</span>
+          </span>
+          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        </button>
+      )}
+    </Card>
+  );
 
   return (
     /* Das ist die eine erhobene Flaeche der Seite: hier wird gehandelt.
@@ -12560,12 +12568,13 @@ const wurzeln = () => ["heute", "mehr", "reise", "gemeinschaft", "profil"];
 /* Meine Reise — alles, was ihren eigenen Weg betrifft: was sie festhaelt,
    woran sie arbeitet, und wer sie dabei begleitet (eigene Coachin). */
 const REISE_KACHELN = [
-  { icon: "📓", t: "Journal", s: "Heute festhalten", tab: "tagebuch" },
-  { icon: "🌱", t: "Fortschritt", s: "Wie du wächst", tab: "fortschritt" },
-  { icon: "🎯", t: "Ziele", s: "Deine Richtung", tab: "ziele" },
-  { icon: "🗓️", t: "Programme", s: "Geführt, Tag für Tag", tab: "programme" },
-  { icon: "🛤️", t: "Reisen", s: "21 Tage zu einem Thema", tab: "reisen" },
-  { icon: "🤍", t: "Favoriten", s: "Was du dir gemerkt hast", tab: "favoriten" },
+  // b = Bild im Kachel-Sprite (07.12.2026: Bilder statt Linien-Icons, Wunsch ilho)
+  { b: 16, t: "Journal", s: "Heute festhalten", tab: "tagebuch" },
+  { b: 30, t: "Fortschritt", s: "Wie du wächst", tab: "fortschritt" },
+  { b: 14, t: "Ziele", s: "Deine Richtung", tab: "ziele" },
+  { b: 2, t: "Programme", s: "Geführt, Tag für Tag", tab: "programme" },
+  { b: 9, t: "Reisen", s: "21 Tage zu einem Thema", tab: "reisen" },
+  { b: 22, t: "Favoriten", s: "Was du dir gemerkt hast", tab: "favoriten" },
 ];
 
 function MeineReise({ go, bindung, openExpertin, verbinden }) {
@@ -12575,13 +12584,7 @@ function MeineReise({ go, bindung, openExpertin, verbinden }) {
         <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Meine Reise</h1>
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Dein Weg mit smile2go — was du festhältst, woran du wächst und wer dich begleitet.</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-          {REISE_KACHELN.map((x) => (
-            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
-              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
-            </Card>
-          ))}
+          {REISE_KACHELN.map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
       </div>
       <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={verbinden} />
