@@ -5328,9 +5328,8 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
           {[
             { icon: "🤍", t: "Me-Time", s: "Termin mit dir selbst", tab: "metime" },
-            { icon: "🌿", t: "Wochenbericht", s: "Deine Woche für deine Coachin", tab: "wochenbericht" },
+            { icon: "🌿", t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", tab: "wochenbericht" },
             { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
-            { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
           ].map((x) => (
             <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
               <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
@@ -5340,44 +5339,15 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           ))}
         </div>
 
-        {/* Community — aus „Mehr" hierher gezogen (03.12.2026): Feed, Kreis und die Kanäle. */}
-        <Eyebrow color={C.plum}>Community</Eyebrow>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 10px" }}>
-          {[
-            { icon: "💗", t: "Frauen unterstützen Frauen", s: "Community-Feed · teilen & stärken", tab: "community" },
-            { icon: "👯‍♀️", t: "Freundinnen-Kreis", s: "Dein privater Kreis · gemeinsam 21 Tage", tab: "kreis" },
-          ].map((x) => (
-            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
-              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
-            </Card>
-          ))}
-        </div>
-        {COMMUNITY_KANAELE.some((k) => k.url) && <Card style={{ marginBottom: 20, paddingTop: 4, paddingBottom: 4 }}>
-          {COMMUNITY_KANAELE.filter((k) => k.url).map((k, i, liste) => {
-            const zeile = { display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < liste.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" };
-            const inhalt = (
-              <>
-                <span style={{ fontSize: 19 }}><Sym e={k.icon} size={18} /></span>
-                <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{k.t}</span>
-                {k.url
-                  ? <span style={{ color: C.gold, fontSize: 19 }}>›</span>
-                  : <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Link folgt</span>}
-              </>
-            );
-            return k.url
-              ? <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={zeile}>{inhalt}</a>
-              : <div key={k.t} style={{ ...zeile, opacity: 0.7 }}>{inhalt}</div>;
-          })}
-        </Card>}
-
-        {/* Deine Vorlagen & Mediathek — aus „Mehr" hierher gezogen (01.12.2026). */}
-        <Eyebrow color={C.plum}>Deine Vorlagen & Mediathek</Eyebrow>
+        {/* Mediathek — ein Bereich fuer alles Abgelegte (07.12.2026, Wunsch ilho):
+            Materialien, Vorlagen, Dokumente und Kurse. Die Community steht nicht
+            mehr hier, sie hat ihren eigenen Reiter unten. */}
+        <Eyebrow color={C.plum}>Mediathek</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
           {[
-            { icon: "📁", t: "Mediathek", s: "Materialien deiner Coachin & deine Dateien", tab: "media" },
-            { icon: "📓", t: "Tagebuch & Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+            { icon: "📁", t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
+            { icon: "📓", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+            { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
             { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
           ].map((x) => (
             <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
@@ -5391,34 +5361,9 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         {/* Mein Platz — der vierte Reiter der unteren Leiste */}
         {setPrefs && <>
           <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl bis zu drei — sie stehen auf „Heute“ ganz oben.</p>
           <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
         </>}
-
-        {/* Design — Farbthema waehlen, wie hell/dunkel */}
-        <Eyebrow color={C.plum}>Design</Eyebrow>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
-          {FARBTHEMEN.map((t) => {
-            const gewaehlt = (prefs.thema || gespeichertesThema()) === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setPrefs && setPrefs({ ...prefs, thema: t.id })}
-                aria-pressed={gewaehlt}
-                style={{
-                  textAlign: "left", cursor: "pointer", padding: 12, borderRadius: 18,
-                  background: C.card, border: gewaehlt ? `2px solid ${C.gold}` : `1.5px solid ${C.line}`,
-                  boxShadow: gewaehlt ? `0 8px 22px -10px ${C.gold}` : "none",
-                }}
-              >
-                <div style={{ height: 46, borderRadius: 12, background: t.grund, display: "flex", alignItems: "flex-end", gap: 4, padding: 6, border: `1px solid ${C.line}` }}>
-                  {t.vorschau.slice(1).map((f) => <span key={f} style={{ width: 14, height: 14, borderRadius: "50%", background: f, boxShadow: "0 1px 3px rgba(0,0,0,.2)" }} />)}
-                </div>
-                <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 15, color: C.espresso, marginTop: 8 }}>{t.name}</div>
-                <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 1 }}>{gewaehlt ? "✓ aktiv" : t.art === "hell" ? "Hell" : "Dunkel"}</div>
-              </button>
-            );
-          })}
-        </div>
 
         {/* Account */}
         <Eyebrow color={C.plum}>Account</Eyebrow>
@@ -8018,8 +7963,16 @@ const tageDerWoche = (bereich) => {
   return { de, lang, iso, drin: (w) => !!w && (de.has(w) || lang.has(w) || iso.has(w)) };
 };
 
-function baueWochenbericht(daten, versatz = 0) {
-  const bereich = wochenBereich(versatz);
+/* Die letzten sieben Tage bis heute (versatz 1 = die sieben davor). */
+const letzteSiebenTage = (versatz = 0) => {
+  const ende = new Date(); ende.setHours(12, 0, 0, 0);
+  ende.setDate(ende.getDate() - versatz * 7);
+  const start = new Date(ende); start.setDate(start.getDate() - 6);
+  return { start, ende };
+};
+
+function baueWochenbericht(daten, versatz = 0, eigenerBereich = null) {
+  const bereich = eigenerBereich || wochenBereich(versatz);
   const tage = tageDerWoche(bereich);
   const { entries = [], achtsam = [], dank = [], qigong = [], metime = [], losgelassen = [], punkte = 0 } = daten || {};
 
@@ -8056,7 +8009,70 @@ function berichtText(bericht, ausgewaehlt, notiz) {
   return teile.join("\n");
 }
 
-function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, metime, losgelassen, punkte }) {
+/* Deine Woche (07.12.2026, Wunsch ilho): was sie in den letzten sieben Tagen
+   getan hat — Lichtpunkte, Challenge, Entwicklung. Fuer jede Frau sichtbar,
+   auch ohne Coachin; das Schicken an die Coachin kommt darunter. */
+function WochenUeberblick({ daten, prefs = {}, ch369, go }) {
+  const jetzt = baueWochenbericht(daten, 0, letzteSiebenTage(0));
+  const vorher = baueWochenbericht(daten, 0, letzteSiebenTage(1));
+  const zaehle = (b) => b.zeilen.filter((z) => !["punkte", "tuer"].includes(z.k)).reduce((s, z) => s + (parseInt((z.text.match(/(\d+)/) || [0, 0])[1], 10) || 0), 0);
+  const aktiv = zaehle(jetzt), aktivVorher = zaehle(vorher);
+  const tage = prefs.punkteTage || {};
+  const summe = (b) => Object.entries(tage).filter(([k]) => k >= tagISO(b.start) && k <= tagISO(b.ende)).reduce((s, [, v]) => s + v, 0);
+  const lpWoche = summe(letzteSiebenTage(0)), lpVorher = summe(letzteSiebenTage(1));
+  const serie = serieStand(prefs.serie);
+  const sans = "system-ui, sans-serif";
+  const kachel = { flex: 1, padding: "12px 10px", borderRadius: 16, background: C.card, border: `1px solid ${C.line}`, textAlign: "center" };
+  const zahl = { fontFamily: "Georgia, serif", fontSize: 28, color: C.plum, lineHeight: 1.1 };
+  const klein = { fontFamily: sans, fontSize: 12.5, color: C.ink, marginTop: 3 };
+  const trend = aktiv > aktivVorher ? `Mehr als in den sieben Tagen davor (${aktivVorher}) — schön, dass du dranbleibst.`
+    : aktiv === aktivVorher ? (aktiv ? "Genauso viel wie in den sieben Tagen davor." : "Noch ruhig — ein kleiner Schritt heute reicht.")
+    : `Etwas weniger als davor (${aktivVorher}). Auch ruhigere Wochen gehören dazu.`;
+  const ch = ch369 || {};
+  const chText = ch.fertig ? "Abgeschlossen — alle 21 Tage geschafft" : ch.tag ? `Tag ${ch.tag} von 21` : "Noch nicht begonnen";
+  const chAnteil = ch.fertig ? 1 : Math.min(1, (ch.tag || 0) / 21);
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <Eyebrow>Deine Woche</Eyebrow>
+      <H size={24} style={{ marginBottom: 4 }}>Die letzten sieben Tage</H>
+      <p style={{ fontFamily: sans, fontSize: 15, color: C.ink, margin: "0 0 12px" }}>{jetzt.zeitraum}</p>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <div style={kachel}><div style={zahl}>{lpWoche}</div><div style={klein}>Lichtpunkte</div></div>
+        <div style={kachel}><div style={zahl}>{aktiv}</div><div style={klein}>Übungen & Einträge</div></div>
+        <div style={kachel}><div style={zahl}>{serie.tage}</div><div style={klein}>Tage Serie</div></div>
+      </div>
+      {lpVorher > 0 && <p style={{ fontFamily: sans, fontSize: 13.5, color: C.ink, margin: "0 0 10px" }}>Die sieben Tage davor: {lpVorher} Lichtpunkte.</p>}
+
+      <Card onClick={() => go?.("challenges")} style={{ marginBottom: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 20 }}><Sym e="🏆" size={19} /></span>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: sans, fontSize: 16, fontWeight: 700, color: C.espresso }}>Dankbarkeits-Challenge</div>
+            <div style={{ fontFamily: sans, fontSize: 14, color: C.ink }}>{chText}</div>
+          </div>
+          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        </div>
+        <div style={{ height: 6, borderRadius: 4, background: C.line, marginTop: 10, overflow: "hidden" }}>
+          <div style={{ width: `${Math.round(chAnteil * 100)}%`, height: "100%", background: `linear-gradient(90deg, ${C.gold}, ${C.rose})` }} />
+        </div>
+      </Card>
+
+      <Card>
+        <div style={{ fontFamily: sans, fontSize: 16, fontWeight: 700, color: C.espresso, marginBottom: 6 }}>Deine Entwicklung</div>
+        <p style={{ fontFamily: sans, fontSize: 15, color: C.ink, margin: "0 0 8px", lineHeight: 1.5 }}>{trend}</p>
+        {jetzt.zeilen.filter((z) => z.k !== "punkte").map((z) => (
+          <div key={z.k} style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0", fontFamily: sans, fontSize: 15.5, color: C.espresso }}>
+            <Sym e={z.icon} size={16} /><span>{z.text}</span>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, metime, losgelassen, punkte, prefs, ch369, go }) {
+  const ueberblick = <WochenUeberblick daten={{ entries, achtsam, dank, qigong, metime, losgelassen, punkte }} prefs={prefs} ch369={ch369} go={go} />;
   const bericht = useMemo(
     () => baueWochenbericht({ entries, achtsam, dank, qigong, metime, losgelassen, punkte }, 0),
     [entries, achtsam, dank, qigong, metime, losgelassen, punkte]
@@ -8077,10 +8093,10 @@ function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, me
   if (!bindung?.coach_id) {
     return (
       <div style={{ padding: "26px 20px" }}>
-        <Eyebrow>Wochenbericht</Eyebrow>
-        <H size={24} style={{ marginBottom: 8 }}>Dafür braucht es eine Coachin</H>
-        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
-          Sobald ihr verbunden seid, kannst du ihr am Ende der Woche zeigen, was du getan hast — in Zahlen, ohne deine Texte.
+        {ueberblick}
+        <Eyebrow color={C.plum}>Mit einer Coachin teilen</Eyebrow>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.6, margin: "6px 0 14px" }}>
+          Wenn du mit einer Coachin verbunden bist, kannst du ihr deine Woche schicken — in Zahlen, ohne deine Texte.
         </p>
         <CoachVerbinden onVerbunden={aufBindung} />
       </div>
@@ -8105,6 +8121,7 @@ function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, me
 
   return (
     <div style={{ padding: "26px 20px" }}>
+      {ueberblick}
       <Eyebrow>Wochenbericht</Eyebrow>
       <H size={24} style={{ marginBottom: 8 }}>Deine Woche für {vorname}</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
@@ -12511,7 +12528,15 @@ const MEIN_PLATZ = [
   { k: "schlaf", art: "schlaf", t: "Schlaf", s: "Geschichten & Klänge" },
   { k: "meditation", art: "meditation", t: "Meditation", s: "Ankommen & atmen" },
 ];
-const meinPlatz = (prefs) => MEIN_PLATZ.find((x) => x.k === prefs?.meinPlatz) || MEIN_PLATZ[0];
+const meinPlatz = (prefs) => meinePlaetze(prefs)[0];
+/* Seit 07.12.2026 bis zu drei (Wunsch ilho). Frueher stand hier ein einzelner
+   Schluessel — der wird weiter gelesen. */
+const PLATZ_MAX = 3;
+const meinePlaetze = (prefs) => {
+  const roh = Array.isArray(prefs?.meinPlatz) ? prefs.meinPlatz : prefs?.meinPlatz ? [prefs.meinPlatz] : [];
+  const liste = roh.map((k) => MEIN_PLATZ.find((x) => x.k === k)).filter(Boolean).slice(0, PLATZ_MAX);
+  return liste.length ? liste : [MEIN_PLATZ[0]];
+};
 /* Untere Leiste seit 07.12.2026: Heute · Entdecken · Meine Reise · Community · Profil.
    „Entdecken" ist die bisherige Seite „Mehr" (Schluessel bleibt "mehr", damit
    alle alten Spruenge weiter dort landen). Expertinnen und Meine Coachin sind
@@ -12551,40 +12576,50 @@ function MeineReise({ go, bindung, openExpertin, verbinden }) {
 }
 
 function MeinPlatzKarte({ prefs, go }) {
-  const p = meinPlatz(prefs);
+  const plaetze = meinePlaetze(prefs);
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 14, margin: "0 0 22px", padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
-      <button onClick={() => go(p.k)} style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minHeight: 52, border: "none", background: "none", padding: 0, cursor: "pointer", textAlign: "left" }}>
-        <span style={{ width: 48, height: 48, borderRadius: 16, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(194,82,110,.1)" }}>
-          <NavIcon art={p.art} aktiv />
-        </span>
-        <span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink }}>Mein Täglich</span>
-          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso }}>{p.t}</span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>{p.s}</span>
-        </span>
-      </button>
-      <button onClick={() => go("profil")} style={{ minHeight: 40, padding: "0 12px", borderRadius: 20, border: `1.5px solid ${C.line}`, background: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum }}>Ändern</button>
+    <div style={{ margin: "0 0 22px", padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+        <span style={{ fontFamily: "Georgia, serif", fontSize: 20, color: C.espresso }}>Mein Täglich</span>
+        <button onClick={() => go("profil")} style={{ minHeight: 36, padding: "0 12px", borderRadius: 18, border: `1.5px solid ${C.line}`, background: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum }}>Ändern</button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${plaetze.length}, 1fr)`, gap: 8 }}>
+        {plaetze.map((p) => (
+          <button key={p.k} onClick={() => go(p.k)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minHeight: 84, padding: "10px 6px", borderRadius: 16, border: `1px solid ${C.line}`, background: "rgba(194,82,110,.06)", cursor: "pointer" }}>
+            <NavIcon art={p.art} aktiv />
+            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>{p.t}</span>
+            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: C.ink, textAlign: "center", lineHeight: 1.3 }}>{p.s}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
 function PlatzWahl({ prefs, setPrefs, onFertig }) {
-  const jetzt = meinPlatz(prefs).k;
+  const jetzt = meinePlaetze(prefs).map((x) => x.k);
+  const umschalten = (k) => {
+    let neu;
+    if (jetzt.includes(k)) neu = jetzt.length > 1 ? jetzt.filter((x) => x !== k) : jetzt;
+    else neu = [...jetzt, k].slice(-PLATZ_MAX); // beim vierten faellt der aelteste heraus
+    setPrefs((p) => ({ ...p, meinPlatz: neu }));
+    onFertig?.(k);
+  };
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
       {MEIN_PLATZ.map((x) => {
-        const an = x.k === jetzt;
+        const an = jetzt.includes(x.k);
         return (
-          <button key={x.k} onClick={() => { setPrefs((p) => ({ ...p, meinPlatz: x.k })); onFertig?.(x.k); }} style={{
+          <button key={x.k} onClick={() => umschalten(x.k)} aria-pressed={an} style={{
             display: "flex", alignItems: "center", gap: 10, minHeight: 58, padding: "8px 12px", borderRadius: 16, cursor: "pointer", textAlign: "left",
             border: an ? `2px solid ${C.plum}` : `1px solid ${C.line}`, background: an ? "rgba(194,82,110,.08)" : C.card,
           }}>
             <NavIcon art={x.art} aktiv={an} />
-            <span>
+            <span style={{ flex: 1 }}>
               <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>{x.t}</span>
               <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink }}>{x.s}</span>
             </span>
+            {an && <span style={{ color: C.plum, fontSize: 16, fontWeight: 700 }}>✓</span>}
           </button>
         );
       })}
@@ -12592,7 +12627,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
   );
 }
 let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
-const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Deine Woche", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12679,6 +12714,14 @@ export default function IlhoApp() {
     const neu = punkte + n + bonus;
     const ms = [120, 300, 500, 1000, 5000].find((m) => punkte < m && neu >= m);
     setPunkte(neu);
+    // Lichtpunkte pro Tag merken (letzte 21 Tage) — fuer „Deine Woche“ im Wochenbericht.
+    setPrefs((p) => {
+      const heute = tagISO();
+      const tage = { ...(p.punkteTage || {}), [heute]: ((p.punkteTage || {})[heute] || 0) + n + bonus };
+      const grenze = tagISO(new Date(Date.now() - 21 * 86400000));
+      Object.keys(tage).forEach((k) => { if (k < grenze) delete tage[k]; });
+      return { ...p, punkteTage: tage };
+    });
     haptik(ms ? "erfolg" : "punkt");
     const sn = serieNachAktivitaet(prefs.serie);
     if (sn.geaendert) {
@@ -13077,7 +13120,7 @@ export default function IlhoApp() {
               {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
               {tab === "coaching" && <><MediaBanner video={S2GVID.coaching} poster={S2GIMG.coaching} title="Deine Begleitung" subtitle="Achtsam begleitet" /><CoachingHub go={go} bindung={bindung} aufBindung={aufBindung} /></>}
-              {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} />}
+              {tab === "wochenbericht" && <Wochenbericht bindung={bindung} aufBindung={aufBindung} entries={entries} achtsam={achtsam} dank={dank} qigong={qigong} metime={metime} losgelassen={losgelassen} punkte={punkte} prefs={prefs} ch369={ch369} go={go} />}
               {tab === "impressum" && <Impressum />}
               {tab === "datenschutz" && <Datenschutz />}
               {tab === "agb" && <Nutzungsbedingungen />}
