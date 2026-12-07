@@ -121,7 +121,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
 
   return (
     <div style={{ padding: "24px 20px 30px" }}>
-      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Expertinnen"}</h1>
+      <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>{nurCoach ? "Meine Coachin" : "Coachinnen & Expertinnen"}</h1>
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.5 }}>
         {nurCoach ? "Dein direkter Draht: Nachricht, Termin und alles, was sie für dich hinterlegt hat." : "Frauen, die dich begleiten — mit Gesprächen, Kursen und Ritualen."}
       </p>
@@ -148,7 +148,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
           </>
         )}
       </div>}
-      {nurCoach && <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: "0 0 12px" }}>Unsere Coachinnen</h2>}
+      {nurCoach && <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: "0 0 12px" }}>Coachinnen & Expertinnen</h2>}
 
       {/* Filter nach Thema */}
       {themen.length > 2 && (
@@ -229,8 +229,9 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
    kostenlosen Kennenlernen. */
 const ANGEBOT_ART = { kurs: "Kurs", paket: "Paket", retreat: "Retreat", shop: "Shop" };
 
-function CoachinnenAngebote({ C, go }) {
+function CoachinnenAngebote({ C, go, openExpertin }) {
   const [angebote, setAngebote] = useState(null);
+  const frauen = useExpertinnen();
   useEffect(() => { ladeAlleAngebote().then((d) => setAngebote(d || [])); }, []);
   if (angebote === null) return null;
   const sans = "system-ui, sans-serif";
@@ -241,10 +242,23 @@ function CoachinnenAngebote({ C, go }) {
   return (
     <div style={{ margin: "4px 0 24px" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
-        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.gold }}>Von unseren Coachinnen</span>
-        <button onClick={() => go("meinecoachin")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Alle Coachinnen ›</button>
+        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.6, textTransform: "uppercase", color: C.gold }}>Coachinnen & Expertinnen</span>
+        <button onClick={() => go("expertinnen")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Alle ›</button>
       </div>
       <div style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", scrollbarWidth: "none" }}>
+        {/* 07.12.2026 (Wunsch ilho): Coachinnen und Expertinnen in EINER Reihe
+            unter einer Überschrift — erst die Frauen, dann ihre Angebote. */}
+        {frauen.map((e) => (
+          <button key={"f" + e.id} onClick={() => openExpertin?.(e)} style={{ ...karte, width: 150, padding: 0, overflow: "hidden" }}>
+            <span style={{ display: "block", height: 128, background: "#2A1730" }}>
+              {e.bild && <img src={e.bild} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+            </span>
+            <span style={{ display: "block", padding: "9px 12px 12px" }}>
+              <span style={{ ...titel, fontSize: 16.5 }}>{e.name}</span>
+              <span style={{ ...unter, fontSize: 13, color: C.plum, marginTop: 2 }}>{e.schwerpunkt}</span>
+            </span>
+          </button>
+        ))}
         {/* Ivonnes Tarot steht immer vorn — ihr Angebot gibt es schon (Wunsch ilho, 06.12.2026). */}
         <button onClick={() => go("tarot")} style={{ ...karte, background: C.goldPale }}>
           <span style={etikett}>Tarot · Ivonne</span>
@@ -277,7 +291,7 @@ export function DeineCoachinKarte({ C, bindung, go, openExpertin }) {
   // Ohne eigene Coachin: nicht mehr „Expertin der Woche“ (Wunsch ilho,
   // 06.12.2026) — die Coachinnen haben ihre eigene Seite. Hier zählt, was
   // sie anbieten.
-  if (!verbunden) return <CoachinnenAngebote C={C} go={go} />;
+  if (!verbunden) return <CoachinnenAngebote C={C} go={go} openExpertin={openExpertin} />;
   const ex = null;
   const bildFehlt = true;
   const setBildFehlt = () => {};
