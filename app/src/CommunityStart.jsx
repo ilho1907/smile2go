@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen } from "./supabase";
+import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
+import { FUF_PLAKATE } from "./media";
 import { CHALLENGES } from "./challenges";
 import { PROGRAMME } from "./programme";
 
@@ -9,7 +10,7 @@ import { PROGRAMME } from "./programme";
      2 · Community-Neuigkeiten
      3 · Von unseren Expertinnen: Kurse, Angebote, Challenges, Programme
      4 · Foren: Austausch, Chat
-     5 · „Kennst du eine Coachin?" — Empfehlung mit 10 € Dankeschön
+     5 · Weiterempfehlen — persönlicher Link (07.12.2026, ersetzt „Kennst du eine Coachin?")
    Dazu das Mitglieder-Menü links (Schublade).
    Alle Teile bekommen die Farbpalette C von App.jsx, wie Expertinnen.jsx. */
 
@@ -29,7 +30,7 @@ export const NEUIGKEITEN = [
   { datum: "2026-12-07", t: "smile2go ist da", s: "Die App und die Community starten. Schön, dass du von Anfang an dabei bist.", ziel: null },
   { datum: "2026-12-01", t: "Der Adventskalender ist offen", s: "Jeden Tag ein Türchen mit einem kleinen Impuls.", ziel: "advent" },
   { datum: "2026-12-01", t: "Neu: Tagesfaden", s: "Ein Gedanke am Tag, der dich durch den Tag trägt.", ziel: "tagesfaden" },
-  { datum: "2026-11-28", t: "Wir suchen Expertinnen", s: "Du kennst eine Coachin, die hierher passt? Empfiehl sie — weiter unten.", ziel: null },
+  { datum: "2026-11-28", t: "Wir suchen Expertinnen", s: "Du kennst eine Coachin, die hierher passt? Schreib uns über „Nachricht ans Team“.", ziel: "team" },
 ];
 
 const datumKurz = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
@@ -78,8 +79,8 @@ export function MitgliederMenue({ C, offen, zu, go, onForum, onEmpfehlen, onSeit
       { t: "Meine Dokumente", icon: "📁", auf: () => go("dokumente") },
     ] },
     { g: "Community", items: [
-      ...FOREN.map((f) => ({ t: f.t, icon: f.icon, auf: () => onForum(f.id) })),
-      { t: "Coachin empfehlen · 10 €", icon: "🎁", auf: onEmpfehlen },
+      // Forum aus der App entfernt (07.12.2026) — es kommt auf die Website.
+      { t: "Weiterempfehlen", icon: "🎁", auf: onEmpfehlen },
     ] },
     { g: "Lernen & Wachsen", items: [
       { t: "Kurse", icon: "🎓", auf: () => go("kurse") },
@@ -128,25 +129,46 @@ export function MitgliederMenue({ C, offen, zu, go, onForum, onEmpfehlen, onSeit
   );
 }
 
-/* ── 1 · Kanäle nebeneinander ── */
-export function KanaeleLeiste({ C, kanaele = [], onForum }) {
-  const chip = (aktiv) => ({
-    flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: 7, minHeight: 42, padding: "0 15px",
-    borderRadius: 21, border: `1.5px solid ${aktiv ? C.line : C.line}`, background: aktiv ? C.card : C.beige,
-    fontFamily: sans, fontSize: 15, fontWeight: 600, color: aktiv ? C.plum : C.ink, textDecoration: "none",
-    cursor: aktiv ? "pointer" : "default", whiteSpace: "nowrap", opacity: aktiv ? 1 : .75,
-  });
+/* ── 1 · Unsere Kanäle (07.12.2026): nur WhatsApp, YouTube, Instagram mit Zeichen.
+   Das Forum steht nicht mehr hier, es hat unten seinen eigenen Abschnitt. ── */
+const KANAL_ZEICHEN = {
+  whatsapp: { farbe: "#25D366", pfad: "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z" },
+  youtube: { farbe: "#FF0000", pfad: "M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z" },
+  instagram: { farbe: "linear-gradient(45deg, #F9CE34, #EE2A7B 55%, #6228D7)", pfad: "M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.6c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.7 15 3.6 14.7 3.6 12s0-3 .1-4.1c.1-2.7 1.4-4 4.1-4.1C9 3.7 9.3 3.6 12 3.6zM12 2C9.3 2 8.9 2 7.9 2.1 4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.6 2.1 5.6 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.6-.1 5.6-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.6-2.1-5.6-5.8-5.8C15.1 2 14.7 2 12 2z" },
+};
+
+export function KanalZeichen({ art, groesse = 46 }) {
+  const z = KANAL_ZEICHEN[art];
+  if (!z) return null;
+  return (
+    <span aria-hidden="true" style={{ width: groesse, height: groesse, borderRadius: "50%", background: z.farbe, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      <svg width={groesse * 0.52} height={groesse * 0.52} viewBox="0 0 24 24" fill="#fff"><path d={z.pfad} /></svg>
+    </span>
+  );
+}
+
+export function KanaeleLeiste({ C, kanaele = [] }) {
+  const [hinweis, setHinweis] = useState("");
+  const kachel = {
+    flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 6px 12px",
+    borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textDecoration: "none", cursor: "pointer",
+    fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.espresso,
+  };
   return (
     <div style={{ marginBottom: 24 }}>
       <Abschnitt C={C}>Unsere Kanäle</Abschnitt>
-      <div className="gem-regal" style={{ display: "flex", gap: 9, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
-        {FOREN.map((f) => (
-          <button key={f.id} onClick={() => onForum(f.id)} style={chip(true)}><span aria-hidden="true">{f.icon}</span>{f.t}</button>
-        ))}
-        {kanaele.filter((k) => k.url).map((k) => (
-          <a key={k.t} href={k.url} target="_blank" rel="noopener noreferrer" style={chip(true)}><span aria-hidden="true">{k.icon}</span>{k.t} ↗</a>
+      <div style={{ display: "flex", gap: 10 }}>
+        {kanaele.map((k) => k.url ? (
+          <a key={k.art} href={k.url} target="_blank" rel="noopener noreferrer" style={kachel}>
+            <KanalZeichen art={k.art} />{k.t}
+          </a>
+        ) : (
+          <button key={k.art} onClick={() => { setHinweis(`${k.t}: Der Link folgt in Kürze.`); setTimeout(() => setHinweis(""), 3000); }} style={{ ...kachel, opacity: .8 }}>
+            <KanalZeichen art={k.art} />{k.t}
+          </button>
         ))}
       </div>
+      {hinweis && <div style={{ fontFamily: sans, fontSize: 14.5, color: C.plum, marginTop: 8 }}>{hinweis}</div>}
     </div>
   );
 }
@@ -477,6 +499,79 @@ export function Empfehlung({ C, id = "empfehlen" }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+
+/* ── 5 · Weiterempfehlen (Wunsch ilho, 07.12.2026) ──
+   Persönlicher Link zum Teilen, nach dem Vorbild „Freundin einladen“ in Claude.
+   Belohnung: Vorschlag in Lichtpunkten — ilho legt die endgültige Regel fest.
+   Hinweis: Die Anmeldung über den Link wird noch nicht gezählt. Der Code aus
+   ?von= wird beim Öffnen nur gemerkt (main.jsx, localStorage s2g_empfohlen_von). */
+export const EMPFEHL_BONUS = { du: 50, sie: 20 };
+
+const empfehlCode = () => {
+  try {
+    let c = localStorage.getItem("s2g_empfehlcode");
+    if (!c) {
+      c = Math.random().toString(36).slice(2, 8).toUpperCase();
+      localStorage.setItem("s2g_empfehlcode", c);
+    }
+    return c;
+  } catch { return "S2G"; }
+};
+
+export function Weiterempfehlen({ C, id = "empfehlen" }) {
+  const [code] = useState(empfehlCode);
+  const [meldung, setMeldung] = useState("");
+  const link = `${window.location.origin}/?von=${code}`;
+  const text = `Ich nutze smile2go – für meine Tageskarte, mein Journal und eine Community von Frauen, die einander stärken. Magst du mitmachen? ${link}`;
+  const bild = FUF_PLAKATE.find((p) => p.key === "miteinander-wachsen")?.bild;
+
+  const kurz = (t) => { setMeldung(t); setTimeout(() => setMeldung(""), 3500); };
+  const kopieren = async () => {
+    try { await navigator.clipboard.writeText(link); kurz("✓ Link kopiert"); merkeEinladung(code, "kopiert"); }
+    catch { kurz("Kopieren ging nicht – halte den Link gedrückt."); }
+  };
+  const teilen = async () => {
+    if (!navigator.share) { kopieren(); return; }
+    try { await navigator.share({ title: "smile2go", text }); merkeEinladung(code, "share"); }
+    catch { /* Abbruch durch die Nutzerin ist kein Fehler */ }
+  };
+
+  const schritt = (nr, t) => (
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 11, padding: "7px 0" }}>
+      <span style={{ width: 26, height: 26, borderRadius: "50%", background: C.goldPale, color: C.plum, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: sans, fontSize: 14, fontWeight: 700, flexShrink: 0 }}>{nr}</span>
+      <span style={{ fontFamily: sans, fontSize: 15.5, color: C.espresso, lineHeight: 1.5, paddingTop: 2 }}>{t}</span>
+    </div>
+  );
+
+  return (
+    <div id={id} style={{ marginBottom: 28, borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, overflow: "hidden", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }}>
+      {bild && <img src={bild} alt="Miteinander wachsen – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover" }} />}
+      <div style={{ padding: "18px 18px 16px" }}>
+        <div style={{ fontFamily: serif, fontSize: 23, color: C.espresso, lineHeight: 1.2, marginBottom: 6 }}>Weiterempfehlen</div>
+        <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 0 14px" }}>
+          Kennst du eine Frau, der smile2go guttun würde? Schick ihr deinen persönlichen Link.
+        </p>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 6px 6px 14px", borderRadius: 14, border: `1.5px solid ${C.line}`, background: C.cream, marginBottom: 10 }}>
+          <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontFamily: sans, fontSize: 15, color: C.espresso }}>{link.replace(/^https?:\/\//, "")}</span>
+          <button onClick={kopieren} style={{ flexShrink: 0, minHeight: 38, padding: "0 14px", borderRadius: 19, border: `1.5px solid ${C.line}`, background: C.card, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 700, color: C.plum }}>Kopieren</button>
+        </div>
+        <button onClick={teilen} style={{ width: "100%", minHeight: 48, borderRadius: 24, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff", fontFamily: sans, fontSize: 16.5, fontWeight: 700 }}>
+          ↗ Link teilen
+        </button>
+        {meldung && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginTop: 10 }}>{meldung}</div>}
+
+        <div style={{ marginTop: 16, padding: "12px 14px 8px", borderRadius: 15, background: C.goldPale }}>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.plum, marginBottom: 2 }}>Das bekommt ihr beide</div>
+          {schritt(1, "Du teilst deinen Link – per WhatsApp, Nachricht oder E-Mail.")}
+          {schritt(2, "Sie meldet sich über deinen Link bei smile2go an.")}
+          {schritt(3, <>Du bekommst <strong>{EMPFEHL_BONUS.du} Lichtpunkte</strong>, sie startet mit <strong>{EMPFEHL_BONUS.sie} Lichtpunkten</strong>.</>)}
+        </div>
+      </div>
     </div>
   );
 }
