@@ -8210,6 +8210,30 @@ function NavIcon({ art, aktiv, hell }) {
     <svg {...g}><circle cx="12" cy="12" r="4.2" fill={aktiv ? f : "none"} />
       <path d="M12 2.6v2.2M12 19.2v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6" /></svg>
   );
+  /* Die fuenf Reiter der unteren Leiste (07.12.2026, Vorlage ilho):
+     Haus, Kompass, Herz mit Haenden, zwei Menschen, eine Person. */
+  if (art === "haus") return (
+    <svg {...g}><path d="M3.8 10.6 12 3.8l8.2 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.4A1.6 1.6 0 0 1 3.8 19Z" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .14 : 0} />
+      <path d="M9.6 20.6v-5.4a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1v5.4" /></svg>
+  );
+  if (art === "kompass") return (
+    <svg {...g}><circle cx="12" cy="12" r="8.8" />
+      <path d="m15.6 8.4-2 5.2-5.2 2 2-5.2Z" fill={aktiv ? f : "none"} /></svg>
+  );
+  if (art === "reise") return (
+    <svg {...g}><path d="M12 20.2s-8.2-4.7-8.2-10.6A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.2 2.7c0 5.9-8.2 10.6-8.2 10.6Z" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .14 : 0} />
+      <path d="m12 6.9-3 3a1.5 1.5 0 0 0 2.1 2.1l1.4-1.3 3.4 3.3M10.6 15.8l1.3 1.3M12.6 14.4l1.4 1.4" /></svg>
+  );
+  if (art === "menschen") return (
+    <svg {...g}><circle cx="9" cy="8" r="3.2" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .16 : 0} />
+      <path d="M3.2 19.6c.4-3.2 2.7-5.2 5.8-5.2s5.4 2 5.8 5.2" />
+      <circle cx="16.6" cy="8.4" r="2.6" />
+      <path d="M16.4 14.4c2.5.1 4.1 2 4.4 5.2" /></svg>
+  );
+  if (art === "person") return (
+    <svg {...g}><circle cx="12" cy="8" r="3.8" fill={aktiv ? f : "none"} fillOpacity={aktiv ? .16 : 0} />
+      <path d="M4.6 20.4c.6-3.9 3.6-6.4 7.4-6.4s6.8 2.5 7.4 6.4" /></svg>
+  );
   if (art === "orakel") return (
     <svg {...g}><path d="M19.5 14.8A7.6 7.6 0 1 1 9.2 4.5a6 6 0 0 0 10.3 10.3Z" fill={aktiv ? f : "none"} />
       <path d="m17.4 3.1.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill={aktiv ? f : "none"} /></svg>
@@ -9793,7 +9817,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
 
   return (
     <div style={{ padding: "26px 20px" }}>
-      <Eyebrow>Mehr</Eyebrow>
+      <Eyebrow>Entdecken</Eyebrow>
 
       {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
           Dazwischen die Übungen aus „Üben & Ankommen" als eigene Bildkarten. */}
@@ -9809,6 +9833,14 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
       />
       <CommunityLink go={go} text="Zu den Themen in der Community" />
       <ExpertinnenKarussell onOeffnen={openExpertin} stil={{ marginBottom: 8 }} />
+      <Card onClick={() => go("expertinnen")} style={{ marginBottom: 10, display: "flex", alignItems: "center", gap: 12, padding: 14 }}>
+        <span style={{ fontSize: 21 }}><Sym e="✨" size={20} /></span>
+        <span style={{ flex: 1 }}>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17, color: C.espresso }}>Alle Expertinnen</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>Coachinnen finden, Angebote ansehen</span>
+        </span>
+        <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+      </Card>
       <CommunityLink go={go} text="Expertinnen in der Community" />
       {gruppen.map((gr) => {
         const rhythmus = WOCHEN_GRUPPEN.includes(gr.g);
@@ -12480,7 +12512,43 @@ const MEIN_PLATZ = [
   { k: "meditation", art: "meditation", t: "Meditation", s: "Ankommen & atmen" },
 ];
 const meinPlatz = (prefs) => MEIN_PLATZ.find((x) => x.k === prefs?.meinPlatz) || MEIN_PLATZ[0];
-const wurzeln = () => ["heute", "expertinnen", "gemeinschaft", "meinecoachin", "mehr"];
+/* Untere Leiste seit 07.12.2026: Heute · Entdecken · Meine Reise · Community · Profil.
+   „Entdecken" ist die bisherige Seite „Mehr" (Schluessel bleibt "mehr", damit
+   alle alten Spruenge weiter dort landen). Expertinnen und Meine Coachin sind
+   jetzt Unterseiten — erreichbar ueber Entdecken und Meine Reise. */
+const wurzeln = () => ["heute", "mehr", "reise", "gemeinschaft", "profil"];
+
+/* Meine Reise — alles, was ihren eigenen Weg betrifft: was sie festhaelt,
+   woran sie arbeitet, und wer sie dabei begleitet (eigene Coachin). */
+const REISE_KACHELN = [
+  { icon: "📓", t: "Journal", s: "Heute festhalten", tab: "tagebuch" },
+  { icon: "🌱", t: "Fortschritt", s: "Wie du wächst", tab: "fortschritt" },
+  { icon: "🎯", t: "Ziele", s: "Deine Richtung", tab: "ziele" },
+  { icon: "🗓️", t: "Programme", s: "Geführt, Tag für Tag", tab: "programme" },
+  { icon: "🛤️", t: "Reisen", s: "21 Tage zu einem Thema", tab: "reisen" },
+  { icon: "🤍", t: "Favoriten", s: "Was du dir gemerkt hast", tab: "favoriten" },
+];
+
+function MeineReise({ go, bindung, openExpertin, verbinden }) {
+  return (
+    <div>
+      <div style={{ padding: "24px 20px 0" }}>
+        <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Meine Reise</h1>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Dein Weg mit smile2go — was du festhältst, woran du wächst und wer dich begleitet.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+          {REISE_KACHELN.map((x) => (
+            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
+              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+            </Card>
+          ))}
+        </div>
+      </div>
+      <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={verbinden} />
+    </div>
+  );
+}
 
 function MeinPlatzKarte({ prefs, go }) {
   const p = meinPlatz(prefs);
@@ -12524,7 +12592,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
   );
 }
 let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
-const TITLES = { orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Wochenbericht", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -12838,21 +12906,15 @@ export default function IlhoApp() {
   const platz = meinPlatz(prefs);
   const isSub = !ROOTS.includes(tab);
 
+  /* 07.12.2026 (Vorlage ilho): fuenf gleich grosse Reiter, ohne erhobenen
+     Mittelknopf. Coachin und Expertinnen wohnen jetzt in „Meine Reise" bzw.
+     „Entdecken"; das Profil ist ein eigener Reiter. */
   const NAV = [
-    { k: "heute", art: "heute", t: "Heute" },
-    /* 03.12.2026 (Wunsch ilho): hier stand „Journal“ — jetzt die Expertinnen. */
-    { k: "expertinnen", art: "expertin", t: "Expertin" },
-    /* Der mittlere Knopf ist der wichtigste der App — er steht groesser und
-       hoeher als die anderen. Dort stand bisher Coaching: etwas, das nur
-       die Frauen betrifft, die schon eine Begleitung haben. Die meisten
-       haben keine. Was alle betrifft, ist die Gemeinschaft, und genau
-       darauf ist das Jahr 2027 gebaut: Frauen unterstuetzen Frauen.
-       Coaching bleibt erreichbar — ueber Mehr und ueber jeden Beitrag,
-       an dem der Name einer Coachin steht. */
-    { k: "gemeinschaft", art: "gemeinschaft", t: "Community", center: true },
-    /* Coach: eigene Coachin (Chat, Termin) und alle Expertinnen an einem Ort. */
-    { k: "meinecoachin", art: "coaching", t: "Coachin" },
-    { k: "mehr", art: "mehr", t: "Mehr" },
+    { k: "heute", art: "haus", t: "Heute" },
+    { k: "mehr", art: "kompass", t: "Entdecken" },
+    { k: "reise", art: "reise", t: "Meine Reise" },
+    { k: "gemeinschaft", art: "menschen", t: "Community" },
+    { k: "profil", art: "person", t: "Profil" },
   ];
 
   // Farbthema der Nutzerin (Profil › Design) — vor dem Zeichnen in C schreiben.
@@ -13007,10 +13069,11 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "reise" && <MeineReise go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}
               {tab === "coaching" && <><MediaBanner video={S2GVID.coaching} poster={S2GIMG.coaching} title="Deine Begleitung" subtitle="Achtsam begleitet" /><CoachingHub go={go} bindung={bindung} aufBindung={aufBindung} /></>}
@@ -13020,7 +13083,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Mehr" subtitle="Entdecke alle Bereiche" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
@@ -13093,36 +13156,16 @@ export default function IlhoApp() {
                 // Ein Unterbildschirm gehoert zu dem Reiter, von dem aus sie ihn geoeffnet hat.
                 const herkunft = isSub ? ([...stack].reverse().find((x) => ROOTS.includes(x)) || "mehr") : null;
                 const active = tab === n.k || (isSub && n.k === herkunft);
-                if (n.center)
-                  return (
-                    <button key={n.k} onClick={() => goRoot(n.k)} style={{
-                      background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`,
-                      border: "3px solid " + C.card, cursor: "pointer",
-                      width: 58, height: 58, borderRadius: "50%", marginTop: -26,
-                      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                      color: "#fff", animation: "glowPulse 2.6s ease-in-out infinite",
-                    }}>
-                      <NavIcon art={n.art} hell />
-                      <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 8, fontWeight: 700, letterSpacing: "-0.02em", marginTop: 1 }}>{n.t}</span>
-                    </button>
-                  );
-                const druck = n.platz ? {
-                  onPointerDown: () => { platzTimer.current = setTimeout(() => { platzTimer.current = "lang"; setPlatzOffen(true); }, 550); },
-                  onPointerUp: () => { if (platzTimer.current !== "lang") clearTimeout(platzTimer.current); },
-                  onPointerLeave: () => { if (platzTimer.current !== "lang") clearTimeout(platzTimer.current); },
-                  onContextMenu: (e) => e.preventDefault(),
-                } : {};
                 return (
-                  <button key={n.k} {...druck} onClick={() => { if (platzTimer.current === "lang") { platzTimer.current = null; return; } goRoot(n.k); }} style={{
-                    background: active ? "rgba(194,82,110,.1)" : "none", borderRadius: 16, border: "none", cursor: "pointer",
-                    display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                    minWidth: 56, minHeight: 50, padding: "6px 4px",
-                    color: active ? C.plum : C.ink, opacity: active ? 1 : 0.7,
+                  <button key={n.k} onClick={() => goRoot(n.k)} aria-current={active ? "page" : undefined} style={{
+                    flex: "1 1 0", minWidth: 0, minHeight: 54, padding: "6px 2px",
+                    background: "none", border: "none", cursor: "pointer",
+                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4,
+                    color: active ? C.plum : C.ink,
                     WebkitTouchCallout: "none", userSelect: "none",
                   }}>
                     <NavIcon art={n.art} aktiv={active} />
-                    <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: active ? 700 : 500, letterSpacing: 0.3 }}>{n.t}</span>
-                    {active && <span style={{ width: 16, height: 2.5, borderRadius: 2, background: C.rose }} />}
+                    <span style={{ fontFamily: "system-ui, sans-serif", fontSize: "clamp(10.5px, 3vw, 12px)", fontWeight: active ? 700 : 500, whiteSpace: "nowrap", letterSpacing: 0 }}>{n.t}</span>
                   </button>
                 );
               })}
