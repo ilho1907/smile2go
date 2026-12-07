@@ -8962,10 +8962,15 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 3, lineHeight: 1.35 }}>{x.s}</span>
     </button>
   );
+  // Themen laufen von links nach rechts, „Demnächst“ in die Gegenrichtung (Wunsch ilho, 07.12.2026).
+  const hierWaechst = FUF_PLAKATE.find((p) => p.key === "hier-waechst")?.bild;
   const AppRegale = () => appRegale.map((g, i) => (
     <div key={g.g}>
+      {g.g === "Demnächst" && hierWaechst && (
+        <img src={hierWaechst} alt="Hier wächst etwas, das mir am Herzen liegt – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />
+      )}
       <Abschnitt>{g.g}</Abschnitt>
-      <LaufRegal laeuft={g.items.length >= 3} zurueck={i % 2 === 0} tempo={0.3 + i * 0.05}>
+      <LaufRegal laeuft={g.items.length >= 3} zurueck={i % 2 === 1} tempo={0.3 + i * 0.05}>
         {(k) => g.items.map((x) => <AppKarte key={x.tab + (k ? "k" : "")} x={x} kopie={k} />)}
       </LaufRegal>
     </div>
@@ -9083,13 +9088,6 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
       <Neuigkeiten C={C} go={go} />
 
-      {(
-        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
-          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
-            style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
-        </label>
-      )}
 
       {!wort && !alleOffen && (
         <>
@@ -9100,6 +9098,15 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
           {/* Foren in der App entfernt (07.12.2026): das Forum kommt auf die Website. */}
           <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
         </>
+      )}
+
+      {/* Suche weiter unten, direkt über den Themen (Wunsch ilho, 07.12.2026) */}
+      {(
+        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
+          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
+            style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
+        </label>
       )}
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
