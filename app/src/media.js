@@ -199,7 +199,15 @@ export const ENTDECKEN_BILDER = {
 
 // Kachel-Regale auf Heute (HeuteRegale.jsx): 28 Bilder als ein Sprite, 6 × 5 Felder à 264 × 224
 // (20 neu mit gpt_image_2_6 4:3 am 06.12.2026, 8 aus Entdecken/Themen). Reihenfolge der Felder steht in HeuteRegale.jsx.
-export const HEUTE_KACHELN = "/media/img/heute-kacheln.jpg";
+export const HEUTE_KACHELN = "/media/img/heute-kacheln-v2.jpg";
+/* Sprite 6 × 6 Felder à 264 × 224 (seit 07.12.2026 eine sechste Reihe:
+   28 Orakel · 29 Me-Time · 30 Wochenbericht · 31 Nachricht ans Team ·
+   32 Materialien · 33 Vorlagen · 34 Dokumente · 35 Deine Kurse). */
+export const kachelStil = (b) => ({
+  backgroundImage: `url(${HEUTE_KACHELN})`,
+  backgroundSize: "600% 600%",
+  backgroundPosition: `${(b % 6) * 20}% ${Math.floor(b / 6) * 20}%`,
+});
 
 // Themen-Karussell unter „Mehr" (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026)
 export const THEMEN_BILDER = {
