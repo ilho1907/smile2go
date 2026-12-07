@@ -1,5 +1,5 @@
 import { YOGA_FOLGEN } from "./Yoga";
-import { HEUTE_KACHELN } from "./media";
+import { kachelStil as spriteStil } from "./media";
 
 /* Regale auf „Heute“ (Wunsch ilho, 06.12.2026)
    Wie ein Schaufenster: je Thema eine Überschrift mit „Alle anzeigen ›“ und
@@ -10,14 +10,9 @@ const sans = "system-ui, sans-serif";
 const serif = "Georgia, serif";
 
 /* Bilder statt Emoji (Wunsch ilho, 06.12.2026): alle Kachelbilder liegen in
-   EINEM Sprite (HEUTE_KACHELN, 6 × 5 Felder à 264 × 224) — ein Download statt
+   EINEM Sprite (HEUTE_KACHELN, 6 × 6 Felder à 264 × 224) — ein Download statt
    28. b = Feldnummer im Sprite, bild = eigenes Bild. Emoji i bleibt Ersatz. */
 const YOGA_BILD = { morgen: 4, nacken: 5, ruecken: 6, abend: 7 };
-const spriteStil = (b) => ({
-  backgroundImage: `url(${HEUTE_KACHELN})`,
-  backgroundSize: "600% 500%",
-  backgroundPosition: `${(b % 6) * 20}% ${Math.floor(b / 6) * 25}%`,
-});
 
 /* ziel = Reiter der App · thema = Themenseite (openThema) */
 const REGALE = [

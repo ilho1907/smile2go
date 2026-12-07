@@ -45,7 +45,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
@@ -5327,16 +5327,10 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
           {[
-            { icon: "🤍", t: "Me-Time", s: "Termin mit dir selbst", tab: "metime" },
-            { icon: "🌿", t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", tab: "wochenbericht" },
-            { icon: "💬", t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
-          ].map((x) => (
-            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
-              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
-            </Card>
-          ))}
+            { b: 29, t: "Me-Time", s: "Termin mit dir selbst", tab: "metime" },
+            { b: 30, t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", tab: "wochenbericht" },
+            { b: 31, t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
+          ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
 
         {/* Mediathek — ein Bereich fuer alles Abgelegte (07.12.2026, Wunsch ilho):
@@ -5345,23 +5339,17 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <Eyebrow color={C.plum}>Mediathek</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
           {[
-            { icon: "📁", t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
-            { icon: "📓", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
-            { icon: "📄", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
-            { icon: "🎓", t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
-          ].map((x) => (
-            <Card key={x.tab} onClick={() => go(x.tab)} style={{ padding: 13 }}>
-              <div style={{ fontSize: 20 }}><Sym e={x.icon} size={20} /></div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso, marginTop: 5 }}>{x.t}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
-            </Card>
-          ))}
+            { b: 32, t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
+            { b: 33, t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+            { b: 34, t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
+            { b: 35, t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
+          ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
 
         {/* Mein Platz — der vierte Reiter der unteren Leiste */}
         {setPrefs && <>
           <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl bis zu drei — sie stehen auf „Heute“ ganz oben.</p>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl ein Thema und darin bis zu drei Lieblinge — sie stehen auf „Heute“ ganz oben.</p>
           <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
         </>}
 
@@ -12521,12 +12509,38 @@ function PasswortNeu({ onFertig }) {
 
 /* Der vierte Reiter gehoert ihr: was sie jeden Tag oeffnet, legt sie selbst
    dorthin (Profil › Mein Platz oder lange auf den Reiter druecken). */
+/* Mein Täglich seit 07.12.2026 (Wunsch ilho): nach Themen sortiert, jedes
+   Thema und jeder Eintrag mit Bild aus dem Kachel-Sprite (b = Feld). ilho
+   steht hier nicht mehr — gespeicherte "derinilho" fallen still heraus. */
+const MEIN_TAEGLICH_THEMEN = [
+  { k: "meditation", t: "Meditation", s: "Ruhe, Atem & Schlaf", b: 10 },
+  { k: "uebungen", t: "Übungen", s: "Bewegen & loslassen", b: 6 },
+  { k: "kurse", t: "Kurse", s: "Lernen & zuhören", b: 35 },
+  { k: "schreiben", t: "Schreiben", s: "Journal & Gefühle", b: 16 },
+  { k: "karten", t: "Karten", s: "Orakel & Intuition", b: 28 },
+];
 const MEIN_PLATZ = [
-  { k: "tagebuch", art: "journal", t: "Journal", s: "Heute festhalten" },
-  { k: "orakel", art: "orakel", t: "Orakel", s: "Deine Tageskarte" },
-  { k: "derinilho", art: "ilho", t: "ilho", s: "Dein Begleiter" },
-  { k: "schlaf", art: "schlaf", t: "Schlaf", s: "Geschichten & Klänge" },
-  { k: "meditation", art: "meditation", t: "Meditation", s: "Ankommen & atmen" },
+  { k: "tagebuch", thema: "schreiben", b: 16, t: "Journal", s: "Heute festhalten" },
+  { k: "tagesfaden", thema: "schreiben", b: 0, t: "Tagesfaden", s: "Ein Gedanke am Tag" },
+  { k: "gefuehle", thema: "schreiben", b: 24, t: "Gefühlskompass", s: "Was ist gerade da?" },
+  { k: "metime", thema: "schreiben", b: 29, t: "Me-Time", s: "Termin mit dir selbst" },
+  { k: "orakel", thema: "karten", b: 28, t: "Orakel", s: "Deine Tageskarte" },
+  { k: "wochenorakel", thema: "karten", b: 13, t: "Wochen-Orakel", s: "Deine Karte für die Woche" },
+  { k: "intuition", thema: "karten", b: 15, t: "Intuition", s: "Deiner Stimme vertrauen" },
+  { k: "meditation", thema: "meditation", b: 10, t: "Meditation", s: "Ankommen & atmen" },
+  { k: "achtsamkeit", thema: "meditation", b: 20, t: "Achtsamkeit", s: "Zurück in den Moment" },
+  { k: "schlaf", thema: "meditation", b: 21, t: "Schlaf", s: "Geschichten & Klänge" },
+  { k: "mantra", thema: "meditation", b: 2, t: "Mantra", s: "Sätze, die tragen" },
+  { k: "yoga", thema: "uebungen", b: 4, t: "Yoga", s: "Sanft in den Körper" },
+  { k: "qigong", thema: "uebungen", b: 18, t: "Qigong", s: "Die Acht Brokate" },
+  { k: "loslassen", thema: "uebungen", b: 19, t: "Loslassen", s: "Schreiben & gehen lassen" },
+  { k: "leere", thema: "uebungen", b: 8, t: "Ritual der Leere", s: "Raum schaffen" },
+  { k: "dankbarkeit", thema: "uebungen", b: 26, t: "Dankbarkeit", s: "Drei Dinge am Tag" },
+  { k: "kurse", thema: "kurse", b: 3, t: "Kurse", s: "Von Coachinnen" },
+  { k: "programme", thema: "kurse", b: 14, t: "Programme", s: "Geführt, Tag für Tag" },
+  { k: "reisen", thema: "kurse", b: 9, t: "Reisen", s: "21 Tage zu einem Thema" },
+  { k: "podcast", thema: "kurse", b: 27, t: "Podcast", s: "Zum Zuhören" },
+  { k: "media", thema: "kurse", b: 1, t: "Mediathek", s: "Videos & Audios" },
 ];
 const meinPlatz = (prefs) => meinePlaetze(prefs)[0];
 /* Seit 07.12.2026 bis zu drei (Wunsch ilho). Frueher stand hier ein einzelner
@@ -12586,7 +12600,7 @@ function MeinPlatzKarte({ prefs, go }) {
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${plaetze.length}, 1fr)`, gap: 8 }}>
         {plaetze.map((p) => (
           <button key={p.k} onClick={() => go(p.k)} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minHeight: 84, padding: "10px 6px", borderRadius: 16, border: `1px solid ${C.line}`, background: "rgba(194,82,110,.06)", cursor: "pointer" }}>
-            <NavIcon art={p.art} aktiv />
+            <span aria-hidden="true" style={{ width: 64, height: 54, borderRadius: 14, ...kachelStil(p.b) }} />
             <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>{p.t}</span>
             <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: C.ink, textAlign: "center", lineHeight: 1.3 }}>{p.s}</span>
           </button>
@@ -12596,8 +12610,23 @@ function MeinPlatzKarte({ prefs, go }) {
   );
 }
 
+/* Bild-Kachel fuer Profil-Bereiche (Mein Bereich, Mediathek) */
+function BildKachel({ x, onClick }) {
+  return (
+    <Card onClick={onClick} style={{ padding: 0, overflow: "hidden" }}>
+      <div aria-hidden="true" style={{ height: 92, ...kachelStil(x.b) }} />
+      <div style={{ padding: "9px 12px 12px" }}>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso }}>{x.t}</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
+      </div>
+    </Card>
+  );
+}
+
+/* Auswahl fuer Mein Täglich: erst Themen mit Bild, ein Tipp oeffnet die Liste. */
 function PlatzWahl({ prefs, setPrefs, onFertig }) {
   const jetzt = meinePlaetze(prefs).map((x) => x.k);
+  const [thema, setThema] = useState(null);
   const umschalten = (k) => {
     let neu;
     if (jetzt.includes(k)) neu = jetzt.length > 1 ? jetzt.filter((x) => x !== k) : jetzt;
@@ -12605,24 +12634,53 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
     setPrefs((p) => ({ ...p, meinPlatz: neu }));
     onFertig?.(k);
   };
+  const sans = "system-ui, sans-serif";
+  if (!thema) {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+        {MEIN_TAEGLICH_THEMEN.map((t) => {
+          const gewaehlt = MEIN_PLATZ.filter((x) => x.thema === t.k && jetzt.includes(x.k)).length;
+          return (
+            <button key={t.k} onClick={() => setThema(t.k)} style={{ position: "relative", padding: 0, borderRadius: 18, overflow: "hidden", cursor: "pointer", textAlign: "left", border: gewaehlt ? `2px solid ${C.plum}` : `1px solid ${C.line}`, background: C.card }}>
+              <span aria-hidden="true" style={{ display: "block", height: 86, ...kachelStil(t.b) }} />
+              <span style={{ display: "block", padding: "8px 11px 10px" }}>
+                <span style={{ display: "block", fontFamily: sans, fontSize: 15.5, fontWeight: 700, color: C.espresso }}>{t.t} <span style={{ color: C.plum }}>›</span></span>
+                <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>{t.s}</span>
+              </span>
+              {gewaehlt > 0 && <span style={{ position: "absolute", top: 8, right: 8, minWidth: 24, height: 24, borderRadius: 12, background: C.plum, color: "#fff", fontFamily: sans, fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{gewaehlt}</span>}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+  const th = MEIN_TAEGLICH_THEMEN.find((t) => t.k === thema);
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
-      {MEIN_PLATZ.map((x) => {
-        const an = jetzt.includes(x.k);
-        return (
-          <button key={x.k} onClick={() => umschalten(x.k)} aria-pressed={an} style={{
-            display: "flex", alignItems: "center", gap: 10, minHeight: 58, padding: "8px 12px", borderRadius: 16, cursor: "pointer", textAlign: "left",
-            border: an ? `2px solid ${C.plum}` : `1px solid ${C.line}`, background: an ? "rgba(194,82,110,.08)" : C.card,
-          }}>
-            <NavIcon art={x.art} aktiv={an} />
-            <span style={{ flex: 1 }}>
-              <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, color: C.espresso }}>{x.t}</span>
-              <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink }}>{x.s}</span>
-            </span>
-            {an && <span style={{ color: C.plum, fontSize: 16, fontWeight: 700 }}>✓</span>}
-          </button>
-        );
-      })}
+    <div>
+      <button onClick={() => setThema(null)} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: 0, marginBottom: 10, border: "none", background: "none", cursor: "pointer", textAlign: "left" }}>
+        <span style={{ fontFamily: sans, fontSize: 22, color: C.plum, lineHeight: 1 }}>‹</span>
+        <span aria-hidden="true" style={{ width: 40, height: 34, borderRadius: 10, ...kachelStil(th.b) }} />
+        <span style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>{th.t}</span>
+        <span style={{ marginLeft: "auto", fontFamily: sans, fontSize: 13, fontWeight: 600, color: C.plum }}>Alle Themen</span>
+      </button>
+      <div style={{ display: "grid", gap: 8 }}>
+        {MEIN_PLATZ.filter((x) => x.thema === thema).map((x) => {
+          const an = jetzt.includes(x.k);
+          return (
+            <button key={x.k} onClick={() => umschalten(x.k)} aria-pressed={an} style={{
+              display: "flex", alignItems: "center", gap: 12, minHeight: 64, padding: 8, borderRadius: 16, cursor: "pointer", textAlign: "left",
+              border: an ? `2px solid ${C.plum}` : `1px solid ${C.line}`, background: an ? "rgba(194,82,110,.08)" : C.card,
+            }}>
+              <span aria-hidden="true" style={{ flexShrink: 0, width: 56, height: 48, borderRadius: 12, ...kachelStil(x.b) }} />
+              <span style={{ flex: 1 }}>
+                <span style={{ display: "block", fontFamily: sans, fontSize: 15, fontWeight: 700, color: C.espresso }}>{x.t}</span>
+                <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>{x.s}</span>
+              </span>
+              <span style={{ width: 26, height: 26, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: an ? "none" : `1.5px solid ${C.line}`, background: an ? C.plum : "none", color: "#fff", fontSize: 14, fontWeight: 700 }}>{an ? "✓" : ""}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
