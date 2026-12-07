@@ -45,7 +45,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
@@ -9683,6 +9683,46 @@ function useSekundenTakt(aktiv = true) {
   return jetzt;
 }
 
+/* Daten der Hör-Übungen — stehen hier oben, weil MEHR_GRUPPEN sie beim Laden braucht.
+   Die Seite selbst: HoerUebung (bei Achtsamkeit). */
+const HOER_UEBUNGEN = [
+  {
+    k: "autogen", icon: "🌊", t: "Autogenes Training", s: "Schwere, Wärme, Ruhe · zum Hören",
+    intro: "Beim Autogenen Training sagst du dir innerlich kurze, ruhige Sätze — „Mein rechter Arm ist ganz schwer“, „Mein Atem fließt ruhig“ — und dein Körper folgt. So findest du aus eigener Kraft in eine tiefe Entspannung.",
+    wann: "Wenn du abends nicht abschalten kannst, vor einem wichtigen Termin oder einfach als feste Ruhezeit am Tag.",
+    schritte: [
+      "Setz oder leg dich bequem hin, die Augen dürfen zufallen.",
+      "Folge der Stimme: erst Ruhe, dann Schwere, dann Wärme in Armen und Beinen.",
+      "Atem, Herz und Bauch werden ruhig — du musst nichts machen, nur wahrnehmen.",
+      "Zum Schluss zurücknehmen: Arme fest, tief atmen, Augen auf.",
+    ],
+    hinweis: "Nicht beim Autofahren oder bei Tätigkeiten, die deine Aufmerksamkeit brauchen. Bei Herz-Kreislauf-Erkrankungen, Epilepsie oder psychischen Erkrankungen sprich vorher mit deiner Ärztin oder Therapeutin.",
+  },
+  {
+    k: "erdung", icon: "⛰️", t: "Erdung", s: "Ankommen im Hier und Jetzt · zum Hören",
+    intro: "Erdung holt dich aus dem Kopf zurück in den Körper. Du spürst deine Füße auf dem Boden, dein Gewicht, deinen Atem — und merkst: Ich bin hier, ich bin sicher.",
+    wann: "Wenn die Gedanken rasen, wenn dich etwas aufgewühlt hat oder wenn du dich zerstreut fühlst.",
+    schritte: [
+      "Stell oder setz dich so hin, dass deine Füße den Boden berühren.",
+      "Spür, wo dein Körper getragen wird — Füße, Sitz, Rücken.",
+      "Atme langsam aus und lass dein Gewicht nach unten sinken.",
+      "Nimm wahr, was du gerade siehst, hörst und fühlst.",
+    ],
+  },
+  {
+    k: "bodyscan", icon: "👤", t: "Body Scan", s: "Einmal durch den ganzen Körper · zum Hören",
+    intro: "Beim Body Scan wanderst du mit deiner Aufmerksamkeit langsam durch deinen Körper — von den Zehen bis zum Scheitel. Du musst nichts verändern, nur freundlich hinspüren, was da ist.",
+    wann: "Zum Einschlafen, nach einem langen Tag oder wenn du wieder spüren möchtest, wie es dir eigentlich geht.",
+    schritte: [
+      "Leg dich hin oder setz dich bequem, die Augen dürfen zufallen.",
+      "Beginne bei den Zehen und wandere Stück für Stück nach oben.",
+      "Bleib bei jeder Stelle ein paar Atemzüge — Wärme, Kribbeln, Druck oder gar nichts.",
+      "Schweifen die Gedanken ab, kehr freundlich zur Stelle zurück, an der du warst.",
+    ],
+  },
+];
+const HOER_UEBUNG_TABS = HOER_UEBUNGEN.map((u) => u.k);
+
 /* „Üben & Ankommen" ist keine Menü-Gruppe mehr: die Übungen stehen als
    Bildkarten im Themen-Karussell unter „Mehr" (Wunsch ilho, 25.11.2026). */
 const UEBEN_ANKOMMEN = [
@@ -9700,6 +9740,7 @@ const UEBEN_ANKOMMEN = [
    Coachin/Expertin. Vorlagen & Mediathek wohnen im Profil (Tipp aufs Profilfoto). */
 const MEHR_GRUPPEN = [
     { g: "Übungen", items: [
+      ...HOER_UEBUNGEN.map((u) => ({ icon: u.icon, t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
       { icon: "🤍", t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
       { icon: "🧭", t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
       { icon: "🧘‍♀️", t: "Meditation", s: "Ankommen & atmen", tab: "meditation" },
@@ -11718,6 +11759,86 @@ function Qigong({ qigong, setQigong, addPunkte }) {
   );
 }
 
+/* ── Hör-Übungen · Autogenes Training, Erdung, Body Scan ─────────────────
+   Wunsch ilho (07.12.2026): drei eigene Bereiche unter Entdecken › Übungen,
+   jeder mit einer geführten MP3. Solange die Datei fehlt (HOER_UEBUNG_AUDIOS
+   in media.js = null), zeigt die Seite ehrlich „Demnächst" — kein Ersatzton. */
+
+function HoerUebung({ k, go, addPunkte }) {
+  const u = HOER_UEBUNGEN.find((x) => x.k === k);
+  const [fertig, setFertig] = useState(false);
+  if (!u) return null;
+  const src = HOER_UEBUNG_AUDIOS[u.k];
+  const andere = HOER_UEBUNGEN.filter((x) => x.k !== u.k);
+  const ende = () => {
+    if (fertig) return;
+    setFertig(true);
+    tagesAktivitaet(u.k);
+    addPunkte?.(5, `${u.t} gehört`);
+  };
+  const text = { fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6 };
+
+  return (
+    <div style={{ padding: "26px 20px" }}>
+      <Eyebrow>Übungen · zum Hören</Eyebrow>
+      <H size={26} style={{ marginBottom: 10 }}>{u.t}</H>
+      <p style={{ ...text, margin: "0 0 18px" }}>{u.intro}</p>
+
+      <Card style={{ marginBottom: 18 }}>
+        {src ? (
+          <>
+            <Eyebrow color={C.plum}>Geführte Übung</Eyebrow>
+            <Hoerspur src={src} titel={`${u.t} anhören`} beiEnde={ende} />
+            {fertig && (
+              <p style={{ ...text, fontSize: 15, color: C.plum, margin: "12px 0 0" }}>Schön, dass du dir die Zeit genommen hast. +5 ✨</p>
+            )}
+          </>
+        ) : (
+          <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <div style={{ width: 48, height: 48, borderRadius: 14, background: C.beige, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <Sym e="🎧" size={23} />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: "inline-block", padding: "3px 9px", borderRadius: 20, background: C.goldPale, border: `1px solid ${C.line}`, fontFamily: "system-ui, sans-serif", fontSize: 12.5, fontWeight: 700, color: C.plum, marginBottom: 6 }}>Demnächst</div>
+              <div style={{ ...text, fontSize: 15.5 }}>Die geführte Aufnahme kommt bald. Sobald sie da ist, kannst du sie genau hier anhören.</div>
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <Card flach style={{ marginBottom: 18 }}>
+        <Eyebrow color={C.plum}>Wann es dir hilft</Eyebrow>
+        <p style={{ ...text, margin: 0 }}>{u.wann}</p>
+      </Card>
+
+      <Card flach style={{ marginBottom: 18 }}>
+        <Eyebrow color={C.plum}>So geht's</Eyebrow>
+        <ol style={{ ...text, margin: 0, paddingLeft: 22 }}>
+          {u.schritte.map((x, i) => <li key={i} style={{ marginBottom: 6 }}>{x}</li>)}
+        </ol>
+      </Card>
+
+      {u.hinweis && (
+        <p style={{ ...text, fontSize: 14, opacity: 0.85, margin: "0 0 22px" }}>{u.hinweis}</p>
+      )}
+
+      <Eyebrow>Auch zum Hören</Eyebrow>
+      {andere.map((x) => (
+        <Card key={x.k} onClick={() => go(x.k)} style={{ marginBottom: 10, display: "flex", gap: 14, alignItems: "center", padding: 16 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 14, background: C.beige, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <Sym e={x.icon} size={21} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17, color: C.espresso }}>{x.t}</div>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink }}>{HOER_UEBUNG_AUDIOS[x.k] ? x.s : "Demnächst · Audio folgt"}</div>
+          </div>
+          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 /* ── Achtsamkeit · drei kleine Übungen für zwischendurch ────────────────── */
 
 const ATEM_TAKT = [["Einatmen", 4], ["Halten", 7], ["Ausatmen", 8]];
@@ -12688,7 +12809,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
   );
 }
 let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
-const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coachinnen & Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Deine Woche", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick" };
+const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coachinnen & Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Deine Woche", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick", autogen: "Autogenes Training", erdung: "Erdung", bodyscan: "Body Scan" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -13237,6 +13358,7 @@ export default function IlhoApp() {
               {tab === "metime" && <MeTime metime={metime} setMetime={setMetime} addPunkte={addPunkte} />}
               {tab === "yoga" && <Yoga C={C} addPunkte={addPunkte} />}
               {tab === "qigong" && <Qigong qigong={qigong} setQigong={setQigong} addPunkte={addPunkte} />}
+              {HOER_UEBUNG_TABS.includes(tab) && <HoerUebung key={tab} k={tab} go={go} addPunkte={addPunkte} />}
               {tab === "achtsamkeit" && <Achtsamkeit achtsam={achtsam} setAchtsam={setAchtsam} addPunkte={addPunkte} name={anzeigeName} />}
               {tab === "dankbarkeit" && <Dankbarkeit dank={dank} setDank={setDank} addPunkte={addPunkte} />}
               {tab === "loslassen" && <Loslassen losgelassen={losgelassen} setLosgelassen={setLosgelassen} addPunkte={addPunkte} />}

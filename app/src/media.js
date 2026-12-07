@@ -355,3 +355,13 @@ export const BEZIEHUNG_VIDEOS = {
   "modul-08": bz("fbac337a-2ca1-4007-8228-d77b84d3b2e1", "e84b1530-b000-496c-a8e8-5a0ffb377d98"), // Die vier Reiter
   "modul-10": bz("f06ca044-5f4b-4758-b5cc-e35a85fd9570", "5e3b1c54-235b-4be5-876f-5dda74d53b1d"), // Puls 100
 };
+
+// Hör-Übungen (Wunsch ilho, 07.12.2026): Autogenes Training, Erdung, Body Scan.
+// Die MP3s kommen noch. Solange hier null steht, zeigt die App „Demnächst".
+// Datei nach /public/media/audio/ legen und den Pfad eintragen, z. B.
+// autogen: "/media/audio/autogenes-training.mp3"
+export const HOER_UEBUNG_AUDIOS = {
+  autogen: null,
+  erdung: null,
+  bodyscan: null,
+};
