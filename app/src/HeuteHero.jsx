@@ -21,7 +21,7 @@ import { VIDEO, IMG, PALETTE as P } from "./media";
 import { FARBEN } from "./themen";
 import { Ikon } from "./Ikon";
 
-export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProfil = null }) {
+export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProfil = null, onPunkte = null }) {
   const vorname = name.trim().split(/\s+/)[0];
 
   return (
@@ -32,7 +32,9 @@ export default function HeuteHero({ name = "", punkte = 0, avatar = null, onProf
       <div style={S.oben}>
         <span style={S.marke}>smile2go</span>
         <span style={S.rechts}>
-          <span style={{ ...S.lp, color: FARBEN.gold || P.gold }}><Ikon n="flamme" size={13} />{punkte} Lichtpunkte</span>
+          {onPunkte
+            ? <button onClick={onPunkte} aria-label="Lichtpunkte, Wochenbericht & Challenges" style={{ ...S.lp, color: FARBEN.gold || P.gold, cursor: "pointer", border: "none" }}><Ikon n="flamme" size={13} />{punkte} Lichtpunkte</button>
+            : <span style={{ ...S.lp, color: FARBEN.gold || P.gold }}><Ikon n="flamme" size={13} />{punkte} Lichtpunkte</span>}
           {onProfil && (
             <button onClick={onProfil} aria-label="Mein Bereich" style={{ ...S.profil, color: FARBEN.gold || P.gold }}>
               {avatar
