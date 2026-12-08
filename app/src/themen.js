@@ -11,18 +11,17 @@ const SPEICHER = "s2g_thema_2027";
 
 export const THEMEN = [
   {
-    // Pantone Color of the Year 2027 Aqua Splash, Palette „Surf & Turf“ (Meer und Sand):
-    // Aqua Splash 14-4812, Niagara 17-4123, Seed Pearl 12-0703, Sun Kiss 12-0807,
-    // Surf Spray 14-4807, Foam Green 14-0115, Cuban Sand 15-1314, Dolphin 16-2901.
-    // Hexwerte sind Bildschirmwerte; Niagara und Dolphin für Lesbarkeit abgedunkelt.
-    id: "wellbeing", panel: "linear-gradient(160deg, #5586A4 0%, #2F566F 100%)", panelZeichen: "#EBD0BB", punkt: "rgba(71,117,146,.10)", nav: "rgba(255,253,249,.88)", name: "Wellbeing Aqua", art: "hell",
-    vorschau: ["#F8F3EA", "#85CED1", "#EBD0BB", "#477592"],
-    grund: "radial-gradient(90% 40% at 8% 0%, #BFE6E7 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #EBD0BB 0%, transparent 60%), #F8F3EA",
+    // Pantone Color of the Year 2027 Aqua Splash, Palette „Surf & Turf“ (Meer und Sand).
+    // ilho 08.12.: nicht blau — Hauptfarbe aus Cuban Sand (abgedunkelt für Lesbarkeit),
+    // Grund Seed Pearl, Schimmer Sun Kiss; Aqua Splash nur als leiser Hauch.
+    id: "wellbeing", panel: "linear-gradient(160deg, #A8876C 0%, #5E4636 100%)", panelZeichen: "#CFEDEE", punkt: "rgba(134,102,77,.10)", nav: "rgba(255,253,249,.88)", name: "Wellbeing Sand", art: "hell",
+    vorschau: ["#F8F3EA", "#EBD0BB", "#C1A58D", "#86664D"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #F1DCCB 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #DDEFEA 0%, transparent 60%), #F8F3EA",
     farben: {
       cream: "#F8F3EA", card: "#FFFDF9", beige: "#EFE7DA", line: "#E8DFD0",
-      gold: "#477592", goldSoft: "#4FA9AE", goldPale: "#E4F3F3",
-      espresso: "#26303A", ink: "#66636A", sage: "#6E9466",
-      rose: "#9C6E54", roseSoft: "#F3F8F6", plum: "#2F566F", aufGold: "#FFFFFF",
+      gold: "#86664D", goldSoft: "#A07A5E", goldPale: "#F3EAE1",
+      espresso: "#2E2620", ink: "#6A625C", sage: "#6E9466",
+      rose: "#9C6E54", roseSoft: "#F7F1EA", plum: "#5E4636", aufGold: "#FFFFFF",
     },
   },
   {
