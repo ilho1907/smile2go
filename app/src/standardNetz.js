@@ -2,13 +2,13 @@
 // Die App hat Hunderte Stellen mit Größen direkt im style-Attribut. Statt jede
 // einzeln zu suchen, fängt dieses Netz zwei Regeln des Design-Standards ab:
 //   1. Schrift nie unter 11 pt  → markiert mit data-s2g-min (CSS hebt auf 11)
-//   2. Tippfläche mindestens 44 × 44 pt → kleine Knöpfe bekommen
+//   2. Tippfläche mindestens 48 × 48 pt → kleine Knöpfe bekommen
 //      data-s2g-ziel; CSS legt eine unsichtbare Fläche darum (design-standard.css).
 // Sichtbar ändert sich an den Knöpfen nichts, nur der Finger trifft leichter.
 // Bewusst ausgenommen: Elemente mit data-standard-aus.
 
 const MIN_SCHRIFT = 11;
-const ZIEL = 44;
+const ZIEL = 48;
 const KNOPF = 'button, [role="button"], a[href], input[type="checkbox"], input[type="radio"], summary';
 
 function schrift(wurzel) {
@@ -17,6 +17,17 @@ function schrift(wurzel) {
     const g = parseFloat(el.style.fontSize || "");
     const zuKlein = g > 0 && g < MIN_SCHRIFT && /px$/.test(el.style.fontSize);
     if (zuKlein !== el.hasAttribute("data-s2g-min")) zuKlein ? el.setAttribute("data-s2g-min", "") : el.removeAttribute("data-s2g-min");
+  }
+}
+
+// 3. Fließtext 17 pt, Zeilenhöhe 1,45: Absätze (<p>) mit 14–16,9 pt werden
+//    angehoben. Kleinere Größen sind bewusst Fußnoten, größere schon gut.
+function fliesstext(wurzel) {
+  for (const el of wurzel.querySelectorAll("p[style]")) {
+    if (el.closest("[data-standard-aus]")) continue;
+    const g = parseFloat(el.style.fontSize || "");
+    const heben = g >= 14 && g < 17 && /px$/.test(el.style.fontSize);
+    if (heben !== el.hasAttribute("data-s2g-text")) heben ? el.setAttribute("data-s2g-text", "") : el.removeAttribute("data-s2g-text");
   }
 }
 
@@ -46,6 +57,7 @@ const pruefen = () => {
   const wurzel = document.getElementById("root");
   if (!wurzel) return;
   schrift(wurzel);
+  fliesstext(wurzel);
   tippflaechen(wurzel);
 };
 const planen = () => { if (!geplant) geplant = setTimeout(pruefen, 200); };

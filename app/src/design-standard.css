@@ -1,14 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    smile2go · Design-Standard (08.12.2026)
-   Feste Regeln für die ganze App, ausgerichtet am großen iPhone:
-   Rahmen 440 × 956 pt (1 pt = 1 CSS-Pixel), Export 3× = 1320 × 2868 px.
+   Feste Regeln für die ganze App (Fassung 2, ilhos Maßtabelle):
+   Entwurfsrahmen iOS 393 × 852 pt / Android 360 × 800 dp (1 pt = 1 CSS-Pixel);
+   die App wächst bis 440 pt Breite mit. Export 3× = 1179 × 2556 px.
 
-   - Seitenrand 16 pt, auf breiten Bildschirmen (≥ 400 pt) 20 pt
-   - Abstände auf einem Raster von 4 pt (Grundeinheit 8 pt)
-   - Tippfläche mindestens 44 × 44 pt, 8–12 pt zwischen Knöpfen
-   - Knöpfe 50 pt hoch (48–54), Kapselform, Beschriftung 17 pt halbfett
-   - Schrift: 17 pt Grundgröße, Titel 20–34 pt, Fließtext 13–15 pt,
-     nie kleiner als 11 pt
+   - Seitenrand 20 pt (Zeitschriften-Luft statt der üblichen 16)
+   - Abstand zwischen Karten 20–24 pt, Innenabstand in Karten 20 pt
+   - Abstände auf einem Raster von 4 pt
+   - Tippfläche mindestens 48 × 48 pt, 12–16 pt zwischen Knöpfen
+   - Hauptknopf 54 pt hoch (52–56), volle Breite oder mind. 200 pt
+   - Schrift: Fließtext 17–18 pt, Zeilenhöhe 1,45; H1 28–32, H2 22–24,
+     Kartentitel 18–20; nie kleiner als 11 pt
    - Kontrast Schrift/Zeichen mindestens 4,5 : 1 (große Schrift 3 : 1)
 
    Eigene Umsetzung — keine Apple-Schriften oder -Symbole.
@@ -19,27 +21,32 @@
 
 :root {
   /* ── Rahmen und Raster ── */
-  --s2g-rahmen: 440px;
-  --s2g-rand: 16px;
+  --s2g-rahmen: 440px;       /* App wächst bis hierhin mit */
+  --s2g-entwurf-breite: 393px; --s2g-entwurf-hoehe: 852px;
+  --s2g-rand: 20px;
   --s2g-e: 4px;              /* Rastereinheit */
   --s2g-a1: 8px;  --s2g-a2: 12px; --s2g-a3: 16px; --s2g-a4: 20px;
   --s2g-a5: 24px; --s2g-a6: 32px; --s2g-a7: 40px; --s2g-a8: 48px;
-  --s2g-knopf-abstand: 10px; /* zwischen Knöpfen: 8–12 */
+  --s2g-knopf-abstand: 14px; /* zwischen Knöpfen: 12–16 */
+  --s2g-karten-abstand: 20px; /* zwischen Karten: 20–24 */
+  --s2g-karten-innen: 20px;
 
   /* ── Tippflächen und Knöpfe ── */
-  --s2g-tippflaeche: 44px;
-  --s2g-knopf-hoehe: 50px;
-  --s2g-knopf-hoehe-klein: 44px;
+  --s2g-tippflaeche: 48px;
+  --s2g-knopf-hoehe: 52px;
+  --s2g-knopf-hoehe-haupt: 54px; /* Hauptaktion 52–56 */
+  --s2g-knopf-breite-haupt: 200px;
+  --s2g-knopf-hoehe-klein: 48px;
   --s2g-knopf-radius: 999px;  /* Kapsel — die Formensprache der App */
   --s2g-feld-radius: 14px;    /* Karten, Felder: 12–16 */
 
   /* ── Schriftstufen ── */
-  --s2g-t-gross: 34px;   /* großer Titel */
-  --s2g-t-titel1: 28px;
-  --s2g-t-titel2: 22px;
-  --s2g-t-titel3: 20px;
+  --s2g-t-h1: 30px;      /* 28–32 */
+  --s2g-t-h2: 23px;      /* 22–24 */
+  --s2g-t-karte: 19px;   /* Kartentitel 18–20 */
   --s2g-t-basis: 17px;   /* Grundgröße, Navigation, Knöpfe */
-  --s2g-t-text: 15px;    /* Fließtext 13–15 */
+  --s2g-t-text: 17px;    /* Fließtext 17–18 */
+  --s2g-zeile: 1.45;
   --s2g-t-fuss: 13px;
   --s2g-t-min: 11px;     /* darunter nie */
 
@@ -58,9 +65,6 @@
   --s2g-farbe-fehler: #B3261E;      /* 6,3 : 1 auf Hell */
   --s2g-farbe-fehler-flaeche: #FCEBEA;
   --s2g-farbe-warnung-flaeche: #FFF4DC;
-}
-@media (min-width: 400px) {
-  :root { --s2g-rand: 20px; }
 }
 :root[data-thema="dunkel"] {
   --s2g-farbe-warnung: #F2C46D;
@@ -84,11 +88,11 @@ textarea, select { font-size: max(16px, 1em); }
 /* ── Tippflächen ── */
 .s2g-zurueck { height: var(--s2g-tippflaeche); }
 .s2g-blatt-x { width: var(--s2g-tippflaeche); height: var(--s2g-tippflaeche); }
-.s2g-segment button { min-height: 40px; }
+.s2g-segment button { min-height: 44px; }
 .s2g-segment { padding: 2px; }
-/* Schalter bleibt 51 × 31 (die gewohnte Form), die Tippfläche ist 51 × 45. */
-.s2g-schalter::before { content: ""; position: absolute; inset: -7px -2px; }
-/* Vom Netz markierte kleine Knöpfe: unsichtbare Tippfläche auf 44 × 44 */
+/* Schalter bleibt 51 × 31 (die gewohnte Form), die Tippfläche ist 51 × 49. */
+.s2g-schalter::before { content: ""; position: absolute; inset: -9px -2px; }
+/* Vom Netz markierte kleine Knöpfe: unsichtbare Tippfläche auf 48 × 48 */
 [data-s2g-ziel="r"] { position: relative; }
 [data-s2g-ziel]::before {
   content: ""; position: absolute; left: 50%; top: 50%;
@@ -113,6 +117,10 @@ textarea, select { font-size: max(16px, 1em); }
 .s2g-knopf svg { width: 18px; height: 18px; flex: none; }
 .s2g-knopf.klein { min-height: var(--s2g-knopf-hoehe-klein); padding: 0 16px; font-size: 16px; gap: 6px; }
 .s2g-knopf.voll { width: 100%; }
+.s2g-knopf.primaer:not(.klein) {
+  min-height: var(--s2g-knopf-hoehe-haupt);
+  min-width: min(var(--s2g-knopf-breite-haupt), 100%);
+}
 .s2g-knopf.primaer {
   background: var(--s2g-farbe-primaer); color: var(--s2g-farbe-auf-primaer);
   box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--s2g-farbe-primaer) 70%, transparent);
@@ -163,8 +171,28 @@ button[aria-busy="true"] { opacity: 0.72 !important; cursor: progress !important
 @keyframes s2gKreisel { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .s2g-kreisel { animation-duration: 2.4s; } }
 
+/* ── Fließtext: 17 pt, Zeilenhöhe 1,45 (vom Netz markierte Absätze) ── */
+[data-s2g-text] { font-size: var(--s2g-t-text) !important; line-height: var(--s2g-zeile) !important; }
+
 /* ── Texte laufen nicht aus Karten, Listen und Formularen ── */
 .s2g-card, .s2g-blatt { overflow-wrap: anywhere; }
 
 /* ── Export: flacher, deckender Grund (keine Transparenz) ── */
 html[data-export="1"], html[data-export="1"] body { background: var(--s2g-farbe-hintergrund) !important; }
+
+/* ── Tab-Leiste auf 393 pt (und Android 360 dp): Beschriftung nie abgeschnitten.
+   Etwas weniger Rand, Halt-Knopf 50 statt 54 breit (Tippfläche bleibt ≥ 48),
+   zweiwortige Reiter dürfen zweizeilig werden („Meine / Reise"). ── */
+.s2g-tabzone { padding-left: 6px !important; padding-right: 6px !important; gap: 4px !important; }
+.s2g-halt { width: 50px !important; }
+.s2g-tableiste { padding-left: 2px !important; padding-right: 2px !important; }
+.s2g-tableiste button { padding: 0 !important; }
+.s2g-tableiste button span {
+  white-space: normal !important; text-overflow: clip !important; text-align: center;
+  line-height: 1.05; letter-spacing: -0.025em !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none;
+}
+@media (max-width: 374px) {
+  .s2g-tableiste button span { letter-spacing: -0.045em !important; }
+}

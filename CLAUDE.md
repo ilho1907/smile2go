@@ -126,8 +126,8 @@ bu listeye değil):
 
 ## Çalışma tarzı
 
-- **Her arayüz değişikliği `DESIGN-STANDARD.md`'ye uyar** (440×956 pt çerçeve,
-  44 pt dokunma alanı, `<Btn art=…>` hiyerarşisi, min 11 pt yazı, `Zustand.jsx`
+- **Her arayüz değişikliği `DESIGN-STANDARD.md`'ye uyar** (393×852 pt / 360×800 dp çerçeve,
+  20 pt kenar, 48 pt dokunma alanı, `<Btn art=…>` hiyerarşisi, min 11 pt yazı, `Zustand.jsx`
   ile yükleniyor/boş/hata durumları, `node app/scripts/kontrast.mjs`).
 
 - **Oturum başında `AUFGABEN-claude.md`'ye bak.** Bekleyen iş varsa

@@ -645,6 +645,12 @@ function Hoerspur({ src, titel = "Anhören", beiEnde, dunkel = false }) {
                      laesst alles andere darum teurer aussehen; ohne sie
                      bleibt die Seite ein gleichmaessiges Cremefeld. */
 
+// Abstand unter einer Karte: 20–24 pt (Design-Standard). Kleinere positive
+// Werte aus alten Aufrufen werden auf 20 angehoben; 0 bleibt 0 (Raster, Reihen).
+const kartenAbstand = (st) => {
+  const m = st?.marginBottom;
+  return typeof m === "number" && m > 0 && m < 20 ? { marginBottom: 20 } : null;
+};
 const Card = ({ children, style, onClick, flach }) => (
   <div
     onClick={onClick}
@@ -658,10 +664,11 @@ const Card = ({ children, style, onClick, flach }) => (
       // die eines Web-Kastens, zweiundzwanzig die einer Anwendung. Bei 206
       // Karten in der App ist das der Unterschied zwischen eng und ruhig.
       borderRadius: 24,
-      padding: 22,
+      padding: 20,
       boxShadow: flach ? "none" : "0 18px 38px -24px rgba(70,55,130,.40), 0 2px 6px -2px rgba(70,55,130,.07)",
       cursor: onClick ? "pointer" : "default",
       ...style,
+      ...kartenAbstand(style),
     }}
   >
     {children}
@@ -747,7 +754,7 @@ const ChevronLinks = () => (
 const AbschnittTitel = ({ children, unter, style }) => (
   <div style={{ marginBottom: 14, ...style }}>
     <div style={{ fontFamily: "Georgia, serif", fontSize: 23, letterSpacing: "-0.018em", lineHeight: 1.2, color: C.espresso }}>{children}</div>
-    {unter && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.55, marginTop: 5 }}>{unter}</div>}
+    {unter && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink, lineHeight: 1.45, marginTop: 6 }}>{unter}</div>}
   </div>
 );
 
@@ -1032,9 +1039,17 @@ const Eyebrow = ({ children, color = C.gold }) => (
    Serifenschrift auseinander. Alle 72 Ueberschriften der App gehen durch
    diese eine Stelle, deshalb genuegt sie. */
 const hStufe = (n) => Math.round((n + Math.max(0, n - 17) * 0.75) * 10) / 10;
+/* Design-Standard (08.12.2026): Stufen fest begrenzt —
+   H1 28–32 (Seitentitel, size ≥ 24), H2 22–24 (Abschnitt, size 20–23),
+   Kartentitel 18–20 (size < 20). */
+const begrenzt = (x, a, b) => Math.min(b, Math.max(a, x));
+const hStandard = (n) => {
+  const s = hStufe(n);
+  return n >= 24 ? begrenzt(s, 28, 32) : n >= 20 ? begrenzt(s, 22, 24) : begrenzt(s, 18, 20);
+};
 
 const H = ({ children, size = 22, style }) => {
-  const s = hStufe(size);
+  const s = hStandard(size);
   return (
     <div style={{
       fontFamily: "Georgia, serif",
