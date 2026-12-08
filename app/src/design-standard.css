@@ -196,3 +196,97 @@ html[data-export="1"], html[data-export="1"] body { background: var(--s2g-farbe-
 @media (max-width: 374px) {
   .s2g-tableiste button span { letter-spacing: -0.045em !important; }
 }
+
+/* ═══ Buzlu cam · Frosted Glass (08.12.2026, Wunsch ilho) ════════════════════
+   Durchscheinende Flächen, die die Farbe des Hintergrunds (Video, Verlauf)
+   leicht durchlassen; 1 px innere Lichtkante oben; mehrlagiger weicher
+   Schatten. Eigene CSS-Umsetzung, Farben aus dem Thema. Schrift bleibt
+   ≥ 4,5 : 1, weil die Fläche zu ~70 % deckend in Kartenfarbe bleibt. */
+:root {
+  --s2g-karte-glas:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 76%, transparent) 0%,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 66%, transparent) 60%,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 58%, color-mix(in srgb, var(--s2g-akzent, #8E4C85) 6%, transparent)) 100%);
+  --s2g-glas-rand: rgba(255, 255, 255, 0.62);
+  --s2g-licht-innen: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --s2g-schatten-ton: 120, 60, 110;
+  --s2g-tiefe-karte:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 1px 1px rgba(var(--s2g-schatten-ton), 0.04),
+    0 3px 8px -2px rgba(var(--s2g-schatten-ton), 0.07),
+    0 12px 24px -10px rgba(var(--s2g-schatten-ton), 0.12),
+    0 30px 60px -28px rgba(var(--s2g-schatten-ton), 0.22);
+  --s2g-tiefe-schwebend:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    0 2px 4px rgba(var(--s2g-schatten-ton), 0.06),
+    0 10px 24px -6px rgba(var(--s2g-schatten-ton), 0.16),
+    0 28px 56px -18px rgba(var(--s2g-schatten-ton), 0.28);
+}
+:root[data-thema="dunkel"] {
+  --s2g-karte-glas:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--s2g-card) 72%, transparent) 0%,
+      color-mix(in srgb, var(--s2g-card) 60%, transparent) 100%);
+  --s2g-glas-rand: rgba(255, 255, 255, 0.10);
+  --s2g-licht-innen: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --s2g-tiefe-karte:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 8px 20px -8px rgba(0, 0, 0, 0.45),
+    0 30px 60px -26px rgba(0, 0, 0, 0.6);
+  --s2g-tiefe-schwebend:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 14px 30px -8px rgba(0, 0, 0, 0.5),
+    0 32px 64px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* Karten: Unschärfe + Sättigung lassen die Farbe dahinter weich durchscheinen */
+.s2g-card[data-glas="1"] {
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+.s2g-card[data-glas="1"]:not([data-flach="1"]),
+:root[data-thema="dunkel"] .s2g-card[data-glas="1"]:not([data-flach="1"]) {
+  box-shadow: var(--s2g-tiefe-karte) !important;
+}
+.s2g-card[data-glas="1"][data-klickbar="1"]:hover { box-shadow: var(--s2g-tiefe-schwebend) !important; }
+
+/* Schwebende Leisten, Sheets, Glasknöpfe: gleiche Lichtkante, tiefere Schatten */
+.s2g-glas {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-color: var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-schwebend) !important;
+}
+.s2g-blatt { box-shadow: var(--s2g-licht-innen), 0 -12px 40px -12px rgba(0, 0, 0, 0.18) !important; }
+
+/* Knöpfe: Primär mit feiner Lichtkante oben, Sekundär als Glas */
+.s2g-knopf.primaer {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 1px 2px rgba(var(--s2g-schatten-ton), 0.12),
+    0 10px 22px -10px color-mix(in srgb, var(--s2g-farbe-primaer) 65%, transparent);
+}
+.s2g-knopf.sekundaer {
+  background: color-mix(in srgb, var(--s2g-card, #FFFDFE) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-color: var(--s2g-glas-rand);
+  box-shadow: var(--s2g-licht-innen), 0 6px 16px -10px rgba(var(--s2g-schatten-ton), 0.3);
+}
+
+/* Ohne backdrop-filter (ältere Browser): fast deckend, damit Schrift lesbar bleibt */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --s2g-karte-glas: var(--s2g-card, #FFFDFE); }
+}
+/* „Transparenz reduzieren" im System: deckende Flächen */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --s2g-karte-glas: var(--s2g-card, #FFFDFE); }
+  .s2g-card[data-glas="1"], .s2g-glas, .s2g-knopf.sekundaer { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

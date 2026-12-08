@@ -658,15 +658,18 @@ const Card = ({ children, style, onClick, flach, liste }) => (
     className="s2g-card"
     data-klickbar={onClick ? "1" : undefined}
     data-flach={flach ? "1" : undefined}
+    data-glas={flach ? undefined : "1"}
     style={{
-      background: flach ? "transparent" : `linear-gradient(165deg, ${C.card} 0%, ${C.card} 55%, ${C.roseSoft} 100%)`,
-      border: `1px solid ${flach ? "rgba(227,214,194,.7)" : C.line}`,
+      /* Buzlu cam (08.12.2026): durchscheinende Fläche, die die Farbe dahinter
+         leicht durchlässt — Unschärfe, Lichtkante und Schatten in design-standard.css. */
+      background: flach ? "transparent" : "var(--s2g-karte-glas)",
+      border: flach ? "1px solid rgba(227,214,194,.7)" : "1px solid var(--s2g-glas-rand)",
       // Mehr Luft im Kasten und eine weichere Ecke: achtzehn Pixel Rand sind
       // die eines Web-Kastens, zweiundzwanzig die einer Anwendung. Bei 206
       // Karten in der App ist das der Unterschied zwischen eng und ruhig.
       borderRadius: 24,
       padding: 20,
-      boxShadow: flach ? "none" : "0 18px 38px -24px rgba(70,55,130,.40), 0 2px 6px -2px rgba(70,55,130,.07)",
+      boxShadow: flach ? "none" : "var(--s2g-tiefe-karte)",
       cursor: onClick ? "pointer" : "default",
       ...style,
       ...(liste ? null : kartenAbstand(style)),
