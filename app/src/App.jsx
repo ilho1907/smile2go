@@ -9156,7 +9156,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   // 1 px Lichtkante, Linien-Ikone 1,5 pt in einer Glaskapsel — kein dunkles Bild mehr.
   const AppKarte = ({ x, kopie }) => (
     <button onClick={() => go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} data-glas="1" className="s2g-glaskachel" style={{ flex: "0 0 auto", width: 156, minHeight: 172, padding: 16, borderRadius: 22, textAlign: "left", cursor: "pointer", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: 12, color: C.espresso }}>
-      <span className="s2g-glaskachel-zeichen" style={{ width: 48, height: 48, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum }}><Sym e={x.icon} size={24} strich={1.5} /></span>
+      <span className="s2g-glaskachel-zeichen" style={{ width: 48, height: 48, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.gold }}><Sym e={x.icon} size={24} strich={1.5} /></span>
       <span style={{ display: "block", marginTop: "auto" }}>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600, color: C.espresso, lineHeight: 1.25 }}>{x.t}</span>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 4, lineHeight: 1.35 }}>{x.s}</span>

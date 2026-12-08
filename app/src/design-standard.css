@@ -348,7 +348,7 @@ svg[viewBox="0 0 12 20"]:not([data-strich-frei]) { stroke-width: 1.8px; }
 }
 .s2g-glaskachel:active { transform: scale(.97); }
 .s2g-glaskachel-zeichen {
-  background: color-mix(in srgb, var(--s2g-akzent, #8E4C85) 10%, var(--s2g-kapsel-glas));
+  background: color-mix(in srgb, var(--s2g-akzent, #8E4C85) 18%, var(--s2g-kapsel-glas));
   border: 1px solid var(--s2g-glas-rand);
   box-shadow: var(--s2g-licht-innen);
 }
