@@ -7,6 +7,7 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./premium.css";
+import "./liquid-glass.css";
 import App from "./App.jsx";
 import Admin from "./Admin.jsx";
 import Coach from "./Coach.jsx";
