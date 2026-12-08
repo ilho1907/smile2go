@@ -32,7 +32,7 @@ import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKar
 import MitgliedSeite from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
-import { MenueKnopf, MitgliederMenue, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
+import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -8663,7 +8663,6 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
     setTimeout(() => setBeitretenHinweis(""), 3500);
   };
   const expertinnen = useExpertinnen();
-  const [menueOffen, setMenueOffen] = useState(false);
   const [bed, setBed] = useState(null);
   const [detail, setDetail] = useState(null);
   const [zahlen, setZahlen] = useState({});
@@ -8855,16 +8854,14 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   );
 
   const zurEmpfehlung = () => { setSuche(""); setAlleOffen(false); setBed(null); setDetail(null); setForum(null); setTimeout(() => document.getElementById("empfehlen")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); };
-  const menue = <MitgliederMenue C={C} offen={menueOffen} zu={() => setMenueOffen(false)} go={go} onForum={(k) => { setDetail(null); setBed(null); setForum(k); }} onEmpfehlen={zurEmpfehlung} onSeite={() => openSeite?.(null)} punkte={punkte} name={anon ? "" : alias} />;
+  // „Mein Menü" (Schublade) entfernt — Wunsch ilho, 08.12.2026.
 
   /* ── Forum (Austausch, Chat, Fahrgemeinschaft) ── */
   if (forum) {
     return (
       <div>
-        {menue}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 0" }}>
           <div style={{ flex: 1, minWidth: 0 }}><Krume pfad="‹ Community" auf={() => setForum(null)} /></div>
-          <MenueKnopf C={C} onClick={() => setMenueOffen(true)} />
         </div>
         <Forum C={C} kanal={forum} wechseln={setForum} alias={alias} anon={anon} addPunkte={addPunkte} onMitglied={openSeite} />
       </div>
@@ -9237,9 +9234,6 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
     <div style={{ padding: "26px 20px 28px" }}>
       {audioEl}
 <style>{`.gem-regal { scrollbar-width: none; } .gem-regal::-webkit-scrollbar { display: none; }`}</style>
-      {menue}
-      {/* Mitglieder-Menü links oben (Wunsch ilho, 06.12.2026) */}
-      <div style={{ marginBottom: 16 }}><MenueKnopf C={C} onClick={() => setMenueOffen(true)} /></div>
       {/* FuF · Frauen unterstützen Frauen — Logo oben. */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
         <img src={FUF_LOGO} alt="Frauen unterstützen Frauen" style={{ width: 72, height: 72, borderRadius: "50%", objectFit: "cover", objectPosition: "50% 22%", border: `1.5px solid ${C.line}`, background: "#FBF7F2", flexShrink: 0 }} />
