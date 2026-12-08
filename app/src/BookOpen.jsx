@@ -9,7 +9,6 @@
 // Oben rechts schließt ein Kreuz das Buch wieder.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AUDIO } from "./media";
 
 const W = 220;   // Breite
 const H = 296;   // Höhe
@@ -33,18 +32,15 @@ const summe = (d) => { try { navigator.vibrate?.(d); } catch { /* egal */ } };
 export default function BookOpen({ children, title = "Mein Tagebuch", subtitle = "Ein Raum nur für dich", badge = "Journal" }) {
   const [offen, setOffen] = useState(false);
   const quelleRef = useRef(null);
-  const aRef = useRef(null);
 
   const oeffnen = () => {
     if (offen) return;
     summe(8);
-    try { if (aRef.current) { aRef.current.volume = 0.85; aRef.current.currentTime = 0; aRef.current.play(); } } catch (e) {}
     setOffen(true);
   };
 
   return (
     <div style={S.wrap}>
-      <audio ref={aRef} src={AUDIO.tagebuch} preload="auto" />
       <div style={S.badgeRow}><span style={S.badge}>{badge}</span></div>
 
       <button onClick={oeffnen} aria-label="Tagebuch öffnen" style={S.btn}>
