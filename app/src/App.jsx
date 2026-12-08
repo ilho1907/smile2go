@@ -5460,14 +5460,12 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <button onClick={() => oeffne("account")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Account-Verwaltung</button>
         <H size={24} style={{ marginTop: 4 }}>Mediathek</H>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
-        {[
-          { b: 32, t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
-          { b: 33, t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
-          { b: 34, t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
-          { b: 35, t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
-        ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
-      </div>
+      <Liste items={[
+        { t: "Materialien", s: "Von deiner Coachin & deine Dateien", fn: () => go("media") },
+        { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+        { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+        { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
+      ]} />
     </>),
     privat: () => (<>
       <Zurueck titel="Privatsphäre" />
@@ -5603,27 +5601,25 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
           <Row><Label>Mitgliedschaft</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.sage }}>✓ {istCoach ? "Coachin" : "Mitglied"}</span></Row>
           <Row><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></Row>
-          <div style={{ padding: "13px 0" }}>
+          <div style={{ padding: bindung?.coach_id ? "13px 0" : 0 }}>
             {bindung?.coach_id ? (
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                 <Label>Meine Coachin</Label>
                 <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
               </div>
             ) : (
-              <><Label>Meine Coachin</Label><div style={{ marginTop: 8 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div></>
+              <CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} />
             )}
           </div>
         </Card>
 
         {/* Mein Bereich */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
-          {[
-            { b: 29, t: "Me-Time", s: "Termin mit dir selbst", tab: "metime" },
-            { b: 30, t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", tab: "wochenbericht" },
-            { b: 31, t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
-          ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
-        </div>
+        <Liste items={[
+          { t: "Me-Time", s: "Termin mit dir selbst", fn: () => go("metime") },
+          { t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", fn: () => go("wochenbericht") },
+          { t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", fn: () => go("team") },
+        ]} />
 
         {/* Einstellungen */}
         <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
@@ -5707,6 +5703,7 @@ function CoachVerbinden({ onVerbunden, kompakt = false, zeile = false, onExperti
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [offen, setOffen] = useState(false);
 
   const einloesen = async () => {
     setErr("");
@@ -5724,35 +5721,50 @@ function CoachVerbinden({ onVerbunden, kompakt = false, zeile = false, onExperti
 
   /* Profil (Wunsch ilho, 07.12.2026): kurz — Erklärung, daneben Feld und
      Knopf in einer Zeile, darunter der Weg zu einer Expertin. */
-  if (zeile) return (
-    <Card style={{ marginBottom: 16 }}>
-      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.5, margin: "0 0 10px" }}>
-        Du hast von deiner Coachin einen „Einladungscode“ bekommen? Gib ihn hier ein.
-      </p>
-      <div style={{ display: "flex", gap: 8 }}>
-        <input
-          aria-label="Einladungscode"
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-          onKeyDown={(e) => e.key === "Enter" && einloesen()}
-          placeholder="„S2G-2026“"
-          autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-          style={{ flex: 1, minWidth: 0, boxSizing: "border-box", minHeight: 48, padding: "0 14px", fontSize: 17, letterSpacing: 1.2, fontWeight: 600, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.gold}55`, borderRadius: 14, background: "#FFFDF9", color: C.espresso, outline: "none" }}
-        />
-        <button onClick={einloesen} disabled={busy} style={{ flexShrink: 0, minHeight: 48, padding: "0 16px", borderRadius: 14, border: "none", cursor: "pointer", background: `linear-gradient(90deg, ${C.plum}, ${C.rose})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy ? "…" : "Code verbinden"}</button>
-      </div>
-      {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "#A8552F", marginTop: 8 }}>{err}</div>}
+  if (zeile) {
+    const titel = { fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso, fontWeight: 600 };
+    const unter = { fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 };
+    const zeileStil = { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "14px 0", border: "none", background: "none", cursor: "pointer", textAlign: "left" };
+    return (<>
+      <button onClick={() => setOffen(!offen)} aria-expanded={offen} style={zeileStil}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ ...titel, display: "block" }}>Meine Coachin</span>
+          <span style={{ ...unter, display: "block" }}>Mit Einladungscode verbinden</span>
+        </span>
+        <span aria-hidden style={{ color: C.gold, fontSize: 21, transition: "transform .25s ease", transform: offen ? "rotate(90deg)" : "none" }}>›</span>
+      </button>
+      {offen && (
+        <div style={{ padding: "0 0 14px", animation: "s2gAufklappen .25s ease both" }}>
+          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5, margin: "0 0 10px" }}>
+            Deine Coachin hat dir einen Einladungscode gegeben. Damit gehören Nachrichten, Termine und Materialien euch beiden — und niemandem sonst.
+          </p>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input
+              aria-label="Einladungscode"
+              value={code}
+              autoFocus
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              onKeyDown={(e) => e.key === "Enter" && einloesen()}
+              placeholder="z. B. S2G-2026"
+              autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+              style={{ flex: 1, minWidth: 0, boxSizing: "border-box", minHeight: 46, padding: "0 14px", fontSize: 16.5, letterSpacing: 1.2, fontWeight: 600, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.cream, color: C.espresso, outline: "none" }}
+            />
+            <button onClick={einloesen} disabled={busy} style={{ flexShrink: 0, minHeight: 46, padding: "0 16px", borderRadius: 12, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy ? "…" : "Verbinden"}</button>
+          </div>
+          {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: "#C0603A", marginTop: 8 }}>{err}</div>}
+        </div>
+      )}
       {onExpertin && (
-        <button onClick={onExpertin} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: 12, paddingTop: 12, border: "none", borderTop: `1px solid ${C.line}`, background: "none", cursor: "pointer", textAlign: "left" }}>
-          <span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: C.espresso }}>Expertin verbinden</span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink }}>Noch keinen Code? Such dir eine Coachin oder Expertin aus.</span>
+        <button onClick={onExpertin} style={{ ...zeileStil, borderTop: `1px solid ${C.line}` }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ ...titel, display: "block" }}>Expertin verbinden</span>
+            <span style={{ ...unter, display: "block" }}>Noch keinen Code? Such dir eine Coachin oder Expertin aus.</span>
           </span>
-          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+          <span aria-hidden style={{ color: C.gold, fontSize: 21 }}>›</span>
         </button>
       )}
-    </Card>
-  );
+    </>);
+  }
 
   return (
     /* Das ist die eine erhobene Flaeche der Seite: hier wird gehandelt.
