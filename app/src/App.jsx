@@ -5388,9 +5388,9 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       {items.filter(Boolean).map((x, i, arr) => <Zeile key={x.t} {...x} letzte={i === arr.length - 1} />)}
     </Card>
   );
-  const Zurueck = ({ titel }) => (
+  const Zurueck = ({ titel, zurueck = "Einstellungen" }) => (
     <div style={{ marginBottom: 14 }}>
-      <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Einstellungen</button>
+      <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ {zurueck}</button>
       <H size={24} style={{ marginTop: 4 }}>{titel}</H>
     </div>
   );
@@ -5553,6 +5553,13 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       </>}
       {admin && <div style={{ marginBottom: 12 }}><Btn full onClick={() => { window.location.hash = "#admin"; }}>Admin-Bereich öffnen</Btn></div>}
     </>),
+    coachin: () => (<>
+      <Zurueck titel="Meine Coachin" zurueck="Profil" />
+      <CoachVerbinden onVerbunden={() => { aufBindung && aufBindung(); oeffne(null); }} />
+      <Liste items={[
+        { t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
+      ]} />
+    </>),
     vertraege: () => (<>
       <Zurueck titel="Verträge & Kündigungen" />
       <Card style={{ marginBottom: 18 }}>
@@ -5598,20 +5605,16 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       <div style={{ padding: "18px 20px 26px" }}>
         {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
-          <Row><Label>Mitgliedschaft</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.sage }}>✓ {istCoach ? "Coachin" : "Mitglied"}</span></Row>
-          <Row><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></Row>
-          <div style={{ padding: bindung?.coach_id ? "13px 0" : 0 }}>
-            {bindung?.coach_id ? (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <Label>Meine Coachin</Label>
-                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
-              </div>
-            ) : (
-              <CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} />
-            )}
-          </div>
-        </Card>
+        {/* Status wie die Einstellungs-Liste (08.12.2026, Wunsch ilho): Titel +
+           graue Zeile, der Einladungscode liegt auf einer eigenen Unterseite. */}
+        <Liste items={[
+          { t: "Mitgliedschaft", s: istCoach ? "✓ Coachin" : "✓ Mitglied" },
+          { t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
+          bindung?.coach_id
+            ? { t: "Meine Coachin", s: `${bindung.coach_name || "Verbunden"} · seit ${new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}`, fn: () => go && go("meinecoachin") }
+            : { t: "Meine Coachin", s: "Mit Einladungscode verbinden", fn: () => oeffne("coachin") },
+          !bindung?.coach_id && { t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
+        ]} />
 
         {/* Mein Bereich */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
