@@ -45,6 +45,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
+import { zeitweiseFuer } from "./zeitweise";
 import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
@@ -10016,8 +10017,10 @@ function Mehr({ go, openThema, openPunkte, setJournalSec }) {
   const tippe = (x) => {
     if (x.bald) { setHinweis(x.k); return; }
     setHinweis(null);
-    if (x.items.length === 1) { oeffne(x.items[0]); return; }
-    setBlatt(x);
+    // Zeitweise geoeffnete Bereiche (zeitweise.js) haengen sich an die Kachel an.
+    const items = [...x.items, ...zeitweiseFuer(x.k)];
+    if (items.length === 1) { oeffne(items[0]); return; }
+    setBlatt({ ...x, items });
   };
   const baldKachel = ENTDECKEN_KACHELN.find((x) => x.k === hinweis);
 
