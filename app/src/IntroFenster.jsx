@@ -3,20 +3,10 @@
 // ilhos handschriftlichem Gruß. „Hier öffnen“ spielt das Begrüßungsvideo, danach
 // (oder mit „Weiter“) öffnet sich das Fenster zu Sonne und Meer und fließt mit
 // einem weichen Licht-Übergang in die App. Danach nie wieder von selbst — nur im App-Guide.
-// Gemerkt in localStorage „smile2go_intro_gesehen“ (bewusst ohne s2g_-Präfix,
-// damit das Abmelden es nicht löscht).
+// Einmal pro Konto nach Registrierung/Anmeldung: gemerkt in prefs.intro (App.jsx).
 import { useEffect, useRef, useState } from "react";
 import { INTRO_VIDEO } from "./media";
 import { haptik } from "./haptik";
-
-export const INTRO_MERKER = "smile2go_intro_gesehen";
-
-export function introSchonGesehen() {
-  try { return !!localStorage.getItem(INTRO_MERKER); } catch { return true; }
-}
-export function introMerken() {
-  try { localStorage.setItem(INTRO_MERKER, new Date().toISOString().slice(0, 10)); } catch {}
-}
 
 const ruhig = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -69,7 +59,7 @@ function Handschrift({ zeilen, sig, start = 0 }) {
 
 // phase: zu (geschlossenes Fenster, Gruß) · film (Begrüßungsvideo mit Ton)
 //        · fenster (Fenster öffnet sich) · offen (kurzer Gruß) · raus (Licht-Übergang in die App)
-export default function IntroFenster({ beiEnde, wiederholung = false }) {
+export default function IntroFenster({ beiEnde, beiRaus, wiederholung = false }) {
   const [phase, setPhase] = useState("zu");
   const [fensterAn, setFensterAn] = useState(false);
   const [fensterDurch, setFensterDurch] = useState(false);   // Fenster-Video bis zum Ende gelaufen
@@ -83,12 +73,10 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
     return () => { document.body.style.overflow = alt; };
   }, []);
 
-  const fertig = () => {
-    if (!wiederholung) introMerken();
-    beiEnde?.();
-  };
+  const fertig = () => beiEnde?.();
 
   const raus = () => {
+    beiRaus?.();   // dahinter schon zum Energie-Check, damit das Licht genau dorthin aufgeht
     if (ruhig()) { fertig(); return; }
     setPhase("raus");
     setTimeout(fertig, 1050);
@@ -128,7 +116,7 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
     return () => clearTimeout(t);
   }, [phase]);
 
-  const ueberspringen = () => { try { film.current?.pause(); } catch {} setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
+  const ueberspringen = () => { try { film.current?.pause(); } catch {} beiRaus?.(); setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
 
   return (
     <div className={"s2gIntro" + (phase === "raus" ? " raus" : "")} role="dialog" aria-modal="true" aria-label="Willkommen bei smile2go">

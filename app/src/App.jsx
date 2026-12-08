@@ -14,7 +14,7 @@ import { adventStand } from "./advent";
 import KartenStapel from "./KartenStapel";
 import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
-import IntroFenster, { introSchonGesehen } from "./IntroFenster";
+import IntroFenster from "./IntroFenster";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -1500,7 +1500,7 @@ function EnergieKompass({ energie, setEnergie, addPunkte, entries, setEntries, c
   const PF = DUNKEL_TON.pflaume;
 
   return (
-    <div style={{ marginBottom: 32 }}>
+    <div id="s2g-energie" style={{ marginBottom: 32, scrollMarginTop: "calc(72px + env(safe-area-inset-top, 0px))" }}>
       <AbschnittTitel unter="ilho richtet den Tag danach aus.">Wie ist deine Energie heute?</AbschnittTitel>
       {/* Der eine dunkle Block der Seite: Pflaume. Er trennt den Check-in
           sichtbar vom hellen Rest — vorher lag hier Perlmutt auf Creme. */}
@@ -12912,8 +12912,6 @@ export default function IlhoApp() {
   const [prefs, setPrefs] = useState({ tiles: ["orakel", "luma", "tagebuch", "musik"] });
   const [meinZeichen, setMeinZeichen] = useState(null);
   const [pkModal, setPkModal] = useState(false);
-  // Begrüßungs-Intro: nur beim allerersten Öffnen auf diesem Gerät.
-  const [introOffen, setIntroOffen] = useState(() => !introSchonGesehen());
   const [tools, setTools] = useState({ gcal: true, health: false, notion: false, spotify: false, zoom: false, whatsapp: true });
   const [kursWahl, setKursWahl] = useState([]);
   const [ziele, setZiele] = useState([]);
@@ -13307,7 +13305,18 @@ export default function IlhoApp() {
               <div className={"s2g-kompakt s2g-glas" + (obenKlein ? " an" : "")} aria-hidden="true">{(NAV.find((n) => n.k === tab) || {}).t || TITLES[tab] || ""}</div>
             )}
 
-            {introOffen && <IntroFenster beiEnde={() => setIntroOffen(false)} />}
+            {/* Begrüßungs-Intro: einmal pro Konto, direkt nach Registrierung/Anmeldung.
+                Gemerkt in prefs.intro (wandert mit app_state in die Cloud). Danach
+                landet sie direkt beim Energie-Check. */}
+            {user && (!supabase || cloudBereit) && !prefs.intro && (
+              <IntroFenster
+                beiRaus={() => {
+                  if (tab !== "heute") goRoot("heute");
+                  setTimeout(() => document.getElementById("s2g-energie")?.scrollIntoView({ block: "start" }), 60);
+                }}
+                beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))}
+              />
+            )}
 
             {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
               <Willkommen name={anzeigeName} beiEnde={({ grund, punkte: p, ziel }) => {
