@@ -1893,7 +1893,7 @@ export async function adminEmpfehlungSetzen(id, { status, mitglied_seit } = {}) 
 
 // ── Mitglieder-Seiten (Community › Mein Profil) ─────────────────────────────
 // Eigene Seite je Mitglied: Profil, Links, Fotos & Videos, Angebote, Events.
-const SEITE_FELDER = "user_id, anzeigename, ort, spruch, ueber_mich, titelbild_pfad, links, angebote, events, medien, sichtbar, created_at";
+const SEITE_FELDER = "user_id, anzeigename, ort, spruch, ueber_mich, titelbild_pfad, profilbild_pfad, interessen, aktuell, links, angebote, events, medien, sichtbar, created_at";
 
 export async function meineUserId() {
   if (!supabase) return null;
@@ -1920,6 +1920,9 @@ export async function speichereMitgliedSeite(seite) {
     spruch: (seite.spruch || "").trim() || null,
     ueber_mich: (seite.ueber_mich || "").trim() || null,
     titelbild_pfad: seite.titelbild_pfad || null,
+    profilbild_pfad: seite.profilbild_pfad || null,
+    interessen: (seite.interessen || []).map((t) => String(t).trim().slice(0, 30)).filter(Boolean).slice(0, 12),
+    aktuell: (seite.aktuell || "").trim().slice(0, 200) || null,
     links: seite.links || {},
     angebote: seite.angebote || [],
     events: seite.events || [],
@@ -1936,12 +1939,23 @@ export async function ladeMitgliedSeiten(limit = 60) {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("mitglied_seiten")
-    .select("user_id, anzeigename, ort, spruch, titelbild_pfad, angebote")
+    .select("user_id, anzeigename, ort, spruch, titelbild_pfad, profilbild_pfad, angebote")
     .eq("sichtbar", true)
     .order("updated_at", { ascending: false })
     .limit(limit);
   if (error) { console.warn("ladeMitgliedSeiten:", error.message); return []; }
   return data || [];
+}
+
+// Herkunft eines Mitglieds: Rolle aus dem eingelösten Code (coachin, expertin,
+// klientin, mitglied), Mitglied seit, und nur für sie selbst: bei welcher Coachin.
+export async function ladeMitgliedHerkunft(userId = null) {
+  if (!supabase) return null;
+  const id = userId || (await meineUserId());
+  if (!id) return null;
+  const { data, error } = await supabase.rpc("mitglied_herkunft", { p_user: id });
+  if (error) { console.warn("ladeMitgliedHerkunft:", error.message); return null; }
+  return data;
 }
 
 export function profilMedienUrl(pfad) {

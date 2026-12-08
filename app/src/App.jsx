@@ -29,7 +29,7 @@ import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
 import MeineDokumente from "./MeineDokumente";
 import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKarte, useExpertinnen } from "./Expertinnen";
-import MitgliedSeite from "./MitgliedSeite";
+import MitgliedSeite, { ProfilAnlegenHinweis } from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
@@ -5237,7 +5237,7 @@ function profilbildAusDatei(datei, kante = 320) {
   });
 }
 
-function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, aufBindung, istCoach, setIstCoach, prefs = {}, setPrefs }) {
+function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, anon, setAnon, bindung, aufBindung, istCoach, setIstCoach, prefs = {}, setPrefs }) {
   const fotoRef = useRef(null);
   const [fotoHinweis, setFotoHinweis] = useState("");
   const fotoGewaehlt = async (e) => {
@@ -5580,34 +5580,17 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
 
   return (
     <div>
-      {/* Grosses Profilfoto ganz oben — ersetzt das Banner „Dein Spiegel" */}
-      <div style={{ position: "relative", height: 300, overflow: "hidden", background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft} 65%, ${C.beige})` }}>
-        {prefs.avatar
-          ? <img src={prefs.avatar} alt="Profilfoto" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-          : <button onClick={() => fotoRef.current?.click()} style={{ position: "absolute", inset: 0, width: "100%", border: "none", background: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.plum, fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600 }}>
-              <span style={{ width: 110, height: 110, borderRadius: "50%", background: C.card, border: `3px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 50 }}>👤</span>
-              Profilfoto hinzufügen
-            </button>}
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "60px 20px 16px", background: prefs.avatar ? "linear-gradient(transparent, rgba(30,20,24,.62))" : "none", pointerEvents: "none" }}>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: prefs.avatar ? "#fff" : C.espresso, lineHeight: 1.15 }}>{nameShown}</div>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: prefs.avatar ? "rgba(255,255,255,.88)" : C.ink, marginTop: 2 }}>{email}</div>
-        </div>
-        {prefs.avatar && (
-          <div style={{ position: "absolute", top: 14, right: 14, display: "flex", gap: 8 }}>
-            <button onClick={() => fotoRef.current?.click()} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.espresso, fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Foto ändern</button>
-            <button onClick={() => setPrefs && setPrefs({ ...prefs, avatar: null })} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.ink, fontFamily: "system-ui, sans-serif", fontSize: 14, cursor: "pointer" }}>Entfernen</button>
-          </div>
-        )}
-        <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
+      {/* Profil im Community-Stil ganz oben (Wunsch ilho, 08.12.2026): Titelbild,
+          rundes Foto, Herkunft aus dem Code, Reiter unter dem Namen. */}
+      <div style={{ margin: "0 0 4px" }}>
+        <MitgliedSeite C={C} go={go} alias={nameShown} avatar={prefs.avatar} punkte={punkte} openPunkte={openPunkte} ilhoProfil={prefs.ilhoProfil} />
       </div>
+      <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
       {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
       <div style={{ padding: "18px 20px 26px" }}>
-        {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
-        {/* Status wie die Einstellungs-Liste (08.12.2026, Wunsch ilho): Titel + graue Zeile. */}
         <Liste items={[
-          { t: "Mitgliedschaft", s: istCoach ? "✓ Coachin" : "✓ Mitglied" },
           { t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
         ]} />
 
@@ -13086,7 +13069,8 @@ export default function IlhoApp() {
   const [themaId, setThemaId] = useState(null);
   const [expertin, setExpertin] = useState(null);
   const [seiteId, setSeiteId] = useState(null);   // null = eigene Mitglieder-Seite
-  const openSeite = (id = null) => { setSeiteId(id); go("seite"); };
+  const [seiteBearbeiten, setSeiteBearbeiten] = useState(false);
+  const openSeite = (id = null, bearbeiten = false) => { setSeiteId(id); setSeiteBearbeiten(bearbeiten); go("seite"); };
   const openExpertin = (e) => { if (e?.tab) { go(e.tab); return; } setExpertin(e); go("expertin"); };
   useEffect(() => {
     if (!supabase || !user || !bindung?.coach_id) { setTwin(null); return; }
@@ -13291,6 +13275,11 @@ export default function IlhoApp() {
               }} />
             )}
 
+            {/* Nach der Anmeldung: einmal „Profil erstellen“ anbieten (Wunsch ilho, 08.12.2026) */}
+            {user && supabase && cloudBereit && prefs.willkommen && tab === "heute" && (
+              <ProfilAnlegenHinweis C={C} onErstellen={() => openSeite(null, true)} />
+            )}
+
             {pkModal && (
               <PunkteModal
                 onOeffne={(t) => go(t)}
@@ -13370,7 +13359,7 @@ export default function IlhoApp() {
               {tab === "media" && <><MediaBanner video={S2GVID.mediathek} poster={S2GIMG.mediathek} title="Mediathek" subtitle="Deine Inhalte, dein Raum" height={200} /><Mediathek uploads={uploads} setUploads={setUploads} tools={tools} setTools={setTools} office={office} setOffice={setOffice} bindung={bindung} /></>}
               {tab === "team" && <TeamNachrichten />}
               {tab === "dokumente" && <MeineDokumente />}
-              {tab === "seite" && <MitgliedSeite C={C} userId={seiteId} go={go} alias={anon ? "" : alias} />}
+              {tab === "seite" && <MitgliedSeite key={(seiteId || "ich") + (seiteBearbeiten ? "-b" : "")} C={C} userId={seiteId} go={go} alias={anon ? "" : alias} avatar={prefs?.avatar} punkte={punkte} openPunkte={() => setPkModal(true)} ilhoProfil={prefs?.ilhoProfil} startBearbeiten={seiteBearbeiten && !seiteId} />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
               {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}
@@ -13380,7 +13369,7 @@ export default function IlhoApp() {
               {tab === "fragebogen" && <><MediaBanner video={S2GVID.fragebogen} poster={S2GIMG.fragebogen} title="Fragebogen" subtitle="Lerne dich kennen" height={190} /><Fragebogen intake={intake} setIntake={setIntake} addPunkte={addPunkte} /></>}
               {tab === "pakete" && <><MediaBanner video={S2GVID.pakete} poster={S2GIMG.pakete} title="Pakete" subtitle="Wähle dein Geschenk an dich" height={190} /><Pakete addPunkte={addPunkte} go={go} /></>}
               {tab === "office" && <Office office={office} setOffice={setOffice} addPunkte={addPunkte} />}
-              {tab === "profil" && <><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
+              {tab === "profil" && <><Profil punkte={punkte} openPunkte={() => setPkModal(true)} prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
                 // Abmelden: Mitglieds-Daten vom Gerät entfernen und neu laden, damit nichts ins nächste Konto wandert.
                 abmeldungLaeuft = true;
                 try { if (supabase) await supabase.auth.signOut(); } catch {}
