@@ -5356,30 +5356,266 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
     } catch (e) { /* Abbruch durch die Nutzerin ist kein Fehler */ }
   };
 
+  // Profil als Einstellungs-Liste (08.12.2026, Wunsch ilho): oben das grosse
+  // Profilfoto, darunter Status, dann Einstellungen mit „›" — jede Zeile
+  // oeffnet ihre eigene Unterseite. Alle bisherigen Funktionen bleiben erhalten.
+  const [ansicht, setAnsicht] = useState(null);
+  const oeffne = (a) => { setAnsicht(a); try { window.scrollTo({ top: 0 }); } catch {} };
+  const [pwOffen, setPwOffen] = useState(false);
+  const [pw1, setPw1] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [pwInfo, setPwInfo] = useState("");
+  const pwSpeichern = async () => {
+    if (pw1.length < 8) return setPwInfo("Bitte mindestens 8 Zeichen.");
+    if (pw1 !== pw2) return setPwInfo("Die beiden Passwörter stimmen nicht überein.");
+    try { await neuesPasswortSetzen(pw1); setPwInfo("✓ Dein Passwort wurde geändert."); setPw1(""); setPw2(""); setPwOffen(false); }
+    catch (e) { setPwInfo(e.message || "Das hat nicht geklappt."); }
+  };
+
+  const Zeile = ({ t, s, fn, bald, letzte, rechts }) => (
+    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "14px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+      <div style={{ flex: 1, minWidth: 0, opacity: bald ? 0.6 : 1 }}>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso, fontWeight: 600 }}>{t}</div>
+        {s && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{s}</div>}
+      </div>
+      {bald
+        ? <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 0.4, color: C.plum, background: C.roseSoft, borderRadius: 20, padding: "4px 10px", whiteSpace: "nowrap" }}>Bald verfügbar</span>
+        : rechts || (fn ? <span style={{ color: C.gold, fontSize: 21 }}>›</span> : null)}
+    </div>
+  );
+  const Liste = ({ items }) => (
+    <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 2, paddingBottom: 2 }}>
+      {items.filter(Boolean).map((x, i, arr) => <Zeile key={x.t} {...x} letzte={i === arr.length - 1} />)}
+    </Card>
+  );
+  const Zurueck = ({ titel }) => (
+    <div style={{ marginBottom: 14 }}>
+      <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Einstellungen</button>
+      <H size={24} style={{ marginTop: 4 }}>{titel}</H>
+    </div>
+  );
+
+  const hinweis = dsgvoHinweis && (
+    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.plum, background: C.roseSoft, borderRadius: 12, padding: "11px 14px", marginBottom: 14, lineHeight: 1.5 }}>{dsgvoHinweis}</div>
+  );
+  const loeschKarte = loeschDialog && (
+    <Card style={{ marginBottom: 16, border: `1.5px solid ${C.rose}` }}>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 6 }}>Konto wirklich löschen?</div>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55, margin: "0 0 12px" }}>
+        Damit werden dein Konto, dein Tagebuch, deine Nachrichten, Termine und Dateien
+        endgültig gelöscht. Das lässt sich nicht rückgängig machen.
+        Tippe zur Bestätigung <strong>LÖSCHEN</strong> ein.
+      </p>
+      <input value={loeschWort} onChange={(e) => setLoeschWort(e.target.value)} placeholder="LÖSCHEN"
+        style={{ width: "100%", padding: "13px 14px", fontSize: 18, letterSpacing: 1, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 12 }} />
+      <div style={{ display: "flex", gap: 10 }}>
+        <div style={{ flex: 1 }}><Btn full ghost onClick={() => { setLoeschDialog(false); setLoeschWort(""); }}>Abbrechen</Btn></div>
+        <div style={{ flex: 1 }}><Btn full onClick={kontoLoeschen} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Endgültig löschen</Btn></div>
+      </div>
+    </Card>
+  );
+  const feld = { width: "100%", padding: "12px 14px", fontSize: 17, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 10 };
+
+  // ── Unterseiten ──
+  const unterseite = {
+    account: () => (<>
+      <Zurueck titel="Account-Verwaltung" />
+      <Card style={{ marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
+        <Row><Label>Name</Label><div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink }}>{nameShown}</div></Row>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", gap: 10 }}><Label>E-Mail</Label><div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, overflow: "hidden", textOverflow: "ellipsis" }}>{email}</div></div>
+      </Card>
+      <Eyebrow color={C.plum}>Sicherheit</Eyebrow>
+      <Liste items={[
+        { t: "Passwort ändern", s: "Neues Passwort für deine Anmeldung", fn: () => { setPwOffen(!pwOffen); setPwInfo(""); } },
+        { t: "Zwei-Faktor-Anmeldung", s: "Zusätzlicher Schutz mit Code", fn: () => go("zweifaktor") },
+        { t: "Biometrische Authentifizierung", s: "Mit Face ID oder Fingerabdruck anmelden", bald: true },
+      ]} />
+      {pwOffen && (
+        <Card style={{ marginTop: -8, marginBottom: 18 }}>
+          {supabase ? <>
+            <input type="password" autoComplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)" value={pw1} onChange={(e) => setPw1(e.target.value)} style={feld} />
+            <input type="password" autoComplete="new-password" placeholder="Neues Passwort wiederholen" value={pw2} onChange={(e) => setPw2(e.target.value)} style={feld} />
+            <Btn full onClick={pwSpeichern}>Passwort speichern</Btn>
+          </> : <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, margin: 0 }}>Im Prototyp-Modus ohne Cloud nicht verfügbar.</p>}
+        </Card>
+      )}
+      {pwInfo && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.plum, margin: "-8px 0 16px" }}>{pwInfo}</p>}
+      <Eyebrow color={C.plum}>Meine Inhalte</Eyebrow>
+      <Liste items={[
+        { t: "smile2go Card", s: "Deine Mitgliedskarte — kommt in Kürze", bald: true },
+        { t: "Mediathek", s: "Materialien, Vorlagen, Dokumente & Kurse", fn: () => oeffne("mediathek") },
+        { t: "Meine Käufe", s: "Pakete, Kurse und Shop-Bestellungen", bald: true },
+      ]} />
+      <Eyebrow color={C.plum}>Daten & Recht</Eyebrow>
+      <Liste items={[
+        { t: "Meine Daten exportieren", s: "Alle Daten als Datei (DSGVO Art. 15/20)", fn: datenExport },
+        { t: "Datenschutz", fn: () => go("datenschutz") },
+        { t: "AGB", fn: () => go("agb") },
+        { t: "Kündigen & Konto löschen", fn: () => setLoeschDialog(true) },
+      ]} />
+      {hinweis}{loeschKarte}
+    </>),
+    mediathek: () => (<>
+      <div style={{ marginBottom: 14 }}>
+        <button onClick={() => oeffne("account")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Account-Verwaltung</button>
+        <H size={24} style={{ marginTop: 4 }}>Mediathek</H>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
+        {[
+          { b: 32, t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
+          { b: 33, t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
+          { b: 34, t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
+          { b: 35, t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
+        ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
+      </div>
+    </>),
+    privat: () => (<>
+      <Zurueck titel="Privatsphäre" />
+      <Card style={{ marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
+        <Row>
+          <div style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+            <Label>Anonym auftreten</Label>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>In der Community erscheinst du ohne Namen</div>
+          </div>
+          <Schalter an={!!anon} label="Anonym" onClick={() => setAnon && setAnon(!anon)} />
+        </Row>
+        <div style={{ padding: "12px 0", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>Deine Coachin sieht nur, was du in „Dein ilho“ freigibst. Dein Tagebuch bleibt privat.</div>
+      </Card>
+      <Liste items={[
+        { t: "Freigaben für ilho & Coachin", fn: () => go("derinilho") },
+        { t: "Meine Daten exportieren", fn: datenExport },
+        { t: "Datenschutzerklärung", fn: () => go("datenschutz") },
+      ]} />
+      {hinweis}
+    </>),
+    push: () => (<>
+      <Zurueck titel="Push-Mitteilungen" />
+      <Card style={{ marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
+        <Row><Label>Push aktiv</Label><Schalter an={push} onClick={pushUmschalten} disabled={pushBusy} label="Push" /></Row>
+        {pushHinweis && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", lineHeight: 1.5, padding: "0 0 12px" }}>{pushHinweis}</div>}
+        {[
+          { k: "morgenAktiv", z: "morgenUhrzeit", t: "Morgen-Impuls", s: "Tageskarte & dein Challenge-Tag, persönlich für dich" },
+          { k: "challengeAktiv", t: "Neue Challenge", s: "Montags, wenn dein neues Wochenritual freigeschaltet ist" },
+          { k: "aktiv", z: "uhrzeit", t: "Abend-Erinnerung", s: "Nur wenn heute noch etwas offen ist" },
+        ].map((x) => (
+          <div key={x.k}>
+            <Row>
+              <div style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+                <Label>{x.t}</Label>
+                <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{x.s}</div>
+              </div>
+              <Schalter an={erinnerung[x.k]} label={x.t} onClick={() => erinnerungSetzen({ [x.k]: !erinnerung[x.k] })} />
+            </Row>
+            {x.z && erinnerung[x.k] && (
+              <Row>
+                <Label>Um</Label>
+                <input type="time" value={erinnerung[x.z]} onChange={(e) => e.target.value && erinnerungSetzen({ [x.z]: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
+              </Row>
+            )}
+          </div>
+        ))}
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: erinnerungInfo ? C.sage : C.ink, lineHeight: 1.5, padding: "12px 0" }}>
+          {erinnerungInfo || (push ? "Höchstens eine Nachricht am Morgen und eine am Abend. Hast du schon alles gemacht, bleibt dein Handy still." : "Schalte oben Push ein, damit die Erinnerungen auf dein Handy kommen.")}
+        </div>
+      </Card>
+    </>),
+    app: () => (<>
+      <Zurueck titel="App-Einstellungen" />
+      <Eyebrow color={C.plum}>Darstellung</Eyebrow>
+      <div style={{ margin: "8px 0 6px" }}>
+        <Segment optionen={[["hell", "Hell"], ["dunkel", "Dunkel"], ["auto", "Automatisch"]]} wert={darstellung()} onWahl={(d) => setzeDarstellung(d)} />
+      </div>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.45 }}>„Automatisch“ folgt deinem Handy: tagsüber hell, abends dunkel, wenn du es so eingestellt hast.</p>
+      {setPrefs && <>
+        <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl ein Thema und darin bis zu drei Lieblinge — sie stehen auf „Heute“ ganz oben.</p>
+        <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
+      </>}
+      <Liste items={[
+        { t: "Willkommens-Fragebogen", s: "Damit die App zu dir passt", fn: () => go("fragebogen") },
+      ]} />
+    </>),
+    hilfe: () => (<>
+      <Zurueck titel="Hilfe & Support" />
+      <Liste items={[
+        { t: "App-Guide", s: "So funktioniert smile2go", fn: () => go("appguide") },
+        { t: "Support kontaktieren", s: "Schreib dem smile2go-Team", fn: () => go("team") },
+        { t: "In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112" },
+      ]} />
+      {istCoach && <>
+        <Eyebrow color={C.plum}>Coach-Werkstatt</Eyebrow>
+        <Liste items={[
+          { t: "Mein Coach-Bereich", fn: () => { window.location.hash = "#coach"; } },
+          { t: "KI Coach Twin (Beta)", fn: () => go("coachtwin") },
+          { t: "Session-Notiz", fn: () => go("sessionnotiz") },
+          { t: "Wissensarchiv", fn: () => go("wissen") },
+          { t: "Recherche mit Quellen", fn: () => go("recherche") },
+          { t: "KI-Werkstatt: Übungen, Programme, Content", fn: () => go("werkstatt") },
+        ]} />
+      </>}
+      {admin && <div style={{ marginBottom: 12 }}><Btn full onClick={() => { window.location.hash = "#admin"; }}>Admin-Bereich öffnen</Btn></div>}
+    </>),
+    vertraege: () => (<>
+      <Zurueck titel="Verträge & Kündigungen" />
+      <Card style={{ marginBottom: 18 }}>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: 0 }}>Hier siehst du bald deine gebuchten Pakete mit Laufzeit und kannst sie mit einem Klick kündigen. Bis dahin schreib uns einfach über „Support kontaktieren“ — wir kümmern uns sofort.</p>
+      </Card>
+      <Liste items={[
+        { t: "Meine Verträge & Pakete", bald: true },
+        { t: "Paket kündigen", s: "Über das smile2go-Team", fn: () => go("team") },
+        { t: "Konto & alle Daten löschen", fn: () => setLoeschDialog(true) },
+      ]} />
+      {hinweis}{loeschKarte}
+    </>),
+  };
+
+  if (ansicht && unterseite[ansicht]) {
+    return <div style={{ padding: "16px 20px 26px" }}>{unterseite[ansicht]()}</div>;
+  }
+
   return (
     <div>
-      {/* Avatar-Banner */}
-      <div style={{ position: "relative", height: 178, background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft} 65%, ${C.beige})`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ position: "relative" }}>
-          <div style={{ width: 116, height: 116, borderRadius: "50%", background: C.card, border: `3px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 52, color: C.gold, boxShadow: "0 6px 20px rgba(58,42,34,.15)", overflow: "hidden" }}>{prefs.avatar ? <img src={prefs.avatar} alt="Profilfoto" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "👤"}</div>
-          <button aria-label="Foto ändern" onClick={() => fotoRef.current?.click()} style={{ position: "absolute", bottom: 2, right: 2, width: 34, height: 34, borderRadius: "50%", border: "none", background: C.card, boxShadow: "0 2px 8px rgba(58,42,34,.25)", cursor: "pointer", fontSize: 18 }}><Sym e="✏️" size={15} /></button>
-          <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
+      {/* Grosses Profilfoto ganz oben — ersetzt das Banner „Dein Spiegel" */}
+      <div style={{ position: "relative", height: 300, overflow: "hidden", background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft} 65%, ${C.beige})` }}>
+        {prefs.avatar
+          ? <img src={prefs.avatar} alt="Profilfoto" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          : <button onClick={() => fotoRef.current?.click()} style={{ position: "absolute", inset: 0, width: "100%", border: "none", background: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, color: C.plum, fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600 }}>
+              <span style={{ width: 110, height: 110, borderRadius: "50%", background: C.card, border: `3px solid ${C.gold}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 50 }}>👤</span>
+              Profilfoto hinzufügen
+            </button>}
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "60px 20px 16px", background: prefs.avatar ? "linear-gradient(transparent, rgba(30,20,24,.62))" : "none", pointerEvents: "none" }}>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: prefs.avatar ? "#fff" : C.espresso, lineHeight: 1.15 }}>{nameShown}</div>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: prefs.avatar ? "rgba(255,255,255,.88)" : C.ink, marginTop: 2 }}>{email}</div>
         </div>
-      </div>
-
-      <div style={{ padding: "14px 20px 4px", textAlign: "center" }}>
-        <H size={22}>{nameShown}</H>
-        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, marginTop: 2 }}>{email}</p>
-        {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", marginTop: 6 }}>{fotoHinweis}</p>}
         {prefs.avatar && (
-          <button onClick={() => setPrefs && setPrefs({ ...prefs, avatar: null })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, background: "none", border: "none", cursor: "pointer", marginTop: 4, textDecoration: "underline" }}>Foto entfernen</button>
+          <div style={{ position: "absolute", top: 14, right: 14, display: "flex", gap: 8 }}>
+            <button onClick={() => fotoRef.current?.click()} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.espresso, fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Foto ändern</button>
+            <button onClick={() => setPrefs && setPrefs({ ...prefs, avatar: null })} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.ink, fontFamily: "system-ui, sans-serif", fontSize: 14, cursor: "pointer" }}>Entfernen</button>
+          </div>
         )}
+        <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
       </div>
+      {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
-      <div style={{ padding: "16px 20px 26px" }}>
-        {/* Dein ilho — ilho zum eigenen Begleiter machen */}
-        <DerinIlhoKarte C={C} prefs={prefs} onOeffnen={() => go("derinilho")} />
-        {/* Mein Bereich — was nur dich betrifft, an einem Ort. */}
+      <div style={{ padding: "18px 20px 26px" }}>
+        {/* Status */}
+        <Eyebrow color={C.plum}>Status</Eyebrow>
+        <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
+          <Row><Label>Mitgliedschaft</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.sage }}>✓ {istCoach ? "Coachin" : "Mitglied"}</span></Row>
+          <Row><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></Row>
+          <div style={{ padding: "13px 0" }}>
+            {bindung?.coach_id ? (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <Label>Meine Coachin</Label>
+                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
+              </div>
+            ) : (
+              <><Label>Meine Coachin</Label><div style={{ marginTop: 8 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div></>
+            )}
+          </div>
+        </Card>
+
+        {/* Mein Bereich */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
           {[
@@ -5389,188 +5625,41 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
 
-        {/* Mediathek — ein Bereich fuer alles Abgelegte (07.12.2026, Wunsch ilho):
-            Materialien, Vorlagen, Dokumente und Kurse. Die Community steht nicht
-            mehr hier, sie hat ihren eigenen Reiter unten. */}
-        <Eyebrow color={C.plum}>Mediathek</Eyebrow>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 20px" }}>
-          {[
-            { b: 32, t: "Materialien", s: "Von deiner Coachin & deine Dateien", tab: "media" },
-            { b: 33, t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
-            { b: 34, t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", tab: "dokumente" },
-            { b: 35, t: "Deine Kurse", s: "Kurse, die du gewählt hast", tab: "kurse" },
-          ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
-        </div>
-
-        {/* Mein Platz — der vierte Reiter der unteren Leiste */}
-        {setPrefs && <>
-          <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl ein Thema und darin bis zu drei Lieblinge — sie stehen auf „Heute“ ganz oben.</p>
-          <div style={{ margin: "8px 0 20px" }}><PlatzWahl prefs={prefs} setPrefs={setPrefs} /></div>
-        </>}
-
-        {/* Account */}
-        <Eyebrow color={C.plum}>Account</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
-          <Row><Label>Name</Label><div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink }}>{nameShown}</div></Row>
-          <Row><Label>E-Mail</Label><div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink }}>{email}</div></Row>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0" }}>
-            <Label>Passwort ändern</Label>
-            <span style={{ color: C.gold, fontSize: 19 }}>›</span>
-          </div>
-        </Card>
-
-        {/* Darstellung — Hell, Dunkel oder wie das Handy (08.12.2026) */}
-        <Eyebrow color={C.plum}>Darstellung</Eyebrow>
-        <div style={{ margin: "8px 0 6px" }}>
-          <Segment optionen={[["hell", "Hell"], ["dunkel", "Dunkel"], ["auto", "Automatisch"]]} wert={darstellung()} onWahl={(d) => setzeDarstellung(d)} />
-        </div>
-        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.45 }}>„Automatisch“ folgt deinem Handy: tagsüber hell, abends dunkel, wenn du es so eingestellt hast.</p>
-
-        {/* Benachrichtigungen */}
-        <Eyebrow color={C.plum}>Benachrichtigungen</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
-          <Row>
-            <Label>Push aktiv</Label>
-            <Schalter an={push} onClick={pushUmschalten} disabled={pushBusy} label="Push" />
-          </Row>
-          {pushHinweis && (
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", lineHeight: 1.5, padding: "0 0 12px" }}>{pushHinweis}</div>
-          )}
-          {[
-            { k: "morgenAktiv", z: "morgenUhrzeit", t: "Morgen-Impuls", s: "Tageskarte & dein Challenge-Tag, persönlich für dich" },
-            { k: "challengeAktiv", t: "Neue Challenge", s: "Montags, wenn dein neues Wochenritual freigeschaltet ist" },
-            { k: "aktiv", z: "uhrzeit", t: "Abend-Erinnerung", s: "Nur wenn heute noch etwas offen ist" },
-          ].map((x) => (
-            <div key={x.k}>
-              <Row>
-                <div style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
-                  <Label>{x.t}</Label>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{x.s}</div>
-                </div>
-                <Schalter an={erinnerung[x.k]} label={x.t} onClick={() => erinnerungSetzen({ [x.k]: !erinnerung[x.k] })} />
-              </Row>
-              {x.z && erinnerung[x.k] && (
-                <Row>
-                  <Label>Um</Label>
-                  <input type="time" value={erinnerung[x.z]} onChange={(e) => e.target.value && erinnerungSetzen({ [x.z]: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
-                </Row>
-              )}
-            </div>
-          ))}
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: erinnerungInfo ? C.sage : C.ink, lineHeight: 1.5, padding: "12px 0" }}>
-            {erinnerungInfo || (push ? "Höchstens eine Nachricht am Morgen und eine am Abend. Hast du schon alles gemacht, bleibt dein Handy still." : "Schalte oben Push ein, damit die Erinnerungen auf dein Handy kommen.")}
-          </div>
-        </Card>
-
-        {/* Meine Coachin */}
-        <Eyebrow color={C.plum}>Meine Coachin</Eyebrow>
-        {bindung?.coach_id ? (
-          <Card style={{ marginTop: 8, marginBottom: 16, display: "flex", gap: 12, alignItems: "center" }}>
-            <div style={{ width: 42, height: 42, borderRadius: "50%", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 19, flexShrink: 0 }}>
-              {(bindung.coach_name || "C").charAt(0)}
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17.5, color: C.espresso }}>{bindung.coach_name || "Deine Coachin"}</div>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.sage, fontWeight: 600 }}>
-                ✓ verbunden seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}
-              </div>
-            </div>
-          </Card>
-        ) : (
-          <div style={{ marginTop: 8 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div>
-        )}
-
-        {/* Persönlich */}
-        <Eyebrow color={C.plum}>Persönlich</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
-          <div onClick={() => go && go("fragebogen")} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", cursor: "pointer" }}>
-            <Label>📝 Willkommens-Fragebogen</Label>
-            <span style={{ color: C.gold, fontSize: 19 }}>›</span>
-          </div>
-          {/* „Als Coachin arbeiten" ist entfallen (Wunsch ilho, 07.12.2026) —
-              wer schon Coachin ist, kommt hier weiter in ihren Bereich. */}
-          {istCoach && (
-            <div onClick={() => { window.location.hash = "#coach"; }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0", cursor: "pointer", borderTop: `1px solid ${C.line}` }}>
-              <Label>🤝 Mein Coach-Bereich</Label>
-              <span style={{ color: C.gold, fontSize: 19 }}>›</span>
-            </div>
-          )}
-        </Card>
+        {/* Einstellungen */}
+        <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
+        <Liste items={[
+          { t: "Account-Verwaltung", s: "Passwort, Sicherheit, Mediathek, Daten", fn: () => oeffne("account") },
+          { t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
+          { t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
+          { t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
+          { t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
+          { t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
+        ]} />
 
         {/* Community & Connect — nur echte Links der eigenen Coachin */}
-        {connect.length > 0 && (
-          <>
-            <Eyebrow color={C.plum}>Community & Connect</Eyebrow>
-            <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
-              {connect.map((c, i) => (
-                <a key={c.t} href={c.url} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < connect.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" }}>
-                  <span style={{ fontSize: 19 }}><Sym e={c.icon} size={18} /></span>
-                  <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{c.t}</span>
-                  <span style={{ color: C.gold, fontSize: 19 }}>›</span>
-                </a>
-              ))}
-            </Card>
-          </>
-        )}
-
-        {/* Hilfe & Info */}
-        <Eyebrow color={C.plum}>Hilfe & Info</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
-          {[
-            { t: "📖 App-Guide", fn: () => go("appguide") },
-            ...(istCoach ? [
-            { t: "🤝 KI Coach Twin (Beta)", fn: () => go("coachtwin") },
-            { t: "📝 Session-Notiz (Coach-Werkstatt)", fn: () => go("sessionnotiz") },
-            { t: "🧠 Wissensarchiv (Coach-Werkstatt)", fn: () => go("wissen") },
-            { t: "🔎 Recherche mit Quellen (Coach-Werkstatt)", fn: () => go("recherche") },
-            { t: "🛠️ KI-Werkstatt: Übungen, Programme, Content (Coach)", fn: () => go("werkstatt") },
-            ] : []),
-            { t: "💬 Support kontaktieren", fn: () => go("team") },
-            { t: "🆘 In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112", fn: null },
-            { t: "📄 Datenschutzerklärung", fn: () => go("datenschutz") },
-            { t: "📄 Impressum", fn: () => go("impressum") },
-            { t: "🔐 Zwei-Faktor-Anmeldung", fn: () => go("zweifaktor") },
-            { t: "📥 Meine Daten exportieren", fn: datenExport },
-            { t: "🗑️ Konto & alle Daten löschen", fn: () => setLoeschDialog(true) },
-          ].map((x, i, arr) => (
-            <div key={x.t} onClick={x.fn || undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "13px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.line}` : "none", cursor: x.fn ? "pointer" : "default", opacity: x.fn ? 1 : 0.55 }}>
-              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{x.t}</span>
-              <span style={{ color: C.gold, fontSize: 19 }}>{x.fn ? "›" : ""}</span>
-            </div>
-          ))}
-        </Card>
-
-        {dsgvoHinweis && (
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.plum, background: C.roseSoft, borderRadius: 12, padding: "11px 14px", marginBottom: 14, lineHeight: 1.5 }}>{dsgvoHinweis}</div>
-        )}
-
-        {loeschDialog && (
-          <Card style={{ marginBottom: 16, border: `1.5px solid ${C.rose}` }}>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 6 }}>Konto wirklich löschen?</div>
-            <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55, margin: "0 0 12px" }}>
-              Damit werden dein Konto, dein Tagebuch, deine Nachrichten, Termine und Dateien
-              endgültig gelöscht. Das lässt sich nicht rückgängig machen.
-              Tippe zur Bestätigung <strong>LÖSCHEN</strong> ein.
-            </p>
-            <input
-              value={loeschWort}
-              onChange={(e) => setLoeschWort(e.target.value)}
-              placeholder="LÖSCHEN"
-              style={{ width: "100%", padding: "13px 14px", fontSize: 18, letterSpacing: 1, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 12 }}
-            />
-            <div style={{ display: "flex", gap: 10 }}>
-              <div style={{ flex: 1 }}><Btn full ghost onClick={() => { setLoeschDialog(false); setLoeschWort(""); }}>Abbrechen</Btn></div>
-              <div style={{ flex: 1 }}><Btn full onClick={kontoLoeschen} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Endgültig löschen</Btn></div>
-            </div>
+        {connect.length > 0 && (<>
+          <Eyebrow color={C.plum}>Community & Connect</Eyebrow>
+          <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
+            {connect.map((c, i) => (
+              <a key={c.t} href={c.url} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < connect.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" }}>
+                <span style={{ fontSize: 19 }}><Sym e={c.icon} size={18} /></span>
+                <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{c.t}</span>
+                <span style={{ color: C.gold, fontSize: 19 }}>›</span>
+              </a>
+            ))}
           </Card>
-        )}
+        </>)}
 
-        {admin && (
-          <div style={{ marginBottom: 12 }}>
-            <Btn full onClick={() => { window.location.hash = "#admin"; }}>Admin-Bereich öffnen</Btn>
-          </div>
-        )}
+        {/* Rechtliches */}
+        <Eyebrow color={C.plum}>Rechtliches</Eyebrow>
+        <Liste items={[
+          { t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
+          { t: "AGB", fn: () => go("agb") },
+          { t: "Datenschutz", fn: () => go("datenschutz") },
+          { t: "Impressum", fn: () => go("impressum") },
+        ]} />
+
+        {hinweis}
         <Btn full ghost onClick={onLogout}>Abmelden</Btn>
       </div>
     </div>
@@ -13256,7 +13345,7 @@ export default function IlhoApp() {
               {tab === "fragebogen" && <><MediaBanner video={S2GVID.fragebogen} poster={S2GIMG.fragebogen} title="Fragebogen" subtitle="Lerne dich kennen" height={190} /><Fragebogen intake={intake} setIntake={setIntake} addPunkte={addPunkte} /></>}
               {tab === "pakete" && <><MediaBanner video={S2GVID.pakete} poster={S2GIMG.pakete} title="Pakete" subtitle="Wähle dein Geschenk an dich" height={190} /><Pakete addPunkte={addPunkte} go={go} /></>}
               {tab === "office" && <Office office={office} setOffice={setOffice} addPunkte={addPunkte} />}
-              {tab === "profil" && <><MediaBanner video={S2GVID.profil} poster={S2GIMG.profil} title="Profil" subtitle="Dein Spiegel" height={190} /><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
+              {tab === "profil" && <><Profil prefs={prefs} setPrefs={setPrefs} email={user} go={go} alias={alias} setAlias={setAlias} anon={anon} setAnon={setAnon} bindung={bindung} aufBindung={aufBindung} istCoach={istCoach} setIstCoach={setIstCoach} onLogout={async () => {
                 // Abmelden: Mitglieds-Daten vom Gerät entfernen und neu laden, damit nichts ins nächste Konto wandert.
                 abmeldungLaeuft = true;
                 try { if (supabase) await supabase.auth.signOut(); } catch {}
