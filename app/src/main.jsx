@@ -10,6 +10,7 @@ import "./premium.css";
 import "./liquid-glass.css";
 import "./design-standard.css";
 import { starteDunkelNetz } from "./dunkelNetz";
+import { starteFarbNetz } from "./farbNetz";
 import { starteStandardNetz } from "./standardNetz";
 import App from "./App.jsx";
 import Admin from "./Admin.jsx";
@@ -41,6 +42,7 @@ const wurzel = document.getElementById("root");
 document.getElementById("s2g-start")?.remove();
 ReactDOM.createRoot(wurzel).render(<Root />);
 starteDunkelNetz();
+starteFarbNetz();
 starteStandardNetz();
 
 // Service Worker: Offline-Hülle + Push. Nur im Produktions-Build registrieren,

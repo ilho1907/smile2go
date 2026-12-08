@@ -14,6 +14,7 @@ import { adventStand } from "./advent";
 import KartenStapel from "./KartenStapel";
 import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
+import { umfaerben } from "./farbNetz";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -23,7 +24,7 @@ import { PRODUKTE, euro } from "./shop";
 import { IlhoKarte } from "./IlhoFigur";
 import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
-import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema, darstellung, setzeDarstellung } from "./themen";
+import { THEMEN as FARBTHEMEN, WAEHLBARE_THEMEN, gewaehltesThema, setzeThema, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema, darstellung, setzeDarstellung } from "./themen";
 import Tarot from "./Tarot";
 import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
@@ -851,12 +852,38 @@ const DUNKEL_TON = {
   perlmutt: { flaeche: "linear-gradient(140deg, #FDF4FA 0%, #F7E6F2 58%, #F0D8EA 100%)", schrift: "#2E2430", leise: "rgba(38,34,51,.66)", zeichen: "#8E4C85", schatten: "rgba(80,60,150,.28)" },
 };
 
+// Farbthema wählen: vier Karten mit Farbstreifen (Profil › App-Einstellungen).
+function FarbWahl() {
+  const gewaehlt = gewaehltesThema();
+  return (
+    <div data-farbe-ok style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "8px 0 22px" }}>
+      {WAEHLBARE_THEMEN.map((id) => {
+        const t = FARBTHEMEN.find((x) => x.id === id);
+        if (!t) return null;
+        const an = gewaehlt === id;
+        return (
+          <button key={id} type="button" aria-pressed={an} onClick={() => setzeThema(id)}
+            style={{ textAlign: "left", padding: 10, borderRadius: 16, cursor: "pointer", background: C.card, border: `2px solid ${an ? C.gold : C.line}`, boxShadow: an ? `0 0 0 3px ${C.goldPale}` : "none", fontFamily: "system-ui, sans-serif" }}>
+            <div style={{ height: 44, borderRadius: 10, background: t.panel, marginBottom: 8, position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", left: 8, bottom: 7, right: 8, height: 12, borderRadius: 99, background: t.farben.gold, border: `1px solid ${t.panelZeichen}` }} />
+            </div>
+            <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
+              {t.vorschau.map((f, i) => <span key={i} style={{ flex: 1, height: 8, borderRadius: 4, background: f, border: "1px solid rgba(0,0,0,.06)" }} />)}
+            </div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: C.espresso }}>{t.name}{an ? " ✓" : ""}</div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // Thema anwenden und die beiden Flaechen, die die App am haeufigsten nutzt
 // (Pflaume = dunkle Hervorhebung, Perlmutt = getoente Karte), mitfaerben.
 function wendeThemaAn(Cz, id) {
   const t = wendeThemaAnRoh(Cz, id);
   // Tiefe Markenfläche mit heller Schrift darauf: im Dunklen nicht das helle Pflaume.
-  Cz.tief = t.art === "hell" ? Cz.plum : "#7A1A47";
+  Cz.tief = t.art === "hell" ? Cz.plum : (t.tief || "#7A1A47");
   if (typeof DUNKEL_TON !== "undefined") {
     const hell = t.art === "hell";
     DUNKEL_TON.pflaume = { flaeche: t.panel, schrift: "#FFFBF7", leise: "rgba(255,251,247,.76)", zeichen: t.panelZeichen, schatten: "rgba(20,10,20,.55)" };
@@ -5537,6 +5564,8 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         <Segment optionen={[["hell", "Hell"], ["dunkel", "Dunkel"], ["auto", "Automatisch"]]} wert={darstellung()} onWahl={(d) => setzeDarstellung(d)} />
       </div>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.45 }}>„Automatisch“ folgt deinem Handy: tagsüber hell, abends dunkel, wenn du es so eingestellt hast.</p>
+      <Eyebrow color={C.plum}>Farbe</Eyebrow>
+      <FarbWahl />
       {setPrefs && <>
         <Eyebrow color={C.plum}>Mein Täglich</Eyebrow>
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 0" }}>Wähl ein Thema und darin bis zu drei Lieblinge — sie stehen auf „Heute“ ganz oben.</p>
@@ -8535,7 +8564,7 @@ function gemSaat(text) {
 
 function gemMalen(cv, ton, saat) {
   if (!cv) return;
-  const toene = GEM_TOENE[ton] || GEM_TOENE.schlaflos;
+  const toene = (GEM_TOENE[ton] || GEM_TOENE.schlaflos).map((f) => umfaerben(f));
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
@@ -8578,13 +8607,14 @@ function gemMalen(cv, ton, saat) {
 
 function GemBild({ ton, saat = 0, style }) {
   const ref = useRef(null);
+  const farbe = typeof document !== "undefined" ? document.documentElement.dataset.farbe : "";
   useEffect(() => {
     const malen = () => gemMalen(ref.current, ton, saat);
     malen();
     const id = setTimeout(malen, 60);   // nach dem Layout noch einmal
     window.addEventListener("resize", malen);
     return () => { clearTimeout(id); window.removeEventListener("resize", malen); };
-  }, [ton, saat]);
+  }, [ton, saat, farbe]);
   return <canvas ref={ref} aria-hidden="true" style={{ display: "block", width: "100%", height: "100%", ...style }} />;
 }
 
