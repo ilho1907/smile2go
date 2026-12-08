@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ladeMitgliedSeite, speichereMitgliedSeite, ladeMitgliedSeiten, meineUserId, profilMedienUrl, profilFotoHochladen, profilFotoLoeschen, sendeTeamNachricht } from "./supabase";
+import { ladeMitgliedSeite, speichereMitgliedSeite, ladeMitgliedSeiten, ladeMitgliedHerkunft, meineUserId, profilMedienUrl, profilFotoHochladen, profilFotoLoeschen, sendeTeamNachricht } from "./supabase";
 
 /* Mitglieder-Seite (Wunsch ilho, 06.12.2026)
    Jede Frau hat in der Community eine eigene Seite — ganz oben ihre
@@ -18,7 +18,18 @@ const NETZE = [
   { k: "linkedin", t: "LinkedIn", icon: "💼", basis: "https://linkedin.com/in/" },
 ];
 const ANGEBOT_TYP = { paket: "Paket", kurs: "Online-Kurs", event: "Event" };
-const REITER = [["profil", "Profil"], ["medien", "Fotos & Videos"], ["angebote", "Angebote"], ["events", "Events"], ["homepage", "Homepage"]];
+/* Reiter unter dem Namen (Wunsch ilho, 08.12.2026). Mitgliedschaft,
+   Lichtpunkte und ilho sieht nur die Frau selbst. */
+const REITER_EIGEN = [["mitgliedschaft", "Mitgliedschaft"], ["lichtpunkte", "Lichtpunkte"], ["ueber", "Über mich"], ["fotos", "Fotos"], ["videos", "Videos"], ["aktuell", "Aktuell"], ["gruppen", "Gruppen"], ["forum", "Forum"], ["ilho", "Dein ilho"]];
+const REITER_ANDERE = [["ueber", "Über mich"], ["fotos", "Fotos"], ["videos", "Videos"], ["aktuell", "Aktuell"], ["gruppen", "Gruppen"], ["forum", "Forum"]];
+const ROLLEN = {
+  coachin: { t: "Coachin", icon: "🤝", ok: true },
+  expertin: { t: "Expertin", icon: "✦", ok: true },
+  klientin: { t: "Klientin", icon: "🌿" },
+  mitglied: { t: "Mitglied", icon: "🌸" },
+};
+const STUFEN = ["Erwachen", "Aufblühen", "Strahlen", "Fülle", "Göttin"];
+const FORUM_URL = "https://starkefrauenwiedu.de/community/";
 
 /* Nur http(s)-Adressen — nie javascript: oder Ähnliches. */
 const adresse = (wert, basis = "https://") => {
@@ -60,12 +71,16 @@ const alsJpeg = (datei) => new Promise((fertig) => {
   bild.onerror = () => { URL.revokeObjectURL(url); fertig(null); };
   bild.src = url;
 });
-const leer = () => ({ anzeigename: "", ort: "", spruch: "", ueber_mich: "", titelbild_pfad: null, links: {}, angebote: [], events: [], medien: [], sichtbar: true });
+const leer = () => ({ anzeigename: "", ort: "", spruch: "", ueber_mich: "", aktuell: "", interessen: [], titelbild_pfad: null, profilbild_pfad: null, links: {}, angebote: [], events: [], medien: [], sichtbar: true });
 
-export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
+export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar = null, punkte = 0, openPunkte = null, ilhoProfil = null, startBearbeiten = false, onAvatar = null }) {
   const [seite, setSeite] = useState(undefined);   // undefined = lädt, null = keine
   const [ich, setIch] = useState(null);
-  const [reiter, setReiter] = useState("profil");
+  const [reiter, setReiter] = useState("ueber");
+  const [herkunft, setHerkunft] = useState(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
+  const [neuLaden, setNeuLaden] = useState(0);
+  const profilRef = useRef(null);
   const [bearbeite, setBearbeite] = useState(false);
   const [entwurf, setEntwurf] = useState(null);
   const [meldung, setMeldung] = useState("");
@@ -81,21 +96,27 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
   useEffect(() => {
     let aktiv = true;
     setSeite(undefined); setBearbeite(false); setGrund(null); setMeldeHinweis("");
-    Promise.all([meineUserId(), ladeMitgliedSeite(userId)]).then(([id, s]) => {
+    Promise.all([meineUserId(), ladeMitgliedSeite(userId), ladeMitgliedHerkunft(userId)]).then(([id, s, h]) => {
       if (!aktiv) return;
-      setIch(id); setSeite(s || null);
+      setIch(id); setLadeFehler(s === false); setSeite(s || null); setHerkunft(h || null);
     });
     return () => { aktiv = false; };
-  }, [userId]);
+  }, [userId, neuLaden]);
 
   const eigene = !userId || userId === ich;
   const kurz = (t) => { setMeldung(t); setTimeout(() => setMeldung(""), 4000); };
 
   const starteBearbeiten = () => {
-    setEntwurf(seite ? JSON.parse(JSON.stringify({ ...leer(), ...seite, links: seite.links || {} })) : { ...leer(), anzeigename: alias || "" });
+    setEntwurf(seite ? JSON.parse(JSON.stringify({ ...leer(), ...seite, links: seite.links || {}, interessen: seite.interessen || [] })) : { ...leer(), anzeigename: alias || "" });
     zuLoeschen.current = []; neuHochgeladen.current = [];
     setBearbeite(true);
   };
+
+  // Nach der Anmeldung direkt ins Bearbeiten (Hinweis „Profil erstellen“).
+  const autoBearbeiten = useRef(false);
+  useEffect(() => {
+    if (startBearbeiten && !autoBearbeiten.current && seite !== undefined && ich && eigene) { autoBearbeiten.current = true; starteBearbeiten(); }
+  }, [startBearbeiten, seite, ich]);
 
   const abbrechen = () => {
     neuHochgeladen.current.forEach((pfad) => profilFotoLoeschen(pfad));
@@ -116,6 +137,8 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     if (r.fehler) { kurz(r.fehler); return; }
     zuLoeschen.current.forEach((pfad) => profilFotoLoeschen(pfad));
     setSeite(r.seite); setBearbeite(false); kurz("Gespeichert.");
+    // Profilfoto auch für Heute & Co. übernehmen (prefs.avatar).
+    if (onAvatar && r.seite?.profilbild_pfad) onAvatar(profilMedienUrl(r.seite.profilbild_pfad));
   };
 
   const fotoWaehlen = async (e, ziel) => {
@@ -129,7 +152,10 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     setArbeitet(false);
     if (r.fehler) { kurz(r.fehler); return; }
     neuHochgeladen.current.push(r.pfad);
-    if (ziel === "titel") {
+    if (ziel === "profil") {
+      if (entwurf.profilbild_pfad) zuLoeschen.current.push(entwurf.profilbild_pfad);
+      setEntwurf((x) => ({ ...x, profilbild_pfad: r.pfad }));
+    } else if (ziel === "titel") {
       if (entwurf.titelbild_pfad) zuLoeschen.current.push(entwurf.titelbild_pfad);
       setEntwurf((x) => ({ ...x, titelbild_pfad: r.pfad }));
     } else {
@@ -138,15 +164,23 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
   };
 
   const knopf = (voll) => ({
-    minHeight: 46, padding: "0 20px", borderRadius: 23, cursor: "pointer", fontFamily: sans, fontSize: 15.5, fontWeight: 600,
+    // Design-Standard: Kapsel, 17 pt halbfett, Primär 52 hoch und ≥ 200 breit, Sekundär 48.
+    minHeight: voll ? 52 : 48, minWidth: voll ? "min(200px, 100%)" : undefined, padding: "0 22px", borderRadius: 999, cursor: "pointer", fontFamily: sans, fontSize: 17, fontWeight: 600,
     border: voll ? "none" : `1.5px solid ${C.line}`, background: voll ? C.gold : C.card, color: voll ? (C.aufGold || "#fff") : C.plum,
   });
   const feld = { width: "100%", boxSizing: "border-box", padding: "12px 14px", fontSize: 16.5, fontFamily: sans, border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", marginBottom: 10 };
-  const karte = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "14px 16px", marginBottom: 10 };
+  const karte = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 20, padding: 20, marginBottom: 12 };
   const etikett = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: C.gold };
   const h2 = { fontFamily: serif, fontWeight: 400, fontSize: 21, color: C.espresso, margin: "22px 0 10px" };
 
-  if (seite === undefined) return <div style={{ padding: 24, fontFamily: sans, fontSize: 16, color: C.ink }}>Lade Seite …</div>;
+  if (seite === undefined) return (
+    <div aria-busy="true" style={{ paddingBottom: 20 }}>
+      <div style={{ height: 200, background: C.beige }} />
+      <div style={{ width: 120, height: 120, borderRadius: "50%", margin: "-60px auto 0", background: C.line, border: `4px solid ${C.cream}` }} />
+      <div style={{ width: 160, height: 24, borderRadius: 8, margin: "14px auto 8px", background: C.line }} />
+      <div style={{ width: 220, height: 14, borderRadius: 7, margin: "0 auto", background: C.beige }} />
+    </div>
+  );
 
   /* ── Bearbeiten ── */
   if (bearbeite && entwurf) {
@@ -167,10 +201,19 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     const grenze = (t) => <p style={{ fontFamily: sans, fontSize: 13.5, color: C.ink, lineHeight: 1.5, margin: "8px 0 0" }}>{t}</p>;
     return (
       <div style={{ padding: "20px 20px 30px" }}>
-        <div style={{ fontFamily: serif, fontSize: 26, color: C.espresso, marginBottom: 4 }}>Meine Seite bearbeiten</div>
+        <div style={{ fontFamily: serif, fontSize: 26, color: C.espresso, marginBottom: 4 }}>Mein Profil bearbeiten</div>
         <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.55, margin: "0 0 16px" }}>
           Zeig, wer du bist und was du anbietest. Bitte keine intimen oder sexuellen Inhalte — dies ist ein geschützter Ort für Frauen.
         </p>
+
+        <div style={etikett}>Profilfoto</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "8px 0 16px" }}>
+          <div style={{ width: 84, height: 84, borderRadius: "50%", overflow: "hidden", background: C.beige, flexShrink: 0 }}>
+            {entwurf.profilbild_pfad && <img src={profilMedienUrl(entwurf.profilbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+          </div>
+          <button onClick={() => profilRef.current?.click()} style={knopf(false)} disabled={arbeitet}>{entwurf.profilbild_pfad ? "Foto ändern" : "Foto wählen"}</button>
+          <input ref={profilRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => fotoWaehlen(e, "profil")} />
+        </div>
 
         <div style={etikett}>Titelbild</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "8px 0 16px" }}>
@@ -186,6 +229,8 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
           <input value={entwurf.anzeigename} onChange={(e) => setze("anzeigename", e.target.value)} placeholder="Name auf deiner Seite *" maxLength={60} style={feld} />
           <input value={entwurf.ort || ""} onChange={(e) => setze("ort", e.target.value)} placeholder="Ort, z. B. München" maxLength={80} style={feld} />
           <input value={entwurf.spruch || ""} onChange={(e) => setze("spruch", e.target.value)} placeholder="Ein Spruch, der dich begleitet" maxLength={200} style={feld} />
+          <input value={entwurf.aktuell || ""} onChange={(e) => setze("aktuell", e.target.value)} placeholder="Aktuell: was dich gerade bewegt" maxLength={200} style={feld} />
+          <input value={(entwurf.interessen || []).join(", ")} onChange={(e) => setze("interessen", e.target.value.split(",").map((t) => t.trimStart()).slice(0, 12))} placeholder="Interessen, mit Komma getrennt: Qigong, Wandern, Journaling" maxLength={300} style={feld} />
           <textarea value={entwurf.ueber_mich || ""} onChange={(e) => setze("ueber_mich", e.target.value)} placeholder="Erzähl etwas über dich: was dich bewegt, was du tust." rows={5} maxLength={1500} style={{ ...feld, resize: "vertical" }} />
         </div>
 
@@ -252,7 +297,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
 
         <label style={{ display: "flex", alignItems: "center", gap: 10, margin: "24px 0 16px", fontFamily: sans, fontSize: 15.5, color: C.espresso }}>
           <input type="checkbox" checked={entwurf.sichtbar !== false} onChange={(e) => setze("sichtbar", e.target.checked)} style={{ width: 20, height: 20, accentColor: C.gold }} />
-          Meine Seite ist für Mitglieder sichtbar
+          Mein Profil ist für Mitglieder sichtbar
         </label>
 
         {meldung && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginBottom: 12 }}>{meldung}</div>}
@@ -264,33 +309,51 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
     );
   }
 
-  /* ── Noch keine Seite ── */
-  if (!seite) {
+  /* ── Laden fehlgeschlagen: nicht das leere Formular anbieten ── */
+  if (ladeFehler) {
     return (
       <div style={{ padding: "30px 22px", textAlign: "center" }}>
-        <div style={{ fontSize: 44, marginBottom: 10 }} aria-hidden="true">🌸</div>
-        <div style={{ fontFamily: serif, fontSize: 25, color: C.espresso, marginBottom: 8 }}>{eigene ? "Deine eigene Seite" : "Diese Seite gibt es nicht"}</div>
-        <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 auto 20px", maxWidth: 330 }}>
-          {eigene
-            ? "Stell dich der Community vor: Profil, Social-Media-Links, Fotos und Videos, deine Angebote und Events."
-            : "Das Mitglied hat noch keine Seite angelegt oder sie ist nicht sichtbar."}
-        </p>
-        {eigene && <button onClick={starteBearbeiten} style={knopf(true)}>Seite anlegen</button>}
+        <div style={{ fontFamily: serif, fontSize: 23, color: C.espresso, marginBottom: 8 }}>Profil konnte nicht geladen werden</div>
+        <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "0 auto 16px", maxWidth: 320 }}>Prüfe deine Verbindung und versuche es noch einmal.</p>
+        <button onClick={() => setNeuLaden((n) => n + 1)} style={knopf(true)}>Erneut versuchen</button>
       </div>
     );
   }
 
-  /* ── Ansicht ── */
-  const links = seite.links || {};
+  /* ── Fremde Seite, die es nicht gibt ── */
+  if (!seite && !eigene) {
+    return (
+      <div style={{ padding: "30px 22px", textAlign: "center" }}>
+        <div style={{ fontSize: 44, marginBottom: 10 }} aria-hidden="true">🌸</div>
+        <div style={{ fontFamily: serif, fontSize: 25, color: C.espresso, marginBottom: 8 }}>Dieses Profil gibt es nicht</div>
+        <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 auto 20px", maxWidth: 330 }}>Das Mitglied hat noch kein Profil angelegt oder es ist nicht sichtbar.</p>
+      </div>
+    );
+  }
+
+  /* ── Ansicht im Community-Stil (Wunsch ilho, 08.12.2026) ── */
+  const s = seite || { ...leer(), anzeigename: alias || "Mein Profil", created_at: null };
+  const links = s.links || {};
   const homepage = adresse(links.homepage);
   const netze = NETZE.map((n) => ({ ...n, url: adresse(links[n.k], n.basis) })).filter((n) => n.url);
-  const fotos = (seite.medien || []).filter((m) => m.typ === "foto" && m.pfad);
-  const videos = (seite.medien || []).filter((m) => m.typ === "video" && adresse(m.url));
-  const eigeneEvents = (seite.events || []).filter((e) => e.art !== "teilnahme" && e.titel);
-  const teilnahme = (seite.events || []).filter((e) => e.art === "teilnahme" && e.titel);
-  const angebote = (seite.angebote || []).filter((a) => a.titel);
-  const chip = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 20, border: `1.5px solid ${C.line}`, background: C.card, fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum, textDecoration: "none", whiteSpace: "nowrap", flex: "0 0 auto" };
+  const fotos = (s.medien || []).filter((m) => m.typ === "foto" && m.pfad);
+  const videos = (s.medien || []).filter((m) => m.typ === "video" && adresse(m.url));
+  const eigeneEvents = (s.events || []).filter((e) => e.art !== "teilnahme" && e.titel);
+  const teilnahme = (s.events || []).filter((e) => e.art === "teilnahme" && e.titel);
+  const angebote = (s.angebote || []).filter((a) => a.titel);
+  const interessen = (s.interessen || []).filter(Boolean);
+  const rolle = ROLLEN[herkunft?.rolle] || ROLLEN.mitglied;
+  const seit = herkunft?.seit || s.created_at;
+  const seitText = seit ? new Date(seit).toLocaleDateString("de-DE", { month: "long", year: "numeric" }) : "";
+  const bild = s.profilbild_pfad ? profilMedienUrl(s.profilbild_pfad) : (eigene ? avatar : null);
+  const reiterListe = eigene ? REITER_EIGEN : REITER_ANDERE;
+  const aktiverReiter = reiterListe.some(([k]) => k === reiter) ? reiter : "ueber";
+  const lvl = Math.min(5, Math.floor((punkte || 0) / 150) + 1);
+  const naechste = lvl < 5 ? lvl * 150 : null;
+  const chip = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 16px", borderRadius: 22, border: `1.5px solid ${C.line}`, background: C.card, fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum, textDecoration: "none", whiteSpace: "nowrap", flex: "0 0 auto" };
+  const tag = { display: "inline-block", margin: "0 6px 8px 0", padding: "7px 13px", borderRadius: 16, background: C.goldPale, color: C.plum, fontFamily: sans, fontSize: 14.5, fontWeight: 600 };
   const nichts = (t) => <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 17, color: C.ink, lineHeight: 1.6 }}>{t}</p>;
+  const zeile = (l, w) => <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "11px 0", borderBottom: `1px solid ${C.line}`, fontFamily: sans, fontSize: 15.5 }}><span style={{ color: C.ink }}>{l}</span><span style={{ color: C.espresso, fontWeight: 600, textAlign: "right" }}>{w}</span></div>;
   const EventKarte = ({ ev }) => (
     <div style={karte}>
       <span style={etikett}>{ev.art === "teilnahme" ? "Ich bin dabei" : "Eigenes Event"}</span>
@@ -299,21 +362,64 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
       {adresse(ev.link) && <a href={adresse(ev.link)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>Zum Event ↗</a>}
     </div>
   );
+  const AngebotKarte = ({ a }) => (
+    <div style={karte}>
+      <span style={etikett}>{ANGEBOT_TYP[a.typ] || "Angebot"}{a.preis ? ` · ${a.preis}` : ""}</span>
+      <div style={{ fontFamily: serif, fontSize: 19, color: C.espresso, margin: "4px 0" }}>{a.titel}</div>
+      {a.text && <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.6, margin: "0 0 8px", whiteSpace: "pre-wrap" }}>{a.text}</p>}
+      {adresse(a.link) && <a href={adresse(a.link)} target="_blank" rel="noopener noreferrer" style={{ ...knopf(true), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Ansehen & buchen ↗</a>}
+    </div>
+  );
+  const zahlen = eigene
+    ? [[punkte || 0, "Lichtpunkte"], [fotos.length, "Fotos"], [videos.length, "Videos"], [eigeneEvents.length + teilnahme.length, "Events"]]
+    : [[fotos.length, "Fotos"], [videos.length, "Videos"], [angebote.length, "Angebote"], [eigeneEvents.length + teilnahme.length, "Events"]];
+  const herkunftText = herkunft?.rolle === "klientin"
+    ? (herkunft?.bei ? `Klientin bei ${herkunft.bei}` : "Klientin · über Einladungscode")
+    : herkunft?.rolle === "coachin" ? "Coachin · bestätigt per Coach-Code"
+    : herkunft?.rolle === "expertin" ? "Expertin · bestätigt per Code"
+    : "Mitglied der smile2go Community";
 
   return (
     <div style={{ paddingBottom: 30 }}>
-      {/* Kopf */}
-      <div style={{ position: "relative", height: 280, background: `linear-gradient(160deg, ${C.plum}, ${C.gold})`, overflow: "hidden" }}>
-        {seite.titelbild_pfad && <img src={profilMedienUrl(seite.titelbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,23,48,0) 35%, rgba(42,23,48,.85) 100%)" }} />
-        {eigene && <button onClick={starteBearbeiten} aria-label="Seite bearbeiten" style={{ position: "absolute", top: 14, right: 14, minHeight: 40, padding: "0 15px", borderRadius: 20, border: "none", background: "rgba(255,253,254,.93)", color: C.plum, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 700 }}>✎ Bearbeiten</button>}
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 16, color: "#fff" }}>
-          <h1 style={{ fontFamily: serif, fontWeight: 400, fontSize: 32, margin: 0 }}>{seite.anzeigename}</h1>
-          <div style={{ fontFamily: sans, fontSize: 15, opacity: .9, marginTop: 3 }}>{[seite.ort, `Mitglied seit ${new Date(seite.created_at).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}`].filter(Boolean).join(" · ")}</div>
-        </div>
+      {/* Titelbild */}
+      <div style={{ position: "relative", height: 200, background: `linear-gradient(160deg, ${C.plum}, ${C.gold})`, overflow: "hidden" }}>
+        {s.titelbild_pfad && <img src={profilMedienUrl(s.titelbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,23,48,.05), rgba(42,23,48,.4))" }} />
+        {eigene && seite && <button onClick={starteBearbeiten} aria-label="Profil bearbeiten" style={{ position: "absolute", top: 14, right: 16, minHeight: 44, padding: "0 16px", borderRadius: 22, border: "none", background: "rgba(255,253,254,.82)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", color: "#8E1A47", cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 700 }}>✎ Bearbeiten</button>}
       </div>
 
-      {/* Ganz oben: Social-Media-Links */}
+      {/* Profilfoto, Name, Herkunft */}
+      <div style={{ textAlign: "center", marginTop: -60, position: "relative", padding: "0 20px" }}>
+        <div style={{ width: 120, height: 120, margin: "0 auto", borderRadius: "50%", padding: 4, background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, position: "relative" }}>
+          <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", border: `3px solid ${C.cream}`, background: C.beige, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: serif, fontSize: 44, color: C.plum }}>
+            {bild ? <img src={bild} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : (s.anzeigename || "?").charAt(0)}
+          </div>
+          {rolle.ok && <span title="Bestätigt" aria-label="Bestätigt" style={{ position: "absolute", right: 4, bottom: 6, width: 30, height: 30, borderRadius: "50%", background: C.gold, color: C.aufGold || "#fff", border: `3px solid ${C.cream}`, fontFamily: sans, fontSize: 15, fontWeight: 700, lineHeight: "24px" }}>✓</span>}
+        </div>
+        <h1 style={{ fontFamily: serif, fontWeight: 400, fontSize: 31, color: C.espresso, margin: "10px 0 2px" }}>{s.anzeigename}</h1>
+        <div style={{ fontFamily: sans, fontSize: 14.5, color: C.ink }}>{[s.ort, seitText && `Mitglied seit ${seitText}`].filter(Boolean).join(" · ")}</div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 10, padding: "6px 13px", borderRadius: 16, background: C.goldPale, color: C.plum, fontFamily: sans, fontSize: 14, fontWeight: 700 }}>{rolle.icon} {herkunftText}</div>
+        {s.aktuell && <div style={{ margin: "10px auto 0", maxWidth: 340, padding: "7px 14px", borderRadius: 16, border: `1px solid ${C.line}`, background: C.card, fontFamily: sans, fontSize: 14.5, color: C.espresso }}>💬 {s.aktuell}</div>}
+      </div>
+
+      {eigene && !seite && (
+        <div style={{ ...karte, margin: "16px 20px 0", textAlign: "center", border: `1.5px dashed ${C.gold}` }}>
+          <div style={{ fontFamily: serif, fontSize: 20, color: C.espresso, marginBottom: 4 }}>Erstelle dein Profil</div>
+          <p style={{ fontFamily: sans, fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "0 0 12px" }}>Profilfoto, ein paar Sätze über dich, Interessen, Fotos und Videos — so lernen dich die anderen Frauen kennen.</p>
+          <button onClick={starteBearbeiten} style={knopf(true)}>Profil erstellen</button>
+        </div>
+      )}
+
+      {/* Zahlen */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", margin: "16px 20px 0", padding: "12px 4px", borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, textAlign: "center" }}>
+        {zahlen.map(([z, t]) => (
+          <div key={t} style={{ fontFamily: sans, fontSize: 12.5, color: C.ink }}>
+            <div style={{ fontFamily: serif, fontSize: 21, color: C.espresso }}>{z}</div>{t}
+          </div>
+        ))}
+      </div>
+
+      {/* Social-Media-Links */}
       {(netze.length > 0 || homepage) && (
         <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 20px 2px" }}>
           {homepage && <a href={homepage} target="_blank" rel="noopener noreferrer" style={chip}>🌐 Homepage ↗</a>}
@@ -321,72 +427,122 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "" }) {
         </div>
       )}
 
-      {/* Reiter */}
-      <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 20px 6px" }}>
-        {REITER.map(([k, t]) => {
-          const an = reiter === k;
-          return <button key={k} onClick={() => setReiter(k)} style={{ flex: "0 0 auto", minHeight: 40, padding: "0 16px", borderRadius: 20, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500, border: an ? "none" : `1.5px solid ${C.line}`, background: an ? C.plum : C.card, color: an ? "#fff" : C.espresso }}>{t}</button>;
+      {/* Reiter unter dem Namen */}
+      <div className="gem-regal" role="tablist" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "16px 20px 6px" }}>
+        {reiterListe.map(([k, t]) => {
+          const an = aktiverReiter === k;
+          return <button key={k} role="tab" aria-selected={an} onClick={() => setReiter(k)} style={{ flex: "0 0 auto", minHeight: 44, padding: "0 16px", borderRadius: 22, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500, border: an ? "none" : `1.5px solid ${C.line}`, background: an ? (C.tief || C.plum) : C.card, color: an ? "#fff" : C.espresso }}>{t}</button>;
         })}
       </div>
 
       <div style={{ padding: "10px 20px 0" }}>
         {meldung && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginBottom: 10 }}>{meldung}</div>}
-        {!seite.sichtbar && eigene && <div style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, background: C.goldPale, borderRadius: 12, padding: "10px 14px", marginBottom: 12 }}>Deine Seite ist gerade nur für dich sichtbar.</div>}
+        {seite && !seite.sichtbar && eigene && <div style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, background: C.goldPale, borderRadius: 12, padding: "10px 14px", marginBottom: 12 }}>Dein Profil ist gerade nur für dich sichtbar.</div>}
 
-        {reiter === "profil" && (
+        {aktiverReiter === "mitgliedschaft" && (
           <>
-            {seite.spruch && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 21, color: C.espresso, lineHeight: 1.45, textAlign: "center", margin: "10px 6px 18px" }}>„{seite.spruch}“</p>}
-            {seite.ueber_mich ? <p style={{ fontFamily: sans, fontSize: 16.5, color: C.espresso, lineHeight: 1.7, whiteSpace: "pre-wrap", margin: 0 }}>{seite.ueber_mich}</p> : nichts("Hier steht bald mehr.")}
-            {angebote.length > 0 && <><div style={h2}>Angebote</div>{angebote.slice(0, 2).map((a, i) => <div key={i} style={karte}><span style={etikett}>{ANGEBOT_TYP[a.typ] || "Angebot"}</span><div style={{ fontFamily: serif, fontSize: 18.5, color: C.espresso, marginTop: 4 }}>{a.titel}</div></div>)}<button onClick={() => setReiter("angebote")} style={{ ...knopf(false), width: "100%" }}>Alle Angebote ansehen</button></>}
-            {eigeneEvents.length + teilnahme.length > 0 && <><div style={h2}>Events</div>{[...eigeneEvents, ...teilnahme].slice(0, 2).map((ev, i) => <EventKarte key={i} ev={ev} />)}</>}
-            {fotos.length > 0 && <><div style={h2}>Fotos</div><div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px", padding: "0 20px 4px" }}>{fotos.slice(0, 6).map((m, i) => <img key={i} src={profilMedienUrl(m.pfad)} alt="" onClick={() => setReiter("medien")} style={{ width: 130, height: 130, borderRadius: 14, objectFit: "cover", flex: "0 0 auto", cursor: "pointer" }} />)}</div></>}
-          </>
-        )}
-
-        {reiter === "medien" && (
-          <>
-            {fotos.length === 0 && videos.length === 0 && nichts("Noch keine Fotos oder Videos.")}
-            {fotos.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8, marginBottom: 14 }}>{fotos.map((m, i) => <img key={i} src={profilMedienUrl(m.pfad)} alt="" style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 14, objectFit: "cover" }} />)}</div>}
-            {videos.map((m, i) => <a key={i} href={adresse(m.url)} target="_blank" rel="noopener noreferrer" style={{ ...karte, display: "block", textDecoration: "none", fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.plum }}>▶ {m.titel || "Video ansehen"} ↗</a>)}
-          </>
-        )}
-
-        {reiter === "angebote" && (
-          <>
-            {angebote.length === 0 && nichts("Noch keine Angebote eingetragen.")}
-            {angebote.map((a, i) => (
-              <div key={i} style={karte}>
-                <span style={etikett}>{ANGEBOT_TYP[a.typ] || "Angebot"}{a.preis ? ` · ${a.preis}` : ""}</span>
-                <div style={{ fontFamily: serif, fontSize: 19, color: C.espresso, margin: "4px 0" }}>{a.titel}</div>
-                {a.text && <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.6, margin: "0 0 8px", whiteSpace: "pre-wrap" }}>{a.text}</p>}
-                {adresse(a.link) && <a href={adresse(a.link)} target="_blank" rel="noopener noreferrer" style={{ ...knopf(true), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Ansehen & buchen ↗</a>}
-              </div>
-            ))}
-          </>
-        )}
-
-        {reiter === "events" && (
-          <>
-            {eigeneEvents.length === 0 && teilnahme.length === 0 && nichts("Noch keine Events eingetragen.")}
-            {eigeneEvents.length > 0 && <><div style={{ ...h2, marginTop: 6 }}>Eigene Events</div>{eigeneEvents.map((ev, i) => <EventKarte key={i} ev={ev} />)}</>}
-            {teilnahme.length > 0 && <><div style={h2}>Hier bin ich dabei</div>{teilnahme.map((ev, i) => <EventKarte key={i} ev={ev} />)}</>}
-          </>
-        )}
-
-        {reiter === "homepage" && (
-          homepage ? (
-            <div style={{ ...karte, textAlign: "center", padding: "24px 18px" }}>
-              <div style={{ fontSize: 34, marginBottom: 8 }} aria-hidden="true">🌐</div>
-              <div style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, wordBreak: "break-all", marginBottom: 14 }}>{homepage.replace(/^https?:\/\//, "")}</div>
-              <a href={homepage} target="_blank" rel="noopener noreferrer" style={{ ...knopf(true), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Homepage öffnen ↗</a>
+            <div style={{ ...karte, paddingTop: 4, paddingBottom: 4 }}>
+              {zeile("Mitgliedschaft", rolle.t)}
+              {zeile("Herkunft", herkunft?.rolle === "klientin" ? "Einladungscode deiner Coachin" : rolle.ok ? "Code von smile2go" : "Selbst registriert")}
+              {herkunft?.bei && zeile("Meine Coachin", herkunft.bei)}
+              {seitText && zeile("Dabei seit", seitText)}
+              <div style={{ padding: "11px 0", fontFamily: sans, fontSize: 15.5, display: "flex", justifyContent: "space-between", gap: 12 }}><span style={{ color: C.ink }}>Paket</span><span style={{ color: C.espresso, fontWeight: 600 }}>smile2go Mitgliedschaft</span></div>
             </div>
-          ) : nichts("Keine Homepage hinterlegt.")
+            <p style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.55, margin: "4px 2px 12px" }}>Gebuchte Pakete und Kurse erscheinen hier, sobald du sie gebucht hast.</p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button onClick={() => go?.("pakete")} style={knopf(true)}>Pakete ansehen</button>
+              {herkunft?.rolle === "mitglied" && <button onClick={() => go?.("expertinnen")} style={knopf(false)}>Coachin finden</button>}
+            </div>
+          </>
+        )}
+
+        {aktiverReiter === "lichtpunkte" && (
+          <div style={{ ...karte, textAlign: "center", padding: "22px 18px" }}>
+            <div style={etikett}>✨ Deine Lichtpunkte</div>
+            <div style={{ fontFamily: serif, fontSize: 48, color: C.espresso, margin: "6px 0 2px" }}>{punkte || 0}</div>
+            <div style={{ fontFamily: sans, fontSize: 15.5, color: C.plum, fontWeight: 700 }}>Stufe {lvl} · {STUFEN[lvl - 1]}</div>
+            <div style={{ height: 9, borderRadius: 5, background: C.beige, margin: "14px 0 8px", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${naechste ? Math.min(100, Math.round(((punkte || 0) / naechste) * 100)) : 100}%`, background: `linear-gradient(90deg, ${C.gold}, ${C.rose})` }} />
+            </div>
+            <div style={{ fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.5 }}>{naechste ? `Noch ${naechste - (punkte || 0)} bis „${STUFEN[lvl]}“ — sammle mit Karte, Journal, Challenges und Ritualen.` : "Höchste Stufe erreicht."}</div>
+            {openPunkte && <button onClick={openPunkte} style={{ ...knopf(true), marginTop: 14 }}>Lichtpunkte einlösen</button>}
+          </div>
+        )}
+
+        {aktiverReiter === "ueber" && (
+          <>
+            {s.spruch && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 21, color: C.plum, lineHeight: 1.45, textAlign: "center", margin: "8px 6px 16px" }}>„{s.spruch}“</p>}
+            {s.ueber_mich ? <div style={karte}><p style={{ fontFamily: sans, fontSize: 16.5, color: C.espresso, lineHeight: 1.7, whiteSpace: "pre-wrap", margin: 0 }}>{s.ueber_mich}</p></div> : nichts(eigene ? `Erzähl hier etwas über dich — tippe auf „${seite ? "Bearbeiten" : "Profil erstellen"}“.` : "Hier steht bald mehr.")}
+            {interessen.length > 0 && <><div style={h2}>Interessen</div><div>{interessen.map((t) => <span key={t} style={tag}>{t}</span>)}</div></>}
+            {angebote.length > 0 && <><div style={h2}>Angebote</div>{angebote.slice(0, 3).map((a, i) => <AngebotKarte key={i} a={a} />)}</>}
+          </>
+        )}
+
+        {aktiverReiter === "fotos" && (
+          fotos.length === 0 ? nichts("Noch keine Fotos.") :
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>{fotos.map((m, i) => <img key={i} src={profilMedienUrl(m.pfad)} alt="" style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 12, objectFit: "cover" }} />)}</div>
+        )}
+
+        {aktiverReiter === "videos" && (
+          videos.length === 0 ? nichts("Noch keine Videos.") :
+          videos.map((m, i) => <a key={i} href={adresse(m.url)} target="_blank" rel="noopener noreferrer" style={{ ...karte, display: "block", textDecoration: "none", fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.plum }}>▶ {m.titel || "Video ansehen"} ↗</a>)
+        )}
+
+        {aktiverReiter === "aktuell" && (
+          <>
+            {s.aktuell ? <div style={karte}><span style={etikett}>Gerade</span><p style={{ fontFamily: sans, fontSize: 16.5, color: C.espresso, lineHeight: 1.6, margin: "4px 0 0" }}>{s.aktuell}</p></div> : nichts(eigene ? "Was bewegt dich gerade? Trag es in deinem Profil bei „Aktuell“ ein." : "Gerade nichts Neues.")}
+            {eigeneEvents.length > 0 && <><div style={h2}>Eigene Events</div>{eigeneEvents.map((ev, i) => <EventKarte key={i} ev={ev} />)}</>}
+            {teilnahme.length > 0 && <><div style={h2}>Hier bin ich dabei</div>{teilnahme.map((ev, i) => <EventKarte key={i} ev={ev} />)}</>}
+            {angebote.length > 0 && <><div style={h2}>Angebote</div>{angebote.map((a, i) => <AngebotKarte key={i} a={a} />)}</>}
+          </>
+        )}
+
+        {aktiverReiter === "gruppen" && (
+          <>
+            <div style={karte}>
+              <span style={etikett}>Community</span>
+              <div style={{ fontFamily: serif, fontSize: 19, color: C.espresso, margin: "4px 0 4px" }}>smile2go Frauen-Community</div>
+              <p style={{ fontFamily: sans, fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "0 0 10px" }}>Austausch, Kreise und Challenges mit allen Frauen.</p>
+              <button onClick={() => go?.("gemeinschaft")} style={knopf(false)}>Zur Community</button>
+            </div>
+            {eigene && herkunft?.bei && (
+              <div style={karte}>
+                <span style={etikett}>Mein Coaching-Kreis</span>
+                <div style={{ fontFamily: serif, fontSize: 19, color: C.espresso, margin: "4px 0 10px" }}>Kreis von {herkunft.bei}</div>
+                <button onClick={() => go?.("meinecoachin")} style={knopf(false)}>Zu meiner Coachin</button>
+              </div>
+            )}
+            {eigene && <button onClick={() => go?.("kreis")} style={{ ...knopf(false), width: "100%" }}>Freundinnen-Kreis öffnen</button>}
+          </>
+        )}
+
+        {aktiverReiter === "forum" && (
+          <div style={{ ...karte, textAlign: "center", padding: "22px 18px" }}>
+            <div style={{ fontSize: 32, marginBottom: 6 }} aria-hidden="true">💬</div>
+            <div style={{ fontFamily: serif, fontSize: 20, color: C.espresso, marginBottom: 6 }}>Forum</div>
+            <p style={{ fontFamily: sans, fontSize: 15, color: C.ink, lineHeight: 1.55, margin: "0 0 14px" }}>Das Forum liegt im Community-Bereich auf der Website. Du meldest dich dort mit deinem smile2go-Konto an.</p>
+            <a href={FORUM_URL} target="_blank" rel="noopener noreferrer" style={{ ...knopf(true), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Zum Forum ↗</a>
+          </div>
+        )}
+
+        {aktiverReiter === "ilho" && (
+          <div style={karte}>
+            <span style={etikett}>Dein ilho</span>
+            <div style={{ fontFamily: serif, fontSize: 19, color: C.espresso, margin: "4px 0 8px" }}>{ilhoProfil?.fertig ? "ilho kennt dich" : "ilho kennenlernen"}</div>
+            <div style={{ paddingBottom: 4 }}>
+              {zeile("Themen", (ilhoProfil?.themen || []).length ? ilhoProfil.themen.join(", ") : "Noch keine")}
+              {zeile("Merken erlaubt", ilhoProfil?.merken === false ? "Nein" : "Ja")}
+              {zeile("Gemerkte Sätze", (ilhoProfil?.notizen || []).length)}
+            </div>
+            <p style={{ fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.5, margin: "10px 0 12px" }}>ilho ist eine KI. Sie ergänzt deine Coachin, ersetzt sie nie. Alles, was ilho sich merkt, kannst du einzeln ansehen und löschen.</p>
+            <button onClick={() => go?.("derinilho")} style={knopf(true)}>ilho einstellen</button>
+          </div>
         )}
 
         {!eigene && (
           <div style={{ textAlign: "center", margin: "26px 0 0" }}>
             {grund === null ? (
-              <button onClick={() => { setGrund(""); setMeldeHinweis(""); }} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>Seite melden</button>
+              <button onClick={() => { setGrund(""); setMeldeHinweis(""); }} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>Profil melden</button>
             ) : (
               <>
                 <input value={grund} onChange={(e) => setGrund(e.target.value)} placeholder="Was stimmt hier nicht? (kurz)" maxLength={300} style={feld} />
@@ -424,7 +580,7 @@ export function MitgliederRegal({ C, onOeffnen, onEigene }) {
           {liste.map((m) => (
             <button key={m.user_id} onClick={() => onOeffnen(m.user_id)} style={{ flex: "0 0 auto", width: 118, padding: 0, border: "none", background: "none", cursor: "pointer", textAlign: "center" }}>
               <span style={{ display: "block", width: 92, height: 92, margin: "0 auto", borderRadius: "50%", overflow: "hidden", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff", fontFamily: serif, fontSize: 34, lineHeight: "92px" }}>
-                {m.titelbild_pfad ? <img src={profilMedienUrl(m.titelbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : m.anzeigename.charAt(0)}
+                {(m.profilbild_pfad || m.titelbild_pfad) ? <img src={profilMedienUrl(m.profilbild_pfad || m.titelbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : m.anzeigename.charAt(0)}
               </span>
               <span style={{ display: "block", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.espresso, marginTop: 8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.anzeigename}</span>
               {m.ort && <span style={{ display: "block", fontFamily: sans, fontSize: 13, color: C.ink }}>{m.ort}</span>}
@@ -432,6 +588,38 @@ export function MitgliederRegal({ C, onOeffnen, onEigene }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/* Nach der Anmeldung: einmal „Profil erstellen“ anbieten, solange es noch
+   kein Profil gibt (Wunsch ilho, 08.12.2026). „Später“ blendet ihn aus. */
+const HINWEIS_SCHLUESSEL = "s2g_profil_hinweis";
+export function ProfilAnlegenHinweis({ C, onErstellen }) {
+  const [zeigen, setZeigen] = useState(false);
+  useEffect(() => {
+    let aktiv = true;
+    try { if (localStorage.getItem(HINWEIS_SCHLUESSEL)) return; } catch { return; }
+    const t = setTimeout(async () => {
+      const id = await meineUserId();
+      if (!id) return;
+      const s = await ladeMitgliedSeite(id);
+      if (aktiv && s === null) setZeigen(true);
+    }, 3500);
+    return () => { aktiv = false; clearTimeout(t); };
+  }, []);
+  if (!zeigen) return null;
+  const weg = () => { try { localStorage.setItem(HINWEIS_SCHLUESSEL, "1"); } catch {} setZeigen(false); };
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Profil erstellen" style={{ position: "fixed", inset: 0, zIndex: 70, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={weg} style={{ position: "absolute", inset: 0, background: "rgba(30,16,30,.45)" }} />
+      <div style={{ position: "relative", width: "100%", maxWidth: 480, background: C.cream, borderRadius: "26px 26px 0 0", padding: "26px 22px calc(env(safe-area-inset-bottom, 0px) + 22px)", textAlign: "center", boxShadow: "0 -20px 50px -20px rgba(40,10,40,.5)", animation: "fadeUp .3s ease" }}>
+        <div style={{ width: 84, height: 84, margin: "0 auto 12px", borderRadius: "50%", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38 }} aria-hidden="true">🌸</div>
+        <div style={{ fontFamily: serif, fontSize: 25, color: C.espresso, marginBottom: 6 }}>Erstelle dein Profil</div>
+        <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "0 auto 18px", maxWidth: 340 }}>Profilfoto, ein paar Sätze über dich, deine Interessen, Fotos und Videos. Ob du als Klientin, Coachin oder Expertin dabei bist, zeigt dein Profil von selbst.</p>
+        <button onClick={() => { weg(); onErstellen(); }} style={{ width: "100%", minHeight: 50, borderRadius: 25, border: "none", background: C.gold, color: C.aufGold || "#fff", fontFamily: sans, fontSize: 16.5, fontWeight: 700, cursor: "pointer", marginBottom: 8 }}>Profil erstellen</button>
+        <button onClick={weg} style={{ width: "100%", minHeight: 46, borderRadius: 23, border: "none", background: "none", color: C.ink, fontFamily: sans, fontSize: 15.5, cursor: "pointer" }}>Später</button>
+      </div>
     </div>
   );
 }

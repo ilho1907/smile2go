@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Laden, Leer, Fehler } from "./Zustand";
 import { supabase, meineDokumente, dokumentHochladen, dokumentOeffnenLink, dokumentMarkieren, DOKUMENT_KATEGORIEN } from "./supabase";
 
 /* Meine Dokumente — was das smile2go-Team mir schickt (Onboarding, Verträge …)
@@ -53,7 +54,7 @@ export default function MeineDokumente({ warteseite = false }) {
   };
 
   if (!supabase || daten === null)
-    return <p style={{ ...sys, fontSize: 15, color: F.ink, lineHeight: 1.6, padding: warteseite ? 0 : 22 }}>Dokumente sind gerade nicht erreichbar. Bitte prüfe, ob du online bist, und versuche es später noch einmal.</p>;
+    return <Fehler titel="Dokumente nicht erreichbar" onNochmal={supabase ? () => { setDaten(undefined); laden(); } : undefined}>Bitte prüfe, ob du online bist.</Fehler>;
 
   const feld = { width: "100%", boxSizing: "border-box", padding: "11px 13px", fontSize: 15.5, ...sys, border: `1.5px solid ${F.line}`, borderRadius: 12, background: F.cream, color: F.espresso, outline: "none" };
   const knopf = { ...sys, fontSize: 14, fontWeight: 700, padding: "10px 16px", borderRadius: 14, cursor: "pointer", border: "none", background: F.gold, color: "#fff" };
@@ -67,8 +68,8 @@ export default function MeineDokumente({ warteseite = false }) {
       {!warteseite && (
         <div>
           <p style={titelStil}>Vom smile2go-Team</p>
-          {daten === undefined ? <p style={{ ...sys, color: F.ink }}>Lade …</p> : erhalten.length === 0 ? (
-            <p style={{ ...sys, fontSize: 15, color: F.ink, lineHeight: 1.5 }}>Noch keine Dokumente. Wenn dir das Team etwas schickt, findest du es hier.</p>
+          {daten === undefined ? <Laden zeilen={2} text="Dokumente werden geladen" /> : erhalten.length === 0 ? (
+            <Leer titel="Noch keine Dokumente" zeichen="dokument">Wenn dir das Team etwas schickt, findest du es hier.</Leer>
           ) : erhalten.map((f) => {
             const d = f.dokumente;
             return (

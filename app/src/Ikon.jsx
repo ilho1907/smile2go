@@ -139,7 +139,7 @@ export const EMOJI_IKON = {
   "🕊": "funke", "💾": "ordner", "🗝": "schloss",
 };
 
-export function Ikon({ n, size = 20, strich = 1.6, style, titel }) {
+export function Ikon({ n, size = 20, strich = 1.5, style, titel }) {
   const d = P[n];
   if (!d) return null;
   return (
@@ -158,7 +158,7 @@ export function Ikon({ n, size = 20, strich = 1.6, style, titel }) {
 /* Fuer die Stellen, an denen bisher ein Emoji aus den Daten kam. Ein
    bekanntes wird gezeichnet, ein unbekanntes bleibt stehen — aber in fester
    Groesse und auf fester Grundlinie, damit eine Liste nicht springt. */
-export function Sym({ e, size = 20, strich = 1.6, style, titel }) {
+export function Sym({ e, size = 20, strich = 1.5, style, titel }) {
   if (!e) return null;
   const n = EMOJI_IKON[e] || EMOJI_IKON[String(e).replace(/️/g, "")];
   if (n) return <Ikon n={n} size={size} strich={strich} style={style} titel={titel} />;
