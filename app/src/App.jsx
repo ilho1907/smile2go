@@ -43,7 +43,6 @@ import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, I
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
-import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
 import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
@@ -2921,9 +2920,7 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
 
       {sec === "heute" && (
         <BookOpen key="tagebuch">
-          <Federkiel>
-            <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
-          </Federkiel>
+          <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
         </BookOpen>
       )}
       {sec === "meditation" && <>
@@ -3018,11 +3015,12 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
           <Eyebrow color={C.plum}>📖 Deine Ausrichtung für heute</Eyebrow>
           <DatumZeile datum={new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })} />
         </div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.espresso, marginBottom: 14 }}>✍️ 7 Fragen · dein täglicher Check-in</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.espresso, marginBottom: 14 }}>7 Fragen · dein täglicher Check-in</div>
 
         {/* Frage 1 — Stimmungsskala 1–10 */}
         <div style={{ marginBottom: 18 }}>
-          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 20, color: C.espresso, marginBottom: 10 }}>📊 Wie geht es mir heute?</div>
+          <span className="s2g-tb-nr">01</span>
+          <div className="s2g-tb-text" style={{ marginBottom: 10 }}>Wie geht es mir heute?</div>
           <div style={{ display: "flex", gap: 4 }}>
             {Array.from({ length: 10 }).map((_, i) => {
               const n = i + 1;
@@ -3045,23 +3043,17 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
         </div>
 
         {FRAGEN.map((f, i) => (
-          <div key={i} style={{ marginBottom: i < FRAGEN.length - 1 ? 14 : 0 }}>
-            <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 20, lineHeight: 1.4, color: C.espresso, margin: "8px 0 4px" }}><Sym e={f.icon} size={14} /> {f.q}</div>
+          <label key={i} className="s2g-tb-frage" style={{ display: "block", marginBottom: i < FRAGEN.length - 1 ? 22 : 0 }}>
+            <span className="s2g-tb-nr">{String(i + 2).padStart(2, "0")}</span>
+            <span className="s2g-tb-text">{f.q}</span>
             <textarea
               rows={2}
               className="s2g-tagebuch-zeile"
               placeholder="Schreib es auf …"
               value={dank[i]}
               onChange={(e) => setDank(dank.map((x, j) => (j === i ? e.target.value : x)))}
-              style={{
-                width: "100%", border: "none", outline: "none", resize: "none",
-                background: "repeating-linear-gradient(to bottom, transparent 0px, transparent 41px, rgba(193,145,60,.45) 41px, rgba(193,145,60,.45) 42px)",
-                fontFamily: '"Snell Roundhand", "Savoye LET", "Bradley Hand", "Segoe Script", cursive',
-                fontSize: 25, lineHeight: "42px", color: "#3A2614",
-                padding: "0 2px", caretColor: C.plum,
-              }}
             />
-          </div>
+          </label>
         ))}
         {/* Fußzeile: die Affirmation des Tages, wie auf jeder Tagebuchseite */}
         <div style={{ marginTop: 22, paddingTop: 14, borderTop: "1.5px solid rgba(193,145,60,.55)", textAlign: "center" }}>

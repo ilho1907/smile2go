@@ -229,5 +229,29 @@ video { object-fit: cover; background: #EBD8C6; }
 /* Entdecken-Karussell: Scrollbalken ausblenden */
 .s2g-entdecken-leiste::-webkit-scrollbar, .s2g-entdecken-chips::-webkit-scrollbar { display: none; }
 
-/* Tagebuch: Platzhalter auf der Buchseite lesbar */
-.s2g-tagebuch-zeile::placeholder { color: #8A7560; opacity: 1; }
+/* Tagebuch: ruhige Schreibzeilen statt Feder und Schnörkel */
+.s2g-tb-frage { cursor: text; }
+.s2g-tb-nr {
+  display: block; margin-bottom: 4px;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: .18em; color: #A0833F; font-variant-numeric: tabular-nums;
+}
+.s2g-tb-text {
+  display: block; margin-bottom: 6px;
+  font-family: 'Fraunces Variable', Georgia, serif; font-style: italic;
+  font-size: 20px; line-height: 1.4; color: #3A2614;
+}
+textarea.s2g-tagebuch-zeile,
+textarea.s2g-tagebuch-zeile:focus {
+  display: block; width: 100%; resize: none; border: none !important; outline: none !important;
+  box-shadow: none !important; border-radius: 0; padding: 0 2px;
+  font-family: 'Fraunces Variable', Georgia, serif; font-size: 19px; line-height: 38px;
+  color: #2E1F12; caret-color: #7A3A73;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(160,131,63,.28) 37px, rgba(160,131,63,.28) 38px);
+  transition: background .35s ease;
+}
+textarea.s2g-tagebuch-zeile:focus {
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 36px, rgba(122,58,115,.55) 36px, rgba(122,58,115,.55) 38px);
+}
+.s2g-tagebuch-zeile::placeholder { color: #A89580; opacity: 1; font-style: italic; }
+.s2g-tb-frage:focus-within .s2g-tb-nr { color: #7A3A73; }
