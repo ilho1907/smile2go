@@ -229,29 +229,46 @@ video { object-fit: cover; background: #EBD8C6; }
 /* Entdecken-Karussell: Scrollbalken ausblenden */
 .s2g-entdecken-leiste::-webkit-scrollbar, .s2g-entdecken-chips::-webkit-scrollbar { display: none; }
 
-/* Tagebuch: ruhige Schreibzeilen statt Feder und Schnörkel */
+/* Tagebuch: Papier hell, Nachtpapier dunkel — alle Farben als Variablen */
+:root {
+  --tb-blatt: linear-gradient(105deg, #EFE2CC 0%, #FDF8EC 6%, #FFFDF6 55%, #F8EFDD 100%);
+  --tb-papier: linear-gradient(105deg, #F3E9D8 0%, #FDF9EF 7%, #FFFDF6 60%, #F8EFDD 100%);
+  --tb-schatten: inset 14px 0 18px -14px rgba(58,42,34,.22), 0 6px 18px rgba(58,42,34,.08);
+  --tb-ecke: linear-gradient(315deg, #E9DAC0 0%, #F8EFDD 55%, transparent 56%);
+  --tb-tinte: #2E1F12; --tb-leise: #7A6656; --tb-akzent: #7A3A73; --tb-nr: #A0833F;
+  --tb-kante: #C9A04A; --tb-rand: rgba(160,131,63,.28); --tb-feld: rgba(255,255,255,.65);
+  --tb-linie: rgba(160,131,63,.28); --tb-linie-an: rgba(122,58,115,.55); --tb-platzhalter: #A89580;
+}
+html[data-thema="dunkel"] {
+  --tb-blatt: radial-gradient(130% 90% at 20% 0%, #3A1830 0%, #241020 55%, #170A15 100%);
+  --tb-papier: linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.035) 100%);
+  --tb-schatten: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.35);
+  --tb-ecke: linear-gradient(315deg, rgba(231,194,106,.25) 0%, rgba(231,194,106,.08) 55%, transparent 56%);
+  --tb-tinte: #F6ECDD; --tb-leise: rgba(246,236,221,.66); --tb-akzent: #F0B8D8; --tb-nr: #E7C26A;
+  --tb-kante: #C9A04A; --tb-rand: rgba(231,194,106,.22); --tb-feld: rgba(255,255,255,.07);
+  --tb-linie: rgba(231,194,106,.22); --tb-linie-an: rgba(240,184,216,.7); --tb-platzhalter: rgba(246,236,221,.38);
+}
 .s2g-tb-frage { cursor: text; }
 .s2g-tb-nr {
   display: block; margin-bottom: 4px;
   font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 600;
-  letter-spacing: .18em; color: #A0833F; font-variant-numeric: tabular-nums;
+  letter-spacing: .18em; color: var(--tb-nr); font-variant-numeric: tabular-nums;
 }
 .s2g-tb-text {
   display: block; margin-bottom: 6px;
   font-family: 'Fraunces Variable', Georgia, serif; font-style: italic;
-  font-size: 20px; line-height: 1.4; color: #3A2614;
+  font-size: 20px; line-height: 1.4; color: var(--tb-tinte);
 }
 textarea.s2g-tagebuch-zeile,
 textarea.s2g-tagebuch-zeile:focus {
   display: block; width: 100%; resize: none; border: none !important; outline: none !important;
   box-shadow: none !important; border-radius: 0; padding: 0 2px;
   font-family: 'Fraunces Variable', Georgia, serif; font-size: 19px; line-height: 38px;
-  color: #2E1F12; caret-color: #7A3A73;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(160,131,63,.28) 37px, rgba(160,131,63,.28) 38px);
-  transition: background .35s ease;
+  color: var(--tb-tinte); caret-color: var(--tb-akzent);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, var(--tb-linie) 37px, var(--tb-linie) 38px) !important;
 }
 textarea.s2g-tagebuch-zeile:focus {
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent 36px, rgba(122,58,115,.55) 36px, rgba(122,58,115,.55) 38px);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 36px, var(--tb-linie-an) 36px, var(--tb-linie-an) 38px) !important;
 }
-.s2g-tagebuch-zeile::placeholder { color: #A89580; opacity: 1; font-style: italic; }
-.s2g-tb-frage:focus-within .s2g-tb-nr { color: #7A3A73; }
+.s2g-tagebuch-zeile::placeholder { color: var(--tb-platzhalter); opacity: 1; font-style: italic; }
+.s2g-tb-frage:focus-within .s2g-tb-nr { color: var(--tb-akzent); }

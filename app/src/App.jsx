@@ -43,6 +43,7 @@ import { ILHO_ZIELE, leeresProfil, agentKontext, verarbeiteAntwort, notizDazu, I
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
+import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
 import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
@@ -2920,7 +2921,9 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
 
       {sec === "heute" && (
         <BookOpen key="tagebuch">
-          <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
+          <Federkiel>
+            <JournalHeute entries={entries} setEntries={setEntries} addPunkte={addPunkte} />
+          </Federkiel>
         </BookOpen>
       )}
       {sec === "meditation" && <>
@@ -3006,16 +3009,16 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
       {/* Buchseite — schreiben wie in einem echten Tagebuch */}
       <div style={{
         marginBottom: 14, borderRadius: "6px 16px 16px 6px", padding: "18px 18px 22px",
-        background: "linear-gradient(105deg, #F3E9D8 0%, #FDF9EF 7%, #FFFDF6 60%, #F8EFDD 100%)",
-        border: `1px solid ${C.line}`, borderLeft: `6px solid ${C.gold}`,
-        boxShadow: "inset 14px 0 18px -14px rgba(58,42,34,.22), 0 6px 18px rgba(58,42,34,.08)",
+        background: "var(--tb-papier)",
+        border: "1px solid var(--tb-rand)", borderLeft: "6px solid var(--tb-kante)",
+        boxShadow: "var(--tb-schatten)",
         position: "relative",
       }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "4px 12px", marginBottom: 6 }}>
-          <Eyebrow color={C.plum}>📖 Deine Ausrichtung für heute</Eyebrow>
+          <Eyebrow color="var(--tb-akzent)">Deine Ausrichtung für heute</Eyebrow>
           <DatumZeile datum={new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })} />
         </div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.espresso, marginBottom: 14 }}>7 Fragen · dein täglicher Check-in</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: "var(--tb-leise)", marginBottom: 14 }}>7 Fragen · dein täglicher Check-in</div>
 
         {/* Frage 1 — Stimmungsskala 1–10 */}
         <div style={{ marginBottom: 18 }}>
@@ -3028,17 +3031,17 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
               return (
                 <button key={n} onClick={() => setStimmung(aktiv ? null : n)} style={{
                   flex: 1, minWidth: 0, padding: "9px 0", borderRadius: 9, cursor: "pointer",
-                  border: aktiv ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
-                  background: aktiv ? `linear-gradient(135deg, ${C.gold}, ${C.rose})` : "rgba(255,255,255,.6)",
-                  color: aktiv ? "#fff" : C.ink,
+                  border: aktiv ? "2px solid var(--tb-kante)" : "1px solid var(--tb-rand)",
+                  background: aktiv ? "linear-gradient(135deg, #B8873A, #C2689F)" : "var(--tb-feld)",
+                  color: aktiv ? "#fff" : "var(--tb-tinte)",
                   fontFamily: "system-ui, sans-serif", fontSize: 17.5, fontWeight: aktiv ? 700 : 500,
                 }}>{n}</button>
               );
             })}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5 }}>
-            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.espresso, opacity: 0.8 }}>schwer</span>
-            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.espresso, opacity: 0.8 }}>wunderbar</span>
+            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "var(--tb-leise)" }}>schwer</span>
+            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "var(--tb-leise)" }}>wunderbar</span>
           </div>
         </div>
 
@@ -3056,12 +3059,12 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
           </label>
         ))}
         {/* Fußzeile: die Affirmation des Tages, wie auf jeder Tagebuchseite */}
-        <div style={{ marginTop: 22, paddingTop: 14, borderTop: "1.5px solid rgba(193,145,60,.55)", textAlign: "center" }}>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: C.plum }}>✦ Affirmation ✦</div>
-          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#3A2614", marginTop: 6 }}>„{affirmationDesTages().s}“</div>
+        <div style={{ marginTop: 22, paddingTop: 14, borderTop: "1px solid var(--tb-linie)", textAlign: "center" }}>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "var(--tb-akzent)" }}>✦ Affirmation ✦</div>
+          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "var(--tb-tinte)", marginTop: 6 }}>„{affirmationDesTages().s}“</div>
         </div>
         {/* Seitenecke */}
-        <div style={{ position: "absolute", right: 0, bottom: 0, width: 26, height: 26, borderRadius: "16px 0 14px 0", background: "linear-gradient(315deg, #E9DAC0 0%, #F8EFDD 55%, transparent 56%)", boxShadow: "-2px -2px 5px rgba(58,42,34,.10)" }} />
+        <div style={{ position: "absolute", right: 0, bottom: 0, width: 26, height: 26, borderRadius: "16px 0 14px 0", background: "var(--tb-ecke)", boxShadow: "-2px -2px 5px rgba(0,0,0,.10)" }} />
       </div>
 
       <Btn full onClick={save}>Eintrag speichern</Btn>
@@ -3073,23 +3076,23 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
 
       {entries.length > 0 && (
         <div style={{ marginTop: 28 }}>
-          <Eyebrow color={C.plum}>📖 Frühere Seiten in deinem Tagebuch</Eyebrow>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.espresso, opacity: .8, margin: "2px 0 12px" }}>Tippe eine Seite an, um sie aufzuschlagen.</div>
+          <Eyebrow color="var(--tb-akzent)">Frühere Seiten in deinem Tagebuch</Eyebrow>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "var(--tb-leise)", margin: "2px 0 12px" }}>Tippe eine Seite an, um sie aufzuschlagen.</div>
           {entries.map((e, i) => {
             const erste = e.intention || (e.items || []).map((it) => seitenZeile(it).antwort).find(Boolean) || "";
             return (
               <button key={i} onClick={() => setBlatt(i)} style={{
                 display: "block", width: "100%", textAlign: "left", cursor: "pointer", marginBottom: 10,
                 borderRadius: "4px 14px 14px 4px", padding: "14px 16px 14px 20px", position: "relative",
-                background: "linear-gradient(105deg, #EFE2CC 0%, #FDF8EC 8%, #FFFDF6 60%, #F8EFDD 100%)",
-                border: `1px solid ${C.line}`, borderLeft: `5px solid ${C.gold}`,
+                background: "var(--tb-papier)",
+                border: "1px solid var(--tb-rand)", borderLeft: "5px solid var(--tb-kante)",
                 boxShadow: "inset 12px 0 14px -12px rgba(58,42,34,.25), 0 6px 14px -10px rgba(58,42,34,.35)",
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-                  <span style={{ fontFamily: HANDSCHRIFT, fontSize: 22, color: "#3A2614" }}>{e.date}</span>
-                  <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.plum, fontWeight: 600, whiteSpace: "nowrap" }}>Seite {entries.length - i} ›</span>
+                  <span style={{ fontFamily: HANDSCHRIFT, fontSize: 22, color: "var(--tb-tinte)" }}>{e.date}</span>
+                  <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: "var(--tb-akzent)", fontWeight: 600, whiteSpace: "nowrap" }}>Seite {entries.length - i} ›</span>
                 </div>
-                {erste && <div style={{ fontFamily: HANDSCHRIFT, fontSize: 19, color: "#5A4330", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erste}</div>}
+                {erste && <div style={{ fontFamily: HANDSCHRIFT, fontSize: 19, color: "var(--tb-leise)", marginTop: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{erste}</div>}
               </button>
             );
           })}
@@ -3117,8 +3120,8 @@ function seitenZeile(it) {
 function DatumZeile({ datum }) {
   return (
     <div style={{ marginLeft: "auto", textAlign: "right", minWidth: 150 }}>
-      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: C.plum }}>Datum</div>
-      <div style={{ fontFamily: HANDSCHRIFT, fontSize: 23, color: "#3A2614", borderBottom: "1.5px solid rgba(193,145,60,.55)", paddingBottom: 1, whiteSpace: "nowrap" }}>{datum}</div>
+      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--tb-akzent)" }}>Datum</div>
+      <div style={{ fontFamily: HANDSCHRIFT, fontSize: 23, color: "var(--tb-tinte)", borderBottom: "1px solid var(--tb-linie)", paddingBottom: 1, whiteSpace: "nowrap" }}>{datum}</div>
     </div>
   );
 }
@@ -3170,10 +3173,10 @@ function TagebuchBlaettern({ entries, start, onClose }) {
   const knopf = (aktiv) => ({
     minHeight: 46, padding: "0 16px", borderRadius: 23, cursor: aktiv ? "pointer" : "default",
     border: `1.5px solid ${aktiv ? C.gold : "rgba(255,255,255,.18)"}`, background: aktiv ? "#fff" : "transparent",
-    color: aktiv ? C.plum : "rgba(255,255,255,.35)", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600,
+    color: aktiv ? "#7A3A73" : "rgba(255,255,255,.35)", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600,
   });
   const papier = {
-    background: "linear-gradient(105deg, #EFE2CC 0%, #FDF8EC 6%, #FFFDF6 55%, #F8EFDD 100%)",
+    background: "var(--tb-blatt)",
     boxShadow: "inset 18px 0 24px -18px rgba(58,42,34,.35), 0 20px 40px -20px rgba(0,0,0,.6)",
     borderLeft: `6px solid ${C.gold}`,
   };
@@ -3239,32 +3242,32 @@ function SeiteInhalt({ e, nr, n, linien }) {
   return (
     <div style={{ flex: 1, width: "100%", boxSizing: "border-box", maxWidth: 560, margin: "0 auto", padding: "18px 20px 24px", display: "flex", flexDirection: "column" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: C.plum, marginTop: 4 }}>Seite {nr} von {n}</span>
+        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "var(--tb-akzent)", marginTop: 4 }}>Seite {nr} von {n}</span>
         <DatumZeile datum={e.date} />
       </div>
 
       <div style={{ marginTop: 22, background: linien, minHeight: 42 * 6, flex: 1 }}>
         {e.intention && (
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: C.plum, lineHeight: "42px" }}>🌅 Meine Intention</div>
-            <div style={{ fontFamily: HANDSCHRIFT, fontSize: 25, lineHeight: "42px", color: "#3A2614" }}>{e.intention}</div>
+            <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: "var(--tb-akzent)", lineHeight: "42px" }}>🌅 Meine Intention</div>
+            <div style={{ fontFamily: HANDSCHRIFT, fontSize: 25, lineHeight: "42px", color: "var(--tb-tinte)" }}>{e.intention}</div>
           </div>
         )}
         {zeilen.map((z, j) => (
           <div key={j} style={{ marginBottom: 6 }}>
-            {z.frage && <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: C.plum, lineHeight: "42px" }}>{z.frage}</div>}
-            <div style={{ fontFamily: HANDSCHRIFT, fontSize: 25, lineHeight: "42px", color: "#3A2614", whiteSpace: "pre-wrap" }}>{z.antwort}</div>
+            {z.frage && <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, color: "var(--tb-akzent)", lineHeight: "42px" }}>{z.frage}</div>}
+            <div style={{ fontFamily: HANDSCHRIFT, fontSize: 25, lineHeight: "42px", color: "var(--tb-tinte)", whiteSpace: "pre-wrap" }}>{z.antwort}</div>
           </div>
         ))}
         {!e.intention && !zeilen.length && (
-          <div style={{ fontFamily: HANDSCHRIFT, fontSize: 23, lineHeight: "42px", color: "#8A7560" }}>Diese Seite ist leer geblieben.</div>
+          <div style={{ fontFamily: HANDSCHRIFT, fontSize: 23, lineHeight: "42px", color: "var(--tb-leise)" }}>Diese Seite ist leer geblieben.</div>
         )}
       </div>
 
       {/* Fußzeile: die Affirmation dieses Tages */}
       <div style={{ marginTop: 22, paddingTop: 14, borderTop: "1.5px solid rgba(193,145,60,.55)", textAlign: "center" }}>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: C.plum }}>✦ Affirmation ✦</div>
-        <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#3A2614", marginTop: 6 }}>„{affirmationFuerEintrag(e)}“</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "var(--tb-akzent)" }}>✦ Affirmation ✦</div>
+        <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "var(--tb-tinte)", marginTop: 6 }}>„{affirmationFuerEintrag(e)}“</div>
       </div>
     </div>
   );
