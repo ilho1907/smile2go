@@ -51,6 +51,7 @@ import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
 import { Leer } from "./Zustand";
+import { House as LuHouse, Compass as LuCompass, HeartHandshake as LuHeartHandshake, Users as LuUsers, UserRound as LuUserRound } from "lucide-react";
 import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gibDossierFrei, ladeEigenesDossier, logEvent, speichereSessionNotiz, gibSessionNotizFrei, ladeSessionNotizen, merkeInhalt, sucheInhalte, recherchiere, brauchtZweitenFaktor, bindungBeenden, tagesAktivitaet, ladeTageserinnerung, speichereTageserinnerung, ladeInhaltsUebersicht, holeAudio, ladeStimmProfil, speichereStimmProfil, widerrufeStimme, STIMME_EINWILLIGUNG_TEXT,
   ladeMeineBindung, mitCoachVerbinden, ladeNachrichten, sendeNachricht, abonniereNachrichten, markiereGelesen,
   ladeFreieSlots, ladeMeineTermine, terminBuchen, terminStornieren,
@@ -8407,6 +8408,9 @@ function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, me
 
 function NavIcon({ art, aktiv, hell }) {
   const f = hell ? "#fff" : aktiv ? C.plum : C.ink;
+  // Untere Leiste: Lucide-Zeichen (08.12.2026, ilho), 1,5 pt, aktiv zart gefüllt.
+  const LuNav = { haus: LuHouse, kompass: LuCompass, reise: LuHeartHandshake, menschen: LuUsers, person: LuUserRound }[art];
+  if (LuNav) return <LuNav size={25} strokeWidth={1.5} color={f} fill={aktiv ? f : "none"} fillOpacity={aktiv ? 0.14 : 0} style={{ display: "block", transition: "color .2s ease" }} aria-hidden="true" />;
   const g = {
     width: 25, height: 25, viewBox: "0 0 24 24", fill: "none",
     stroke: f, strokeWidth: 1.5,

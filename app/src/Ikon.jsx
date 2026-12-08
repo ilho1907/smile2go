@@ -24,6 +24,118 @@
 //                          bisher — nur in fester Groesse und Grundlinie, so
 //                          dass die Liste trotzdem ruhig bleibt.
 
+import {
+  AppWindow, Apple, ArrowLeft, ArrowRight, ArrowUpRight, Bath, BatteryLow, Bell, Bird, BookOpen, Briefcase, CalendarDays, Camera, ChartColumn, Check, Circle, Clock, Cloud, CloudLightning, CloudRain, CloudSun, Clover, Coins, Compass, Crown, DoorOpen, Drama, Droplet, Eye, Feather, FileText, Film, Flag, Flame, Flower2, Folder, Footprints, Gem, Gift, Globe, GraduationCap, Hand, HandHeart, Handshake, Hash, Headphones, Heart, HeartCrack, House, Image, Infinity, Key, Layers, Leaf, Lock, Mail, MessageCircle, MessagesSquare, Mic, Moon, Mountain, Music, Network, Orbit, Palette, Pause, PenLine, PersonStanding, PhoneOff, Pin, Plane, Play, Route, Search, Shell, ShieldCheck, ShoppingBag, Snowflake, Sparkles, Sun, Sunrise, Target, ThumbsDown, ThumbsUp, Tornado, TreePine, TriangleAlert, Trophy, UserRound, Users, Utensils, Volume2, VolumeX, WandSparkles, Waves, Wind, X, Zap,
+} from "lucide-react";
+
+// Seit 08.12.2026 (Wunsch ilho): die Zeichen kommen aus Lucide (ISC-Lizenz,
+// offenes Ikonen-Set, eine einheitliche Hand, 24er-Raster), gezeichnet mit
+// 1,5 pt. Nur was Lucide nicht hat (Kerze, Spiegel, Schmetterling, Lotus),
+// bleibt unten in P im selben Stil von Hand gezeichnet.
+const LUCIDE = {
+  kerze: Flame,
+  blatt: Leaf,
+  bluete: Flower2,
+  klee: Clover,
+  sonne: Sun,
+  mond: Moon,
+  wolke: Cloud,
+  welle: Waves,
+  tropfen: Droplet,
+  berg: Mountain,
+  flamme: Flame,
+  herz: Heart,
+  person: UserRound,
+  frau: UserRound,
+  zweiHaende: Handshake,
+  hand: Hand,
+  krone: Crown,
+  pokal: Trophy,
+  kalender: CalendarDays,
+  uhr: Clock,
+  weg: Route,
+  kompass: Compass,
+  ziel: Target,
+  funke: Sparkles,
+  buch: BookOpen,
+  blattPapier: FileText,
+  stift: PenLine,
+  sprechblase: MessageCircle,
+  brief: Mail,
+  ordner: Folder,
+  bild: Image,
+  film: Film,
+  mikro: Mic,
+  kopfhoerer: Headphones,
+  laut: Volume2,
+  stumm: VolumeX,
+  saeulen: ChartColumn,
+  glocke: Bell,
+  schloss: Lock,
+  schild: ShieldCheck,
+  lupe: Search,
+  geschenk: Gift,
+  muenze: Coins,
+  diamant: Gem,
+  tasche: ShoppingBag,
+  karte: Layers,
+  kugel: Orbit,
+  hut: GraduationCap,
+  palette: Palette,
+  frucht: Apple,
+  haken: Check,
+  kreuz: X,
+  warnung: TriangleAlert,
+  daumenHoch: ThumbsUp,
+  daumenRunter: ThumbsDown,
+  pfeilLinks: ArrowLeft,
+  pfeilRechts: ArrowRight,
+  wirbel: Tornado,
+  herzBruch: HeartCrack,
+  fahne: Flag,
+  tuer: DoorOpen,
+  batterie: BatteryLow,
+  umarmung: HandHeart,
+  pfeilAuf: ArrowUpRight,
+  pause: Pause,
+  play: Play,
+  blitz: Zap,
+  gewitter: CloudLightning,
+  flugzeug: Plane,
+  schnee: Snowflake,
+  spirale: Orbit,
+  welt: Globe,
+  sonneWolke: CloudSun,
+  regen: CloudRain,
+  baum: TreePine,
+  essen: Utensils,
+  wind: Wind,
+  maske: Drama,
+  musik: Music,
+  haus: House,
+  gruppe: Users,
+  koffer: Briefcase,
+  pin: Pin,
+  handyAus: PhoneOff,
+  kamera: Camera,
+  schluessel: Key,
+  zahl: Hash,
+  punkt: Circle,
+  vogel: Bird,
+  netz: Network,
+  gespraech: MessagesSquare,
+  gehen: Footprints,
+  bad: Bath,
+  stehen: PersonStanding,
+  fenster: AppWindow,
+  sonnenaufgang: Sunrise,
+  auge: Eye,
+  unendlich: Infinity,
+  zauberstab: WandSparkles,
+  feder: Feather,
+  schale: Shell,
+};
+
 const P = {
   /* Natur und Licht */
   blatt:      <><path d="M20 4C11 4 4 9.5 4 17c0 1.3.2 2.2.5 3" /><path d="M4.5 20C9 11 14 7.5 20 4c.6 7-1.2 16-9.5 16-2.3 0-4.4-.7-6-2z" /></>,
@@ -92,12 +204,16 @@ const P = {
   daumenRunter: <><path d="M7.4 4v9.6l4.2 6.6c1.3 0 2.2-1 2-2.4l-.6-3.2h4.6c1.4 0 2.4-1.2 2-2.6l-1.6-6c-.3-1.2-1.2-2-2.4-2z" /><path d="M7.4 13.6H4.6V4h2.8" /></>,
   pfeilLinks: <path d="M19 12H5m0 0 6-6m-6 6 6 6" />,
   pfeilRechts:<path d="M5 12h14m0 0-6-6m6 6-6 6" />,
+  schmetterling: <><path d="M12 7.5v11" /><path d="M12 9c-1.2-3-4-5-6.6-5C3.8 4 3 5.3 3.4 7.4c.4 2.3 2.2 4.3 5 4.6-2 .6-3.2 2.3-2.6 4.2.6 2 3 2.6 4.6.8l1.6-2" /><path d="M12 9c1.2-3 4-5 6.6-5 1.6 0 2.4 1.3 2 3.4-.4 2.3-2.2 4.3-5 4.6 2 .6 3.2 2.3 2.6 4.2-.6 2-3 2.6-4.6.8L12 15" /><path d="M10.5 4.5 12 7.5l1.5-3" /></>,
+  lotus:      <><path d="M12 20c-4.4 0-8-2.6-9-6 2.6-.4 5 .4 6.6 2" /><path d="M12 20c4.4 0 8-2.6 9-6-2.6-.4-5 .4-6.6 2" /><path d="M12 20c-2.2-1.8-3.4-4.2-3.4-7S9.8 7.8 12 5.6c2.2 2.2 3.4 4.6 3.4 7.4S14.2 18.2 12 20z" /><path d="M8.6 12.6C6.8 11 5.4 10.6 3.6 10.8c.2 1.4.8 2.6 1.6 3.6" /><path d="M15.4 12.6c1.8-1.6 3.2-2 5-1.8-.2 1.4-.8 2.6-1.6 3.6" /></>,
 };
 
 /* Die Uebersetzung. Links, was in den Daten steht; rechts, was gezeichnet
    wird. Was hier fehlt, bleibt ein Emoji — die Tabelle darf wachsen, ohne
    dass irgendwo sonst etwas angefasst werden muss. */
 export const EMOJI_IKON = {
+  /* 08.12.2026: bisher als Emoji gezeigte Zeichen */
+  "🌋": "berg", "🌪": "wirbel", "💔": "herzBruch", "🚩": "fahne", "🚪": "tuer", "🪫": "batterie", "🫂": "umarmung", "↗": "pfeilAuf", "⏸": "pause", "▶": "play", "⚡": "blitz", "⛈": "gewitter", "✈": "flugzeug", "❄": "schnee", "🃏": "karte", "🌀": "spirale", "🌐": "welt", "🌤": "sonneWolke", "🌦": "regen", "🌧": "regen", "🌨": "schnee", "🌲": "baum", "🍽": "essen", "🎐": "wind", "🎡": "sonnenaufgang", "🎭": "maske", "🎵": "musik", "🎶": "musik", "🏡": "haus", "🏠": "haus", "👥": "gruppe", "💼": "koffer", "📌": "pin", "📵": "handyAus", "📸": "kamera", "🔑": "schluessel", "🗝": "schluessel", "🔢": "zahl", "🔴": "punkt", "🕊": "vogel", "🦉": "vogel", "🕸": "netz", "🖋": "stift", "🗣": "gespraech", "🙅‍♀": "hand", "🙅": "hand", "🚶‍♀": "gehen", "🚶": "gehen", "🛁": "bad", "🤗": "umarmung", "🦋": "schmetterling", "🧖‍♀": "bad", "🧖": "bad", "🧘": "lotus", "🧘‍♀": "lotus", "🪟": "fenster", "👁": "auge", "♾": "unendlich", "🪄": "zauberstab", "🪶": "feder", "🐚": "schale", "🌱": "blatt", 
   "🤍": "herz", "💗": "herz", "💞": "herz", "🖤": "herz", "❤": "herz", "❤️": "herz", "💖": "herz", "🫀": "herz", "💜": "herz", "💛": "herz",
   "✨": "funke", "✦": "funke", "⭐": "funke", "💫": "funke", "🌟": "funke",
   "✓": "haken", "✅": "haken", "☑": "haken",
@@ -140,6 +256,11 @@ export const EMOJI_IKON = {
 };
 
 export function Ikon({ n, size = 20, strich = 1.5, style, titel }) {
+  const L = LUCIDE[n];
+  if (L) return (
+    <L size={size} strokeWidth={strich} aria-hidden={titel ? undefined : "true"} role={titel ? "img" : undefined}
+      aria-label={titel} style={{ display: "block", flexShrink: 0, ...style }} />
+  );
   const d = P[n];
   if (!d) return null;
   return (
@@ -160,7 +281,8 @@ export function Ikon({ n, size = 20, strich = 1.5, style, titel }) {
    Groesse und auf fester Grundlinie, damit eine Liste nicht springt. */
 export function Sym({ e, size = 20, strich = 1.5, style, titel }) {
   if (!e) return null;
-  const n = EMOJI_IKON[e] || EMOJI_IKON[String(e).replace(/️/g, "")];
+  const roh = String(e).replace(/\uFE0F/g, "");
+  const n = EMOJI_IKON[e] || EMOJI_IKON[roh] || EMOJI_IKON[roh.replace(/\u200D[\u2640\u2642]$/, "")];
   if (n) return <Ikon n={n} size={size} strich={strich} style={style} titel={titel} />;
   return (
     <span aria-hidden="true" style={{
