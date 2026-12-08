@@ -1906,7 +1906,7 @@ export async function ladeMitgliedSeite(userId = null) {
   const id = userId || (await meineUserId());
   if (!id) return null;
   const { data, error } = await supabase.from("mitglied_seiten").select(SEITE_FELDER).eq("user_id", id).maybeSingle();
-  if (error) { console.warn("ladeMitgliedSeite:", error.message); return null; }
+  if (error) { console.warn("ladeMitgliedSeite:", error.message); return false; }  // false = Fehler, null = keine Seite
   return data;
 }
 

@@ -5583,7 +5583,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       {/* Profil im Community-Stil ganz oben (Wunsch ilho, 08.12.2026): Titelbild,
           rundes Foto, Herkunft aus dem Code, Reiter unter dem Namen. */}
       <div style={{ margin: "0 0 4px" }}>
-        <MitgliedSeite C={C} go={go} alias={nameShown} avatar={prefs.avatar} punkte={punkte} openPunkte={openPunkte} ilhoProfil={prefs.ilhoProfil} />
+        <MitgliedSeite C={C} go={go} alias={nameShown} onAvatar={(url) => setPrefs && setPrefs((p) => ({ ...p, avatar: url }))} avatar={prefs.avatar} punkte={punkte} openPunkte={openPunkte} ilhoProfil={prefs.ilhoProfil} />
       </div>
       <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
       {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
@@ -13359,7 +13359,7 @@ export default function IlhoApp() {
               {tab === "media" && <><MediaBanner video={S2GVID.mediathek} poster={S2GIMG.mediathek} title="Mediathek" subtitle="Deine Inhalte, dein Raum" height={200} /><Mediathek uploads={uploads} setUploads={setUploads} tools={tools} setTools={setTools} office={office} setOffice={setOffice} bindung={bindung} /></>}
               {tab === "team" && <TeamNachrichten />}
               {tab === "dokumente" && <MeineDokumente />}
-              {tab === "seite" && <MitgliedSeite key={(seiteId || "ich") + (seiteBearbeiten ? "-b" : "")} C={C} userId={seiteId} go={go} alias={anon ? "" : alias} avatar={prefs?.avatar} punkte={punkte} openPunkte={() => setPkModal(true)} ilhoProfil={prefs?.ilhoProfil} startBearbeiten={seiteBearbeiten && !seiteId} />}
+              {tab === "seite" && <MitgliedSeite key={(seiteId || "ich") + (seiteBearbeiten ? "-b" : "")} C={C} userId={seiteId} go={go} alias={anon ? "" : alias} avatar={prefs?.avatar} punkte={punkte} openPunkte={() => setPkModal(true)} ilhoProfil={prefs?.ilhoProfil} startBearbeiten={seiteBearbeiten && !seiteId} onAvatar={(url) => setPrefs((p) => ({ ...p, avatar: url }))} />}
               {tab === "tarot" && <div style={{ margin: "0 0 -20px" }}><Tarot go={go} /></div>}
               {tab === "mantra" && <div style={{ margin: "0 0 -20px" }}><MantraRaum mantras={MOTIVATION} startIndex={dayIndex()} addPunkte={addPunkte} /></div>}
               {tab === "meditation" && <><MeditationCine addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l || "Meditation abgeschlossen"); }} /><GefuehrteMeditationen prefs={prefs} setPrefs={setPrefs} addPunkte={(n, l) => { tagesAktivitaet("meditation"); addPunkte(n, l); }} /></>}

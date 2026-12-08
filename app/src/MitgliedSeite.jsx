@@ -73,11 +73,13 @@ const alsJpeg = (datei) => new Promise((fertig) => {
 });
 const leer = () => ({ anzeigename: "", ort: "", spruch: "", ueber_mich: "", aktuell: "", interessen: [], titelbild_pfad: null, profilbild_pfad: null, links: {}, angebote: [], events: [], medien: [], sichtbar: true });
 
-export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar = null, punkte = 0, openPunkte = null, ilhoProfil = null, startBearbeiten = false }) {
+export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar = null, punkte = 0, openPunkte = null, ilhoProfil = null, startBearbeiten = false, onAvatar = null }) {
   const [seite, setSeite] = useState(undefined);   // undefined = lädt, null = keine
   const [ich, setIch] = useState(null);
   const [reiter, setReiter] = useState("ueber");
   const [herkunft, setHerkunft] = useState(null);
+  const [ladeFehler, setLadeFehler] = useState(false);
+  const [neuLaden, setNeuLaden] = useState(0);
   const profilRef = useRef(null);
   const [bearbeite, setBearbeite] = useState(false);
   const [entwurf, setEntwurf] = useState(null);
@@ -96,10 +98,10 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
     setSeite(undefined); setBearbeite(false); setGrund(null); setMeldeHinweis("");
     Promise.all([meineUserId(), ladeMitgliedSeite(userId), ladeMitgliedHerkunft(userId)]).then(([id, s, h]) => {
       if (!aktiv) return;
-      setIch(id); setSeite(s || null); setHerkunft(h || null);
+      setIch(id); setLadeFehler(s === false); setSeite(s || null); setHerkunft(h || null);
     });
     return () => { aktiv = false; };
-  }, [userId]);
+  }, [userId, neuLaden]);
 
   const eigene = !userId || userId === ich;
   const kurz = (t) => { setMeldung(t); setTimeout(() => setMeldung(""), 4000); };
@@ -135,6 +137,8 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
     if (r.fehler) { kurz(r.fehler); return; }
     zuLoeschen.current.forEach((pfad) => profilFotoLoeschen(pfad));
     setSeite(r.seite); setBearbeite(false); kurz("Gespeichert.");
+    // Profilfoto auch für Heute & Co. übernehmen (prefs.avatar).
+    if (onAvatar && r.seite?.profilbild_pfad) onAvatar(profilMedienUrl(r.seite.profilbild_pfad));
   };
 
   const fotoWaehlen = async (e, ziel) => {
@@ -300,6 +304,17 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
           <button onClick={speichern} disabled={arbeitet} style={{ ...knopf(true), flex: 1, opacity: arbeitet ? .6 : 1 }}>{arbeitet ? "Moment …" : "Speichern"}</button>
           <button onClick={abbrechen} style={{ ...knopf(false), flex: 1 }}>Abbrechen</button>
         </div>
+      </div>
+    );
+  }
+
+  /* ── Laden fehlgeschlagen: nicht das leere Formular anbieten ── */
+  if (ladeFehler) {
+    return (
+      <div style={{ padding: "30px 22px", textAlign: "center" }}>
+        <div style={{ fontFamily: serif, fontSize: 23, color: C.espresso, marginBottom: 8 }}>Profil konnte nicht geladen werden</div>
+        <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "0 auto 16px", maxWidth: 320 }}>Prüfe deine Verbindung und versuche es noch einmal.</p>
+        <button onClick={() => setNeuLaden((n) => n + 1)} style={knopf(true)}>Erneut versuchen</button>
       </div>
     );
   }
