@@ -568,10 +568,12 @@ export function Weiterempfehlen({ C, id = "empfehlen" }) {
         {meldung && <div style={{ fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum, marginTop: 10 }}>{meldung}</div>}
 
         <div style={{ marginTop: 16, padding: "12px 14px 8px", borderRadius: 15, background: C.goldPale }}>
-          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.plum, marginBottom: 2 }}>Das bekommt ihr beide</div>
+          <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.plum, marginBottom: 2 }}>So funktioniert's</div>
           {schritt(1, "Du teilst deinen Link – per WhatsApp, Nachricht oder E-Mail.")}
           {schritt(2, "Sie meldet sich über deinen Link bei smile2go an.")}
-          {schritt(3, <>Du bekommst <strong>{EMPFEHL_BONUS.du} Lichtpunkte</strong>, sie startet mit <strong>{EMPFEHL_BONUS.sie} Lichtpunkten</strong>.</>)}
+          {/* Belohnung (Vorschlag EMPFEHL_BONUS) erst anzeigen, wenn ilho die Regel festlegt
+              und die Gutschrift gebaut ist — kein Versprechen, das die App nicht hält. */}
+          {schritt(3, "Ihr wachst gemeinsam – ein Dankeschön in Lichtpunkten für Empfehlungen kommt bald.")}
         </div>
       </div>
     </div>
