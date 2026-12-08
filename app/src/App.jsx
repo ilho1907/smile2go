@@ -12735,7 +12735,60 @@ function MeineReise({ go, bindung, openExpertin, verbinden }) {
       {/* 08.12.2026 (Wunsch ilho): kein „Coachin finden", keine Liste der
           Coachinnen & Expertinnen, kein „Coaching nach Themen" mehr hier.
           Wer schon eine Coachin hat, sieht nur den kurzen Draht zu ihr. */}
+      <MeineBuchungen bindung={bindung} go={go} />
       {bindung?.coach_id && <MeineCoachinKurz bindung={bindung} go={go} />}
+    </div>
+  );
+}
+
+/* Meine Buchungen (08.12.2026, Wunsch ilho): ihre kommenden Termine auf
+   einen Blick — mit Beitreten und Stornieren, ohne erst in „Termin buchen". */
+function MeineBuchungen({ bindung, go }) {
+  const [liste, setListe] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const laden = () => ladeMeineTermine().then((d) => setListe(d || []));
+  useEffect(() => { laden(); }, [bindung?.coach_id]);
+  const stornieren = async (id) => {
+    setBusy(true); setErr("");
+    try { await terminStornieren(id); await laden(); } catch (e) { setErr(e.message || "Stornieren hat nicht geklappt."); }
+    setBusy(false);
+  };
+  const sans = "system-ui, sans-serif";
+  const kanal = (k) => (k === "video" ? "Video" : k === "telefon" ? "Telefon" : "Vor Ort");
+  return (
+    <div style={{ margin: "24px 20px 0" }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
+        <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: 0 }}>Meine Buchungen</h2>
+        <button onClick={() => go("buchen")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Termin buchen ›</button>
+      </div>
+      {err && <div style={{ fontFamily: sans, fontSize: 14.5, color: "#A8552F", background: "#F9EBE2", borderRadius: 12, padding: "10px 13px", marginBottom: 10 }}>{err}</div>}
+      {liste === null ? null : liste.length === 0 ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
+          <span style={{ width: 42, height: 42, borderRadius: 13, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n="kalender" size={21} /></span>
+          <span style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45 }}>Noch keine Termine gebucht. Wenn du einen Termin buchst, findest du ihn hier.</span>
+        </div>
+      ) : liste.map((t) => {
+        const d = new Date(t.beginn);
+        return (
+          <div key={t.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 16px", marginBottom: 10, borderRadius: 20, background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft})`, border: `1px solid ${C.line}` }}>
+            <span style={{ width: 54, flexShrink: 0, textAlign: "center", padding: "6px 0", borderRadius: 14, background: C.card }}>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.plum }}>{d.toLocaleDateString("de-DE", { month: "short" })}</span>
+              <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso, lineHeight: 1.1 }}>{d.getDate()}</span>
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 16, fontWeight: 700, color: C.espresso }}>{t.titel || "Coaching-Session"}</span>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink, marginTop: 2 }}>
+                {d.toLocaleDateString("de-DE", { weekday: "long" })}, {d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr · {t.dauer_min} Min · {kanal(t.kanal)}
+              </span>
+              <span style={{ display: "flex", gap: 14, marginTop: 6 }}>
+                {t.video_url && <a href={t.video_url} target="_blank" rel="noreferrer" style={{ fontFamily: sans, fontSize: 14, fontWeight: 700, color: C.plum, textDecoration: "none" }}>Beitreten ›</a>}
+                <button onClick={() => stornieren(t.id)} disabled={busy} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14, color: C.ink, textDecoration: "underline" }}>Stornieren</button>
+              </span>
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
