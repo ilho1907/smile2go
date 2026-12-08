@@ -187,19 +187,19 @@ function BuchVollbild({ quelle, title, subtitle, onClose, children }) {
       {seiteSichtbar && (
         <div ref={seiteRef} style={{
           position: "absolute", inset: 0, transformOrigin: "0 0", overflowY: "auto", WebkitOverflowScrolling: "touch",
-          background: "linear-gradient(105deg, #EFE2CC 0%, #FDF8EC 6%, #FFFDF6 55%, #F8EFDD 100%)",
-          boxShadow: "inset 18px 0 24px -18px rgba(58,42,34,.35)",
+          background: "var(--tb-blatt)",
+          boxShadow: "inset 18px 0 24px -18px rgba(0,0,0,.35)",
         }}>
           {phase !== "seite" && (
             <div style={{ animation: "s2gInhalt .5s ease both", maxWidth: 560, margin: "0 auto", padding: "calc(env(safe-area-inset-top, 0px) + 18px) 18px calc(env(safe-area-inset-bottom, 0px) + 40px)" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
                 <div>
-                  <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: PLUM_D }}>{title}</div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#7A6B7A", marginTop: 2 }}>{datum}</div>
+                  <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: "var(--tb-tinte)" }}>{title}</div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "var(--tb-leise)", marginTop: 2 }}>{datum}</div>
                 </div>
                 <button onClick={schliessen} aria-label="Tagebuch schließen" style={{
-                  width: 44, height: 44, borderRadius: "50%", border: `1.5px solid ${PLUM}`, background: "rgba(255,255,255,.7)",
-                  color: PLUM, fontSize: 22, lineHeight: 1, cursor: "pointer", flexShrink: 0,
+                  width: 44, height: 44, borderRadius: "50%", border: "1px solid var(--tb-rand)", background: "var(--tb-feld)",
+                  color: "var(--tb-tinte)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", fontSize: 22, lineHeight: 1, cursor: "pointer", flexShrink: 0,
                 }}>✕</button>
               </div>
               {children}
