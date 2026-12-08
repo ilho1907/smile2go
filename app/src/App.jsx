@@ -14,6 +14,7 @@ import { adventStand } from "./advent";
 import KartenStapel from "./KartenStapel";
 import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
+import IntroFenster, { introSchonGesehen } from "./IntroFenster";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -45,7 +46,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
@@ -7460,6 +7461,7 @@ function Community({ addPunkte, alias, anon, bindung }) {
 /* ── App-Guide (mit Begrüßungsvideo von Anja) ── */
 function AppGuide() {
   const [ab, setAb] = useState(false);
+  const [intro, setIntro] = useState(false);
   const schritte = [
     { icon: "☀️", t: "Heute", s: "Dein Tagesüberblick & tägliche Impulse." },
     { icon: "🔮", t: "Orakel", s: "Tageskarte, Horoskop & Mystik." },
@@ -7486,6 +7488,20 @@ function AppGuide() {
           </video>
         )}
       </Card>
+      <Card style={{ marginBottom: 20, padding: 0, overflow: "hidden" }}>
+        <button onClick={() => setIntro(true)} style={{ display: "block", width: "100%", background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}>
+          <div style={{ position: "relative", height: 150, background: `center 38% / cover url(${INTRO_VIDEO.offen})` }}>
+            <span style={{ position: "absolute", left: 14, bottom: 12, width: 46, height: 46, borderRadius: "50%", background: "rgba(255,250,244,.85)", color: C.plum, fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 14px rgba(60,20,50,.3)" }}>▶</span>
+          </div>
+          <div style={{ padding: "12px 16px 14px" }}>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>Das Fenster zu deinem Tag</div>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 4, lineHeight: 1.5 }}>
+              Das kleine Intro vom ersten Öffnen. Jeden Morgen öffnest du hier dein Fenster: Du sagst, wie deine Energie heute ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
+            </div>
+          </div>
+        </button>
+      </Card>
+      {intro && <IntroFenster wiederholung beiEnde={() => setIntro(false)} />}
       <Eyebrow color={C.plum}>So findest du dich zurecht</Eyebrow>
       <div style={{ marginTop: 8 }}>
         {schritte.map((s) => (
@@ -12896,6 +12912,8 @@ export default function IlhoApp() {
   const [prefs, setPrefs] = useState({ tiles: ["orakel", "luma", "tagebuch", "musik"] });
   const [meinZeichen, setMeinZeichen] = useState(null);
   const [pkModal, setPkModal] = useState(false);
+  // Begrüßungs-Intro: nur beim allerersten Öffnen auf diesem Gerät.
+  const [introOffen, setIntroOffen] = useState(() => !introSchonGesehen());
   const [tools, setTools] = useState({ gcal: true, health: false, notion: false, spotify: false, zoom: false, whatsapp: true });
   const [kursWahl, setKursWahl] = useState([]);
   const [ziele, setZiele] = useState([]);
@@ -13288,6 +13306,8 @@ export default function IlhoApp() {
             {!isSub && tab !== "luma" && (
               <div className={"s2g-kompakt s2g-glas" + (obenKlein ? " an" : "")} aria-hidden="true">{(NAV.find((n) => n.k === tab) || {}).t || TITLES[tab] || ""}</div>
             )}
+
+            {introOffen && <IntroFenster beiEnde={() => setIntroOffen(false)} />}
 
             {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
               <Willkommen name={anzeigeName} beiEnde={({ grund, punkte: p, ziel }) => {

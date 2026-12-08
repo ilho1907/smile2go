@@ -355,3 +355,12 @@ export const BEZIEHUNG_VIDEOS = {
   "modul-08": bz("fbac337a-2ca1-4007-8228-d77b84d3b2e1", "e84b1530-b000-496c-a8e8-5a0ffb377d98"), // Die vier Reiter
   "modul-10": bz("f06ca044-5f4b-4758-b5cc-e35a85fd9570", "5e3b1c54-235b-4be5-876f-5dda74d53b1d"), // Puls 100
 };
+
+// Begrüßungs-Intro beim ersten Öffnen (IntroFenster.jsx): Fenster öffnet sich
+// zu Sonne und Meer. Higgsfield (gpt_image_2_6 Start-/Endbild → kling3_0, 5 s,
+// ohne Ton), 720×1280. Standbilder = erstes/letztes Videobild.
+export const INTRO_VIDEO = {
+  video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/0868a90c-33c0-4dc5-a2cc-123603600875.mp4",
+  zu: "/media/img/intro_zu.jpg",
+  offen: "/media/img/intro_offen.jpg",
+};
