@@ -49,6 +49,7 @@ const STIL = `
 @media (prefers-reduced-motion: reduce) {
   .s2gIntro-zeile span, .s2gIntro-sig span { animation: none; clip-path: none; }
   .s2gIntro-glanz { animation: none; }
+  .s2gIntro-knopf { opacity: 1; }
   .s2gIntro-flaeche { transition: opacity .4s ease; }
   .s2gIntro.raus .s2gIntro-flaeche { transform: none; filter: none; }
 }
@@ -71,6 +72,7 @@ function Handschrift({ zeilen, sig, start = 0 }) {
 export default function IntroFenster({ beiEnde, wiederholung = false }) {
   const [phase, setPhase] = useState("zu");
   const [fensterAn, setFensterAn] = useState(false);
+  const [fensterDurch, setFensterDurch] = useState(false);   // Fenster-Video bis zum Ende gelaufen
   const film = useRef(null);
   const fenster = useRef(null);
 
@@ -122,12 +124,11 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
   // Sicherheitsnetz: hängt das Fenster-Video, nach 9 s trotzdem weiter.
   useEffect(() => {
     if (phase !== "fenster") return;
-    const t = setTimeout(() => setPhase((x) => (x === "fenster" ? "offen" : x)), 9000);
+    const t = setTimeout(() => { try { fenster.current?.pause(); } catch {} setPhase((x) => (x === "fenster" ? "offen" : x)); }, 9000);
     return () => clearTimeout(t);
   }, [phase]);
 
   const ueberspringen = () => { try { film.current?.pause(); } catch {} setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
-  const zeigtFenster = phase === "fenster" || phase === "offen" || phase === "raus";
 
   return (
     <div className={"s2gIntro" + (phase === "raus" ? " raus" : "")} role="dialog" aria-modal="true" aria-label="Willkommen bei smile2go">
@@ -138,11 +139,11 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
         {(phase === "offen" || phase === "raus") && <img className="s2gIntro-bild" src={INTRO_VIDEO.offen} alt="" />}
         <video
           ref={fenster}
-          className={"s2gIntro-bild s2gIntro-video" + (fensterAn && zeigtFenster ? " an" : "")}
+          className={"s2gIntro-bild s2gIntro-video" + (fensterAn && (phase === "fenster" || fensterDurch) ? " an" : "")}
           src={INTRO_VIDEO.video}
           muted playsInline preload="auto"
           onPlaying={() => setFensterAn(true)}
-          onEnded={() => setPhase("offen")}
+          onEnded={() => { setFensterDurch(true); setPhase("offen"); }}
           aria-hidden="true"
         />
         <div className="s2gIntro-schleier" />
