@@ -736,7 +736,7 @@ const Segment = ({ optionen, wert, onWahl }) => {
 
 /* Pfeil nach rechts für Listenzeilen (18 pt, Akzentfarbe). */
 const ChevronRechts = () => (
-  <svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke={C.gold} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="m2 2 8 8-8 8" /></svg>
+  <svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke={C.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="m2 2 8 8-8 8" /></svg>
 );
 const ChevronLinks = () => (
   <svg viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>
@@ -9913,7 +9913,7 @@ const MEHR_GRUPPEN = [
     ] },
     { g: "Challenges & Fortschritt", items: [
       { icon: "🏆", t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
-      { icon: "🎯", t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
+      { icon: "🎯", t: "To-do-Liste & Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
       { icon: "✨", t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
       { icon: "📊", t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
     ] },
@@ -9932,6 +9932,38 @@ const MEHR_GRUPPEN = [
 ];
 
 /* Kleiner Weg in die Community — unter Themen- und Expertinnen-Bildern. */
+/* To-do-Liste als Glaskarte oben auf „Entdecken": die nächsten offenen
+   Aufgaben, Tippen öffnet die ganze Liste (Aufgaben). */
+function ToDoKarte({ aufgaben = [], go }) {
+  const offen = aufgaben.filter((a) => !a.erledigt);
+  return (
+    <Card onClick={() => go("aufgaben")} style={{ marginBottom: 24 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span className="s2g-glaskachel-zeichen" style={{ width: 48, height: 48, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum, flexShrink: 0 }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11" /><path d="m3.5 6.5 1.3 1.3 2.2-2.6M3.5 12l1.3 1.3 2.2-2.6" /><circle cx="5" cy="17.5" r="1.4" /></svg>
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 19, color: C.espresso }}>Meine To-do-Liste</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 2 }}>
+            {offen.length ? `${offen.length} offen · jede erledigte +10 ✨` : "Noch nichts offen — setz dir die erste Aufgabe"}
+          </span>
+        </span>
+        <ChevronRechts />
+      </div>
+      {offen.length > 0 && (
+        <div style={{ marginTop: 14, display: "grid", gap: 8 }}>
+          {offen.slice(0, 3).map((a) => (
+            <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.espresso, lineHeight: 1.35 }}>
+              <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 6, border: `1.5px solid ${C.gold}`, flexShrink: 0 }} />
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{a.titel}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function CommunityLink({ go, text = "In der Community" }) {
   return (
     <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}>
@@ -9946,7 +9978,7 @@ function CommunityLink({ go, text = "In der Community" }) {
   );
 }
 
-function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0, istCoach = false }) {
+function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0, istCoach = false, aufgaben = [] }) {
   const [auf, setAuf] = useState(null);
   // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
   const gruppen = MEHR_GRUPPEN
@@ -10015,7 +10047,9 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
 
   return (
     <div style={{ padding: "24px var(--s2g-rand)" }}>
-      <Eyebrow>Entdecken</Eyebrow>
+      {/* To-do-Liste ganz oben (08.12.2026, ilho: „to do list yok") — vorher nur
+          versteckt unter „Challenges & Fortschritt › Meine Ziele". */}
+      <ToDoKarte aufgaben={aufgaben} go={go} />
 
       {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
           Dazwischen die Übungen aus „Üben & Ankommen" als eigene Bildkarten. */}
@@ -10031,36 +10065,36 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
       />
       <CommunityLink go={go} text="Zu den Themen in der Community" />
       <ExpertinnenKarussell onOeffnen={openExpertin} stil={{ marginBottom: 8 }} />
-      <Card onClick={() => go("expertinnen")} style={{ marginBottom: 10, display: "flex", alignItems: "center", gap: 12, padding: 14 }}>
-        <span style={{ fontSize: 21 }}><Sym e="✨" size={20} /></span>
+      <Card onClick={() => go("expertinnen")} style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 14 }}>
+        <span className="s2g-glaskachel-zeichen" style={{ width: 44, height: 44, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum, flexShrink: 0 }}><Sym e="✨" size={22} /></span>
         <span style={{ flex: 1 }}>
           <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17, color: C.espresso }}>Alle Coachinnen & Expertinnen</span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink }}>Eine Liste — finden, kennenlernen, Angebote</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 2 }}>Finden, kennenlernen, Angebote</span>
         </span>
-        <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        <ChevronRechts />
       </Card>
       <CommunityLink go={go} text="Expertinnen in der Community" />
       {gruppen.map((gr) => {
         const rhythmus = WOCHEN_GRUPPEN.includes(gr.g);
         const ersterBlock = rhythmus && gr.g === gruppen.find((g) => WOCHEN_GRUPPEN.includes(g.g))?.g;
         return (
-        <div key={gr.g} style={{ marginBottom: 8, borderTop: `1px solid ${C.line}` }}>
+        <div key={gr.g} data-glas="1" className="s2g-glaskachel" style={{ marginBottom: 14, borderRadius: 22, padding: auf === gr.g ? "4px 14px 6px" : "4px 14px" }}>
           <button
             onClick={() => setAuf(auf === gr.g ? null : gr.g)}
             aria-expanded={auf === gr.g}
             style={{
-              width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 48,
-              padding: "13px 2px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
+              width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 56,
+              padding: "12px 4px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
             }}
           >
             <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17.5, fontWeight: 700, color: C.espresso }}>{gr.g}</span>
             {rhythmus && auf !== gr.g && wochenPool[offenIdx] && (
-              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.gold, textAlign: "right", lineHeight: 1.3 }}>
+              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: C.gold, textAlign: "right", lineHeight: 1.3 }}>
                 Neu: {wochenPool[offenIdx].t}
               </span>
             )}
-            <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.mut }}>{gr.items.length}</span>
-            <span style={{ color: C.mut, fontSize: 14.5, transform: auf === gr.g ? "rotate(180deg)" : "none", transition: "transform .2s" }}>⌄</span>
+            <span style={{ minWidth: 26, height: 26, padding: "0 8px", borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: C.plum, background: C.goldPale }}>{gr.items.length}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, transform: auf === gr.g ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="m6 9 6 6 6-6" /></svg>
           </button>
           {auf === gr.g && (<>
           {rhythmus && !ersterBlock && (
@@ -10098,8 +10132,8 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                     background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
                   }}
                 >
-                  <div style={{
-                    width: 44, height: 44, borderRadius: 12, background: offen ? C.card : C.beige,
+                  <div className="s2g-glaskachel-zeichen" style={{
+                    width: 44, height: 44, borderRadius: 999, color: C.plum,
                     display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                     filter: gesperrt ? "grayscale(.75)" : "none",
                   }}><Sym e={x.icon} size={20} /></div>
@@ -13389,7 +13423,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr aufgaben={aufgaben} go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
