@@ -211,3 +211,10 @@ input[type="range"] { accent-color: var(--s2g-akzent); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .s2g-glas, .s2g-blatt { background: var(--s2g-glas-dicht) !important; }
 }
+
+/* Dunkel-Netz: von dunkelNetz.js markierte Inline-Farben im dunklen Modus */
+:root[data-thema="dunkel"] [data-s2g-nf] {
+  background: var(--s2g-card, #2A1A27) !important;
+  border-color: var(--s2g-linie, #3F2A3B) !important;
+}
+:root[data-thema="dunkel"] [data-s2g-nt] { color: var(--s2g-text, #F8EDF4) !important; }
