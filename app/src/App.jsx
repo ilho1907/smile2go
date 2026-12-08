@@ -12973,6 +12973,19 @@ export default function IlhoApp() {
   const [intake, setIntake] = useState(null);
   const [checkins, setCheckins] = useState([]);
   const [ilhoOpen, setIlhoOpen] = useState(false);
+  // ilho-Knopf weicht beim Scrollen zur Seite, damit er keine Karte verdeckt
+  // (Wunsch ilho, 08.12.2026); steht die Seite still, kommt er zurück.
+  const ilhoKnopfRef = useRef(null);
+  useEffect(() => {
+    let t = 0;
+    const weg = () => {
+      ilhoKnopfRef.current?.classList.add("weg");
+      clearTimeout(t);
+      t = setTimeout(() => ilhoKnopfRef.current?.classList.remove("weg"), 900);
+    };
+    window.addEventListener("scroll", weg, { passive: true });
+    return () => { window.removeEventListener("scroll", weg); clearTimeout(t); };
+  }, []);
   const [ilhoAktiv, setIlhoAktiv] = useState(true);
   const [archetyp, setArchetyp] = useState(null);
   const [qigong, setQigong] = useState([]);
@@ -13535,7 +13548,7 @@ export default function IlhoApp() {
             {ilhoAktiv && (
               <div style={{ position: "fixed", left: 0, right: 0, top: 0, bottom: 0, margin: "0 auto", maxWidth: "var(--s2g-rahmen, 440px)", pointerEvents: "none", zIndex: ilhoOpen ? 26 : 22 }}>
                 {!ilhoOpen && (
-                  <button onClick={() => setIlhoOpen(true)} style={{
+                  <button ref={ilhoKnopfRef} className="s2g-ilho-knopf" onClick={() => setIlhoOpen(true)} style={{
                     position: "absolute", right: 16, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto",
                     width: 58, height: 58, borderRadius: "50%", cursor: "pointer",
                     background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, border: "3px solid " + C.card, color: "#fff",
