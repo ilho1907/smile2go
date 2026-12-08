@@ -848,7 +848,7 @@ function FarbWahl() {
           <button key={id} type="button" aria-pressed={an} onClick={() => setzeThema(id)}
             style={{ textAlign: "left", padding: 10, borderRadius: 16, cursor: "pointer", background: C.card, border: `2px solid ${an ? C.gold : C.line}`, boxShadow: an ? `0 0 0 3px ${C.goldPale}` : "none", fontFamily: "system-ui, sans-serif" }}>
             <div style={{ height: 44, borderRadius: 10, background: t.panel, marginBottom: 8, position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", left: 8, bottom: 7, right: 8, height: 12, borderRadius: 99, background: t.farben.gold, border: "1px solid rgba(255,255,255,.35)" }} />
+              <div style={{ position: "absolute", left: 8, bottom: 7, right: 8, height: 12, borderRadius: 99, background: t.farben.gold, border: `1px solid ${t.panelZeichen}` }} />
             </div>
             <div style={{ display: "flex", gap: 4, marginBottom: 6 }}>
               {t.vorschau.map((f, i) => <span key={i} style={{ flex: 1, height: 8, borderRadius: 4, background: f, border: "1px solid rgba(0,0,0,.06)" }} />)}

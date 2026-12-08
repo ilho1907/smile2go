@@ -77,7 +77,7 @@ export const THEMEN = [
       rose: "#E99AB0", roseSoft: "#2E1B2A", plum: "#F3B6D0", aufGold: "#FFFFFF",
     },
   },
-  /* Drei Edelstein-Themen (08.12.2026), jedes mit eigener Nacht-Variante
+  /* Edelstein-Themen (08.12.2026), jedes mit eigener Nacht-Variante
      für Profil › Darstellung › Dunkel. */
   {
     id: "mondstein", panel: "linear-gradient(160deg, #3A5590 0%, #16233F 100%)", panelZeichen: "#A6C3E6", punkt: "rgba(58,85,144,.10)", nav: "rgba(250,251,254,.88)", name: "Mondstein", art: "hell", nachtId: "mondstein-nacht",
@@ -113,6 +113,17 @@ export const THEMEN = [
     },
   },
   {
+    id: "smaragdbronze", panel: "linear-gradient(160deg, #1F4A40 0%, #0E211D 100%)", panelZeichen: "#C59B5F", punkt: "rgba(22,48,43,.08)", nav: "rgba(251,249,244,.88)", name: "Smaragd & Bronze", art: "hell", nachtId: "smaragdbronze-nacht",
+    vorschau: ["#F6F3EC", "#16302B", "#2F7A62", "#C59B5F"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #DCE7E1 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #F1E4CC 0%, transparent 60%), #F6F3EC",
+    farben: {
+      cream: "#F6F3EC", card: "#FFFFFF", beige: "#EEE9DE", line: "#E2DCCD",
+      gold: "#16302B", goldSoft: "#8A6A3C", goldPale: "#EAF0EC",
+      espresso: "#14241F", ink: "#5E6B64", sage: "#2F7A62",
+      rose: "#C59B5F", roseSoft: "#F8F4EC", plum: "#16302B", aufGold: "#F7EBD3",
+    },
+  },
+  {
     id: "mondstein-nacht", panel: "linear-gradient(160deg, #2F4A82 0%, #111B33 100%)", panelZeichen: "#A6C3E6", punkt: "rgba(166,195,230,.07)", nav: "rgba(16,24,42,.62)", name: "Mondstein Nacht", art: "dunkel", nurDarstellung: true, tief: "#2A3F6E",
     vorschau: ["#0F1626", "#5A7BC0", "#A6C3E6", "#22355F"],
     grund: "radial-gradient(90% 40% at 8% 0%, rgba(58,85,144,.38) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(166,195,230,.16) 0%, transparent 60%), #0F1626",
@@ -145,6 +156,17 @@ export const THEMEN = [
       rose: "#E7B5C3", roseSoft: "#2E1B23", plum: "#F2C4D1", aufGold: "#FFFFFF",
     },
   },
+  {
+    id: "smaragdbronze-nacht", panel: "linear-gradient(160deg, #1F4A40 0%, #0B1A17 100%)", panelZeichen: "#C59B5F", punkt: "rgba(197,155,95,.07)", nav: "rgba(14,31,27,.62)", name: "Smaragd & Bronze Nacht", art: "dunkel", nurDarstellung: true, tief: "#16302B",
+    vorschau: ["#0E1F1B", "#16302B", "#C59B5F", "#6FC2A2"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(47,122,98,.30) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(197,155,95,.16) 0%, transparent 60%), #0E1F1B",
+    farben: {
+      cream: "#0E1F1B", card: "#16302B", beige: "#122822", line: "#2A4A42",
+      gold: "#C59B5F", goldSoft: "#DDBB85", goldPale: "#1D3A33",
+      espresso: "#F4EEE2", ink: "#B4C2BB", sage: "#6FC2A2",
+      rose: "#C59B5F", roseSoft: "#183530", plum: "#E6CFA6", aufGold: "#16302B",
+    },
+  },
 ];
 
 /* Darstellung: "hell", "dunkel" oder "auto" (folgt dem Gerät). */
@@ -168,7 +190,7 @@ const glas = (hex, a) => {
 
 // Farbe wählen (Profil › App-Einstellungen › Farbe): Hell-Thema merken,
 // die App zeichnet sich über dasselbe Ereignis neu wie bei der Darstellung.
-export const WAEHLBARE_THEMEN = ["champagner", "mondstein", "amethyst", "rosenquarz"];
+export const WAEHLBARE_THEMEN = ["champagner", "mondstein", "amethyst", "rosenquarz", "smaragdbronze"];
 export function gewaehltesThema() {
   let id = STANDARD_THEMA;
   try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}
