@@ -107,6 +107,8 @@ export function gespeichertesThema() {
   const d = darstellung();
   const dunkel = d === "dunkel" || (d === "auto" && systemDunkel());
   if (dunkel && thema(id).art === "hell") return "nacht";
+  // Hell gewählt (oder Gerät hell), aber ein dunkles Thema gespeichert → Standard.
+  if (!dunkel && thema(id).art === "dunkel") return STANDARD_THEMA;
   return id;
 }
 

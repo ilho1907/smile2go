@@ -128,7 +128,7 @@
   position: fixed; inset: 0; z-index: 40;
   background: rgba(26, 8, 22, 0.32);
   display: flex; align-items: flex-end; justify-content: center;
-  animation: s2gGrundRein 0.35s ease both;
+  animation: s2gGrundRein 0.35s ease backwards;
   transition: opacity 0.3s ease;
 }
 .s2g-blatt-grund.zu { opacity: 0; }
@@ -139,7 +139,9 @@
   -webkit-backdrop-filter: blur(34px) saturate(180%);
   backdrop-filter: blur(34px) saturate(180%);
   padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px));
-  animation: s2gBlattRein 0.55s var(--s2g-gleiten) both;
+  /* backwards: nach dem Hereinfahren gibt die Animation transform frei, sonst
+     greifen Ziehen und Schließen (.zu) nicht. */
+  animation: s2gBlattRein 0.55s var(--s2g-gleiten) backwards;
   transition: transform 0.32s var(--s2g-gleiten);
   overscroll-behavior: contain;
 }
