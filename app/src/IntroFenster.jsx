@@ -1,8 +1,8 @@
 // IntroFenster.jsx — smile2go
 // Das Begrüßungs-Intro beim allerersten Öffnen: ein geschlossenes Fenster mit
-// ilhos handschriftlichem Gruß. „Hier öffnen“ spielt das Video (das Fenster
-// geht auf, Sonne und Meer), am Ende führt „Weiter“ mit einem weichen
-// Licht-Übergang in die App. Danach nie wieder von selbst — nur im App-Guide.
+// ilhos handschriftlichem Gruß. „Hier öffnen“ spielt das Begrüßungsvideo, danach
+// (oder mit „Weiter“) öffnet sich das Fenster zu Sonne und Meer und fließt mit
+// einem weichen Licht-Übergang in die App. Danach nie wieder von selbst — nur im App-Guide.
 // Gemerkt in localStorage „smile2go_intro_gesehen“ (bewusst ohne s2g_-Präfix,
 // damit das Abmelden es nicht löscht).
 import { useEffect, useRef, useState } from "react";
@@ -42,6 +42,8 @@ const STIL = `
 .s2gIntro-glanz { position: absolute; left: 50%; top: 40%; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,200,.95), rgba(255,220,150,0) 70%); animation: s2gPuls 2.4s ease-in-out infinite; pointer-events: none; }
 @keyframes s2gAuf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes s2gPuls { 0%,100% { transform: scale(4); opacity: .55; } 50% { transform: scale(7); opacity: .9; } }
+.s2gIntro-film { position: absolute; inset: 0; z-index: 2; background: #1E1019; transition: opacity .6s ease; }
+.s2gIntro-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .s2gIntro-video { opacity: 0; transition: opacity .35s ease; }
 .s2gIntro-video.an { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -64,11 +66,13 @@ function Handschrift({ zeilen, sig, start = 0 }) {
   );
 }
 
-// phase: zu (geschlossenes Fenster) · auf (Video läuft) · offen (Ende, „Weiter“) · raus (Übergang)
+// phase: zu (geschlossenes Fenster, Gruß) · film (Begrüßungsvideo mit Ton)
+//        · fenster (Fenster öffnet sich) · offen (kurzer Gruß) · raus (Licht-Übergang in die App)
 export default function IntroFenster({ beiEnde, wiederholung = false }) {
   const [phase, setPhase] = useState("zu");
-  const [videoAn, setVideoAn] = useState(false);
-  const vid = useRef(null);
+  const [fensterAn, setFensterAn] = useState(false);
+  const film = useRef(null);
+  const fenster = useRef(null);
 
   // Hintergrund nicht mitscrollen lassen, solange das Intro offen ist.
   useEffect(() => {
@@ -82,51 +86,81 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
     beiEnde?.();
   };
 
-  const oeffnen = () => {
-    haptik?.("tipp");
-    const v = vid.current;
-    if (!v || v.error) { setPhase("offen"); return; }   // Video nicht ladbar → offenes Fenster als Bild
-    setPhase("auf");
-    const p = v.play();
-    if (p && p.catch) p.catch(() => setPhase("offen"));   // kein Video → direkt das offene Fenster
-  };
-
-  // Sicherheitsnetz: hängt das Video (schlechtes Netz), nach 9 s trotzdem weiter.
-  useEffect(() => {
-    if (phase !== "auf") return;
-    const t = setTimeout(() => setPhase((x) => (x === "auf" ? "offen" : x)), 9000);
-    return () => clearTimeout(t);
-  }, [phase]);
-
-  const weiter = () => {
-    haptik?.("erfolg");
+  const raus = () => {
     if (ruhig()) { fertig(); return; }
     setPhase("raus");
     setTimeout(fertig, 1050);
   };
 
-  const ueberspringen = () => { setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
+  // 1 → 2: „Hier öffnen“ startet das Begrüßungsvideo (Tipp = Ton erlaubt).
+  const oeffnen = () => {
+    haptik?.("tipp");
+    const v = film.current;
+    if (!v || v.error) { fensterAuf(); return; }
+    setPhase("film");
+    const p = v.play();
+    if (p && p.catch) p.catch(() => fensterAuf());
+  };
+
+  // 2 → 3: Video zu Ende oder „Weiter“ — jetzt öffnet sich das Fenster.
+  const fensterAuf = () => {
+    try { film.current?.pause(); } catch {}
+    const v = fenster.current;
+    if (!v || v.error || ruhig()) { setPhase("offen"); return; }
+    setPhase("fenster");
+    const p = v.play();
+    if (p && p.catch) p.catch(() => setPhase("offen"));
+  };
+
+  // Fenster offen: kurz ilhos Gruß, dann fließt das Licht in die App.
+  useEffect(() => {
+    if (phase !== "offen") return;
+    const t = setTimeout(raus, ruhig() ? 2500 : 3800);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // Sicherheitsnetz: hängt das Fenster-Video, nach 9 s trotzdem weiter.
+  useEffect(() => {
+    if (phase !== "fenster") return;
+    const t = setTimeout(() => setPhase((x) => (x === "fenster" ? "offen" : x)), 9000);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  const ueberspringen = () => { try { film.current?.pause(); } catch {} setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
+  const zeigtFenster = phase === "fenster" || phase === "offen" || phase === "raus";
 
   return (
     <div className={"s2gIntro" + (phase === "raus" ? " raus" : "")} role="dialog" aria-modal="true" aria-label="Willkommen bei smile2go">
       <style>{STIL}</style>
       <div className="s2gIntro-flaeche">
-        {/* Geschlossenes Fenster als Standbild, darüber das Video. */}
+        {/* Geschlossenes Fenster als Standbild, darüber das Fenster-Video. */}
         <img className="s2gIntro-bild" src={INTRO_VIDEO.zu} alt="" />
-        {phase === "offen" || phase === "raus"
-          ? <img className="s2gIntro-bild" src={INTRO_VIDEO.offen} alt="" />
-          : null}
+        {(phase === "offen" || phase === "raus") && <img className="s2gIntro-bild" src={INTRO_VIDEO.offen} alt="" />}
         <video
-          ref={vid}
-          className={"s2gIntro-bild s2gIntro-video" + (videoAn && phase !== "zu" ? " an" : "")}
+          ref={fenster}
+          className={"s2gIntro-bild s2gIntro-video" + (fensterAn && zeigtFenster ? " an" : "")}
           src={INTRO_VIDEO.video}
           muted playsInline preload="auto"
-          onPlaying={() => setVideoAn(true)}
+          onPlaying={() => setFensterAn(true)}
           onEnded={() => setPhase("offen")}
-          onError={() => { if (phase === "auf") setPhase("offen"); }}
           aria-hidden="true"
         />
         <div className="s2gIntro-schleier" />
+
+        {/* Begrüßungsvideo — liegt über allem, solange es läuft. */}
+        <div className="s2gIntro-film" style={{ opacity: phase === "film" ? 1 : 0, pointerEvents: phase === "film" ? "auto" : "none" }}>
+          <video
+            ref={film}
+            src={INTRO_VIDEO.begruessung}
+            poster={INTRO_VIDEO.begruessungPoster}
+            playsInline preload="metadata"
+            onEnded={fensterAuf}
+            onError={() => { if (phase === "film") fensterAuf(); }}
+          />
+          <div className="s2gIntro-unten">
+            <button className="s2gIntro-knopf" style={{ animationDelay: "1.2s" }} onClick={fensterAuf}>Weiter</button>
+          </div>
+        </div>
 
         {phase === "zu" && (
           <>
@@ -140,12 +174,7 @@ export default function IntroFenster({ beiEnde, wiederholung = false }) {
         )}
 
         {(phase === "offen" || phase === "raus") && (
-          <>
-            <Handschrift zeilen={["Schön, dass du da bist.", "Dein Tag beginnt hier."]} sig="– ilho" start={0.1} />
-            <div className="s2gIntro-unten">
-              <button className="s2gIntro-knopf" style={{ animationDelay: ruhig() ? "0s" : "2.4s" }} onClick={weiter}>Weiter</button>
-            </div>
-          </>
+          <Handschrift zeilen={["Schön, dass du da bist.", "Dein Tag beginnt hier."]} sig="– ilho" start={0.1} />
         )}
       </div>
     </div>

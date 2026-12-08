@@ -7496,7 +7496,7 @@ function AppGuide() {
           <div style={{ padding: "12px 16px 14px" }}>
             <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>Das Fenster zu deinem Tag</div>
             <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 4, lineHeight: 1.5 }}>
-              Das kleine Intro vom ersten Öffnen. Jeden Morgen öffnest du hier dein Fenster: Du sagst, wie deine Energie heute ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
+              Das Begrüßungsvideo vom ersten Öffnen. Jeden Morgen öffnest du hier dein Fenster: Du sagst, wie deine Energie heute ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
             </div>
           </div>
         </button>
