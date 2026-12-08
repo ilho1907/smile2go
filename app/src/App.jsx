@@ -14,6 +14,7 @@ import { adventStand } from "./advent";
 import KartenStapel from "./KartenStapel";
 import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
+import { umfaerben } from "./farbNetz";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -8567,7 +8568,7 @@ function gemSaat(text) {
 
 function gemMalen(cv, ton, saat) {
   if (!cv) return;
-  const toene = GEM_TOENE[ton] || GEM_TOENE.schlaflos;
+  const toene = (GEM_TOENE[ton] || GEM_TOENE.schlaflos).map((f) => umfaerben(f));
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return;
@@ -8610,13 +8611,14 @@ function gemMalen(cv, ton, saat) {
 
 function GemBild({ ton, saat = 0, style }) {
   const ref = useRef(null);
+  const farbe = typeof document !== "undefined" ? document.documentElement.dataset.farbe : "";
   useEffect(() => {
     const malen = () => gemMalen(ref.current, ton, saat);
     malen();
     const id = setTimeout(malen, 60);   // nach dem Layout noch einmal
     window.addEventListener("resize", malen);
     return () => { clearTimeout(id); window.removeEventListener("resize", malen); };
-  }, [ton, saat]);
+  }, [ton, saat, farbe]);
   return <canvas ref={ref} aria-hidden="true" style={{ display: "block", width: "100%", height: "100%", ...style }} />;
 }
 

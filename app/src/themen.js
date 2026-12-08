@@ -232,6 +232,8 @@ export function wendeThemaAn(C, id) {
     document.body.style.background = t.grund;
     document.body.style.backgroundAttachment = "fixed";
     document.documentElement.dataset.thema = t.art;
+    // Grundfarbe für farbNetz.js (Nacht-Varianten zählen zu ihrem Tag-Thema).
+    document.documentElement.dataset.farbe = t.id === "nacht" ? STANDARD_THEMA : t.id.replace(/-nacht$/, "");
     const st = document.documentElement.style;
     st.setProperty("--s2g-grund", t.grund);
     st.setProperty("--s2g-buehne", t.farben.beige);
