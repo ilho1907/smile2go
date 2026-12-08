@@ -23,7 +23,7 @@ import { PRODUKTE, euro } from "./shop";
 import { IlhoKarte } from "./IlhoFigur";
 import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
-import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema } from "./themen";
+import { THEMEN as FARBTHEMEN, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema, darstellung, setzeDarstellung } from "./themen";
 import Tarot from "./Tarot";
 import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
@@ -649,6 +649,7 @@ const Card = ({ children, style, onClick, flach }) => (
     onClick={onClick}
     className="s2g-card"
     data-klickbar={onClick ? "1" : undefined}
+    data-flach={flach ? "1" : undefined}
     style={{
       background: flach ? "transparent" : `linear-gradient(165deg, ${C.card} 0%, ${C.card} 55%, ${C.roseSoft} 100%)`,
       border: `1px solid ${flach ? "rgba(227,214,194,.7)" : C.line}`,
@@ -664,6 +665,64 @@ const Card = ({ children, style, onClick, flach }) => (
   >
     {children}
   </div>
+);
+
+/* Liquid Glass · Sheet (08.12.2026) ─────────────────────────────────────
+   Fährt von unten herein, hat einen Griff zum Wegziehen und lässt den Inhalt
+   dahinter ein Stück zurückweichen. Schließen: Griff nach unten ziehen,
+   daneben tippen oder Escape. */
+function Blatt({ onClose, children, label }) {
+  const [zu, setZu] = useState(false);
+  const blattRef = useRef(null);
+  const zug = useRef(null);
+  const schliessen = () => { if (zu) return; setZu(true); setTimeout(() => onClose && onClose(), 300); };
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--s2g-blatt-y", `${window.scrollY + window.innerHeight / 2}px`);
+    root.classList.add("s2g-blatt-offen");
+    const esc = (e) => { if (e.key === "Escape") schliessen(); };
+    window.addEventListener("keydown", esc);
+    return () => { root.classList.remove("s2g-blatt-offen"); window.removeEventListener("keydown", esc); };
+  }, []); // eslint-disable-line
+  const runter = (e) => { zug.current = e.clientY; if (blattRef.current) blattRef.current.style.transition = "none"; try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} };
+  const ziehen = (e) => { if (zug.current == null || !blattRef.current) return; const d = Math.max(0, e.clientY - zug.current); blattRef.current.style.transform = `translateY(${d}px)`; };
+  const los = (e) => {
+    if (zug.current == null) return;
+    const d = e.clientY - zug.current; zug.current = null;
+    const b = blattRef.current; if (!b) return;
+    b.style.transition = ""; b.style.transform = "";
+    if (d > 110) schliessen();
+  };
+  return (
+    <div className={"s2g-blatt-grund" + (zu ? " zu" : "")} onClick={schliessen}>
+      <div ref={blattRef} role="dialog" aria-modal="true" aria-label={label} className={"s2g-blatt s2g-glas" + (zu ? " zu" : "")} onClick={(e) => e.stopPropagation()}>
+        <div className="s2g-griff" onPointerDown={runter} onPointerMove={ziehen} onPointerUp={los} onPointerCancel={los} aria-hidden="true" />
+        {typeof children === "function" ? children(schliessen) : children}
+      </div>
+    </div>
+  );
+}
+
+/* Schalter im App-Stil: federnder Knopf, Markenfarbe wenn an. */
+const Schalter = ({ an, onClick, label, disabled }) => (
+  <button type="button" role="switch" aria-checked={!!an} aria-label={label} disabled={disabled} onClick={onClick} className={"s2g-schalter" + (an ? " an" : "")} />
+);
+
+/* Segment-Auswahl mit gleitender Glaslinse. */
+const Segment = ({ optionen, wert, onWahl }) => {
+  const i = Math.max(0, optionen.findIndex(([k]) => k === wert));
+  return (
+    <div className="s2g-segment" role="radiogroup">
+      <div className="s2g-linse" style={{ width: `calc((100% - 6px) / ${optionen.length})`, transform: `translateX(${i * 100}%)` }} />
+      {optionen.map(([k, t]) => (
+        <button key={k} type="button" role="radio" aria-checked={k === wert} onClick={() => onWahl(k)}>{t}</button>
+      ))}
+    </div>
+  );
+};
+
+const ChevronLinks = () => (
+  <svg viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>
 );
 
 /* Der dunkle Block war Braun — also dieselbe Farbe wie der Hintergrund, nur
@@ -780,6 +839,8 @@ const DUNKEL_TON = {
 // (Pflaume = dunkle Hervorhebung, Perlmutt = getoente Karte), mitfaerben.
 function wendeThemaAn(Cz, id) {
   const t = wendeThemaAnRoh(Cz, id);
+  // Tiefe Markenfläche mit heller Schrift darauf: im Dunklen nicht das helle Pflaume.
+  Cz.tief = t.art === "hell" ? Cz.plum : "#7A1A47";
   if (typeof DUNKEL_TON !== "undefined") {
     const hell = t.art === "hell";
     DUNKEL_TON.pflaume = { flaeche: t.panel, schrift: "#FFFBF7", leise: "rgba(255,251,247,.76)", zeichen: t.panelZeichen, schatten: "rgba(20,10,20,.55)" };
@@ -1113,7 +1174,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
     width: "100%", minHeight: 54, padding: "14px 16px 14px 48px", fontSize: 18,
     fontFamily: "system-ui, sans-serif",
     border: `1px solid ${C.line}`, borderRadius: 18,
-    background: "#fff", color: C.espresso, marginBottom: 0, outline: "none",
+    background: C.card, color: C.espresso, marginBottom: 0, outline: "none",
     boxShadow: "0 8px 20px -16px rgba(120,90,50,.4), inset 0 1px 0 #fff",
   };
 
@@ -1228,7 +1289,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
       style={{
         width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
         padding: "14px 20px", borderRadius: 14, border: `1.5px solid ${C.line}`,
-        background: "#fff", cursor: "pointer", minHeight: 48,
+        background: C.card, cursor: "pointer", minHeight: 48,
         fontFamily: "system-ui, sans-serif", fontSize: 18, fontWeight: 600, color: C.espresso,
         marginBottom: 18,
       }}
@@ -1530,7 +1591,7 @@ const TILE_KATALOG = {
 
 /* Leiste direkt unter dem Titelbild: links die Challenges, rechts das s2go Radio. */
 function HeuteLeiste({ go }) {
-  const stil = { display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum, background: "#FDF4FA", border: `1px solid ${C.line}`, borderRadius: 20, padding: "8px 13px" };
+  const stil = { display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum, background: C.goldPale, border: `1px solid ${C.line}`, borderRadius: 20, padding: "8px 13px" };
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "12px 20px 0" }}>
       <button onClick={() => go("challenges")} style={{ ...stil, cursor: "pointer" }}><Ikon n="pokal" size={14} />Challenges</button>
@@ -1831,7 +1892,7 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
             <div style={{ fontWeight: 700, color: C.plum, fontSize: 15.5, marginBottom: 4 }}>✨ ilho hat ein Update</div>
             <div style={{ fontSize: 15, color: C.ink, lineHeight: 1.5, marginBottom: 10 }}>Ich kann dich jetzt besser begleiten. Eine neue Frage — dauert zehn Sekunden.</div>
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-              <button onClick={() => setKennenOffen(true)} style={{ border: "none", borderRadius: 20, padding: "9px 16px", background: C.plum, color: "#fff", fontWeight: 600, fontSize: 15, cursor: "pointer" }}>Jetzt ansehen</button>
+              <button onClick={() => setKennenOffen(true)} style={{ border: "none", borderRadius: 20, padding: "9px 16px", background: C.tief, color: "#fff", fontWeight: 600, fontSize: 15, cursor: "pointer" }}>Jetzt ansehen</button>
               <button onClick={() => setSpaeter(true)} style={{ border: "none", background: "none", color: C.ink, fontSize: 14.5, cursor: "pointer", textDecoration: "underline" }}>Später</button>
             </div>
           </div>
@@ -2104,10 +2165,10 @@ function Horoskop({ horo, setHoro, energie, addPunkte, setMeinZeichen, meinZeich
 
       {horo?.sign && (
         <div style={{ animation: "fadeUp .5s ease" }}>
-          <Card style={{ textAlign: "center", marginBottom: 14, background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 150%)`, border: "none" }}>
-            <div style={{ fontSize: 40, color: C.goldPale }}>{horo.sign.e}</div>
+          <Card style={{ textAlign: "center", marginBottom: 14, background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 150%)`, border: "none" }}>
+            <div style={{ fontSize: 40, color: "rgba(255,248,240,.82)" }}>{horo.sign.e}</div>
             <div style={{ fontFamily: "Georgia, serif", fontSize: 24, color: "#FFF8F0" }}>{horo.sign.n}</div>
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2, textTransform: "uppercase", color: C.goldPale, marginTop: 4 }}>Tageshoroskop · {heute}</div>
+            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 2, textTransform: "uppercase", color: "rgba(255,248,240,.82)", marginTop: 4 }}>Tageshoroskop · {heute}</div>
           </Card>
           {busy ? (
             <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.plum, textAlign: "center" }}>✨ ilho liest die Sterne für dich …</p>
@@ -2934,7 +2995,7 @@ function JournalHeute({ entries, setEntries, addPunkte }) {
             </div>
             <div style={{ display: "flex", gap: 8, marginTop: 12, alignItems: "center" }}>
               <input
-                style={{ ...input, margin: 0, background: "#fff", flex: 1 }}
+                style={{ ...input, margin: 0, background: C.card, flex: 1 }}
                 placeholder="Deine eigene Intention für heute (optional) …"
                 value={intention}
                 onChange={(e) => setIntention(e.target.value)}
@@ -3432,14 +3493,14 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
 
   return (
     <>
-      <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 140%)`, border: "none" }}>
-        <Eyebrow color={C.goldPale}>🏆 Dankbarkeits-Challenge · 21 Tage</Eyebrow>
+      <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 140%)`, border: "none" }}>
+        <Eyebrow color="rgba(255,248,240,.82)">🏆 Dankbarkeits-Challenge · 21 Tage</Eyebrow>
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: "#FFF3F0", lineHeight: 1.65 }}>
           <strong>So funktioniert's:</strong> Du schreibst 21 Tage lang deine Dankbarkeiten auf — und <strong>mit jedem Tag eine mehr</strong>.
           An Tag 1 eine, an Tag 4 vier, an Tag 21 einundzwanzig. So lernt dein Blick, immer mehr Schönes zu sehen.
         </p>
         <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(255,255,255,.14)", borderRadius: 12 }}>
-          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 1.5, textTransform: "uppercase", color: C.goldPale, fontWeight: 700, marginBottom: 5 }}>Beispiel · Tag 4</div>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(255,248,240,.82)", fontWeight: 700, marginBottom: 5 }}>Beispiel · Tag 4</div>
           <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 16.5, color: "#FFF3F0", lineHeight: 1.7 }}>
             Ich bin dankbar für die schöne Rückmeldung meiner Kollegin.<br />
             Ich bin dankbar für das Telefonat mit meiner Freundin.<br />
@@ -3660,8 +3721,8 @@ function Brief({ briefe, setBriefe, briefPost, setBriefPost, addPunkte }) {
         </>
       ) : (
         <div style={{ animation: "fadeUp .6s ease both" }}>
-          <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 150%)`, border: "none" }}>
-            <Eyebrow color={C.goldPale}>💌 Zukunftsbrief</Eyebrow>
+          <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 150%)`, border: "none" }}>
+            <Eyebrow color="rgba(255,248,240,.82)">💌 Zukunftsbrief</Eyebrow>
             <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: "#FFF3F0", lineHeight: 1.6 }}>
               Schreib oder sprich zu deinem zukünftigen Ich — deine Wünsche, deine Worte von heute.
             </p>
@@ -3828,7 +3889,7 @@ function MoneyMind({ mm, setMm, addPunkte }) {
         <RitualVideo video={FUELLE_VIDEO.video} poster={FUELLE_VIDEO.poster} titel="Fülle" />
       </Card>
       <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, #3E5C46, ${C.sage} 160%)`, border: "none" }}>
-        <Eyebrow color={C.goldPale}>💰 Fülle-Affirmation des Tages</Eyebrow>
+        <Eyebrow color="rgba(255,248,240,.82)">💰 Fülle-Affirmation des Tages</Eyebrow>
         <p style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 19, color: "#F5FAF2", lineHeight: 1.5 }}>
           „{AFFS[di % AFFS.length]}"
         </p>
@@ -3908,7 +3969,7 @@ function Musik() {
       {playing && (
         <div style={{
           position: "fixed", left: 0, right: 0, bottom: 76, margin: "0 auto", maxWidth: 430,
-          background: C.plum, color: C.cream, borderRadius: "16px 16px 0 0",
+          background: C.tief, color: C.cream, borderRadius: "16px 16px 0 0",
           padding: "14px 20px", display: "flex", alignItems: "center", gap: 12, zIndex: 5,
         }}>
           <div style={{ fontSize: 20 }}><Sym e={playing.icon} size={20} /></div>
@@ -3918,7 +3979,7 @@ function Musik() {
               <div style={{ width: "34%", height: "100%", borderRadius: 3, background: C.goldSoft }} />
             </div>
           </div>
-          <button onClick={() => setPlaying(null)} style={{ background: "none", border: "none", color: C.goldPale, fontSize: 20, cursor: "pointer", minWidth: 44, minHeight: 44 }}><Sym e="✕" size={20} /></button>
+          <button onClick={() => setPlaying(null)} style={{ background: "none", border: "none", color: "rgba(255,248,240,.82)", fontSize: 20, cursor: "pointer", minWidth: 44, minHeight: 44 }}><Sym e="✕" size={20} /></button>
         </div>
       )}
     </div>
@@ -4818,8 +4879,8 @@ function CoachDashboard({ name, streak, entries, ch369, drawn, horo, energie, au
         );
       })()}
 
-      <Card style={{ marginBottom: 14, textAlign: "center", background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 140%)`, border: "none" }}>
-        <Eyebrow color={C.goldPale}>Wohlbefindens-Index</Eyebrow>
+      <Card style={{ marginBottom: 14, textAlign: "center", background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 140%)`, border: "none" }}>
+        <Eyebrow color="rgba(255,248,240,.82)">Wohlbefindens-Index</Eyebrow>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 44, color: "#FFF8F0" }}>{ci.index}<span style={{ fontSize: 19 }}>/100</span></div>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "#FFF3F0", display: "flex", alignItems: "center", gap: 6 }}><Ikon n="flamme" size={14} />{streak} Tage Serie</div>
       </Card>
@@ -5023,8 +5084,8 @@ function Fortschritt({ streak, entries, punkte, energie, aufgaben, ch369, checki
       <H size={25} style={{ marginBottom: 16 }}>Dein Wohlbefinden im Blick</H>
 
       {/* Wohlbefindens-Index */}
-      <Card style={{ marginBottom: 14, textAlign: "center", background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 140%)`, border: "none" }}>
-        <Eyebrow color={C.goldPale}>Wohlbefindens-Index</Eyebrow>
+      <Card style={{ marginBottom: 14, textAlign: "center", background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 140%)`, border: "none" }}>
+        <Eyebrow color="rgba(255,248,240,.82)">Wohlbefindens-Index</Eyebrow>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 52, color: "#FFF8F0", lineHeight: 1.1 }}>{index}<span style={{ fontSize: 22 }}>/100</span></div>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: "#FFF3F0", fontWeight: 600 }}>{trendUp ? "↑ steigend diese Woche" : "→ stabil diese Woche"}</div>
         <div style={{ height: 8, borderRadius: 6, background: "rgba(255,255,255,.25)", overflow: "hidden", margin: "12px 6px 8px" }}>
@@ -5364,14 +5425,19 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           </div>
         </Card>
 
+        {/* Darstellung — Hell, Dunkel oder wie das Handy (08.12.2026) */}
+        <Eyebrow color={C.plum}>Darstellung</Eyebrow>
+        <div style={{ margin: "8px 0 6px" }}>
+          <Segment optionen={[["hell", "Hell"], ["dunkel", "Dunkel"], ["auto", "Automatisch"]]} wert={darstellung()} onWahl={(d) => setzeDarstellung(d)} />
+        </div>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, margin: "0 0 20px", lineHeight: 1.45 }}>„Automatisch“ folgt deinem Handy: tagsüber hell, abends dunkel, wenn du es so eingestellt hast.</p>
+
         {/* Benachrichtigungen */}
         <Eyebrow color={C.plum}>Benachrichtigungen</Eyebrow>
         <Card style={{ marginTop: 8, marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
           <Row>
             <Label>Push aktiv</Label>
-            <button onClick={pushUmschalten} disabled={pushBusy} style={{ width: 52, height: 30, borderRadius: 20, border: "none", cursor: "pointer", position: "relative", background: push ? C.rose : C.line, transition: "background .2s", opacity: pushBusy ? 0.6 : 1 }}>
-              <span style={{ position: "absolute", top: 3, left: push ? 25 : 3, width: 24, height: 24, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
-            </button>
+            <Schalter an={push} onClick={pushUmschalten} disabled={pushBusy} label="Push" />
           </Row>
           {pushHinweis && (
             <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", lineHeight: 1.5, padding: "0 0 12px" }}>{pushHinweis}</div>
@@ -5387,9 +5453,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
                   <Label>{x.t}</Label>
                   <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{x.s}</div>
                 </div>
-                <button aria-label={`${x.t} ${erinnerung[x.k] ? "ausschalten" : "einschalten"}`} onClick={() => erinnerungSetzen({ [x.k]: !erinnerung[x.k] })} style={{ flexShrink: 0, width: 52, height: 30, borderRadius: 20, border: "none", cursor: "pointer", position: "relative", background: erinnerung[x.k] ? C.rose : C.line }}>
-                  <span style={{ position: "absolute", top: 3, left: erinnerung[x.k] ? 25 : 3, width: 24, height: 24, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
-                </button>
+                <Schalter an={erinnerung[x.k]} label={x.t} onClick={() => erinnerungSetzen({ [x.k]: !erinnerung[x.k] })} />
               </Row>
               {x.z && erinnerung[x.k] && (
                 <Row>
@@ -5545,7 +5609,7 @@ function CoachCodeFreischalten({ alias, onFrei }) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input id="s2g-coach-code-profil" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="COACH-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false}
-          style={{ flex: "1 1 180px", minHeight: 46, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.line}`, background: "#fff", color: C.espresso, fontSize: 17, letterSpacing: 1.5, fontFamily: "ui-monospace, Menlo, monospace", outline: "none" }} />
+          style={{ flex: "1 1 180px", minHeight: 46, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, color: C.espresso, fontSize: 17, letterSpacing: 1.5, fontFamily: "ui-monospace, Menlo, monospace", outline: "none" }} />
         <Btn small ghost onClick={einloesen}>{busy ? "Prüfe …" : "Freischalten"}</Btn>
       </div>
       {fehler && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, lineHeight: 1.5, margin: "8px 0 0" }}>{fehler}</p>}
@@ -5640,7 +5704,7 @@ function CoachVerbinden({ onVerbunden, kompakt = false, zeile = false, onExperti
           width: "100%", boxSizing: "border-box", minHeight: 52,
           padding: "14px 16px", fontSize: 18, letterSpacing: 1.5, fontWeight: 600,
           fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.gold}55`,
-          borderRadius: 14, background: "#FFFDF9", color: C.espresso, outline: "none",
+          borderRadius: 14, background: C.card, color: C.espresso, outline: "none",
         }}
       />
       <div style={{ marginTop: R.klein }}>
@@ -6083,7 +6147,7 @@ function MarkeVorschau({ setup, logoImg }) {
   const f2 = setup.farbe2 || f1;
   const pale = setup.farbePale || mischen(f1, "#FFFFFF", 0.9);
   return (
-    <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 14, padding: "16px 16px 14px", margin: "10px 0 16px" }}>
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "16px 16px 14px", margin: "10px 0 16px" }}>
       <div style={{ borderBottom: `${st.linie}px solid ${f1}`, paddingBottom: 11, display: "flex", alignItems: "center", gap: 9 }}>
         {logoImg
           ? <img src={logoImg} alt="" style={{ height: 34, borderRadius: st.radius }} />
@@ -7578,8 +7642,8 @@ function Podcast({ addPunkte }) {
       </p>
 
       {/* Neueste Folge */}
-      <Card style={{ marginBottom: 18, background: `linear-gradient(150deg, ${C.plum}, ${C.rose} 140%)`, border: "none" }}>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: C.goldPale, fontWeight: 700 }}>🎧 Neueste Folge</div>
+      <Card style={{ marginBottom: 18, background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 140%)`, border: "none" }}>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, letterSpacing: 1.5, textTransform: "uppercase", color: "rgba(255,248,240,.82)", fontWeight: 700 }}>🎧 Neueste Folge</div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 10 }}>
           <PlayBtn t={neueste.t} big />
           <div style={{ flex: 1 }}>
@@ -9135,7 +9199,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
                 <button key={e.id} onClick={() => openExpertin?.(e)} style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "12px 14px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
                   {e.bild
                     ? <img src={e.bild} alt="" style={{ width: 54, height: 54, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
-                    : <span style={{ width: 54, height: 54, borderRadius: "50%", background: C.plum, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 22, flexShrink: 0 }}>{e.name.charAt(0)}</span>}
+                    : <span style={{ width: 54, height: 54, borderRadius: "50%", background: C.tief, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 22, flexShrink: 0 }}>{e.name.charAt(0)}</span>}
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>{e.name}</span>
                     <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, marginTop: 2 }}>Expertin · {e.schwerpunkt}</span>
@@ -10072,29 +10136,10 @@ function PunkteModal({ punkte, onClose, onEinloesen, ...daten }) {
   );
 
   return (
-    <div onClick={onClose} style={{
-      position: "fixed", inset: 0, zIndex: 40, background: "rgba(58,42,34,.45)",
-      display: "flex", alignItems: "flex-end", justifyContent: "center", backdropFilter: "blur(3px)",
-    }}>
-      <div onClick={(e) => e.stopPropagation()} style={{
-        width: "100%", maxWidth: 430, maxHeight: "88vh", overflowY: "auto",
-        background: C.cream, borderRadius: "24px 24px 0 0", padding: "18px 20px 30px",
-        animation: "fadeUp .35s ease",
-      }}>
+    <Blatt label="Lichtpunkte" onClose={onClose}>{(zu) => (<>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 14 }}>
-          <div style={{ display: "flex", gap: 3, background: C.beige, borderRadius: 22, padding: 3, flex: 1 }}>
-            {[["abzeichen", "Abzeichen"], ["statistik", "Statistiken"]].map(([k, n]) => (
-              <button key={k} onClick={() => setReiter(k)} style={{
-                flex: 1, padding: "9px 0", borderRadius: 19, border: "none", cursor: "pointer", minHeight: 40,
-                fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 700,
-                background: reiter === k ? C.card : "transparent", color: reiter === k ? C.plum : C.ink,
-              }}>{n}</button>
-            ))}
-          </div>
-          <button onClick={onClose} aria-label="Schließen" style={{
-            background: C.card, border: `1px solid ${C.line}`, borderRadius: "50%",
-            width: 38, height: 38, fontSize: 18, cursor: "pointer", color: C.ink, flexShrink: 0,
-          }}>✕</button>
+          <div style={{ flex: 1 }}><Segment optionen={[["abzeichen", "Abzeichen"], ["statistik", "Statistiken"]]} wert={reiter} onWahl={setReiter} /></div>
+          <button onClick={zu} aria-label="Schließen" className="s2g-blatt-x s2g-glas"><Sym e="✕" size={14} /></button>
         </div>
 
         {reiter === "abzeichen" ? (
@@ -10206,8 +10251,7 @@ function PunkteModal({ punkte, onClose, onEinloesen, ...daten }) {
             ]} />
           </>
         )}
-      </div>
-    </div>
+    </>)}</Blatt>
   );
 }
 
@@ -12377,7 +12421,7 @@ function FuerDichReihe({ go, metime, laufend, heutigeKarte }) {
         <button key={f.k} type="button" onClick={() => go(f.ziel)} style={{
           flex: "0 0 auto", scrollSnapAlign: "start", display: "inline-flex", alignItems: "center", gap: 7,
           minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer",
-          border: "1px solid #EACBDF", background: "linear-gradient(150deg, #FBEFF7 0%, #F4DDEC 100%)",
+          border: `1px solid ${C.line}`, background: `linear-gradient(150deg, ${C.goldPale} 0%, ${C.roseSoft} 100%)`,
           fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600, color: C.espresso, whiteSpace: "nowrap",
         }}>
           <span style={{ color: C.gold, display: "inline-flex" }}>{f.ikon ? <Ikon n={f.ikon} size={16} /> : <Sym e={f.sym} size={16} />}</span>
@@ -12650,7 +12694,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
                 <span style={{ display: "block", fontFamily: sans, fontSize: 15.5, fontWeight: 700, color: C.espresso }}>{t.t} <span style={{ color: C.plum }}>›</span></span>
                 <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>{t.s}</span>
               </span>
-              {gewaehlt > 0 && <span style={{ position: "absolute", top: 8, right: 8, minWidth: 24, height: 24, borderRadius: 12, background: C.plum, color: "#fff", fontFamily: sans, fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{gewaehlt}</span>}
+              {gewaehlt > 0 && <span style={{ position: "absolute", top: 8, right: 8, minWidth: 24, height: 24, borderRadius: 12, background: C.tief, color: "#fff", fontFamily: sans, fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 6px" }}>{gewaehlt}</span>}
             </button>
           );
         })}
@@ -12989,17 +13033,38 @@ export default function IlhoApp() {
       .then((ok) => { if (ok) { try { localStorage.setItem("s2g_bericht_woche", String(letzte)); } catch {} } });
   }, [bindung?.id]); // eslint-disable-line
 
+  /* Liquid Glass: Richtung des letzten Wechsels, damit der Inhalt passend
+     hereingleitet (vor = von rechts, zurück = von links, Reiter = blenden). */
+  const richtung = useRef("wurzel");
+  const [, setDarstellungTick] = useState(0);
+  useEffect(() => {
+    const neu = () => setDarstellungTick((n) => n + 1);
+    window.addEventListener("s2g-darstellung", neu);
+    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    mq?.addEventListener?.("change", neu);
+    return () => { window.removeEventListener("s2g-darstellung", neu); mq?.removeEventListener?.("change", neu); };
+  }, []);
+  const [obenKlein, setObenKlein] = useState(false);
+  useEffect(() => {
+    const f = () => setObenKlein(window.scrollY > 150);
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
   const go = (next) => {
+    richtung.current = "vor";
     setStack([...stack, tab]);
     setTab(next);
   };
   const goRoot = (next) => {
+    richtung.current = "wurzel";
     setStack([]);
     if (next === "tagebuch") setJournalSec("heute");
     setJournalRitual(null);
     setTab(next);
   };
   const back = () => {
+    richtung.current = "zurueck";
     const s = [...stack];
     const prev = s.pop() ?? "heute";
     setStack(s);
@@ -13092,23 +13157,17 @@ export default function IlhoApp() {
           <div style={{ animation: "fadeUp .5s ease" }}><Auth startMode={startWunsch ? "register" : "login"} startRolle={startWunsch || "klientin"} onLogin={(mail, zeichen, ilho) => { setUser(mail); if (zeichen) setMeinZeichen(zeichen); if (typeof ilho === "boolean") setIlhoAktiv(ilho); }} /></div>
         ) : (
           <>
-            {/* Zurück-Leiste für Unterseiten */}
+            {/* Zurück-Leiste für Unterseiten — Glas, Titel in der Mitte */}
             {isSub && (
-              <div style={{
-                position: "sticky", top: 0, zIndex: 15,
-                display: "flex", alignItems: "center", gap: 6,
-                padding: "10px 12px", background: "var(--s2g-nav, rgba(251,246,238,.95))",
-                backdropFilter: "blur(8px)", borderBottom: `1px solid ${C.line}`,
-              }}>
-                <button onClick={back} style={{
-                  display: "flex", alignItems: "center", gap: 6, background: C.card, border: `1.5px solid ${C.line}`,
-                  borderRadius: 20, cursor: "pointer", color: C.plum, fontFamily: "system-ui, sans-serif",
-                  fontSize: 17.5, fontWeight: 700, padding: "9px 16px", minHeight: 44,
-                }}>
-                  ← Zurück
-                </button>
-                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, fontWeight: 600 }}>{TITLES[tab]}</span>
+              <div className="s2g-kopfleiste s2g-glas">
+                <button onClick={back} className="s2g-zurueck"><ChevronLinks />Zurück</button>
+                <span className="s2g-titel">{TITLES[tab]}</span>
+                <span />
               </div>
+            )}
+            {/* Großer Titel wandert beim Scrollen in eine schmale Glasleiste */}
+            {!isSub && tab !== "luma" && (
+              <div className={"s2g-kompakt s2g-glas" + (obenKlein ? " an" : "")} aria-hidden="true">{(NAV.find((n) => n.k === tab) || {}).t || TITLES[tab] || ""}</div>
             )}
 
             {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
@@ -13158,21 +13217,14 @@ export default function IlhoApp() {
             {/* Zurück: nur auf Hauptbereichen — Unterseiten haben schon die Zurück-Leiste oben. */}
             {stack.length > 0 && tab !== "luma" && !isSub && (
               <div style={{ padding: "10px 20px 0" }}>
-                <button onClick={back} style={{
-                  display: "inline-flex", alignItems: "center", gap: 7, minHeight: 40,
-                  padding: "8px 14px 8px 11px", cursor: "pointer",
-                  background: C.card, border: `1px solid ${C.line}`, borderRadius: 20,
-                  fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 600, color: C.plum,
-                }}>
-                  <span style={{ fontSize: 18 }}>‹</span> Zurück
-                </button>
+                <button onClick={back} className="s2g-zurueck s2g-glas"><ChevronLinks />Zurück</button>
               </div>
             )}
 
             {/* Unter dem schwebenden ilho-Knopf darf kein Text liegen. Der Knopf
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
-            <div key={tab} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136, animation: "fadeUp .45s ease" }}>
+            <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
               {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
@@ -13250,53 +13302,45 @@ export default function IlhoApp() {
               {tab === "rueckblick" && <Jahresrueckblick entries={entries} qigong={qigong} dank={dank} losgelassen={losgelassen} punkte={punkte} streak={streak} drawn={drawn} reisen={reisen} feste={feste} />}
             </div>
 
-            <nav className="s2g-nav" style={{
-              position: "fixed", bottom: 0, left: 0, right: 0, margin: "0 auto", maxWidth: 430,
-              background: C.card, borderTop: `1px solid ${C.line}`,
-              display: "flex", justifyContent: "space-around", alignItems: "flex-end",
-              padding: "8px 4px calc(14px + env(safe-area-inset-bottom, 0px))", zIndex: 10,
-            }}>
-              {NAV.map((n) => {
-                // Ein Unterbildschirm gehoert zu dem Reiter, von dem aus sie ihn geoeffnet hat.
-                const herkunft = isSub ? ([...stack].reverse().find((x) => ROOTS.includes(x)) || "mehr") : null;
-                const active = tab === n.k || (isSub && n.k === herkunft);
-                return (
-                  <button key={n.k} onClick={() => goRoot(n.k)} aria-current={active ? "page" : undefined} style={{
-                    flex: "1 1 0", minWidth: 0, minHeight: 54, padding: "6px 2px",
-                    background: "none", border: "none", cursor: "pointer",
-                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: 4,
-                    color: active ? C.plum : C.ink,
-                    WebkitTouchCallout: "none", userSelect: "none",
-                  }}>
-                    <NavIcon art={n.art} aktiv={active} />
-                    <span style={{ fontFamily: "system-ui, sans-serif", fontSize: "clamp(10.5px, 3vw, 12px)", fontWeight: active ? 700 : 500, whiteSpace: "nowrap", letterSpacing: 0 }}>{n.t}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            {/* Schwebende Tab-Leiste aus Glas; die Linse gleitet zum aktiven Reiter.
+                „Halt" sitzt als eigener runder Knopf daneben — immer erreichbar. */}
+            {(() => {
+              const herkunft = isSub ? ([...stack].reverse().find((x) => ROOTS.includes(x)) || "mehr") : null;
+              const aktivIdx = NAV.findIndex((n) => tab === n.k || (isSub && n.k === herkunft));
+              return (
+                <div className="s2g-tabzone">
+                  <nav className="s2g-tableiste s2g-glas" aria-label="Hauptbereiche">
+                    <div className="s2g-linse" style={{ width: `calc((100% - 6px) / ${NAV.length})`, transform: `translateX(${Math.max(0, aktivIdx) * 100}%)`, opacity: aktivIdx < 0 ? 0 : 1 }} />
+                    {NAV.map((n, i) => {
+                      const active = i === aktivIdx;
+                      return (
+                        <button key={n.k} onClick={() => { if (tab === n.k && !isSub) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } goRoot(n.k); }} aria-current={active ? "page" : undefined} style={{ color: active ? C.plum : C.espresso }}>
+                          <NavIcon art={n.art} aktiv={active} />
+                          <span>{n.t}</span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                  {!sosOpen && (
+                    <button className="s2g-halt s2g-glas" onClick={() => setSosOpen(true)} aria-label="Halt — Hilfe, wenn es zu viel wird">
+                      <Ikon n="herz" size={22} />
+                      <span>Halt</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
 
             {platzOffen && (
-              <div onClick={() => setPlatzOffen(false)} style={{ position: "fixed", inset: 0, zIndex: 40, background: "rgba(42,23,48,.35)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-                <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 430, background: C.card, borderRadius: "24px 24px 0 0", padding: "20px 18px calc(24px + env(safe-area-inset-bottom, 0px))" }}>
+              <Blatt label="Mein Täglich" onClose={() => setPlatzOffen(false)}>
+                <div>
                   <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: C.espresso }}>Mein Täglich</div>
                   <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, margin: "4px 0 14px" }}>Was öffnest du jeden Tag? Das legst du hierhin.</p>
                   <PlatzWahl prefs={prefs} setPrefs={setPrefs} onFertig={(k) => { setPlatzOffen(false); goRoot(k); }} />
                 </div>
-              </div>
+              </Blatt>
             )}
 
-            {/* S.O.S. — immer sichtbarer Halt-Button (unten links) */}
-            {!sosOpen && (
-              <div style={{ position: "fixed", left: 0, right: 0, top: 0, bottom: 0, margin: "0 auto", maxWidth: 430, pointerEvents: "none", zIndex: 21 }}>
-                <button onClick={() => setSosOpen(true)} style={{
-                  position: "absolute", left: 16, bottom: 96, pointerEvents: "auto",
-                  borderRadius: 22, cursor: "pointer", padding: "10px 14px",
-                  background: C.card, border: `2px solid ${C.rose}`, color: C.plum,
-                  fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700,
-                  boxShadow: "0 6px 18px rgba(58,42,34,.18)",
-                }}><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ikon n="herz" size={15} />Halt</span></button>
-              </div>
-            )}
             {sosOpen && <SOSOverlay onClose={() => setSosOpen(false)} entries={entries} setEntries={setEntries} addPunkte={addPunkte} archetyp={archetyp} />}
 
             {/* ilho — schwebender Chat-Begleiter (unten rechts) */}
@@ -13304,7 +13348,7 @@ export default function IlhoApp() {
               <div style={{ position: "fixed", left: 0, right: 0, top: 0, bottom: 0, margin: "0 auto", maxWidth: 430, pointerEvents: "none", zIndex: ilhoOpen ? 26 : 22 }}>
                 {!ilhoOpen && (
                   <button onClick={() => setIlhoOpen(true)} style={{
-                    position: "absolute", right: 16, bottom: 96, pointerEvents: "auto",
+                    position: "absolute", right: 16, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto",
                     width: 58, height: 58, borderRadius: "50%", cursor: "pointer",
                     background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, border: "3px solid " + C.card, color: "#fff",
                     boxShadow: "0 8px 24px rgba(194,82,110,.45)", animation: "glowPulse 2.6s ease-in-out infinite",
@@ -13315,17 +13359,16 @@ export default function IlhoApp() {
                   </button>
                 )}
                 {ilhoOpen && (
-                  <>
-                    <div onClick={() => setIlhoOpen(false)} style={{ position: "absolute", inset: 0, background: "rgba(58,42,34,.35)", backdropFilter: "blur(2px)", pointerEvents: "auto" }} />
-                    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "auto", background: C.cream, borderRadius: "22px 22px 0 0", maxHeight: "82vh", overflowY: "auto", boxShadow: "0 -8px 30px rgba(58,42,34,.22)", animation: "fadeUp .3s ease" }}>
-                      <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 18px", background: C.cream, borderBottom: `1px solid ${C.line}` }}>
+                  <div style={{ pointerEvents: "auto" }}>
+                    <Blatt label="ilho" onClose={() => setIlhoOpen(false)}>{(zu) => (<div style={{ margin: "0 -20px" }}><div style={{ padding: "0 20px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 0 10px" }}>
                         <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso }}>✨ {prefs.ilhoProfil?.tief?.aktiv ? prefs.ilhoProfil.tief.ilhoName || "ilho" : "ilho"} · dein Begleiter</div>
-                        <button onClick={() => setIlhoOpen(false)} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: "50%", width: 34, height: 34, fontSize: 18, cursor: "pointer", color: C.ink }}><Sym e="✕" size={15} /></button>
+                        <button onClick={zu} className="s2g-blatt-x s2g-glas" aria-label="Schließen"><Sym e="✕" size={14} /></button>
                       </div>
                       <Luma name={anzeigeName} energie={energie} msgs={lumaMsgs} setMsgs={setLumaMsgs} twin={twin} twinTon={twinTon} entries={entries} prefs={prefs} setPrefs={setPrefs} punkte={punkte} ch369={ch369}
                         wissen={prefs.ilhoProfil?.tief?.einwilligung?.appDaten ? appWissen({ entries, ziele, aufgaben, checkins, energie, archetyp, meinZeichen, dank, achtsam, qigong, metime, losgelassen, punkte, ch369, bindung }) : ""} go={(k) => { setIlhoOpen(false); go(k); }} />
-                    </div>
-                  </>
+                    </div></div>)}</Blatt>
+                  </div>
                 )}
               </div>
             )}
