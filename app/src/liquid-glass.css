@@ -1,0 +1,213 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   smile2go · Liquid Glass (08.12.2026)
+   Eigene Umsetzung in CSS: durchscheinende, unscharfe Flächen mit Lichtkante,
+   schwebende Tab-Leiste, Sheets, gerichtete Übergänge, Hell/Dunkel.
+   Keine fremden Grafiken, Schriften oder Systemsymbole — nur eigene Formen.
+   Farben kommen aus dem Thema (themen.js setzt die --s2g-* Variablen).
+   Entfernen = Import in main.jsx löschen.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --s2g-glas: rgba(255, 253, 251, 0.62);
+  --s2g-glas-dicht: rgba(255, 253, 251, 0.8);
+  --s2g-glas-kante: rgba(255, 255, 255, 0.78);
+  --s2g-glas-licht: rgba(255, 255, 255, 0.95);
+  --s2g-glas-schatten: rgba(142, 26, 71, 0.16);
+  --s2g-fuellung: rgba(142, 26, 71, 0.07);
+  --s2g-gleiten: cubic-bezier(0.32, 0.72, 0, 1);
+  --s2g-linse: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+/* Die Grundform: Glas. */
+.s2g-glas {
+  background: var(--s2g-glas) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--s2g-glas-kante);
+  box-shadow:
+    inset 0 1px 0 var(--s2g-glas-licht),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 10px 30px -6px var(--s2g-glas-schatten);
+}
+
+/* ── Karten: leicht durchscheinend, mit Lichtkante oben ── */
+.s2g-card:not([data-flach="1"]) {
+  box-shadow: var(--s2g-hebung-1), inset 0 1px 0 var(--s2g-glas-licht) !important;
+}
+:root[data-thema="dunkel"] .s2g-card:not([data-flach="1"]) {
+  box-shadow: 0 18px 38px -22px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ── Schwebende Tab-Leiste ── */
+.s2g-tabzone {
+  position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 430px;
+  padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 6px; align-items: flex-end;
+  z-index: 24; pointer-events: none;
+  transition: transform 0.45s var(--s2g-gleiten), opacity 0.3s ease;
+}
+.s2g-tabzone > * { pointer-events: auto; }
+.s2g-tableiste {
+  position: relative; flex: 1 1 auto; min-width: 0;
+  height: 62px; border-radius: 999px; padding: 4px 3px;
+  display: flex; align-items: stretch;
+}
+.s2g-linse {
+  position: absolute; top: 4px; bottom: 4px; left: 3px;
+  border-radius: 999px;
+  background: var(--s2g-fuellung);
+  box-shadow: inset 0 1px 0 var(--s2g-glas-licht), inset 0 0 0 1px var(--s2g-glas-kante);
+  transition: transform 0.55s var(--s2g-linse), opacity 0.25s ease;
+  pointer-events: none;
+}
+.s2g-tableiste button {
+  position: relative; z-index: 1;
+  flex: 1 1 0; min-width: 0; padding: 0 1px;
+  background: none; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  -webkit-touch-callout: none; user-select: none;
+}
+.s2g-tableiste button span {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(9px, 2.6vw, 10.5px); font-weight: 600; letter-spacing: -0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.s2g-tableiste button:not(:disabled):active { transform: scale(0.9); }
+.s2g-halt {
+  flex: none; width: 54px; height: 62px; border-radius: 999px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; color: var(--s2g-plum);
+  font: 700 11px 'Inter', system-ui, sans-serif;
+}
+
+/* ── Leisten oben: Zurück-Leiste und kompakter Titel beim Scrollen ── */
+.s2g-kopfleiste {
+  position: sticky; top: 0; z-index: 15;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  border-radius: 0 !important; border-width: 0 0 1px 0 !important;
+}
+.s2g-kopfleiste .s2g-titel {
+  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 230px); text-align: center;
+}
+.s2g-zurueck {
+  justify-self: start;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 40px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer;
+  font: 600 15.5px 'Inter', system-ui, sans-serif; color: var(--s2g-plum);
+}
+.s2g-zurueck svg { width: 11px; height: 18px; }
+.s2g-kompakt {
+  position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: 430px;
+  z-index: 14; pointer-events: none;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; text-align: center;
+  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  border-radius: 0 !important; border-width: 0 0 1px 0 !important;
+  transform: translateY(-110%); opacity: 0;
+  transition: transform 0.4s var(--s2g-gleiten), opacity 0.25s ease;
+}
+.s2g-kompakt.an { transform: none; opacity: 1; }
+
+/* ── Übergänge: vor (Push von rechts), zurück, Reiterwechsel ── */
+@keyframes s2gVor { from { transform: translateX(34%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes s2gZurueck { from { transform: translateX(-26%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes s2gWurzel { from { transform: scale(0.985); opacity: 0; } to { transform: none; opacity: 1; } }
+.s2g-inhalt {
+  transform-origin: 50% var(--s2g-blatt-y, 50vh);
+  transition: transform 0.5s var(--s2g-gleiten), filter 0.5s ease, border-radius 0.5s ease;
+}
+.s2g-inhalt.vor { animation: s2gVor 0.46s var(--s2g-gleiten) both; }
+.s2g-inhalt.zurueck { animation: s2gZurueck 0.42s var(--s2g-gleiten) both; }
+.s2g-inhalt.wurzel { animation: s2gWurzel 0.36s ease both; }
+
+/* ── Sheets ── */
+@keyframes s2gBlattRein { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes s2gGrundRein { from { opacity: 0; } to { opacity: 1; } }
+.s2g-blatt-grund {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(26, 8, 22, 0.32);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: s2gGrundRein 0.35s ease backwards;
+  transition: opacity 0.3s ease;
+}
+.s2g-blatt-grund.zu { opacity: 0; }
+.s2g-blatt {
+  position: relative; width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+  border-radius: 34px 34px 0 0 !important; border-width: 1px 0 0 0 !important;
+  background: var(--s2g-blatt, var(--s2g-glas-dicht)) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
+  backdrop-filter: blur(34px) saturate(180%);
+  padding: 8px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  /* backwards: nach dem Hereinfahren gibt die Animation transform frei, sonst
+     greifen Ziehen und Schließen (.zu) nicht. */
+  animation: s2gBlattRein 0.55s var(--s2g-gleiten) backwards;
+  transition: transform 0.32s var(--s2g-gleiten);
+  overscroll-behavior: contain;
+}
+.s2g-blatt.zu { transform: translateY(105%); }
+.s2g-griff {
+  position: sticky; top: 0; z-index: 3;
+  height: 22px; margin: 0 -20px 4px; display: flex; justify-content: center; align-items: center;
+  cursor: grab; touch-action: none;
+}
+.s2g-griff::before { content: ""; width: 38px; height: 5px; border-radius: 9px; background: var(--s2g-leise); opacity: 0.45; }
+.s2g-blatt-x {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  cursor: pointer; color: var(--s2g-text); flex: none;
+}
+/* Hintergrund rückt beim Sheet nach hinten */
+.s2g-blatt-offen .s2g-inhalt {
+  transform: scale(0.94);
+  border-radius: 28px; overflow: hidden;
+  filter: brightness(0.88);
+}
+.s2g-blatt-offen .s2g-tabzone { transform: translateY(130%); opacity: 0; }
+
+/* ── Schalter (Toggle) ── */
+.s2g-schalter {
+  flex: none; position: relative; width: 51px; height: 31px; border-radius: 999px; border: none; padding: 0;
+  cursor: pointer; background: var(--s2g-fuellung);
+  box-shadow: inset 0 0 0 1px var(--s2g-linie);
+  transition: background-color 0.25s ease;
+}
+.s2g-schalter::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18), 0 1px 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.38s var(--s2g-linse), width 0.2s ease;
+}
+.s2g-schalter.an { background: var(--s2g-akzent); box-shadow: none; }
+.s2g-schalter.an::after { transform: translateX(20px); }
+.s2g-schalter:not(:disabled):active { transform: none; }
+.s2g-schalter:active::after { width: 32px; }
+.s2g-schalter.an:active::after { transform: translateX(15px); }
+.s2g-schalter:disabled { opacity: 0.55; }
+
+/* ── Segment-Auswahl ── */
+.s2g-segment {
+  position: relative; display: flex; padding: 3px; border-radius: 999px;
+  background: var(--s2g-fuellung);
+}
+.s2g-segment .s2g-linse { top: 3px; bottom: 3px; left: 3px; background: var(--s2g-glas-dicht); box-shadow: 0 3px 10px -2px var(--s2g-glas-schatten), inset 0 1px 0 var(--s2g-glas-licht); }
+.s2g-segment button {
+  position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 38px;
+  border: none; background: none; cursor: pointer; border-radius: 999px;
+  font: 600 14.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+}
+
+/* ── Regler (range) im Glas-Stil ── */
+input[type="range"] { accent-color: var(--s2g-akzent); }
+
+/* ── Dunkel: Systemfelder passend ── */
+:root[data-thema="dunkel"] ::placeholder { color: rgba(255, 255, 255, 0.42); }
+:root[data-thema="dunkel"] .s2g-skelett { background: rgba(255, 255, 255, 0.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .s2g-inhalt.vor, .s2g-inhalt.zurueck, .s2g-inhalt.wurzel, .s2g-blatt, .s2g-blatt-grund { animation: none; }
+  .s2g-linse, .s2g-kompakt, .s2g-tabzone, .s2g-inhalt { transition: none; }
+}
+
+/* Ohne backdrop-filter (alte Browser): dichter, damit Schrift lesbar bleibt */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .s2g-glas, .s2g-blatt { background: var(--s2g-glas-dicht) !important; }
+}

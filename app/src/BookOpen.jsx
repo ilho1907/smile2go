@@ -340,5 +340,5 @@ const S = {
   },
   firstPage: { borderRadius: "3px 12px 12px 3px", background: "linear-gradient(105deg, #F3E9D8, #FFFDF6 30%, #F8EFDD)", display: "flex", alignItems: "center", justifyContent: "center", top: 3, height: H - 6, width: W - 4 },
   firstPageText: { fontFamily: '"Snell Roundhand", "Savoye LET", "Segoe Script", cursive', fontSize: 20, color: "#4A3320", opacity: .8 },
-  hint: { fontFamily: "system-ui, sans-serif", fontSize: 16, color: "#5E4F5E", letterSpacing: .3, marginTop: -6, transition: "opacity .3s" },
+  hint: { fontFamily: "system-ui, sans-serif", fontSize: 16, color: "var(--s2g-leise, #5E4F5E)", letterSpacing: .3, marginTop: -6, transition: "opacity .3s" },
 };

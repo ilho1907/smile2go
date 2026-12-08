@@ -5,8 +5,15 @@
 import { useState } from "react";
 import { CHALLENGES } from "./challenges";
 import { Ikon } from "./Ikon";
+import { FARBEN, aktivesThema } from "./themen";
 
-const F = { pflaume: "#3A1F3D", tinte: "#5B4A5E", gold: "#B0852F", linie: "#EBD9E4", rosa: "#C05A72" };
+// Eigene Töne der Seite; in der dunklen Darstellung kommen sie aus dem Thema.
+const F_HELL = { pflaume: "#3A1F3D", tinte: "#5B4A5E", gold: "#B0852F", linie: "#EBD9E4", rosa: "#C05A72", karte: "#FFFDFE", zart: "#FBEFF7", zart2: "#F4DDEC" };
+const F = new Proxy({}, {
+  get: (_, k) => (aktivesThema().art === "dunkel"
+    ? { pflaume: FARBEN.espresso, tinte: FARBEN.ink, gold: FARBEN.goldSoft, linie: FARBEN.line, rosa: FARBEN.rose, karte: FARBEN.card, zart: FARBEN.goldPale, zart2: FARBEN.roseSoft }
+    : F_HELL)[k],
+});
 const heuteISO = () => new Date().toISOString().slice(0, 10);
 const datum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
@@ -29,9 +36,9 @@ function Karte({ c, offen, umschalten, go }) {
   };
   const zeitraum = c.start && c.ende ? `${datum(c.start)} – ${datum(c.ende)}` : c.ende ? `bis ${datum(c.ende)}` : c.start ? `ab ${datum(c.start)}` : "";
   return (
-    <div style={{ background: "#FFFDFE", border: `1px solid ${F.linie}`, borderRadius: 22, padding: 18, marginBottom: 14, boxShadow: "0 12px 26px -22px rgba(60,16,50,.45)" }}>
+    <div style={{ background: F.karte, border: `1px solid ${F.linie}`, borderRadius: 22, padding: 18, marginBottom: 14, boxShadow: "0 12px 26px -22px rgba(60,16,50,.45)" }}>
       <button onClick={umschalten} aria-expanded={offen} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 14, alignItems: "center", width: "100%" }}>
-        <span style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 14, background: "linear-gradient(150deg, #FBEFF7, #F4DDEC)", color: F.rosa, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ikon n="pokal" size={22} /></span>
+        <span style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 14, background: `linear-gradient(150deg, ${F.zart}, ${F.zart2})`, color: F.rosa, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ikon n="pokal" size={22} /></span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2, color: F.pflaume }}>{c.titel}</span>
           <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: F.tinte, marginTop: 4 }}>von {c.von} · {c.thema}</span>
@@ -91,7 +98,7 @@ export default function Challenges({ go }) {
         Challenges von unseren Coachinnen, Expertinnen und dem smile2go-Team — nach Themen sortiert. Mach mit, wann es für dich passt.
       </p>
       {(neu.length > 0 || bald.length > 0) && (
-        <div style={{ background: "#FBEFF7", border: `1px solid ${F.linie}`, borderRadius: 16, padding: "11px 14px", marginBottom: 6, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.55, color: F.tinte }}>
+        <div style={{ background: F.zart, border: `1px solid ${F.linie}`, borderRadius: 16, padding: "11px 14px", marginBottom: 6, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.55, color: F.tinte }}>
           <strong style={{ color: F.pflaume }}>Neuigkeiten</strong>
           {neu.map((c) => <div key={c.id}>Neu dabei: {c.titel} · {c.thema}</div>)}
           {bald.map((c) => <div key={c.id}>Ab {datum(c.start)}: {c.titel} · {c.thema}</div>)}

@@ -63,12 +63,53 @@ export const THEMEN = [
       rose: "#22C3FF", roseSoft: "#0F3448", plum: "#9FF0D6", aufGold: "#2A0F22",
     },
   },
+  /* Dunkle Darstellung zu Champagner Rosé (08.12.2026, Liquid Glass):
+     dieselben Rosé- und Pflaumentöne, nur bei Nacht. Wird nicht als eigenes
+     Thema gewählt, sondern über Profil › Darstellung (Hell / Dunkel / Automatisch). */
+  {
+    id: "nacht", panel: "linear-gradient(160deg, #7A1A47 0%, #3E0E27 100%)", panelZeichen: "#F7D9A0", punkt: "rgba(240,154,190,.07)", nav: "rgba(34,18,31,.62)", name: "Champagner Nacht", art: "dunkel", nurDarstellung: true,
+    vorschau: ["#1A0F18", "#E0508A", "#E99AB0", "#F7D9A0"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(194,24,91,.32) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(142,76,133,.34) 0%, transparent 60%), #1A0F18",
+    farben: {
+      cream: "#1A0F18", card: "#2A1A27", beige: "#221420", line: "#3F2A3B",
+      gold: "#E0508A", goldSoft: "#F28AB2", goldPale: "#3A1E33",
+      espresso: "#F8EDF4", ink: "#C7B3C3", sage: "#7CC4B0",
+      rose: "#E99AB0", roseSoft: "#2E1B2A", plum: "#F3B6D0", aufGold: "#FFFFFF",
+    },
+  },
 ];
+
+/* Darstellung: "hell", "dunkel" oder "auto" (folgt dem Gerät). */
+const DARSTELLUNG = "s2g_darstellung";
+export function darstellung() {
+  try { return localStorage.getItem(DARSTELLUNG) || "auto"; } catch { return "auto"; }
+}
+export function systemDunkel() {
+  try { return window.matchMedia("(prefers-color-scheme: dark)").matches; } catch { return false; }
+}
+export function setzeDarstellung(d) {
+  try { localStorage.setItem(DARSTELLUNG, d); } catch {}
+  try { window.dispatchEvent(new Event("s2g-darstellung")); } catch {}
+}
+// Hex → rgba mit Deckkraft (für Glasflächen).
+const glas = (hex, a) => {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+};
 
 export const thema = (id) => THEMEN.find((t) => t.id === id) || THEMEN.find((t) => t.id === STANDARD_THEMA);
 
 export function gespeichertesThema() {
-  try { return localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch { return STANDARD_THEMA; }
+  let id = STANDARD_THEMA;
+  try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}
+  if (id === "nacht") id = STANDARD_THEMA;
+  const d = darstellung();
+  const dunkel = d === "dunkel" || (d === "auto" && systemDunkel());
+  if (dunkel && thema(id).art === "hell") return "nacht";
+  // Hell gewählt (oder Gerät hell), aber ein dunkles Thema gespeichert → Standard.
+  if (!dunkel && thema(id).art === "dunkel") return STANDARD_THEMA;
+  return id;
 }
 
 let aktiv = null;
@@ -82,7 +123,7 @@ export function wendeThemaAn(C, id) {
   Object.assign(C, t.farben);
   Object.assign(FARBEN, t.farben);
   aktiv = t.id;
-  try { localStorage.setItem(SPEICHER, t.id); } catch {}
+  if (!t.nurDarstellung) { try { localStorage.setItem(SPEICHER, t.id); } catch {} }
   if (typeof document !== "undefined") {
     document.documentElement.style.background = t.farben.cream;
     document.body.style.background = t.grund;
@@ -95,6 +136,22 @@ export function wendeThemaAn(C, id) {
     st.setProperty("--s2g-punkt", t.punkt);
     st.setProperty("--s2g-gold", t.farben.gold);
     st.setProperty("--s2g-rose", t.farben.rose);
+    // Liquid Glass: Flächen, Schrift und Kanten als Variablen für liquid-glass.css
+    const dunkel = t.art === "dunkel";
+    st.colorScheme = dunkel ? "dark" : "light";
+    st.setProperty("--s2g-glas", glas(t.farben.card, dunkel ? 0.58 : 0.62));
+    st.setProperty("--s2g-glas-dicht", glas(t.farben.card, dunkel ? 0.78 : 0.8));
+    st.setProperty("--s2g-blatt", glas(t.farben.card, dunkel ? 0.86 : 0.9));
+    st.setProperty("--s2g-glas-kante", dunkel ? "rgba(255,255,255,.14)" : "rgba(255,255,255,.78)");
+    st.setProperty("--s2g-glas-licht", dunkel ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.95)");
+    st.setProperty("--s2g-glas-schatten", dunkel ? "rgba(0,0,0,.45)" : glas(t.farben.plum, 0.16));
+    st.setProperty("--s2g-card", t.farben.card);
+    st.setProperty("--s2g-text", t.farben.espresso);
+    st.setProperty("--s2g-leise", t.farben.ink);
+    st.setProperty("--s2g-linie", t.farben.line);
+    st.setProperty("--s2g-akzent", t.farben.gold);
+    st.setProperty("--s2g-plum", t.farben.plum);
+    st.setProperty("--s2g-fuellung", dunkel ? "rgba(255,255,255,.09)" : glas(t.farben.plum, 0.07));
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t.farben.cream);
   }
