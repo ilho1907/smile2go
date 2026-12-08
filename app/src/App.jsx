@@ -5600,25 +5600,16 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
         <Eyebrow color={C.plum}>Status</Eyebrow>
         <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
           <Row><Label>Mitgliedschaft</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.sage }}>✓ {istCoach ? "Coachin" : "Mitglied"}</span></Row>
-          <Row><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></Row>
-          <div style={{ padding: bindung?.coach_id ? "13px 0" : 0 }}>
-            {bindung?.coach_id ? (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <Label>Meine Coachin</Label>
-                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
-              </div>
-            ) : (
-              <CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} />
-            )}
-          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "15px 0" }}><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></div>
         </Card>
 
-        {/* Mein Bereich */}
-        <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
+        {/* Mediathek (Wunsch ilho, 08.12.2026: statt „Mein Bereich“) */}
+        <Eyebrow color={C.plum}>Mediathek</Eyebrow>
         <Liste items={[
-          { t: "Me-Time", s: "Termin mit dir selbst", fn: () => go("metime") },
-          { t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", fn: () => go("wochenbericht") },
-          { t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", fn: () => go("team") },
+          { t: "Materialien", s: "Von deiner Coachin & deine Dateien", fn: () => go("media") },
+          { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+          { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+          { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
         ]} />
 
         {/* Einstellungen */}
@@ -5654,6 +5645,21 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           { t: "Datenschutz", fn: () => go("datenschutz") },
           { t: "Impressum", fn: () => go("impressum") },
         ]} />
+
+        {/* Coachin & Expertin — ganz unten (Wunsch ilho, 08.12.2026) */}
+        <Eyebrow color={C.plum}>Coachin & Expertin</Eyebrow>
+        <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 2, paddingBottom: 2 }}>
+          <div style={{ padding: bindung?.coach_id ? "13px 0" : 0 }}>
+            {bindung?.coach_id ? (
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                <Label>Meine Coachin</Label>
+                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
+              </div>
+            ) : (
+              <CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} />
+            )}
+          </div>
+        </Card>
 
         {hinweis}
         <Btn full ghost onClick={onLogout}>Abmelden</Btn>
@@ -10180,7 +10186,7 @@ function zaehleAlles(d) {
   };
 }
 
-function PunkteModal({ punkte, onClose, onEinloesen, ...daten }) {
+function PunkteModal({ punkte, onClose, onEinloesen, onOeffne, ...daten }) {
   const [reiter, setReiter] = useState("abzeichen");
   const [alle, setAlle] = useState(false);
   const z = zaehleAlles({ punkte, ...daten });
@@ -10232,6 +10238,25 @@ function PunkteModal({ punkte, onClose, onEinloesen, ...daten }) {
           <div style={{ flex: 1 }}><Segment optionen={[["abzeichen", "Abzeichen"], ["statistik", "Statistiken"]]} wert={reiter} onWahl={setReiter} /></div>
           <button onClick={zu} aria-label="Schließen" className="s2g-blatt-x s2g-glas"><Sym e="✕" size={14} /></button>
         </div>
+
+        {/* Wunsch ilho (08.12.2026): Wochenbericht, Challenges und Fortschritt stehen bei den Punkten, nicht mehr im Profil. */}
+        {onOeffne && (
+          <Card style={{ marginBottom: 16, paddingTop: 2, paddingBottom: 2 }}>
+            {[
+              { t: "Wochenbericht", s: "Lichtpunkte, Challenge & Entwicklung", tab: "wochenbericht" },
+              { t: "Challenges", s: "Deine Wochenrituale & Fortschritt", tab: "challenges" },
+              { t: "Fortschritt", s: "Dein Wohlbefinden im Blick", tab: "fortschritt" },
+            ].map((x, i, arr) => (
+              <button key={x.tab} onClick={() => { zu(); setTimeout(() => onOeffne(x.tab), 260); }} style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "13px 0", border: "none", borderBottom: i === arr.length - 1 ? "none" : `1px solid ${C.line}`, background: "none", cursor: "pointer", textAlign: "left" }}>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600, color: C.espresso }}>{x.t}</span>
+                  <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, marginTop: 2 }}>{x.s}</span>
+                </span>
+                <span aria-hidden style={{ color: C.gold, fontSize: 21 }}>›</span>
+              </button>
+            ))}
+          </Card>
+        )}
 
         {reiter === "abzeichen" ? (
           <>
@@ -13271,6 +13296,7 @@ export default function IlhoApp() {
 
             {pkModal && (
               <PunkteModal
+                onOeffne={(t) => go(t)}
                 punkte={punkte}
                 streak={streak}
                 entries={entries}
@@ -13316,7 +13342,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} onPunkte={() => setPkModal(true)} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
