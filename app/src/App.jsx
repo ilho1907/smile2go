@@ -856,7 +856,7 @@ const DUNKEL_TON = {
 function FarbWahl() {
   const gewaehlt = gewaehltesThema();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "8px 0 22px" }}>
+    <div data-farbe-ok style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "8px 0 22px" }}>
       {WAEHLBARE_THEMEN.map((id) => {
         const t = FARBTHEMEN.find((x) => x.id === id);
         if (!t) return null;
