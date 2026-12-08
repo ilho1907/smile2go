@@ -160,11 +160,12 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
   };
 
   const knopf = (voll) => ({
-    minHeight: 46, padding: "0 20px", borderRadius: 23, cursor: "pointer", fontFamily: sans, fontSize: 15.5, fontWeight: 600,
+    // Design-Standard: Kapsel, 17 pt halbfett, Primär 52 hoch und ≥ 200 breit, Sekundär 48.
+    minHeight: voll ? 52 : 48, minWidth: voll ? "min(200px, 100%)" : undefined, padding: "0 22px", borderRadius: 999, cursor: "pointer", fontFamily: sans, fontSize: 17, fontWeight: 600,
     border: voll ? "none" : `1.5px solid ${C.line}`, background: voll ? C.gold : C.card, color: voll ? (C.aufGold || "#fff") : C.plum,
   });
   const feld = { width: "100%", boxSizing: "border-box", padding: "12px 14px", fontSize: 16.5, fontFamily: sans, border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", marginBottom: 10 };
-  const karte = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, padding: "14px 16px", marginBottom: 10 };
+  const karte = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 20, padding: 20, marginBottom: 12 };
   const etikett = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: C.gold };
   const h2 = { fontFamily: serif, fontWeight: 400, fontSize: 21, color: C.espresso, margin: "22px 0 10px" };
 

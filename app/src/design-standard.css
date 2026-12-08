@@ -133,7 +133,7 @@ textarea, select { font-size: max(16px, 1em); }
 .s2g-knopf.tertiaer { background: transparent; color: var(--s2g-farbe-primaer); padding: 0 12px; }
 :root[data-thema="dunkel"] .s2g-knopf.tertiaer { color: var(--s2g-plum); }
 .s2g-knopf.warnung { background: var(--s2g-farbe-fehler); color: #fff; }
-:root[data-thema="dunkel"] .s2g-knopf.warnung { color: #2A0B0A; }
+:root[data-thema="dunkel"] .s2g-knopf.warnung:not(.leise) { color: #2A0B0A; }
 .s2g-knopf.warnung.leise { background: transparent; color: var(--s2g-farbe-fehler); }
 .s2g-knopf-reihe { display: flex; flex-wrap: wrap; gap: var(--s2g-knopf-abstand); }
 
@@ -331,4 +331,40 @@ svg[viewBox="0 0 12 20"]:not([data-strich-frei]) { stroke-width: 1.8px; }
 @media (prefers-reduced-transparency: reduce) {
   :root { --s2g-kapsel-glas: var(--s2g-card, #FFFDFE); }
   [data-s2g-kapsel], .s2g-tableiste, .s2g-halt { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ═══ Überall Glas (08.12.2026, ilho: „nicht nur die Startseite, alle") ═════
+   Glaskachel (Regale wie „Demnächst") und alle Flächen, die bisher als
+   weiße/cremefarbene Karte inline gezeichnet waren: das Standard-Netz
+   markiert sie mit data-s2g-glasflaeche, CSS gibt ihnen dasselbe Glas wie
+   den Karten. Farbige Kapseln (Akzent) bekommen die feine Lichtkante. */
+.s2g-glaskachel {
+  background: var(--s2g-karte-glas) !important;
+  border: 1px solid var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-karte) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.s2g-glaskachel:active { transform: scale(.97); }
+.s2g-glaskachel-zeichen {
+  background: color-mix(in srgb, var(--s2g-akzent, #8E4C85) 10%, var(--s2g-kapsel-glas));
+  border: 1px solid var(--s2g-glas-rand);
+  box-shadow: var(--s2g-licht-innen);
+}
+[data-s2g-glasflaeche] {
+  background: var(--s2g-karte-glas) !important;
+  border-color: var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-karte) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+[data-s2g-kapsel-farbe] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 1px 2px rgba(var(--s2g-schatten-ton), 0.12),
+    0 10px 22px -10px rgba(var(--s2g-schatten-ton), 0.45) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .s2g-glaskachel, [data-s2g-glasflaeche] { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

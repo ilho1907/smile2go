@@ -61,6 +61,44 @@ function neutral(farbe) {
   const [r, g, b] = m.slice(0, 3).map(Number);
   return Math.max(r, g, b) - Math.min(r, g, b) < 60; // Weiß/Creme/Grau, nicht Akzent
 }
+function deckend(farbe) {
+  const m = farbe.match(/[\d.]+/g);
+  return !!m && m.length >= 3 && (m.length < 4 || parseFloat(m[3]) > 0.9);
+}
+
+// 5. Glasflächen: inline gezeichnete Karten (helle/kartenfarbene Fläche, Radius
+//    ≥ 12, mindestens 120 × 56) bekommen dasselbe Glas wie <Card>.
+let kartenFarbe = "", kartenZiel = null;
+function glasflaechen(wurzel) {
+  kartenFarbe = getComputedStyle(document.documentElement).getPropertyValue("--s2g-card").trim();
+  kartenZiel = null;
+  for (const el of wurzel.querySelectorAll('[style*="background"]')) {
+    if (el.closest("[data-standard-aus]") || el.classList.contains("s2g-card") || el.classList.contains("s2g-glaskachel") || el.classList.contains("s2g-knopf")) continue;
+    if (el.hasAttribute("data-s2g-kapsel") || el.closest(".s2g-tableiste, .s2g-blatt")) continue;
+    const inl = inlineFlaeche(el);
+    const hat = el.hasAttribute("data-s2g-glasflaeche");
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    let soll = false;
+    if (inl && r.width >= 120 && r.height >= 56) {
+      const rad = parseFloat(el.style.borderRadius) || 0;
+      soll = rad >= 12 && rad < r.height / 2 - 1 && kartenartig(inl);
+    }
+    if (soll !== hat) soll ? el.setAttribute("data-s2g-glasflaeche", "") : el.removeAttribute("data-s2g-glasflaeche");
+  }
+}
+// Kartenartig = deckend und sehr nah an der Kartenfarbe des Themas (oder Weiß).
+function kartenartig(farbe) {
+  const m = farbe.match(/[\d.]+/g);
+  if (!m || m.length < 3 || (m.length > 3 && parseFloat(m[3]) < 0.85)) return false;
+  const [r, g, b] = m.slice(0, 3).map(Number);
+  if (!kartenZiel) {
+    kartenZiel = [[255, 255, 255], [255, 253, 254]];
+    if (kartenFarbe) { sonde.style.background = ""; sonde.style.background = kartenFarbe; const k = getComputedStyle(sonde).backgroundColor.match(/[\d.]+/g); if (k) kartenZiel.push(k.slice(0, 3).map(Number)); }
+  }
+  return kartenZiel.some(([a, c, d]) => Math.abs(a - r) + Math.abs(c - g) + Math.abs(d - b) < 24);
+}
+
 let sonde = null;
 function inlineFlaeche(el) {
   const v = el.style.backgroundColor || el.style.background;
@@ -82,8 +120,12 @@ function kapseln(wurzel) {
     const r = el.getBoundingClientRect();
     if (!r.height || r.height > 60 || r.width < r.height) { if (hat) el.removeAttribute("data-s2g-kapsel"); continue; }
     const cs = getComputedStyle(el);
-    const soll = parseFloat(cs.borderTopLeftRadius) >= r.height / 2 - 1 && neutral(inl ?? cs.backgroundColor);
+    const rund = parseFloat(cs.borderTopLeftRadius) >= r.height / 2 - 1;
+    const flaeche = inl ?? cs.backgroundColor;
+    const soll = rund && neutral(flaeche);
     if (soll !== hat) soll ? el.setAttribute("data-s2g-kapsel", "") : el.removeAttribute("data-s2g-kapsel");
+    const farbig = rund && !soll && deckend(flaeche) && r.height >= 36;
+    if (farbig !== el.hasAttribute("data-s2g-kapsel-farbe")) farbig ? el.setAttribute("data-s2g-kapsel-farbe", "") : el.removeAttribute("data-s2g-kapsel-farbe");
   }
 }
 
@@ -96,6 +138,7 @@ const pruefen = () => {
   fliesstext(wurzel);
   tippflaechen(wurzel);
   kapseln(wurzel);
+  glasflaechen(wurzel);
 };
 const planen = () => { if (!geplant) geplant = setTimeout(pruefen, 200); };
 
