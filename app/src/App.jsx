@@ -8380,7 +8380,7 @@ function NavIcon({ art, aktiv, hell }) {
   const f = hell ? "#fff" : aktiv ? C.plum : C.ink;
   const g = {
     width: 25, height: 25, viewBox: "0 0 24 24", fill: "none",
-    stroke: f, strokeWidth: aktiv ? 2 : 1.7,
+    stroke: f, strokeWidth: 1.5,
     strokeLinecap: "round", strokeLinejoin: "round",
     style: { display: "block", transition: "stroke .2s ease" },
   };
