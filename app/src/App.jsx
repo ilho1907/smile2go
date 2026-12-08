@@ -651,7 +651,8 @@ const kartenAbstand = (st) => {
   const m = st?.marginBottom;
   return typeof m === "number" && m > 0 && m < 20 ? { marginBottom: 20 } : null;
 };
-const Card = ({ children, style, onClick, flach }) => (
+// liste: Zeile einer Knopf-Liste — dort gilt der Knopfabstand 12–16, nicht der Kartenabstand.
+const Card = ({ children, style, onClick, flach, liste }) => (
   <div
     onClick={onClick}
     className="s2g-card"
@@ -668,7 +669,7 @@ const Card = ({ children, style, onClick, flach }) => (
       boxShadow: flach ? "none" : "0 18px 38px -24px rgba(70,55,130,.40), 0 2px 6px -2px rgba(70,55,130,.07)",
       cursor: onClick ? "pointer" : "default",
       ...style,
-      ...kartenAbstand(style),
+      ...(liste ? null : kartenAbstand(style)),
     }}
   >
     {children}
@@ -729,6 +730,10 @@ const Segment = ({ optionen, wert, onWahl }) => {
   );
 };
 
+/* Pfeil nach rechts für Listenzeilen (18 pt, Akzentfarbe). */
+const ChevronRechts = () => (
+  <svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke={C.gold} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="m2 2 8 8-8 8" /></svg>
+);
 const ChevronLinks = () => (
   <svg viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>
 );
@@ -10048,22 +10053,25 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
               return (
               <div key={x.t}>
                 <Card
+                  liste
                   onClick={() => antippen(x, gesperrt, offen)}
                   style={{
-                    marginBottom: hinweis?.tab === x.tab ? 4 : 10, display: "flex", gap: 14, alignItems: "center",
-                    opacity: gesperrt ? 0.42 : 1,
+                    /* Listen-Knopf nach Design-Standard: mind. 72 hoch, 12 Abstand, 16 innen */
+                    marginBottom: hinweis?.tab === x.tab ? 4 : 12, display: "flex", gap: 14, alignItems: "center",
+                    minHeight: 72, padding: "14px 16px", borderRadius: 20,
+                    opacity: gesperrt ? 0.5 : 1,
                     border: offen ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
                     background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
                   }}
                 >
                   <div style={{
-                    width: 48, height: 48, borderRadius: 14, background: offen ? C.card : C.beige,
-                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 23, flexShrink: 0,
+                    width: 44, height: 44, borderRadius: 12, background: offen ? C.card : C.beige,
+                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                     filter: gesperrt ? "grayscale(.75)" : "none",
-                  }}><Sym e={x.icon} size={23} /></div>
+                  }}><Sym e={x.icon} size={20} /></div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 18, color: C.espresso }}>{x.t}</div>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 2 }}>{x.s}</div>
+                    <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 600, fontSize: 18, lineHeight: 1.25, color: C.espresso }}>{x.t}</div>
+                    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.4, color: C.ink, marginTop: 2 }}>{x.s}</div>
                     {offen && (
                       <div style={{
                         display: "inline-block", marginTop: 7, padding: "3px 9px", borderRadius: 20,
@@ -10075,7 +10083,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                     )}
                   </div>
                   {offen ? (
-                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
+                    <ChevronRechts />
                   ) : gesperrt ? (
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
                       <div style={{ fontSize: 18 }}><Sym e="🔒" size={15} /></div>
@@ -10085,7 +10093,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                       </div>
                     </div>
                   ) : (
-                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
+                    <ChevronRechts />
                   )}
                 </Card>
                 {hinweis?.tab === x.tab && (
