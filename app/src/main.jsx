@@ -8,6 +8,7 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./premium.css";
 import "./liquid-glass.css";
+import { starteDunkelNetz } from "./dunkelNetz";
 import App from "./App.jsx";
 import Admin from "./Admin.jsx";
 import Coach from "./Coach.jsx";
@@ -37,6 +38,7 @@ const wurzel = document.getElementById("root");
 // den Container beim ersten Render selbst auf; dies hier ist der Gurt dazu.
 document.getElementById("s2g-start")?.remove();
 ReactDOM.createRoot(wurzel).render(<Root />);
+starteDunkelNetz();
 
 // Service Worker: Offline-Hülle + Push. Nur im Produktions-Build registrieren,
 // damit der Vite-Dev-Server nicht gegen einen gecachten Stand arbeitet.

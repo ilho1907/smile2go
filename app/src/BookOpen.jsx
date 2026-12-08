@@ -215,7 +215,7 @@ function BuchVollbild({ quelle, title, subtitle, onClose, children }) {
 /* Das Buch selbst. `gerade`: auf der Bühne liegt es frontal statt schräg. */
 function Buch({ title, subtitle, gerade = false, deckelRef, ersteRef }) {
   return (
-    <div style={{ ...S.book, transform: gerade ? "rotateX(4deg) rotateY(-6deg)" : S.book.transform }}>
+    <div data-hell-ok style={{ ...S.book, transform: gerade ? "rotateX(4deg) rotateY(-6deg)" : S.book.transform }}>
       {/* Rückdeckel */}
       <div style={{ ...S.face, ...S.cover, transform: `translateZ(${-D / 2}px) rotateY(180deg)` }} />
 
