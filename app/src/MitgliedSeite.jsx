@@ -160,7 +160,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
   };
 
   const knopf = (voll) => ({
-    minHeight: 46, padding: "0 20px", borderRadius: 23, cursor: "pointer", fontFamily: sans, fontSize: 15.5, fontWeight: 600,
+    minHeight: 50, padding: "0 22px", borderRadius: 25, cursor: "pointer", fontFamily: sans, fontSize: 16.5, fontWeight: 600,
     border: voll ? "none" : `1.5px solid ${C.line}`, background: voll ? C.gold : C.card, color: voll ? (C.aufGold || "#fff") : C.plum,
   });
   const feld = { width: "100%", boxSizing: "border-box", padding: "12px 14px", fontSize: 16.5, fontFamily: sans, border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", marginBottom: 10 };
@@ -168,7 +168,14 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
   const etikett = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.2, textTransform: "uppercase", color: C.gold };
   const h2 = { fontFamily: serif, fontWeight: 400, fontSize: 21, color: C.espresso, margin: "22px 0 10px" };
 
-  if (seite === undefined) return <div style={{ padding: 24, fontFamily: sans, fontSize: 16, color: C.ink }}>Lade Seite …</div>;
+  if (seite === undefined) return (
+    <div aria-busy="true" style={{ paddingBottom: 20 }}>
+      <div style={{ height: 200, background: C.beige }} />
+      <div style={{ width: 120, height: 120, borderRadius: "50%", margin: "-60px auto 0", background: C.line, border: `4px solid ${C.cream}` }} />
+      <div style={{ width: 160, height: 24, borderRadius: 8, margin: "14px auto 8px", background: C.line }} />
+      <div style={{ width: 220, height: 14, borderRadius: 7, margin: "0 auto", background: C.beige }} />
+    </div>
+  );
 
   /* ── Bearbeiten ── */
   if (bearbeite && entwurf) {
@@ -327,7 +334,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
   const aktiverReiter = reiterListe.some(([k]) => k === reiter) ? reiter : "ueber";
   const lvl = Math.min(5, Math.floor((punkte || 0) / 150) + 1);
   const naechste = lvl < 5 ? lvl * 150 : null;
-  const chip = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 20, border: `1.5px solid ${C.line}`, background: C.card, fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum, textDecoration: "none", whiteSpace: "nowrap", flex: "0 0 auto" };
+  const chip = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 16px", borderRadius: 22, border: `1.5px solid ${C.line}`, background: C.card, fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum, textDecoration: "none", whiteSpace: "nowrap", flex: "0 0 auto" };
   const tag = { display: "inline-block", margin: "0 6px 8px 0", padding: "7px 13px", borderRadius: 16, background: C.goldPale, color: C.plum, fontFamily: sans, fontSize: 14.5, fontWeight: 600 };
   const nichts = (t) => <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 17, color: C.ink, lineHeight: 1.6 }}>{t}</p>;
   const zeile = (l, w) => <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "11px 0", borderBottom: `1px solid ${C.line}`, fontFamily: sans, fontSize: 15.5 }}><span style={{ color: C.ink }}>{l}</span><span style={{ color: C.espresso, fontWeight: 600, textAlign: "right" }}>{w}</span></div>;
@@ -362,7 +369,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
       <div style={{ position: "relative", height: 200, background: `linear-gradient(160deg, ${C.plum}, ${C.gold})`, overflow: "hidden" }}>
         {s.titelbild_pfad && <img src={profilMedienUrl(s.titelbild_pfad)} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,23,48,.05), rgba(42,23,48,.4))" }} />
-        {eigene && seite && <button onClick={starteBearbeiten} aria-label="Profil bearbeiten" style={{ position: "absolute", top: 14, right: 14, minHeight: 40, padding: "0 15px", borderRadius: 20, border: "none", background: "rgba(255,253,254,.82)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", color: "#8E1A47", cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 700 }}>✎ Bearbeiten</button>}
+        {eigene && seite && <button onClick={starteBearbeiten} aria-label="Profil bearbeiten" style={{ position: "absolute", top: 14, right: 16, minHeight: 44, padding: "0 16px", borderRadius: 22, border: "none", background: "rgba(255,253,254,.82)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", color: "#8E1A47", cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 700 }}>✎ Bearbeiten</button>}
       </div>
 
       {/* Profilfoto, Name, Herkunft */}
@@ -408,7 +415,7 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
       <div className="gem-regal" role="tablist" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "16px 20px 6px" }}>
         {reiterListe.map(([k, t]) => {
           const an = aktiverReiter === k;
-          return <button key={k} role="tab" aria-selected={an} onClick={() => setReiter(k)} style={{ flex: "0 0 auto", minHeight: 40, padding: "0 15px", borderRadius: 20, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500, border: an ? "none" : `1.5px solid ${C.line}`, background: an ? (C.tief || C.plum) : C.card, color: an ? "#fff" : C.espresso }}>{t}</button>;
+          return <button key={k} role="tab" aria-selected={an} onClick={() => setReiter(k)} style={{ flex: "0 0 auto", minHeight: 44, padding: "0 16px", borderRadius: 22, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500, border: an ? "none" : `1.5px solid ${C.line}`, background: an ? (C.tief || C.plum) : C.card, color: an ? "#fff" : C.espresso }}>{t}</button>;
         })}
       </div>
 
