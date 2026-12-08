@@ -5372,8 +5372,9 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
     catch (e) { setPwInfo(e.message || "Das hat nicht geklappt."); }
   };
 
-  const Zeile = ({ t, s, fn, bald, letzte, rechts }) => (
-    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "14px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+  const Zeile = ({ t, s, fn, bald, letzte, rechts, ic }) => (
+    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+      {ic && <span style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 11, background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft})`, display: "flex", alignItems: "center", justifyContent: "center" }}><Sym e={ic} size={17} /></span>}
       <div style={{ flex: 1, minWidth: 0, opacity: bald ? 0.6 : 1 }}>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso, fontWeight: 600 }}>{t}</div>
         {s && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{s}</div>}
@@ -5390,11 +5391,13 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
   );
   const Zurueck = ({ titel }) => (
     <div style={{ marginBottom: 14 }}>
-      <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Einstellungen</button>
+      <button onClick={() => oeffne("einstellungen")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Einstellungen</button>
       <H size={24} style={{ marginTop: 4 }}>{titel}</H>
     </div>
   );
 
+  const rundKnopf = { width: 40, height: 40, borderRadius: "50%", border: "none", background: "rgba(255,253,249,.94)", boxShadow: "0 2px 8px rgba(58,42,34,.25)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 };
+  const [coachInfo, setCoachInfo] = useState(false);
   const hinweis = dsgvoHinweis && (
     <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.plum, background: C.roseSoft, borderRadius: 12, padding: "11px 14px", marginBottom: 14, lineHeight: 1.5 }}>{dsgvoHinweis}</div>
   );
@@ -5567,6 +5570,32 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       ]} />
       {hinweis}{loeschKarte}
     </>),
+    einstellungen: () => (<>
+      <div style={{ marginBottom: 14 }}>
+        <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Profil</button>
+        <H size={24} style={{ marginTop: 4 }}>Einstellungen</H>
+      </div>
+        <Liste items={[
+          { ic: "👤", t: "Account-Verwaltung", s: "Passwort, Sicherheit, Mediathek, Daten", fn: () => oeffne("account") },
+          { ic: "🔒", t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
+          { ic: "🔔", t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
+          { ic: "🎨", t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
+          { ic: "✨", t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
+          { ic: "💬", t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
+        ]} />
+
+        {/* Rechtliches */}
+        <Eyebrow color={C.plum}>Rechtliches</Eyebrow>
+        <Liste items={[
+          { ic: "📄", t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
+          { ic: "📖", t: "AGB", fn: () => go("agb") },
+          { ic: "🛡️", t: "Datenschutz", fn: () => go("datenschutz") },
+          { ic: "ℹ️", t: "Impressum", fn: () => go("impressum") },
+        ]} />
+
+      {hinweis}
+      <Btn full ghost onClick={onLogout}>Abmelden</Btn>
+    </>),
   };
 
   if (ansicht && unterseite[ansicht]) {
@@ -5587,33 +5616,50 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           <div style={{ fontFamily: "Georgia, serif", fontSize: 26, color: prefs.avatar ? "#fff" : C.espresso, lineHeight: 1.15 }}>{nameShown}</div>
           <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: prefs.avatar ? "rgba(255,255,255,.88)" : C.ink, marginTop: 2 }}>{email}</div>
         </div>
-        {prefs.avatar && (
-          <div style={{ position: "absolute", top: 14, right: 14, display: "flex", gap: 8 }}>
-            <button onClick={() => fotoRef.current?.click()} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.espresso, fontFamily: "system-ui, sans-serif", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Foto ändern</button>
-            <button onClick={() => setPrefs && setPrefs({ ...prefs, avatar: null })} style={{ minHeight: 36, padding: "0 14px", borderRadius: 18, border: "none", background: "rgba(255,253,249,.92)", color: C.ink, fontFamily: "system-ui, sans-serif", fontSize: 14, cursor: "pointer" }}>Entfernen</button>
-          </div>
-        )}
+        {/* Runde Symbol-Knöpfe: Zahnrad = Einstellungen, Stift = Foto ändern */}
+        <div style={{ position: "absolute", top: 14, right: 14, display: "flex", gap: 10 }}>
+          {prefs.avatar && <>
+            <button aria-label="Foto entfernen" title="Foto entfernen" onClick={() => setPrefs && setPrefs({ ...prefs, avatar: null })} style={rundKnopf}><Sym e="🗑️" size={17} /></button>
+            <button aria-label="Foto ändern" title="Foto ändern" onClick={() => fotoRef.current?.click()} style={rundKnopf}><Sym e="✏️" size={17} /></button>
+          </>}
+          <button aria-label="Einstellungen" title="Einstellungen" onClick={() => oeffne("einstellungen")} style={rundKnopf}>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#3a2a22" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+          </button>
+        </div>
         <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
       </div>
       {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
       <div style={{ padding: "18px 20px 26px" }}>
-        {/* Status */}
+        {/* Status — kompakte Kacheln (08.12.2026) */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
-        <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
-          <Row><Label>Mitgliedschaft</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.sage }}>✓ {istCoach ? "Coachin" : "Mitglied"}</span></Row>
-          <Row><Label>Benachrichtigungen</Label><span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: push ? C.sage : C.ink }}>{push ? "an" : "aus"}</span></Row>
-          <div style={{ padding: "13px 0" }}>
-            {bindung?.coach_id ? (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-                <Label>Meine Coachin</Label>
-                <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.sage, fontWeight: 600, textAlign: "right" }}>{bindung.coach_name || "verbunden"} · seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}</span>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, margin: "8px 0 10px" }}>
+          {[
+            { k: "Mitgliedschaft", v: istCoach ? "Coachin" : "Mitglied", an: true, fn: null },
+            { k: "Mitteilungen", v: push ? "An" : "Aus", an: push, fn: () => oeffne("push") },
+          ].map((x) => (
+            <div key={x.k} onClick={x.fn || undefined} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", cursor: x.fn ? "pointer" : "default", boxShadow: "0 1px 3px rgba(58,42,34,.05)" }}>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.ink, opacity: 0.75 }}>{x.k}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 5, fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 650, color: C.espresso }}>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: x.an ? C.sage : C.line }} />{x.v}
               </div>
-            ) : (
-              <><Label>Meine Coachin</Label><div style={{ marginTop: 8 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div></>
-            )}
+            </div>
+          ))}
+        </div>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "12px 14px", marginBottom: 20, boxShadow: "0 1px 3px rgba(58,42,34,.05)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.ink, opacity: 0.75 }}>Meine Coachin</span>
+              {!bindung?.coach_id && <button aria-label="Was ist das?" onClick={() => setCoachInfo(!coachInfo)} style={{ width: 20, height: 20, borderRadius: "50%", border: `1px solid ${C.gold}`, background: coachInfo ? C.gold : "none", color: coachInfo ? "#fff" : C.gold, fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, lineHeight: 1, cursor: "pointer", padding: 0 }}>?</button>}
+            </div>
+            {bindung?.coach_id && <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.sage, fontWeight: 650 }}>● {bindung.coach_name || "verbunden"}</span>}
           </div>
-        </Card>
+          {!bindung?.coach_id && <>
+            {coachInfo && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.5, margin: "8px 0 0" }}>Du hast von deiner Coachin einen Einladungscode bekommen? Gib ihn hier ein — dann gehören Nachrichten, Termine und Materialien euch beiden. Noch keinen Code? Such dir eine Coachin oder Expertin aus.</p>}
+            <div style={{ marginTop: 10 }}><CoachVerbinden zeile onVerbunden={aufBindung} onExpertin={() => go && go("expertinnen")} /></div>
+          </>}
+          {bindung?.coach_id && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, marginTop: 4 }}>verbunden seit {new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}</div>}
+        </div>
 
         {/* Mein Bereich */}
         <Eyebrow color={C.plum}>Mein Bereich</Eyebrow>
@@ -5624,17 +5670,6 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
             { b: 31, t: "Nachricht ans Team", s: "Fragen & Ideen an smile2go", tab: "team" },
           ].map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
-
-        {/* Einstellungen */}
-        <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
-        <Liste items={[
-          { t: "Account-Verwaltung", s: "Passwort, Sicherheit, Mediathek, Daten", fn: () => oeffne("account") },
-          { t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
-          { t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
-          { t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
-          { t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
-          { t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
-        ]} />
 
         {/* Community & Connect — nur echte Links der eigenen Coachin */}
         {connect.length > 0 && (<>
@@ -5650,17 +5685,7 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
           </Card>
         </>)}
 
-        {/* Rechtliches */}
-        <Eyebrow color={C.plum}>Rechtliches</Eyebrow>
-        <Liste items={[
-          { t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
-          { t: "AGB", fn: () => go("agb") },
-          { t: "Datenschutz", fn: () => go("datenschutz") },
-          { t: "Impressum", fn: () => go("impressum") },
-        ]} />
-
         {hinweis}
-        <Btn full ghost onClick={onLogout}>Abmelden</Btn>
       </div>
     </div>
   );
@@ -5725,33 +5750,26 @@ function CoachVerbinden({ onVerbunden, kompakt = false, zeile = false, onExperti
   /* Profil (Wunsch ilho, 07.12.2026): kurz — Erklärung, daneben Feld und
      Knopf in einer Zeile, darunter der Weg zu einer Expertin. */
   if (zeile) return (
-    <Card style={{ marginBottom: 16 }}>
-      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.5, margin: "0 0 10px" }}>
-        Du hast von deiner Coachin einen „Einladungscode“ bekommen? Gib ihn hier ein.
-      </p>
-      <div style={{ display: "flex", gap: 8 }}>
+    /* Kompakt (08.12.2026, Wunsch ilho): kleines Feld + kleiner Knopf, die
+       Erklärung steckt hinter dem „?" im Profil. */
+    <div>
+      <div style={{ display: "flex", gap: 7 }}>
         <input
           aria-label="Einladungscode"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           onKeyDown={(e) => e.key === "Enter" && einloesen()}
-          placeholder="„S2G-2026“"
+          placeholder="Code, z. B. S2G-2026"
           autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-          style={{ flex: 1, minWidth: 0, boxSizing: "border-box", minHeight: 48, padding: "0 14px", fontSize: 17, letterSpacing: 1.2, fontWeight: 600, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.gold}55`, borderRadius: 14, background: "#FFFDF9", color: C.espresso, outline: "none" }}
+          style={{ flex: 1, minWidth: 0, boxSizing: "border-box", height: 38, padding: "0 12px", fontSize: 14.5, letterSpacing: 0.8, fontWeight: 600, fontFamily: "system-ui, sans-serif", border: `1px solid ${C.line}`, borderRadius: 11, background: C.cream || "#FFFDF9", color: C.espresso, outline: "none" }}
         />
-        <button onClick={einloesen} disabled={busy} style={{ flexShrink: 0, minHeight: 48, padding: "0 16px", borderRadius: 14, border: "none", cursor: "pointer", background: `linear-gradient(90deg, ${C.plum}, ${C.rose})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy ? "…" : "Code verbinden"}</button>
+        <button onClick={einloesen} disabled={busy} style={{ flexShrink: 0, height: 38, padding: "0 14px", borderRadius: 11, border: "none", cursor: "pointer", background: `linear-gradient(90deg, ${C.plum}, ${C.rose})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy ? "…" : "Verbinden"}</button>
       </div>
-      {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: "#A8552F", marginTop: 8 }}>{err}</div>}
+      {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: "#A8552F", marginTop: 6 }}>{err}</div>}
       {onExpertin && (
-        <button onClick={onExpertin} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: 12, paddingTop: 12, border: "none", borderTop: `1px solid ${C.line}`, background: "none", cursor: "pointer", textAlign: "left" }}>
-          <span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 16, fontWeight: 700, color: C.espresso }}>Expertin verbinden</span>
-            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink }}>Noch keinen Code? Such dir eine Coachin oder Expertin aus.</span>
-          </span>
-          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
-        </button>
+        <button onClick={onExpertin} style={{ marginTop: 9, padding: 0, border: "none", background: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum }}>Expertin finden ›</button>
       )}
-    </Card>
+    </div>
   );
 
   return (
