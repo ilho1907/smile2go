@@ -5615,6 +5615,18 @@ function Profil({ email, onLogout, go, alias, setAlias, anon, setAnon, bindung, 
       {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
       <div style={{ padding: "18px 20px 26px" }}>
+        {/* App-Guide gut sichtbar ganz oben (Wunsch ilho, 08.12.2026) */}
+        <button onClick={() => go("appguide")} style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", padding: 10, marginBottom: 20, borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
+          <span style={{ position: "relative", width: 64, height: 80, borderRadius: 12, flexShrink: 0, background: `center 40% / cover url(${INTRO_VIDEO.offen})` }}>
+            <span style={{ position: "absolute", inset: 0, margin: "auto", width: 28, height: 28, borderRadius: "50%", background: "rgba(255,250,244,.9)", color: C.plum, fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>▶</span>
+          </span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>App-Guide</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2, lineHeight: 1.4 }}>Begrüßungsvideo & so funktioniert smile2go</span>
+          </span>
+          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        </button>
+
         {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
         {/* Status wie die Einstellungs-Liste (08.12.2026, Wunsch ilho): Titel + graue Zeile. */}
@@ -7484,6 +7496,12 @@ function AppGuide() {
     <div style={{ padding: "26px 20px" }}>
       <Eyebrow>App-Guide</Eyebrow>
       <H size={25} style={{ marginBottom: 12 }}>Willkommen bei smile2go 🤍</H>
+      <div style={{ marginBottom: 22 }}>
+        <IntroFenster key={introRunde} wiederholung beiEnde={() => setIntroRunde((n) => n + 1)} />
+        <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso, marginTop: 14 }}>Das Fenster zu deinem Tag</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 4, lineHeight: 1.55 }}>
+          Dieses Video begrüßt dich nach der Anmeldung. Danach öffnet sich dein Fenster: Jeden Morgen sagst du auf „Heute“, wie deine Energie ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
+        </div>
       <Card style={{ marginBottom: 20, padding: 10, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
         {!ab ? (
           <button onClick={() => setAb(true)} style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", background: "none", border: "none", cursor: "pointer", padding: 6 }}>
@@ -7499,12 +7517,6 @@ function AppGuide() {
           </video>
         )}
       </Card>
-      <div style={{ marginBottom: 22 }}>
-        <IntroFenster key={introRunde} wiederholung beiEnde={() => setIntroRunde((n) => n + 1)} />
-        <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso, marginTop: 14 }}>Das Fenster zu deinem Tag</div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 4, lineHeight: 1.55 }}>
-          Dieses Video begrüßt dich nach der Anmeldung. Danach öffnet sich dein Fenster: Jeden Morgen sagst du auf „Heute“, wie deine Energie ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
-        </div>
       </div>
       <Eyebrow color={C.plum}>So findest du dich zurecht</Eyebrow>
       <div style={{ marginTop: 8 }}>
