@@ -8,7 +8,9 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./premium.css";
 import "./liquid-glass.css";
+import "./design-standard.css";
 import { starteDunkelNetz } from "./dunkelNetz";
+import { starteStandardNetz } from "./standardNetz";
 import App from "./App.jsx";
 import Admin from "./Admin.jsx";
 import Coach from "./Coach.jsx";
@@ -39,6 +41,7 @@ const wurzel = document.getElementById("root");
 document.getElementById("s2g-start")?.remove();
 ReactDOM.createRoot(wurzel).render(<Root />);
 starteDunkelNetz();
+starteStandardNetz();
 
 // Service Worker: Offline-Hülle + Push. Nur im Produktions-Build registrieren,
 // damit der Vite-Dev-Server nicht gegen einen gecachten Stand arbeitet.

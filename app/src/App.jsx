@@ -49,6 +49,7 @@ import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
+import { Leer } from "./Zustand";
 import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gibDossierFrei, ladeEigenesDossier, logEvent, speichereSessionNotiz, gibSessionNotizFrei, ladeSessionNotizen, merkeInhalt, sucheInhalte, recherchiere, brauchtZweitenFaktor, bindungBeenden, tagesAktivitaet, ladeTageserinnerung, speichereTageserinnerung, ladeInhaltsUebersicht, holeAudio, ladeStimmProfil, speichereStimmProfil, widerrufeStimme, STIMME_EINWILLIGUNG_TEXT,
   ladeMeineBindung, mitCoachVerbinden, ladeNachrichten, sendeNachricht, abonniereNachrichten, markiereGelesen,
   ladeFreieSlots, ladeMeineTermine, terminBuchen, terminStornieren,
@@ -644,23 +645,34 @@ function Hoerspur({ src, titel = "Anhören", beiEnde, dunkel = false }) {
                      laesst alles andere darum teurer aussehen; ohne sie
                      bleibt die Seite ein gleichmaessiges Cremefeld. */
 
-const Card = ({ children, style, onClick, flach }) => (
+// Abstand unter einer Karte: 20–24 pt (Design-Standard). Kleinere positive
+// Werte aus alten Aufrufen werden auf 20 angehoben; 0 bleibt 0 (Raster, Reihen).
+const kartenAbstand = (st) => {
+  const m = st?.marginBottom;
+  return typeof m === "number" && m > 0 && m < 20 ? { marginBottom: 20 } : null;
+};
+// liste: Zeile einer Knopf-Liste — dort gilt der Knopfabstand 12–16, nicht der Kartenabstand.
+const Card = ({ children, style, onClick, flach, liste }) => (
   <div
     onClick={onClick}
     className="s2g-card"
     data-klickbar={onClick ? "1" : undefined}
     data-flach={flach ? "1" : undefined}
+    data-glas={flach ? undefined : "1"}
     style={{
-      background: flach ? "transparent" : `linear-gradient(165deg, ${C.card} 0%, ${C.card} 55%, ${C.roseSoft} 100%)`,
-      border: `1px solid ${flach ? "rgba(227,214,194,.7)" : C.line}`,
+      /* Buzlu cam (08.12.2026): durchscheinende Fläche, die die Farbe dahinter
+         leicht durchlässt — Unschärfe, Lichtkante und Schatten in design-standard.css. */
+      background: flach ? "transparent" : "var(--s2g-karte-glas)",
+      border: flach ? "1px solid rgba(227,214,194,.7)" : "1px solid var(--s2g-glas-rand)",
       // Mehr Luft im Kasten und eine weichere Ecke: achtzehn Pixel Rand sind
       // die eines Web-Kastens, zweiundzwanzig die einer Anwendung. Bei 206
       // Karten in der App ist das der Unterschied zwischen eng und ruhig.
       borderRadius: 24,
-      padding: 22,
-      boxShadow: flach ? "none" : "0 18px 38px -24px rgba(70,55,130,.40), 0 2px 6px -2px rgba(70,55,130,.07)",
+      padding: 20,
+      boxShadow: flach ? "none" : "var(--s2g-tiefe-karte)",
       cursor: onClick ? "pointer" : "default",
       ...style,
+      ...(liste ? null : kartenAbstand(style)),
     }}
   >
     {children}
@@ -721,6 +733,10 @@ const Segment = ({ optionen, wert, onWahl }) => {
   );
 };
 
+/* Pfeil nach rechts für Listenzeilen (18 pt, Akzentfarbe). */
+const ChevronRechts = () => (
+  <svg viewBox="0 0 12 20" width="10" height="17" fill="none" stroke={C.gold} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><path d="m2 2 8 8-8 8" /></svg>
+);
 const ChevronLinks = () => (
   <svg viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8" /></svg>
 );
@@ -746,7 +762,7 @@ const ChevronLinks = () => (
 const AbschnittTitel = ({ children, unter, style }) => (
   <div style={{ marginBottom: 14, ...style }}>
     <div style={{ fontFamily: "Georgia, serif", fontSize: 23, letterSpacing: "-0.018em", lineHeight: 1.2, color: C.espresso }}>{children}</div>
-    {unter && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.55, marginTop: 5 }}>{unter}</div>}
+    {unter && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink, lineHeight: 1.45, marginTop: 6 }}>{unter}</div>}
   </div>
 );
 
@@ -1031,9 +1047,17 @@ const Eyebrow = ({ children, color = C.gold }) => (
    Serifenschrift auseinander. Alle 72 Ueberschriften der App gehen durch
    diese eine Stelle, deshalb genuegt sie. */
 const hStufe = (n) => Math.round((n + Math.max(0, n - 17) * 0.75) * 10) / 10;
+/* Design-Standard (08.12.2026): Stufen fest begrenzt —
+   H1 28–32 (Seitentitel, size ≥ 24), H2 22–24 (Abschnitt, size 20–23),
+   Kartentitel 18–20 (size < 20). */
+const begrenzt = (x, a, b) => Math.min(b, Math.max(a, x));
+const hStandard = (n) => {
+  const s = hStufe(n);
+  return n >= 24 ? begrenzt(s, 28, 32) : n >= 20 ? begrenzt(s, 22, 24) : begrenzt(s, 18, 20);
+};
 
 const H = ({ children, size = 22, style }) => {
-  const s = hStufe(size);
+  const s = hStandard(size);
   return (
     <div style={{
       fontFamily: "Georgia, serif",
@@ -1047,39 +1071,28 @@ const H = ({ children, size = 22, style }) => {
   );
 };
 
-const Btn = ({ children, onClick, ghost, full, small, disabled }) => (
-  <button
-    onClick={onClick}
-    disabled={disabled}
-    className="s2g-btn"
-    style={{
-      fontFamily: "system-ui, sans-serif",
-      fontSize: small ? 13 : 15.5,
-      fontWeight: 600,
-      padding: small ? "10px 16px" : "15px 24px",
-      borderRadius: 999,
-      border: ghost ? `1.5px solid ${C.line}` : "none",
-      /* Ein Verlauf von Gold nach Rose war der Knopf des Jahres 2019. Eine
-         teure Anwendung nimmt heute eine Farbe und eine ruhige Schattierung
-         — der Knopf soll fest aussehen, nicht leuchten. */
-      background: ghost ? C.card : C.gold,
-      boxShadow: ghost
-        ? "0 1px 2px rgba(70,55,130,.05)"
-        : "0 10px 22px -12px rgba(120,85,25,.55)",
-      color: ghost ? C.espresso : C.aufGold,
-      width: full ? "100%" : "auto",
-      cursor: disabled ? "wait" : "pointer",
-      opacity: disabled ? 0.6 : 1,
-      minHeight: small ? 40 : 52,
-      /* Zeichen und Wort stehen nebeneinander, ohne dass jede Aufrufstelle
-         sich selbst um den Abstand kuemmern muss. */
-      display: "inline-flex", alignItems: "center", justifyContent: "center",
-      gap: small ? 6 : 8,
-    }}
-  >
-    {children}
-  </button>
-);
+/* Knopf nach Design-Standard (design-standard.css, DESIGN-STANDARD.md):
+   art="primaer"   gefüllt — die eine Hauptaktion einer Ansicht (Standard)
+   art="sekundaer" leicht gefüllt mit Kante (früher: ghost)
+   art="tertiaer"  nur Text
+   art="warnung"   zerstörend, Warnrot (Löschen); leise = rote Schrift ohne Fläche
+   50 pt hoch, klein 44 pt — nie unter der Tippfläche. Beschriftung 17 pt
+   halbfett, am besten ein bis zwei Wörter. busy zeigt „arbeitet" und sperrt. */
+const Btn = ({ children, onClick, ghost, full, small, disabled, art, leise, busy, type = "button", style }) => {
+  const stufe = art || (ghost ? "sekundaer" : "primaer");
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled || busy}
+      aria-busy={busy ? "true" : undefined}
+      className={"s2g-btn s2g-knopf " + stufe + (small ? " klein" : "") + (full ? " voll" : "") + (leise ? " leise" : "")}
+      style={style}
+    >
+      {children}
+    </button>
+  );
+};
 
 /* ── Auth ── */
 
@@ -1375,7 +1388,7 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
               <label htmlFor="s2g-coach-code" style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, margin: "10px 0 6px" }}>
                 Dein Coach-Code <span style={{ color: C.plum }}>· von smile2go</span>
               </label>
-              <input id="s2g-coach-code" value={coachCode} onChange={(e) => setCoachCode(e.target.value.toUpperCase())}
+              <input id="s2g-coach-code" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={coachCode} onChange={(e) => setCoachCode(e.target.value.toUpperCase())}
                 placeholder="COACH-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false}
                 style={{ ...input, paddingLeft: 16, letterSpacing: 1.5, fontFamily: "ui-monospace, Menlo, monospace" }} />
             </>
@@ -1383,8 +1396,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
         </div>
       )}
 
-      <FeldMitIcon icon="mail"><input style={input} type="email" placeholder="E-Mail-Adresse" value={email} onChange={(e) => setEmail(e.target.value)} /></FeldMitIcon>
-      <FeldMitIcon icon="lock"><input style={input} type="password" placeholder="Passwort (min. 8 Zeichen)" value={pw} onChange={(e) => setPw(e.target.value)} /></FeldMitIcon>
+      <FeldMitIcon icon="mail"><input style={input} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="E-Mail-Adresse" value={email} onChange={(e) => setEmail(e.target.value)} /></FeldMitIcon>
+      <FeldMitIcon icon="lock"><input style={input} type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="Passwort (min. 8 Zeichen)" value={pw} onChange={(e) => setPw(e.target.value)} /></FeldMitIcon>
 
       {mode === "register" && (
         <>
@@ -2213,7 +2226,7 @@ function Horoskop({ horo, setHoro, energie, addPunkte, setMeinZeichen, meinZeich
                 Hast du für eine Freundin nachgeschaut? Schick es ihr per Mail{briefkopf ? " — mit deinem Briefkopf" : " (Briefkopf in „Mein Office“ einrichten für deine Marke)"}.
               </p>
               <div style={{ display: "flex", gap: 8 }}>
-                <input value={mail} onChange={(e) => setMail(e.target.value)} placeholder="E-Mail der Empfängerin …"
+                <input type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={mail} onChange={(e) => setMail(e.target.value)} placeholder="E-Mail der Empfängerin …"
                   style={{ flex: 1, padding: "11px 14px", fontSize: 17, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.card, color: C.espresso, outline: "none" }} />
                 <Btn small onClick={senden}>Senden</Btn>
               </div>
@@ -2314,7 +2327,7 @@ function Mystik({ energie, addPunkte, art, setArt }) {
         <div style={{ display: "flex", gap: 9, margin: "16px 0 0", justifyContent: "center" }}>
           {karten.map((k, i) => (
             <div key={i} style={{ flex: 1, maxWidth: 110, background: C.card, border: `1.5px solid ${C.goldSoft}`, borderRadius: 13, padding: "13px 6px", textAlign: "center", animation: `fadeUp .4s ease ${i * 0.12}s both` }}>
-              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, letterSpacing: 1, textTransform: "uppercase", color: C.gold, fontWeight: 700, marginBottom: 5 }}>
+              <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, letterSpacing: 1, textTransform: "uppercase", color: C.gold, fontWeight: 700, marginBottom: 5 }}>
                 {art === "tarot" ? ["Vergangenheit", "Gegenwart", "Zukunft"][i] : `Karte ${i + 1}`}
               </div>
               {k.e && <div style={{ fontSize: 24 }}><Sym e={k.e} size={24} /></div>}
@@ -2414,7 +2427,7 @@ function Orakel({ drawn, setDrawn, energie, horo, setHoro, addPunkte, setMeinZei
   };
 
   return (
-    <div style={{ padding: "26px 20px", textAlign: "center" }}>
+    <div style={{ padding: "24px var(--s2g-rand)", textAlign: "center" }}>
       <Eyebrow>Orakel</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Deine Karte für heute</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, opacity: 0.7, lineHeight: 1.5, marginBottom: 14 }}>
@@ -2676,7 +2689,7 @@ function KursDetail({ angebot, bindung, zurueck, addPunkte }) {
   const pct = module.length ? Math.round((fertig / module.length) * 100) : 0;
 
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <button onClick={zurueck} style={{ background: "none", border: "none", color: C.plum, fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 700, cursor: "pointer", padding: "0 0 12px" }}>
         ← Alle Angebote
       </button>
@@ -2801,7 +2814,7 @@ function Kurse({ bindung, aufBindung, addPunkte }) {
   const gruppen = ["kurs", "paket", "retreat", "shop"].filter((t) => angebote.some((a) => a.typ === t));
 
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <Eyebrow>Kurse & Angebote</Eyebrow>
       <H size={24} style={{ marginBottom: 4 }}>Was unsere Coachinnen anbieten</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.5, marginBottom: 12 }}>
@@ -2900,7 +2913,7 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
   const sm = SEC_MEDIA[sec];
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Journal & Aufgaben</Eyebrow>
       <H size={25} style={{ marginBottom: 14 }}>Dein täglicher Raum</H>
 
@@ -3773,11 +3786,11 @@ function Brief({ briefe, setBriefe, briefPost, setBriefPost, addPunkte }) {
               )}
 
               <div style={{ ...klein, fontWeight: 700, color: C.espresso, margin: "6px 0 5px" }}>An welche Adresse?</div>
-              <input placeholder="Vor- und Nachname" value={adr.name} onChange={(e) => setAdr({ ...adr, name: e.target.value })} style={feld} />
-              <input placeholder="Straße und Hausnummer" value={adr.strasse} onChange={(e) => setAdr({ ...adr, strasse: e.target.value })} style={feld} />
+              <input autoComplete="name" placeholder="Vor- und Nachname" value={adr.name} onChange={(e) => setAdr({ ...adr, name: e.target.value })} style={feld} />
+              <input autoComplete="street-address" placeholder="Straße und Hausnummer" value={adr.strasse} onChange={(e) => setAdr({ ...adr, strasse: e.target.value })} style={feld} />
               <div style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: 8 }}>
-                <input placeholder="PLZ" inputMode="numeric" value={adr.plz} onChange={(e) => setAdr({ ...adr, plz: e.target.value })} style={feld} />
-                <input placeholder="Ort" value={adr.ort} onChange={(e) => setAdr({ ...adr, ort: e.target.value })} style={feld} />
+                <input placeholder="PLZ" inputMode="numeric" autoComplete="postal-code" value={adr.plz} onChange={(e) => setAdr({ ...adr, plz: e.target.value })} style={feld} />
+                <input autoComplete="address-level2" placeholder="Ort" value={adr.ort} onChange={(e) => setAdr({ ...adr, ort: e.target.value })} style={feld} />
               </div>
               <select value={adr.land} onChange={(e) => setAdr({ ...adr, land: e.target.value })} style={feld}>
                 {["Deutschland", "Österreich", "Schweiz"].map((l) => <option key={l}>{l}</option>)}
@@ -3929,7 +3942,7 @@ function Musik() {
   const list = cat === "Alle" ? TRACKS : TRACKS.filter((t) => t.cat === cat);
 
   return (
-    <div style={{ padding: "20px 20px 100px" }}>
+    <div style={{ padding: "20px var(--s2g-rand) 100px" }}>
       <Eyebrow>Musik & Meditation</Eyebrow>
       <H size={25} style={{ marginBottom: 16 }}>Klänge für deine Ruhe</H>
 
@@ -3963,7 +3976,7 @@ function Musik() {
 
       {playing && (
         <div style={{
-          position: "fixed", left: 0, right: 0, bottom: 76, margin: "0 auto", maxWidth: 430,
+          position: "fixed", left: 0, right: 0, bottom: 76, margin: "0 auto", maxWidth: "var(--s2g-rahmen, 440px)",
           background: C.tief, color: C.cream, borderRadius: "16px 16px 0 0",
           padding: "14px 20px", display: "flex", alignItems: "center", gap: 12, zIndex: 5,
         }}>
@@ -4588,7 +4601,7 @@ function StimmProfil() {
             ✅ Aktiv seit {new Date(profil.einwilligung_am).toLocaleDateString("de-DE")}. Kartenbotschaften und Rituale
             werden in deiner Stimme gesprochen — immer sichtbar als KI-Stimme gekennzeichnet.
           </p>
-          <Btn small ghost onClick={widerrufen}>Widerrufen & löschen</Btn>
+          <Btn small art="warnung" leise onClick={widerrufen}>Widerrufen & löschen</Btn>
         </>
       ) : !zeigen ? (
         <>
@@ -4948,7 +4961,7 @@ function CoachDashboard({ name, streak, entries, ch369, drawn, horo, energie, au
             {c.datum} · Wert {c.wert}/5{c.notiz ? ` · „${c.notiz}"` : ""}
           </div>
         )) : (
-          <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink }}>Noch keine Check-ins.</p>
+          <Leer titel="Noch keine Check-ins">Dein erster Wochen-Check-in erscheint hier.</Leer>
         )}
       </Card>
 
@@ -5410,7 +5423,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         style={{ width: "100%", padding: "13px 14px", fontSize: 18, letterSpacing: 1, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 12 }} />
       <div style={{ display: "flex", gap: 10 }}>
         <div style={{ flex: 1 }}><Btn full ghost onClick={() => { setLoeschDialog(false); setLoeschWort(""); }}>Abbrechen</Btn></div>
-        <div style={{ flex: 1 }}><Btn full onClick={kontoLoeschen} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Endgültig löschen</Btn></div>
+        <div style={{ flex: 1 }}><Btn full art="warnung" onClick={kontoLoeschen} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Endgültig löschen</Btn></div>
       </div>
     </Card>
   );
@@ -5648,7 +5661,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         ]} />
 
         {hinweis}
-        <Btn full ghost onClick={onLogout}>Abmelden</Btn>
+        <Btn full art="warnung" leise onClick={onLogout}>Abmelden</Btn>
       </div>
     </div>
   );
@@ -5679,7 +5692,7 @@ function CoachCodeFreischalten({ alias, onFrei }) {
         Dein Coach-Code <span style={{ color: C.plum }}>· von smile2go</span>
       </label>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <input id="s2g-coach-code-profil" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
+        <input id="s2g-coach-code-profil" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
           placeholder="COACH-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false}
           style={{ flex: "1 1 180px", minHeight: 46, padding: "10px 14px", borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, color: C.espresso, fontSize: 17, letterSpacing: 1.5, fontFamily: "ui-monospace, Menlo, monospace", outline: "none" }} />
         <Btn small ghost onClick={einloesen}>{busy ? "Prüfe …" : "Freischalten"}</Btn>
@@ -5869,7 +5882,7 @@ function Buchen({ bindung, aufBindung, termine, setTermine }) {
   const tage = Object.keys(nachTag);
 
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <Eyebrow>Termin buchen</Eyebrow>
       <H size={24} style={{ marginBottom: 8 }}>Deine Sessions</H>
 
@@ -6442,7 +6455,7 @@ function Office({ office, setOffice, addPunkte }) {
   const input = { width: "100%", padding: "12px 14px", fontSize: 17, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.card, color: C.espresso, marginBottom: 10, outline: "none" };
 
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <Eyebrow>Mein Office</Eyebrow>
       <H size={24} style={{ marginBottom: 16 }}>Business an einem Ort</H>
 
@@ -6451,7 +6464,7 @@ function Office({ office, setOffice, addPunkte }) {
       {/* Käufe */}
       <Eyebrow color={C.plum}>🛍️ Meine Käufe</Eyebrow>
       <div style={{ marginTop: 8, marginBottom: 20 }}>
-        {office.kaeufe.length === 0 && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink }}>Noch keine Käufe.</p>}
+        {office.kaeufe.length === 0 && <Leer titel="Noch keine Käufe">Sobald jemand bei dir kauft, steht es hier.</Leer>}
         {office.kaeufe.map((k, i) => (
           <Card key={i} style={{ marginBottom: 9, display: "flex", gap: 12, alignItems: "center", padding: 14 }}>
             <span style={{ fontSize: 20 }}><Sym e="🌕" size={20} /></span>
@@ -6467,7 +6480,7 @@ function Office({ office, setOffice, addPunkte }) {
       {/* Dokumente (Business) */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <Eyebrow color={C.plum}>📄 Dokumente · Angebote & Rechnungen</Eyebrow>
-        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.gold, border: `1px solid ${C.goldSoft}`, borderRadius: 20, padding: "2px 8px" }}>Business</span>
+        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.gold, border: `1px solid ${C.goldSoft}`, borderRadius: 20, padding: "2px 8px" }}>Business</span>
       </div>
 
       {!bk ? (
@@ -6634,7 +6647,7 @@ function Office({ office, setOffice, addPunkte }) {
           {positionen.map((p, i) => (
             <div key={i} style={{ display: "flex", gap: 8 }}>
               <input style={{ ...input, flex: 1 }} placeholder={`Leistung ${i + 1} *`} value={p.t} onChange={(e) => setPositionen(positionen.map((x, j) => j === i ? { ...x, t: e.target.value } : x))} />
-              <input style={{ ...input, width: 90 }} placeholder="€" value={p.p} onChange={(e) => setPositionen(positionen.map((x, j) => j === i ? { ...x, p: e.target.value } : x))} />
+              <input inputMode="decimal" style={{ ...input, width: 90 }} placeholder="€" value={p.p} onChange={(e) => setPositionen(positionen.map((x, j) => j === i ? { ...x, p: e.target.value } : x))} />
             </div>
           ))}
           {positionen.length < 4 && (
@@ -6683,7 +6696,7 @@ function Office({ office, setOffice, addPunkte }) {
             <div style={{ flex: 1 }}><Btn full small onClick={herunterladen}>⬇️ PDF</Btn></div>
           </div>
           <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-            <input style={{ ...input, flex: 1, marginBottom: 0 }} placeholder="E-Mail der Empfängerin …" value={mail} onChange={(e) => setMail(e.target.value)} />
+            <input type="email" inputMode="email" autoComplete="off" autoCapitalize="none" spellCheck={false} style={{ ...input, flex: 1, marginBottom: 0 }} placeholder="E-Mail der Empfängerin …" value={mail} onChange={(e) => setMail(e.target.value)} />
             <Btn small onClick={senden}>📧 Senden</Btn>
           </div>
           <button onClick={() => { setDoc(null); setBearbeiten(false); }} style={{ background: "none", border: "none", color: C.plum, fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 600, cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>← Neues Dokument</button>
@@ -6820,7 +6833,7 @@ function Mediathek({ uploads, setUploads, tools, setTools, office, setOffice, bi
   };
 
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <Eyebrow>Mediathek</Eyebrow>
       <H size={25} style={{ marginBottom: 18 }}>Deine Medien & Materialien</H>
 
@@ -7010,7 +7023,7 @@ function Ziele({ ziele, setZiele, addPunkte }) {
   const label = { ...sys, fontSize: 14.5, fontWeight: 700, color: C.plum, display: "block", marginBottom: 4 };
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Deine Ziele</Eyebrow>
       <H size={25} style={{ marginBottom: 6 }}>Wohin du wächst</H>
       <p style={{ ...sys, fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 18 }}>
@@ -7055,7 +7068,7 @@ function Ziele({ ziele, setZiele, addPunkte }) {
         </Card>
       )}
 
-      {ziele.length === 0 && !form && <p style={{ ...sys, fontSize: 16.5, color: C.ink }}>Noch keine Ziele — leg dein erstes an.</p>}
+      {ziele.length === 0 && !form && <Leer titel="Noch keine Ziele">Ein Ziel, das du messen kannst, und ein erster kleiner Schritt — mehr braucht es nicht.</Leer>}
 
       {ziele.map((z) => (
         <Card key={z.id} style={{ marginBottom: 16 }}>
@@ -7129,7 +7142,7 @@ function Aufgaben({ aufgaben, setAufgaben, addPunkte, go, ch369, setCh369, akart
     </Card>
   );
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Challenges</Eyebrow>
       <H size={25} style={{ marginBottom: 6 }}>Dranbleiben & Punkte sammeln</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 18 }}>
@@ -7174,7 +7187,7 @@ const Absatz = ({ h, children }) => (
 );
 function RechtSeite({ title, children }) {
   return (
-    <div style={{ padding: "26px 20px 34px" }}>
+    <div style={{ padding: "24px var(--s2g-rand) 34px" }}>
       <H size={24} style={{ marginBottom: 16 }}>{title}</H>
       {children}
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, opacity: 0.6, marginTop: 20, lineHeight: 1.6 }}>
@@ -7264,7 +7277,7 @@ function Meditation({ addPunkte }) {
   };
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Meditation & Achtsamkeit</Eyebrow>
       <H size={25} style={{ marginBottom: 14 }}>Komm zur Ruhe 🤍</H>
 
@@ -7358,7 +7371,7 @@ function Community({ addPunkte, alias, anon, bindung }) {
   };
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Community</Eyebrow>
       <H size={25} style={{ marginBottom: 6 }}>Frauen unterstützen Frauen</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
@@ -7451,7 +7464,7 @@ function AppGuide() {
     { icon: "✦", t: "Mehr", s: "Coaching, Ziele, Challenges & Community." },
   ];
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>App-Guide</Eyebrow>
       <H size={25} style={{ marginBottom: 12 }}>Willkommen bei smile2go 🤍</H>
       <Card style={{ marginBottom: 20, padding: 10, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
@@ -7665,7 +7678,7 @@ function Pakete({ addPunkte, go }) {
     setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt");
   };
   return (
-    <div style={{ padding: "20px 20px" }}>
+    <div style={{ padding: "20px var(--s2g-rand)" }}>
       <Eyebrow>Coaching-Pakete</Eyebrow>
       <H size={24} style={{ marginBottom: 8 }}>Wähle deine Begleitung</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.55, marginBottom: 18 }}>
@@ -7722,7 +7735,7 @@ function Podcast({ addPunkte }) {
     <button onClick={() => toggle(t)} style={{ width: big ? 54 : 42, height: big ? 54 : 42, borderRadius: "50%", border: "none", cursor: "pointer", flexShrink: 0, background: playing === t ? C.plum : `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff", fontSize: big ? 22 : 17, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(194,82,110,.35)" }}>{playing === t ? "❚❚" : "▶"}</button>
   );
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Podcast</Eyebrow>
       <H size={25} style={{ marginBottom: 6 }}>Hör deiner Coachin zu</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.55, marginBottom: 18 }}>
@@ -8268,7 +8281,7 @@ function Wochenbericht({ bindung, aufBindung, entries, achtsam, dank, qigong, me
   };
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       {ueberblick}
       <Eyebrow>Wochenbericht</Eyebrow>
       <H size={24} style={{ marginBottom: 8 }}>Deine Woche für {vorname}</H>
@@ -8367,7 +8380,7 @@ function NavIcon({ art, aktiv, hell }) {
   const f = hell ? "#fff" : aktiv ? C.plum : C.ink;
   const g = {
     width: 25, height: 25, viewBox: "0 0 24 24", fill: "none",
-    stroke: f, strokeWidth: aktiv ? 2 : 1.7,
+    stroke: f, strokeWidth: 1.5,
     strokeLinecap: "round", strokeLinejoin: "round",
     style: { display: "block", transition: "stroke .2s ease" },
   };
@@ -8615,7 +8628,7 @@ function LaufRegal({ children, laeuft = true, zurueck = false, tempo = 0.4 }) {
     return () => { cancelAnimationFrame(raf); clearTimeout(wieder); ev.forEach(([n, f]) => el.removeEventListener(n, f)); };
   }, [laeuft, zurueck, tempo]);
   return (
-    <div ref={ref} className="gem-regal" style={{ display: "flex", gap: 14, overflowX: "auto", margin: "0 -20px 28px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+    <div ref={ref} className="gem-regal" style={{ display: "flex", gap: 14, overflowX: "auto", margin: "0 -20px 14px", padding: "4px 20px 18px", WebkitOverflowScrolling: "touch" }}>
       {children(false)}{laeuft && children(true)}
     </div>
   );
@@ -9109,14 +9122,15 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   const appTreffer = wort
     ? [...UEBEN_ANKOMMEN, ...appRegale.flatMap((g) => g.items)].filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
     : [];
+  // „Demnächst"-Kachel als Glaskachel (08.12.2026, Wunsch ilho): Buzlu cam,
+  // 1 px Lichtkante, Linien-Ikone 1,5 pt in einer Glaskapsel — kein dunkles Bild mehr.
   const AppKarte = ({ x, kopie }) => (
-    <button onClick={() => go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} style={{ flex: "0 0 auto", width: 132, padding: 0, border: "none", background: "none", textAlign: "left", cursor: "pointer", scrollSnapAlign: "start" }}>
-      <span style={{ position: "relative", display: "block", aspectRatio: "1 / 1", borderRadius: 14, overflow: "hidden", boxShadow: "0 12px 24px -16px rgba(120,60,110,.55)" }}>
-        <span style={{ position: "absolute", inset: 0 }}><GemBild ton={APP_TOENE[gemSaat(x.t) % APP_TOENE.length]} saat={gemSaat(x.tab)} /></span>
-        <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ width: 58, height: 58, borderRadius: "50%", background: "rgba(255,253,254,.92)", color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px -10px rgba(40,10,40,.6)" }}><Sym e={x.icon} size={28} /></span></span>
+    <button onClick={() => go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} data-glas="1" className="s2g-glaskachel" style={{ flex: "0 0 auto", width: 156, minHeight: 172, padding: 16, borderRadius: 22, textAlign: "left", cursor: "pointer", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: 12, color: C.espresso }}>
+      <span className="s2g-glaskachel-zeichen" style={{ width: 48, height: 48, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum }}><Sym e={x.icon} size={24} strich={1.5} /></span>
+      <span style={{ display: "block", marginTop: "auto" }}>
+        <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600, color: C.espresso, lineHeight: 1.25 }}>{x.t}</span>
+        <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 4, lineHeight: 1.35 }}>{x.s}</span>
       </span>
-      <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.espresso, lineHeight: 1.3, marginTop: 9 }}>{x.t}</span>
-      <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 3, lineHeight: 1.35 }}>{x.s}</span>
     </button>
   );
   // Themen laufen von links nach rechts, „Demnächst“ in die Gegenrichtung (Wunsch ilho, 07.12.2026).
@@ -9214,7 +9228,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   );
 
   return (
-    <div style={{ padding: "26px 20px 28px" }}>
+    <div style={{ padding: "24px var(--s2g-rand) 28px" }}>
       {audioEl}
 <style>{`.gem-regal { scrollbar-width: none; } .gem-regal::-webkit-scrollbar { display: none; }`}</style>
       {/* FuF · Frauen unterstützen Frauen — Logo oben. */}
@@ -9642,7 +9656,7 @@ function ThemaScreen({ id, go, bindung, prefs, setPrefs, addPunkte }) {
   const th = THEMEN.find((x) => x.id === id) || THEMEN[0];
   const wissen = THEMA_WISSEN[th.id];
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Thema</Eyebrow>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
         <div style={{ fontSize: 34 }}><Sym e={th.icon} size={34} /></div>
@@ -9970,7 +9984,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
   };
 
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Entdecken</Eyebrow>
 
       {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
@@ -10043,22 +10057,25 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
               return (
               <div key={x.t}>
                 <Card
+                  liste
                   onClick={() => antippen(x, gesperrt, offen)}
                   style={{
-                    marginBottom: hinweis?.tab === x.tab ? 4 : 10, display: "flex", gap: 14, alignItems: "center",
-                    opacity: gesperrt ? 0.42 : 1,
+                    /* Listen-Knopf nach Design-Standard: mind. 72 hoch, 12 Abstand, 16 innen */
+                    marginBottom: hinweis?.tab === x.tab ? 4 : 12, display: "flex", gap: 14, alignItems: "center",
+                    minHeight: 72, padding: "14px 16px", borderRadius: 20,
+                    opacity: gesperrt ? 0.5 : 1,
                     border: offen ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
                     background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
                   }}
                 >
                   <div style={{
-                    width: 48, height: 48, borderRadius: 14, background: offen ? C.card : C.beige,
-                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 23, flexShrink: 0,
+                    width: 44, height: 44, borderRadius: 12, background: offen ? C.card : C.beige,
+                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
                     filter: gesperrt ? "grayscale(.75)" : "none",
-                  }}><Sym e={x.icon} size={23} /></div>
+                  }}><Sym e={x.icon} size={20} /></div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 18, color: C.espresso }}>{x.t}</div>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 2 }}>{x.s}</div>
+                    <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 600, fontSize: 18, lineHeight: 1.25, color: C.espresso }}>{x.t}</div>
+                    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.4, color: C.ink, marginTop: 2 }}>{x.s}</div>
                     {offen && (
                       <div style={{
                         display: "inline-block", marginTop: 7, padding: "3px 9px", borderRadius: 20,
@@ -10070,7 +10087,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                     )}
                   </div>
                   {offen ? (
-                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
+                    <ChevronRechts />
                   ) : gesperrt ? (
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
                       <div style={{ fontSize: 18 }}><Sym e="🔒" size={15} /></div>
@@ -10080,7 +10097,7 @@ function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, pun
                       </div>
                     </div>
                   ) : (
-                    <div style={{ color: C.gold, fontSize: 20 }}>›</div>
+                    <ChevronRechts />
                   )}
                 </Card>
                 {hinweis?.tab === x.tab && (
@@ -10378,7 +10395,7 @@ function Schattenspiegel({ addPunkte }) {
     if (videoRef.current) videoRef.current.muted = !next;
   };
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <style>{`
         @keyframes burnAway { 0% { opacity: 1; filter: none; } 35% { opacity: .85; filter: blur(1px) sepia(.6); } 100% { opacity: 0; filter: blur(6px) sepia(1); transform: translateY(-26px) scale(.96); } }
         @keyframes ashRise { 0% { opacity: 0; transform: translateY(12px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-80px) rotate(24deg); } }
@@ -10488,7 +10505,7 @@ Regeln: Erfinde keine konkreten Fakten über ihr Leben, die oben nicht stehen. S
     setBusy(false);
   };
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Zukunfts-Ich</Eyebrow>
       <H size={25}>Sprich mit dir in 10 Jahren</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 16px" }}>
@@ -10691,7 +10708,7 @@ function SOSOverlay({ onClose, entries, setEntries, addPunkte, archetyp }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 40, display: "flex", justifyContent: "center" }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(46,35,32,.9)", backdropFilter: "blur(6px)" }} onClick={phase === "atmen" ? undefined : schliessen} />
-      <div style={{ position: "relative", width: "100%", maxWidth: 430, maxHeight: "100vh", overflowY: "auto", display: "flex", flexDirection: "column", justifyContent: "center", padding: "26px 20px", boxSizing: "border-box" }}>
+      <div style={{ position: "relative", width: "100%", maxWidth: "var(--s2g-rahmen, 440px)", maxHeight: "100vh", overflowY: "auto", display: "flex", flexDirection: "column", justifyContent: "center", padding: "26px 20px", boxSizing: "border-box" }}>
 
         {spracheMoeglich() && (
           <button
@@ -10983,7 +11000,7 @@ function ArchetypTest({ archetyp, setArchetyp, addPunkte }) {
   const frage = ARCHETYP_FRAGEN[schritt];
   const blockIdx = Math.floor(schritt / 9);
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Der 36-Fragen-Archetypen-Test</Eyebrow>
       <H size={25}>Welche innere Kraft leitet dich?</H>
       <div style={{ height: 5, borderRadius: 3, background: C.line, margin: "14px 0 6px", overflow: "hidden" }}>
@@ -11059,7 +11076,7 @@ function Flamme({ flamme, setFlamme, addPunkte }) {
   ];
   const naechsteStufe = FLAMMEN_STUFEN.find((s) => s.ab > tage);
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <style>{`@keyframes flicker { 0%,100% { transform: scale(1) rotate(-1deg); opacity: 1; } 30% { transform: scale(1.08) rotate(1.5deg); opacity: .92; } 60% { transform: scale(.96) rotate(-.5deg); opacity: .97; } }`}</style>
       <Eyebrow color={C.plum}>Gemeinsame Flamme</Eyebrow>
       <H size={25}>Ein Licht, das uns allen gehört</H>
@@ -11160,7 +11177,7 @@ function FreundinnenKreis({ kreis, setKreis, streak, addPunkte }) {
   };
   const heuteGemacht = kreis?.letzterTag === heute;
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Freundinnen-Kreis</Eyebrow>
       <H size={25}>Gemeinsam wächst es sich leichter</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 16px" }}>
@@ -11271,7 +11288,7 @@ function Mondrituale({ mondrit, setMondrit, addPunkte }) {
   const bis = mondTageBis();
   const [anleitung, setAnleitung] = useState(m.i >= 2 && m.i <= 5 ? "voll" : "neu");
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <style>{`@keyframes moonBurn { 0% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); filter: blur(5px); } }`}</style>
       <Eyebrow color={C.plum}>Mondrituale</Eyebrow>
       <H size={25}>Im Rhythmus des Mondes</H>
@@ -11374,7 +11391,7 @@ function Intuition({ intu, setIntu, addPunkte }) {
   const zufall = Math.round(100 / INTU_KARTEN.length);
   const letzte10 = (stats.verlauf || []).slice(-10);
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Intuitions-Training</Eyebrow>
       <H size={25}>Welche Karte liegt verdeckt?</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 16px" }}>
@@ -11471,7 +11488,7 @@ function Reisen({ reisen, setReisen, addPunkte }) {
   }
   const fertige = (reisen || []).filter((r) => r.fertig);
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Transformations-Reisen</Eyebrow>
       <H size={25}>Wähle deinen Weg</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 16px" }}>
@@ -11539,7 +11556,7 @@ function Jahreskreis({ feste, setFeste, addPunkte }) {
     addPunkte(15, `${n} gefeiert`);
   };
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Jahreskreis</Eyebrow>
       <H size={25}>Die acht Feste des Jahres</H>
       <Card style={{ margin: "16px 0 14px", background: C.goldPale, textAlign: "center" }}>
@@ -11606,7 +11623,7 @@ function RitualDerLeere({ leere, setLeere, addPunkte }) {
     setReflexion("");
   };
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Ritual der Leere</Eyebrow>
       <H size={25}>24 Stunden ohne mich</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.7, margin: "10px 0 16px" }}>
@@ -11700,7 +11717,7 @@ function WochenOrakel({ wo, setWo, addPunkte }) {
     if (!gesehen) addPunkte(5, "Wochen-Orakel");
   };
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Wochen-Orakel</Eyebrow>
       <H size={25}>Die Karte deiner Coachin</H>
       <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 6 }}>Kalenderwoche {kw}</div>
@@ -11775,7 +11792,7 @@ function Qigong({ qigong, setQigong, addPunkte }) {
   };
 
   return (
-    <div style={{ padding: "22px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Qigong</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Die Acht Brokate</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 10 }}>
@@ -11920,7 +11937,7 @@ function Achtsamkeit({ achtsam, setAchtsam, addPunkte, name = "", reiseDirekt = 
   ];
 
   return (
-    <div style={{ padding: "22px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Achtsamkeit</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Ankommen, wo du bist</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 18 }}>
@@ -12077,7 +12094,7 @@ function Dankbarkeit({ dank, setDank, addPunkte }) {
   }
 
   return (
-    <div style={{ padding: "22px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Dankbarkeit</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Drei Dinge von heute</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
@@ -12181,7 +12198,7 @@ function Loslassen({ losgelassen, setLosgelassen, addPunkte }) {
   };
 
   return (
-    <div style={{ padding: "22px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Loslassen</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Was darf gehen?</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
@@ -12335,7 +12352,7 @@ function MeTime({ metime, setMetime, addPunkte }) {
   };
 
   return (
-    <div style={{ padding: "22px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Me-Time</Eyebrow>
       <H size={25} style={{ marginBottom: 8 }}>Zeit, die dir gehört</H>
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 18 }}>
@@ -12368,7 +12385,7 @@ function MeTime({ metime, setMetime, addPunkte }) {
             </div>
             <div style={{ flex: "1 1 90px" }}>
               <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, fontWeight: 600, marginBottom: 4 }}>Minuten</div>
-              <input type="number" step={15} min={15} value={dauer} onChange={(e) => setDauer(e.target.value)} style={feld} />
+              <input type="number" inputMode="numeric" step={15} min={15} value={dauer} onChange={(e) => setDauer(e.target.value)} style={feld} />
             </div>
           </div>
 
@@ -12543,7 +12560,7 @@ function Jahresrueckblick({ entries, qigong, dank, losgelassen, punkte, streak, 
   const fertigeReisen = (reisen || []).filter((r) => r.fertig).length;
   const leer = !(entries || []).length && !(qigong || []).length && !(dank || []).length;
   return (
-    <div style={{ padding: "26px 20px" }}>
+    <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow color={C.plum}>Rückblick</Eyebrow>
       <H size={25}>Dein Jahr in Karten & Worten</H>
       <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 6, marginBottom: 16 }}>{jahr} · aus deinen echten Einträgen</div>
@@ -12647,8 +12664,8 @@ function PasswortNeu({ onFertig }) {
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.ink, lineHeight: 1.6, marginBottom: 20 }}>
         Wähle ein neues Passwort für dein Konto — mindestens 8 Zeichen.
       </p>
-      <input style={input} type="password" placeholder="Neues Passwort" value={pw} onChange={(e) => setPw(e.target.value)} />
-      <input style={input} type="password" placeholder="Neues Passwort wiederholen" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+      <input style={input} type="password" autoComplete="new-password" placeholder="Neues Passwort" value={pw} onChange={(e) => setPw(e.target.value)} />
+      <input style={input} type="password" autoComplete="new-password" placeholder="Neues Passwort wiederholen" value={pw2} onChange={(e) => setPw2(e.target.value)} />
       {err && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: "#A8552F", background: "#F9EBE2", borderRadius: 12, padding: "11px 14px", marginBottom: 14 }}>{err}</div>}
       <Btn full onClick={speichern} disabled={busy}>{busy ? "Speichere …" : "Passwort speichern"}</Btn>
     </div>
@@ -13201,7 +13218,7 @@ export default function IlhoApp() {
           dass man ihn bemerkt. Oben etwas heller, unten etwas waermer:
           genug, damit die Seite nicht wie ein gleichmaessiges Blatt wirkt,
           zu wenig, um als Farbe aufzufallen. */}
-      <div className="s2g-shell" style={{ width: "100%", maxWidth: 430, background: aktThema.grund, backgroundAttachment: "fixed", minHeight: "100vh", position: "relative", boxShadow: "0 0 40px rgba(58,42,34,.10)" }}>
+      <div className="s2g-shell" style={{ width: "100%", maxWidth: "var(--s2g-rahmen, 440px)", background: aktThema.grund, backgroundAttachment: "fixed", minHeight: "100vh", position: "relative", boxShadow: "0 0 40px rgba(58,42,34,.10)" }}>
         {cloudAus && (
           <div style={{
             position: "sticky", top: 0, zIndex: 40,
@@ -13448,7 +13465,7 @@ export default function IlhoApp() {
 
             {/* ilho — schwebender Chat-Begleiter (unten rechts) */}
             {ilhoAktiv && (
-              <div style={{ position: "fixed", left: 0, right: 0, top: 0, bottom: 0, margin: "0 auto", maxWidth: 430, pointerEvents: "none", zIndex: ilhoOpen ? 26 : 22 }}>
+              <div style={{ position: "fixed", left: 0, right: 0, top: 0, bottom: 0, margin: "0 auto", maxWidth: "var(--s2g-rahmen, 440px)", pointerEvents: "none", zIndex: ilhoOpen ? 26 : 22 }}>
                 {!ilhoOpen && (
                   <button onClick={() => setIlhoOpen(true)} style={{
                     position: "absolute", right: 16, bottom: "calc(86px + env(safe-area-inset-bottom, 0px))", pointerEvents: "auto",
@@ -13458,7 +13475,7 @@ export default function IlhoApp() {
                     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
                   }}>
                     <span style={{ fontSize: 21 }}><Sym e="✨" size={21} /></span>
-                    <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 10, fontWeight: 700 }}>ilho</span>
+                    <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700 }}>ilho</span>
                   </button>
                 )}
                 {ilhoOpen && (

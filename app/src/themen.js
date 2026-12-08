@@ -98,6 +98,15 @@ const glas = (hex, a) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
+// Kontrastverhältnis zweier Hex-Farben nach WCAG (1 bis 21).
+const leuchte = (hex) => {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
+  const k = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+};
+export const kontrast = (a, b) => { const x = leuchte(a), y = leuchte(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
 export const thema = (id) => THEMEN.find((t) => t.id === id) || THEMEN.find((t) => t.id === STANDARD_THEMA);
 
 export function gespeichertesThema() {
@@ -151,6 +160,11 @@ export function wendeThemaAn(C, id) {
     st.setProperty("--s2g-linie", t.farben.line);
     st.setProperty("--s2g-akzent", t.farben.gold);
     st.setProperty("--s2g-plum", t.farben.plum);
+    // Design-Standard (design-standard.css): Grund und Schrift auf der Akzentfarbe
+    st.setProperty("--s2g-hintergrund", t.farben.cream);
+    // Schrift auf der Akzentfarbe braucht 4,5 : 1. Reicht die Themenfarbe
+    // nicht (z. B. Weiß auf hellem Rosa bei Nacht), wird sie dunkel.
+    st.setProperty("--s2g-auf-akzent", kontrast(t.farben.aufGold, t.farben.gold) >= 4.5 ? t.farben.aufGold : "#1E0A16");
     st.setProperty("--s2g-fuellung", dunkel ? "rgba(255,255,255,.09)" : glas(t.farben.plum, 0.07));
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t.farben.cream);
