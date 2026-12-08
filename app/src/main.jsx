@@ -25,6 +25,13 @@ const Root = () => {
 };
 window.addEventListener("hashchange", () => window.location.reload());
 
+// Weiterempfehlen: Code aus ?von= merken, damit die Empfehlung später
+// zugeordnet werden kann. Gezählt wird noch nichts.
+try {
+  const von = new URLSearchParams(window.location.search).get("von");
+  if (von && /^[A-Z0-9]{3,12}$/.test(von) && !localStorage.getItem("s2g_empfohlen_von")) localStorage.setItem("s2g_empfohlen_von", von);
+} catch { /* ohne Speicher kein Merken */ }
+
 const wurzel = document.getElementById("root");
 // Das Startbild steht im index.html, damit sofort etwas da ist. React raeumt
 // den Container beim ersten Render selbst auf; dies hier ist der Gurt dazu.

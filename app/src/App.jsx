@@ -32,7 +32,7 @@ import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKar
 import MitgliedSeite from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
-import { MenueKnopf, MitgliederMenue, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, ForenKarten, Forum, Empfehlung } from "./CommunityStart";
+import { MenueKnopf, MitgliederMenue, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -8536,14 +8536,12 @@ function LaufRegal({ children, laeuft = true, zurueck = false, tempo = 0.4 }) {
 /* WhatsApp-Community: hier den Einladungslink eintragen (chat.whatsapp.com/…). */
 const WHATSAPP_COMMUNITY = "";
 
-/* Kanäle der Community (Profil › Community). Leere url = „Link folgt".
-   Links hier eintragen, sobald die Konten stehen. */
+/* Kanäle der Community (07.12.2026: nur WhatsApp, YouTube, Instagram).
+   Leere url = „Link folgt". Links hier eintragen, sobald die Konten stehen. */
 const COMMUNITY_KANAELE = [
-  { icon: "🌐", t: "Community-Website", url: "" }, // https://starkefrauenwiedu.de, sobald veröffentlicht
-  { icon: "📸", t: "Instagram", url: "" },
-  { icon: "🎵", t: "TikTok", url: "" },
-  { icon: "▶️", t: "YouTube", url: "" },
-  { icon: "💬", t: "WhatsApp-Community", url: WHATSAPP_COMMUNITY },
+  { art: "whatsapp", t: "WhatsApp", url: WHATSAPP_COMMUNITY },
+  { art: "youtube", t: "YouTube", url: "" },
+  { art: "instagram", t: "Instagram", url: "" },
 ];
 const WhatsAppZeichen = () => (
   <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", background: "#25D366", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -8553,6 +8551,12 @@ const WhatsAppZeichen = () => (
 
 function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon = false, addPunkte, punkte = 0 }) {
   const [forum, setForum] = useState(null);       // offener Forum-Kanal
+  const [beitretenHinweis, setBeitretenHinweis] = useState("");
+  const beitreten = () => {
+    if (WHATSAPP_COMMUNITY) { window.open(WHATSAPP_COMMUNITY, "_blank", "noopener,noreferrer"); return; }
+    setBeitretenHinweis("Der Einladungslink zur WhatsApp-Community folgt in Kürze.");
+    setTimeout(() => setBeitretenHinweis(""), 3500);
+  };
   const expertinnen = useExpertinnen();
   const [menueOffen, setMenueOffen] = useState(false);
   const [bed, setBed] = useState(null);
@@ -9030,35 +9034,20 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 3, lineHeight: 1.35 }}>{x.s}</span>
     </button>
   );
+  // Themen laufen von links nach rechts, „Demnächst“ in die Gegenrichtung (Wunsch ilho, 07.12.2026).
+  const hierWaechst = FUF_PLAKATE.find((p) => p.key === "hier-waechst")?.bild;
   const AppRegale = () => appRegale.map((g, i) => (
     <div key={g.g}>
+      {g.g === "Demnächst" && hierWaechst && (
+        <img src={hierWaechst} alt="Hier wächst etwas, das mir am Herzen liegt – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />
+      )}
       <Abschnitt>{g.g}</Abschnitt>
-      <LaufRegal laeuft={g.items.length >= 3} zurueck={i % 2 === 0} tempo={0.3 + i * 0.05}>
+      <LaufRegal laeuft={g.items.length >= 3} zurueck={i % 2 === 1} tempo={0.3 + i * 0.05}>
         {(k) => g.items.map((x) => <AppKarte key={x.tab + (k ? "k" : "")} x={x} kopie={k} />)}
       </LaufRegal>
     </div>
   ));
   const alleThemen = [...naheliegend, ...weitere, ...BEDUERFNISSE.filter((b) => !vorhanden.includes(b))];
-  // "Unsere Community": der offene Teil, in dem Frauen einander schreiben —
-  // er oeffnet sich hier in der App, nicht auf der Website.
-  const MehrKarte = () => (
-    <Card style={{ marginTop: 6, marginBottom: 26, background: `linear-gradient(135deg, ${C.card}, ${C.roseSoft})` }}>
-      <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 7, lineHeight: 1.25 }}>Wenn du mehr möchtest</div>
-      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 0 15px" }}>
-        In unserer Community schreiben Frauen einander, stellen Fragen und antworten. Du liest mit, so lange du magst, und schreibst erst, wenn du willst.
-      </p>
-      <button onClick={() => go("community")} style={{
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", minHeight: 48, borderRadius: 999, border: "none", cursor: "pointer",
-        fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16.5, color: "#FFF8FC", background: C.gold, boxShadow: "0 10px 22px -12px rgba(110,45,100,.7)",
-      }}>
-        <Ikon n="sprechblase" size={16} />Unsere Community
-      </button>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 10 }}>
-        <Btn small ghost onClick={() => go("coaching")}><Ikon n="herz" size={15} />Deine Begleitung</Btn>
-      </div>
-    </Card>
-  );
-
   const ThemenRegal = () => (
     <>
       <Abschnitt>Themen</Abschnitt>
@@ -9154,21 +9143,23 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
           <H size={30} style={{ marginBottom: 0, lineHeight: 1.18 }}>Community</H>
         </div>
       </div>
+      {/* Beitreten — WhatsApp-Community (Wunsch ilho, 07.12.2026) */}
+      <button onClick={beitreten} style={{
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 9, width: "100%", minHeight: 50, marginBottom: beitretenHinweis ? 8 : 16,
+        borderRadius: 999, border: "none", cursor: "pointer", background: C.gold, color: C.aufGold || "#fff",
+        fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700, boxShadow: "0 10px 22px -12px rgba(110,45,100,.7)",
+      }}>
+        <Ikon n="herz" size={17} />Beitreten
+      </button>
+      {beitretenHinweis && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, marginBottom: 16, textAlign: "center" }}>{beitretenHinweis}</div>}
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.62, margin: "0 0 18px" }}>
-        Hier ist mehr als in der App: Kurse, Angebote und Challenges unserer Expertinnen, Foren zum Austausch und alle Neuigkeiten.
+        Kurse, Angebote und Challenges unserer Expertinnen und alle Neuigkeiten aus der Community.
       </p>
 
       {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
-      <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} onForum={setForum} />
+      <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
       <Neuigkeiten C={C} go={go} />
 
-      {(
-        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
-          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
-            style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
-        </label>
-      )}
 
       {!wort && !alleOffen && (
         <>
@@ -9176,10 +9167,18 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
           {/* „Unsere Expertinnen“ vorerst ausgeblendet — Coachinnen und
               Expertinnen findet sie über die Suche darüber. */}
           <ExpertinnenAngebote C={C} go={go} />
-          {/* 4 · Foren */}
-          <ForenKarten C={C} onForum={setForum} />
+          {/* Foren in der App entfernt (07.12.2026): das Forum kommt auf die Website. */}
           <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
         </>
+      )}
+
+      {/* Suche weiter unten, direkt über den Themen (Wunsch ilho, 07.12.2026) */}
+      {(
+        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
+          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
+            style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
+        </label>
       )}
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
@@ -9221,8 +9220,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         <>
           <ThemenRegal />
           <AppRegale />
-          <MehrKarte />
-          <Empfehlung C={C} />
+          <Weiterempfehlen C={C} />
         </>
       ) : (
         <>
@@ -9249,11 +9247,8 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
 
           <AppRegale />
 
-          {/* 5 · Kennst du eine Coachin? — Empfehlung mit 10 € */}
-          <Empfehlung C={C} />
-
-          {/* Die Community-Karte bleibt ganz unten. */}
-          <MehrKarte />
+          {/* 5 · Weiterempfehlen (ersetzt „Kennst du eine Coachin?“; „Wenn du mehr möchtest“ entfernt, 07.12.2026) */}
+          <Weiterempfehlen C={C} />
 
           <MiniLeiste />
 
