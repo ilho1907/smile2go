@@ -1,6 +1,7 @@
 // BookOpen.jsx — smile2go
-// Das Tagebuch als echtes 3D-Buch: Deckel, Rücken, sichtbarer Seitenblock,
-// Lesezeichen. Es schwebt leicht auf der Seite.
+// Das Tagebuch als echtes 3D-Lederjournal: Deckel (Foto des Ledereinbands mit
+// Goldprägung, entzerrt), Rücken, sichtbarer Seitenblock, Lesezeichen. Es
+// schwebt leicht auf der Seite.
 //
 // Öffnen wie beim Orakel: Ein Tipp holt das Buch auf eine dunkle Bühne im
 // Vollbild. Es fliegt aus seiner Position in die Mitte und dreht sich dabei,
@@ -14,6 +15,9 @@ const W = 220;   // Breite
 const H = 296;   // Höhe
 const D = 46;    // Dicke
 
+const DECKEL_BILD = "/media/journal/leder-deckel.webp";
+const LEDER = "#4A2718";
+const LEDER_D = "#2B150C";
 const PLUM = "#5B2A57";
 const PLUM_D = "#3E1A3B";
 const GOLD = "#E7C26A";
@@ -217,7 +221,7 @@ function Buch({ title, subtitle, gerade = false, deckelRef, ersteRef }) {
   return (
     <div data-hell-ok style={{ ...S.book, transform: gerade ? "rotateX(4deg) rotateY(-6deg)" : S.book.transform }}>
       {/* Rückdeckel */}
-      <div style={{ ...S.face, ...S.cover, transform: `translateZ(${-D / 2}px) rotateY(180deg)` }} />
+      <div style={{ ...S.face, ...S.cover, background: `linear-gradient(160deg, ${LEDER}, ${LEDER_D})`, transform: `translateZ(${-D / 2}px) rotateY(180deg)` }} />
 
       {/* Seitenblock: rechts, oben, unten */}
       <div style={{ ...S.face, ...S.pagesV, width: D - 6, left: (W - (D - 6)) / 2, transform: `rotateY(90deg) translateZ(${W / 2 - 5}px)` }} />
@@ -242,20 +246,7 @@ function Buch({ title, subtitle, gerade = false, deckelRef, ersteRef }) {
         ...S.face, transformStyle: "preserve-3d", transformOrigin: "left center",
         transform: `translateZ(${D / 2}px)`,
       }}>
-        <div style={{ ...S.face, ...S.cover, backfaceVisibility: "hidden" }}>
-          <div style={S.frame} />
-          <div style={S.corner} /><div style={{ ...S.corner, left: "auto", right: 8, transform: "scaleX(-1)" }} />
-          <div style={{ ...S.corner, top: "auto", bottom: 8, transform: "scaleY(-1)" }} />
-          <div style={{ ...S.corner, top: "auto", bottom: 8, left: "auto", right: 8, transform: "scale(-1)" }} />
-          <div style={S.emblem}>
-            <div style={S.emblemGlow} />
-            <svg width="74" height="74" viewBox="0 0 24 24" fill="none" stroke="#FFE9F7" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" style={{ position: "relative", filter: `drop-shadow(0 0 6px ${PINK}) drop-shadow(0 0 12px ${PINK})` }}>
-              <path d="M12 20.4C7.2 17 3.6 14 3.6 10.3A4.3 4.3 0 0 1 12 8.1a4.3 4.3 0 0 1 8.4 2.2c0 3.7-3.6 6.7-8.4 10.1z" />
-              <path d="M12 3.2v2.2M7.6 4.6l1 1.6M16.4 4.6l-1 1.6" stroke={GOLD} />
-            </svg>
-          </div>
-          <div style={S.title}>{title}</div>
-          <div style={S.sub}>{subtitle}</div>
+        <div style={{ ...S.face, ...S.cover, ...S.coverBild, backfaceVisibility: "hidden" }}>
           <div style={S.sheen} />
         </div>
         <div style={{ ...S.face, ...S.coverInside, transform: "rotateY(180deg)", backfaceVisibility: "hidden" }} />
@@ -295,11 +286,12 @@ const S = {
   face: { position: "absolute", left: 0, top: 0, width: W, height: H },
   cover: {
     borderRadius: "5px 16px 16px 5px", overflow: "hidden",
-    background: `radial-gradient(120% 80% at 30% 20%, #8A4383 0%, ${PLUM} 45%, ${PLUM_D} 100%)`,
-    boxShadow: `inset 0 0 0 2px rgba(231,194,106,.55), inset 10px 0 18px -8px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.25)`,
+    background: `linear-gradient(160deg, ${LEDER}, ${LEDER_D})`,
+    boxShadow: "inset 10px 0 18px -8px rgba(0,0,0,.45), inset 0 0 30px rgba(0,0,0,.25)",
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff",
   },
-  coverInside: { borderRadius: "5px 16px 16px 5px", background: `linear-gradient(90deg, #EBD9C2, #F8EFDF)`, boxShadow: `inset 0 0 0 6px ${PLUM}` },
+  coverBild: { background: `url(${DECKEL_BILD}) center / cover no-repeat, ${LEDER}` },
+  coverInside: { borderRadius: "5px 16px 16px 5px", background: "linear-gradient(90deg, #EBD9C2, #F8EFDF)", boxShadow: `inset 0 0 0 7px ${LEDER}, inset 0 0 0 8px rgba(231,194,106,.6)` },
   frame: { position: "absolute", inset: 14, borderRadius: 10, border: `1.5px solid rgba(231,194,106,.65)`, boxShadow: `0 0 10px rgba(212,114,190,.35), inset 0 0 10px rgba(212,114,190,.25)` },
   corner: { position: "absolute", top: 8, left: 8, width: 26, height: 26, borderTop: `3px solid ${GOLD}`, borderLeft: `3px solid ${GOLD}`, borderRadius: "8px 0 0 0", filter: "drop-shadow(0 1px 1px rgba(0,0,0,.4))" },
   emblem: { position: "relative", width: 118, height: 118, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 },
@@ -311,7 +303,7 @@ const S = {
   },
   title: { fontFamily: "Georgia, serif", fontSize: 25, fontWeight: 600, color: "#FFF6E2", textShadow: `0 2px 0 ${PLUM_D}, 0 0 12px rgba(231,194,106,.55)` },
   sub: { fontFamily: "system-ui, sans-serif", fontSize: 14.5, marginTop: 6, color: "#F3D9EC", letterSpacing: .4 },
-  sheen: { position: "absolute", inset: 0, background: "linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 42%, transparent 52%)", pointerEvents: "none" },
+  sheen: { position: "absolute", inset: 0, background: "linear-gradient(115deg, transparent 30%, rgba(255,240,210,.10) 42%, transparent 52%)", pointerEvents: "none" },
   pagesV: {
     top: 4, height: H - 8,
     background: "repeating-linear-gradient(90deg, #FFF9EE 0 2px, #E9DCC6 2px 3px), linear-gradient(#fff,#E8D9C0)",
@@ -324,13 +316,13 @@ const S = {
   },
   spine: {
     height: H, borderRadius: 6,
-    background: `linear-gradient(90deg, ${PLUM_D}, #7A3A73 45%, ${PLUM_D})`,
-    boxShadow: `inset 0 0 0 2px rgba(231,194,106,.4)`,
+    background: `linear-gradient(90deg, ${LEDER_D}, #6A3A22 45%, ${LEDER_D})`,
+    boxShadow: "inset 0 0 0 1px rgba(231,194,106,.35)",
   },
   spineBand: { position: "absolute", top: 34, left: 0, right: 0, height: 8, background: `linear-gradient(180deg, #F6DC93, ${GOLD_D})` },
   ribbon: {
     position: "absolute", left: W * 0.62, top: H - 16, width: 18, height: 52,
-    background: `linear-gradient(90deg, #B8389F, ${PINK} 50%, #B8389F)`,
+    background: "linear-gradient(90deg, #5E1019, #8A1E2A 50%, #5E1019)",
     clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%)",
     boxShadow: "0 4px 6px rgba(0,0,0,.3)",
   },

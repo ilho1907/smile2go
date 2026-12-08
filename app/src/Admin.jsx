@@ -12,7 +12,9 @@ import {
   adminDokumentAnMitglied, adminDokumentExtern, adminIlhoDokument, DOKUMENT_KATEGORIEN,
   adminRadioListe, adminRadioHinzufuegen, adminRadioLoeschen, adminRadioAendern, adminRadioReihenfolge,
   adminEmpfehlungen, adminEmpfehlungSetzen,
+  adminFingerabdruecke, fingerabdruckEintragen, fingerabdruckSuchen, fingerabdruckAendern,
 } from "./supabase";
+import { sha256, artAusMime, otsVersiegeln, otsDatei, herunterladen } from "./fingerabdruck";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
@@ -160,7 +162,7 @@ export default function AdminDashboard() {
 
   const TABS = [
     ["uebersicht", "📊 Übersicht"], ["mitglieder", `👥 Mitglieder${wartend ? ` (${wartend} warten)` : ""}`],
-    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["empfehlungen", "🤝 Empfehlungen"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"],
+    ["nachrichten", `💬 Nachrichten${teamOffen ? ` (${teamOffen})` : ""}`], ["office", `🗂️ Office${dokNeu ? ` (${dokNeu} neu)` : ""}`], ["coachcodes", "🔑 Coach-Codes"], ["empfehlungen", "🤝 Empfehlungen"], ["sessions", "📅 Sessions"], ["radio", "📻 Radio"], ["urheberschaft", "🔏 Urheberschaft"],
     ["moderation", `🛡️ Moderation${k?.meldungen_offen ? ` (${k.meldungen_offen})` : ""}`],
     ["fairness", "⚖️ KI & Fairness"], ["system", "🛠️ System"],
   ];
@@ -207,6 +209,7 @@ export default function AdminDashboard() {
         {tab === "empfehlungen" && <Empfehlungen />}
         {tab === "sessions" && <Sessions />}
         {tab === "radio" && <Radio />}
+        {tab === "urheberschaft" && <Urheberschaft />}
         {tab === "moderation" && <Moderation />}
         {tab === "fairness" && <KiFairness />}
         {tab === "system" && <SystemTab k={k} />}
@@ -1385,6 +1388,228 @@ function CoachCodes() {
 
 /* s2go Radio: Stücke hochladen, umsortieren, entfernen. Das Radio in der
    Mitglieder-App spielt sie in dieser Reihenfolge, im Kreis. */
+/* ── Urheberschaft: Fingerabdruck-Register für Inhalte ─────────────────────
+   Jede Datei bekommt einen SHA-256-Fingerabdruck mit Zeitpunkt, Urheberin und
+   erteilten Rechten. Die Datei selbst wird nicht hochgeladen. Optional wird
+   der Fingerabdruck per OpenTimestamps in der Bitcoin-Blockchain versiegelt. */
+const ART_ICON = { video: "🎬", foto: "🖼️", audio: "🎧", text: "📝", dokument: "📄", datei: "📦" };
+const fpGroesse = (b) => (b == null ? "–" : b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
+
+function Urheberschaft() {
+  const [liste, setListe] = useState(undefined);
+  const [fehler, setFehler] = useState("");
+  const [laedt, setLaedt] = useState("");
+  const [entwurf, setEntwurf] = useState([]);          // gerechnete, noch nicht gespeicherte Dateien
+  const [form, setForm] = useState({ urheberin: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "", versiegeln: true });
+  const [pruefung, setPruefung] = useState(null);       // { name, hash, treffer: [] }
+  const [suche, setSuche] = useState("");
+
+  const neuLaden = () => adminFingerabdruecke().then(setListe).catch((e) => { setFehler(e.message.includes("inhalt_fingerabdruck") ? "Die Tabelle fehlt noch — Migration 20261208_inhalt_fingerabdruck.sql einspielen." : e.message); setListe([]); });
+  useEffect(() => { neuLaden(); }, []);
+
+  const rechnen = async (dateien) => {
+    setFehler("");
+    const neu = [];
+    for (const d of Array.from(dateien || [])) {
+      setLaedt(`Berechne Fingerabdruck von „${d.name}“ …`);
+      try {
+        if (d.size > 2e9) throw new Error("größer als 2 GB — bitte am Computer kleiner exportieren");
+        neu.push({ datei: d, hash: await sha256(d), titel: d.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() });
+      } catch (e) { setFehler(`${d.name}: ${e.message}`); }
+    }
+    setEntwurf((alt) => [...alt, ...neu]);
+    setLaedt("");
+  };
+
+  const speichern = async () => {
+    setFehler("");
+    for (const e of entwurf) {
+      setLaedt(`Speichere „${e.titel}“ …`);
+      try {
+        const zeile = await fingerabdruckEintragen({
+          sha256: e.hash, titel: e.titel || e.datei.name, art: artAusMime(e.datei.type, e.datei.name),
+          dateiname: e.datei.name, groesse: e.datei.size, mime: e.datei.type || null,
+          urheberin: form.urheberin.trim() || null, rechte_bei: form.rechte_bei.trim() || "Urheberin",
+          erlaubnis_app: form.erlaubnis_app, erlaubnis_ki: form.erlaubnis_ki, erlaubnis_werbung: form.erlaubnis_werbung,
+          umsatz_anteil: form.umsatz_anteil === "" ? null : Number(form.umsatz_anteil),
+          vertrag: form.vertrag.trim() || null, notiz: form.notiz.trim() || null, quelle: "admin",
+        });
+        if (form.versiegeln) await versiegeln(zeile, true);
+      } catch (x) { setFehler(`${e.titel}: ${x.message}`); }
+    }
+    setEntwurf([]); setLaedt(""); neuLaden();
+  };
+
+  const versiegeln = async (z, still = false) => {
+    if (!still) { setFehler(""); setLaedt(`Versiegele „${z.titel}“ …`); }
+    try {
+      const { beleg, kalender } = await otsVersiegeln(z.sha256);
+      await fingerabdruckAendern(z.id, { ots_beleg: beleg, ots_kalender: kalender, ots_am: new Date().toISOString() });
+    } catch (e) { setFehler(`Blockchain-Siegel für „${z.titel}“: ${e.message}. Der Fingerabdruck ist trotzdem gespeichert.`); }
+    if (!still) { setLaedt(""); neuLaden(); }
+  };
+
+  const pruefen = async (d) => {
+    if (!d) return;
+    setFehler(""); setLaedt(`Prüfe „${d.name}“ …`);
+    try { const hash = await sha256(d); setPruefung({ name: d.name, hash, treffer: await fingerabdruckSuchen(hash) }); }
+    catch (e) { setFehler(e.message); }
+    setLaedt("");
+  };
+
+  const urkunde = (z) => {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const esc = (t) => String(t ?? "–").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const ja = (b) => (b ? "ja" : "nein");
+    w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Urheberschafts-Nachweis · ${esc(z.titel)}</title>
+<style>body{font-family:Georgia,serif;color:#2E2430;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.5}h1{font-weight:400;font-size:26px;margin:0 0 4px}
+.k{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#8E4C85;font-weight:700}table{width:100%;border-collapse:collapse;margin:18px 0;font-family:system-ui,sans-serif;font-size:13.5px}
+td{border-bottom:1px solid #EFDFEC;padding:8px 6px;vertical-align:top}td:first-child{color:#7A6B7A;width:34%}code{font-size:12px;word-break:break-all}p.h{font-family:system-ui,sans-serif;font-size:11.5px;color:#7A6B7A}</style></head><body>
+<div class="k">smile2go · Urheberschafts-Register</div><h1>Nachweis für „${esc(z.titel)}“</h1>
+<table>
+<tr><td>Fingerabdruck (SHA-256)</td><td><code>${esc(z.sha256)}</code></td></tr>
+<tr><td>Eingetragen am</td><td>${esc(new Date(z.erfasst_am).toLocaleString("de-DE"))}</td></tr>
+<tr><td>Datei</td><td>${esc(z.dateiname)} · ${esc(fpGroesse(z.groesse))} · ${esc(z.art)}</td></tr>
+<tr><td>Urheberin</td><td>${esc(z.urheberin)}</td></tr>
+<tr><td>Rechte bei</td><td>${esc(z.rechte_bei)}</td></tr>
+<tr><td>Nutzung in smile2go</td><td>${ja(z.erlaubnis_app)}</td></tr>
+<tr><td>KI-Training (ilho)</td><td>${ja(z.erlaubnis_ki)}</td></tr>
+<tr><td>Werbung / Social Media</td><td>${ja(z.erlaubnis_werbung)}</td></tr>
+<tr><td>Umsatzanteil Urheberin</td><td>${z.umsatz_anteil == null ? "–" : esc(z.umsatz_anteil) + " %"}</td></tr>
+<tr><td>Vereinbarung</td><td>${esc(z.vertrag)}</td></tr>
+<tr><td>Blockchain-Siegel</td><td>${z.ots_beleg ? `OpenTimestamps, angefragt am ${esc(new Date(z.ots_am).toLocaleString("de-DE"))} über ${esc(z.ots_kalender)}` : "keins"}</td></tr>
+</table>
+<p class="h">So prüft man: Die Originaldatei erneut durch SHA-256 rechnen (z. B. im Admin unter „Datei prüfen“ oder mit <code>shasum -a 256 datei</code>). Stimmt der Fingerabdruck überein, ist es genau diese Datei — jede kleinste Änderung ergäbe einen völlig anderen Wert.
+${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf opentimestamps.org hochladen: Dort steht, seit wann die Datei nachweislich existiert." : ""}</p>
+<p class="h">Dieser Nachweis belegt Existenz und Inhalt einer Datei zu einem Zeitpunkt. Er ersetzt keine rechtliche Prüfung.</p>
+<script>window.print()</script></body></html>`);
+    w.document.close();
+  };
+
+  const csv = () => {
+    const kopf = ["Eingetragen", "Titel", "Art", "Datei", "Größe (Byte)", "SHA-256", "Urheberin", "Rechte bei", "App", "KI", "Werbung", "Anteil %", "Vereinbarung", "Siegel", "Quelle"];
+    const zeilen = (liste || []).map((z) => [z.erfasst_am, z.titel, z.art, z.dateiname, z.groesse, z.sha256, z.urheberin, z.rechte_bei, z.erlaubnis_app ? "ja" : "nein", z.erlaubnis_ki ? "ja" : "nein", z.erlaubnis_werbung ? "ja" : "nein", z.umsatz_anteil ?? "", z.vertrag, z.ots_beleg ? "OpenTimestamps" : "", z.quelle]);
+    alsCsv(`urheberschaft-${new Date().toISOString().slice(0, 10)}.csv`, [kopf, ...zeilen]);
+  };
+
+  const feld = { ...sys, fontSize: 14.5, padding: "9px 12px", borderRadius: 12, border: `1px solid ${C.line}`, background: "#fff", color: C.espresso, width: "100%", boxSizing: "border-box" };
+  const haken = (key, text) => (
+    <label style={{ ...sys, fontSize: 14, color: C.espresso, display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+      <input type="checkbox" checked={!!form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.checked })} /> {text}
+    </label>
+  );
+  const knopf = (aktiv = true) => ({ ...sys, fontSize: 13.5, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: aktiv ? "pointer" : "wait", opacity: aktiv ? 1 : 0.6 });
+  const gefiltert = (liste || []).filter((z) => !suche || `${z.titel} ${z.urheberin} ${z.sha256} ${z.dateiname}`.toLowerCase().includes(suche.toLowerCase()));
+
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <Card>
+        <Eyebrow>Urheberschaft · Fingerabdruck-Register</Eyebrow>
+        <p style={{ ...sys, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.55 }}>
+          Jede Datei bekommt einen unverwechselbaren Fingerabdruck (SHA-256) mit Datum, Urheberin und den erteilten Rechten. Die Datei bleibt auf deinem Gerät — gespeichert wird nur der Fingerabdruck.
+          Mit Blockchain-Siegel (OpenTimestamps) lässt sich zusätzlich unabhängig beweisen, seit wann es die Datei gibt. Hochladen von Coachinnen-Material, Radio-Stücken und Team-Dokumenten trägt sich automatisch ein.
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <label style={{ ...sys, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "10px 16px", borderRadius: 20, background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer", opacity: laedt ? 0.6 : 1 }}>
+            ＋ Dateien eintragen
+            <input type="file" multiple disabled={!!laedt} style={{ display: "none" }} onChange={(e) => { rechnen(e.target.files); e.target.value = ""; }} />
+          </label>
+          <label style={{ ...knopf(!laedt), display: "inline-flex", alignItems: "center" }}>
+            🔍 Datei prüfen
+            <input type="file" disabled={!!laedt} style={{ display: "none" }} onChange={(e) => { pruefen(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          {laedt && <span style={{ ...sys, fontSize: 13.5, color: C.ink }}>{laedt}</span>}
+        </div>
+        {fehler && <p style={{ ...sys, fontSize: 13.5, color: C.rot, margin: "10px 0 0" }}>{fehler}</p>}
+
+        {pruefung && (
+          <div style={{ marginTop: 14, padding: 14, borderRadius: 14, background: pruefung.treffer.length ? "#EAF6EC" : C.roseSoft }}>
+            <div style={{ ...sys, fontSize: 14.5, fontWeight: 700, color: C.espresso }}>
+              {pruefung.treffer.length ? `✓ „${pruefung.name}“ ist eingetragen` : `„${pruefung.name}“ ist nicht im Register`}
+            </div>
+            <div style={{ ...sys, fontSize: 12, color: C.ink, margin: "4px 0", wordBreak: "break-all" }}>{pruefung.hash}</div>
+            {pruefung.treffer.map((z) => (
+              <div key={z.id} style={{ ...sys, fontSize: 13.5, color: C.espresso }}>
+                Zuerst eingetragen am {new Date(z.erfasst_am).toLocaleString("de-DE")} als „{z.titel}“{z.urheberin ? ` · Urheberin: ${z.urheberin}` : ""}{z.ots_beleg ? " · mit Blockchain-Siegel" : ""}
+              </div>
+            ))}
+            {!pruefung.treffer.length && <div style={{ ...sys, fontSize: 13, color: C.ink }}>Schon ein einziges geändertes Byte (neu exportiert, zugeschnitten, komprimiert) ergibt einen anderen Fingerabdruck.</div>}
+            <button onClick={() => setPruefung(null)} style={{ ...sys, marginTop: 8, fontSize: 13, background: "none", border: "none", color: C.plum, fontWeight: 700, padding: 0, cursor: "pointer" }}>Schließen</button>
+          </div>
+        )}
+      </Card>
+
+      {entwurf.length > 0 && (
+        <Card>
+          <Eyebrow>Neu eintragen · {entwurf.length} {entwurf.length === 1 ? "Datei" : "Dateien"}</Eyebrow>
+          {entwurf.map((e, i) => (
+            <div key={e.hash + i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", flexWrap: "wrap" }}>
+              <span>{ART_ICON[artAusMime(e.datei.type, e.datei.name)]}</span>
+              <input value={e.titel} onChange={(x) => setEntwurf(entwurf.map((y, k) => (k === i ? { ...y, titel: x.target.value } : y)))} style={{ ...feld, flex: 1, minWidth: 200, width: "auto" }} />
+              <code style={{ ...sys, fontSize: 11.5, color: C.ink }}>{e.hash.slice(0, 16)}…</code>
+              <span style={{ ...sys, fontSize: 12, color: C.ink }}>{fpGroesse(e.datei.size)}</span>
+              <button aria-label="Entfernen" onClick={() => setEntwurf(entwurf.filter((_, k) => k !== i))} style={{ ...sys, background: "none", border: "none", color: C.rot, cursor: "pointer", fontSize: 16 }}>✕</button>
+            </div>
+          ))}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, marginTop: 12 }}>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Urheberin (Name wie im Vertrag)<input value={form.urheberin} onChange={(e) => setForm({ ...form, urheberin: e.target.value })} placeholder="z. B. Anja Kretschmer" style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Rechte bei<input value={form.rechte_bei} onChange={(e) => setForm({ ...form, rechte_bei: e.target.value })} style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Umsatzanteil Urheberin (%)<input type="number" min="0" max="100" value={form.umsatz_anteil} onChange={(e) => setForm({ ...form, umsatz_anteil: e.target.value })} style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Vereinbarung<input value={form.vertrag} onChange={(e) => setForm({ ...form, vertrag: e.target.value })} placeholder="z. B. Vereinbarung vom 06.12.2026" style={feld} /></label>
+          </div>
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "12px 0" }}>
+            {haken("erlaubnis_app", "Nutzung in smile2go")}
+            {haken("erlaubnis_ki", "KI-Training (ilho)")}
+            {haken("erlaubnis_werbung", "Werbung / Social Media")}
+            {haken("versiegeln", "Blockchain-Siegel (OpenTimestamps)")}
+          </div>
+          <input value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} placeholder="Notiz (optional)" style={feld} />
+          <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+            <button onClick={speichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Fingerabdrücke speichern</button>
+            <button onClick={() => setEntwurf([])} disabled={!!laedt} style={knopf(!laedt)}>Verwerfen</button>
+          </div>
+          <Hinweis>Nur Häkchen setzen, die die Urheberin schriftlich erteilt hat. KI-Training ist ein eigenes Recht und muss ausdrücklich vereinbart sein.</Hinweis>
+        </Card>
+      )}
+
+      <Card>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+          <Eyebrow>Register{liste ? ` · ${liste.length}` : ""}</Eyebrow>
+          <div style={{ flex: 1 }} />
+          <input value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Suchen: Titel, Urheberin, Fingerabdruck …" style={{ ...feld, width: 260 }} />
+          {!!liste?.length && <button onClick={csv} style={knopf()}>CSV</button>}
+        </div>
+        {liste === undefined ? <Leer>Lade …</Leer> : gefiltert.length === 0 ? <Leer>{liste.length ? "Nichts gefunden." : "Noch keine Einträge."}</Leer> : gefiltert.map((z, i) => (
+          <div key={z.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
+            <span style={{ fontSize: 20 }}>{ART_ICON[z.art] || "📦"}</span>
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <div style={{ ...sys, fontSize: 14.5, fontWeight: 700, color: C.espresso }}>{z.titel}</div>
+              <div style={{ ...sys, fontSize: 12, color: C.ink }}>
+                {datum(z.erfasst_am)} · {z.urheberin || "Urheberin offen"} · {fpGroesse(z.groesse)} · <code title={z.sha256}>{z.sha256.slice(0, 12)}…</code>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+              {z.erlaubnis_app && <Badge tone="ok">App</Badge>}
+              {z.erlaubnis_ki && <Badge tone="rose">KI</Badge>}
+              {z.erlaubnis_werbung && <Badge tone="gold">Werbung</Badge>}
+              {z.umsatz_anteil != null && <Badge tone="gold">{z.umsatz_anteil} %</Badge>}
+              {z.ots_beleg ? <Badge tone="ok">⛓ Siegel</Badge> : <Badge tone="warn">ohne Siegel</Badge>}
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              {z.ots_beleg
+                ? <button onClick={() => herunterladen(otsDatei(z.sha256, z.ots_beleg), `${(z.dateiname || z.titel).replace(/[^\w.\-]+/g, "_")}.ots`)} style={knopf()}>.ots</button>
+                : <button onClick={() => versiegeln(z)} disabled={!!laedt} style={knopf(!laedt)}>Versiegeln</button>}
+              <button onClick={() => urkunde(z)} style={knopf()}>Nachweis</button>
+            </div>
+          </div>
+        ))}
+        <Hinweis>Einträge lassen sich nicht löschen, und Fingerabdruck, Datum und Größe sind nachträglich unveränderlich — so bleibt das Register als Beweis brauchbar. Ein Blockchain-Siegel ist nach einigen Stunden endgültig; die .ots-Datei prüft man mit der Originaldatei auf opentimestamps.org.</Hinweis>
+      </Card>
+    </div>
+  );
+}
+
 function Radio() {
   const [liste, setListe] = useState(undefined);
   const [laedt, setLaedt] = useState("");

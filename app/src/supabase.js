@@ -4,6 +4,7 @@
 // weiter mit localStorage (kein Bruch).
 
 import { createClient } from "@supabase/supabase-js";
+import { sha256, artAusMime } from "./fingerabdruck";
 
 const url = import.meta.env?.VITE_SUPABASE_URL;
 const anon = import.meta.env?.VITE_SUPABASE_ANON_KEY;
@@ -1518,6 +1519,7 @@ export async function materialHochladen(datei) {
   const pfad = `${user.id}/${Date.now()}-${sauber}`;
   const { error } = await supabase.storage.from("coach-material").upload(pfad, datei, { upsert: false });
   if (error) { console.warn("materialHochladen:", error.message); return null; }
+  fingerabdruckAutomatisch(datei, { quelle: `coach-material:${pfad}`, urheberinId: user.id, urheberin: user.user_metadata?.name || user.email });
   return pfad;
 }
 
@@ -1674,6 +1676,7 @@ export async function adminDokumentAnlegen({ titel, beschreibung = "", kategorie
     const { error } = await supabase.storage.from("dokumente").upload(pfad, datei, { upsert: false, contentType: datei.type || undefined });
     if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
     Object.assign(zeile, { art: "datei", pfad, dateiname: name, groesse: datei.size ?? null });
+    fingerabdruckAutomatisch(datei, { quelle: `dokumente:${pfad}`, titel: zeile.titel });
   } else {
     let url = link.trim();
     if (!/^https?:\/\//i.test(url)) throw new Error("Der Link muss mit https:// beginnen");
@@ -1801,6 +1804,7 @@ export async function adminRadioHinzufuegen({ titel, datei = null, src = "", vol
     if (error) throw new Error("Hochladen fehlgeschlagen: " + error.message);
     zeile.pfad = pfad;
     zeile.src = supabase.storage.from("radio").getPublicUrl(pfad).data.publicUrl;
+    fingerabdruckAutomatisch(datei, { quelle: `radio:${pfad}`, titel: zeile.titel });
   } else {
     if (!src) throw new Error("Keine Datei");
     zeile.src = src;
@@ -1966,4 +1970,56 @@ export async function profilFotoLoeschen(pfad) {
 export async function sitzungsToken() {
   if (!supabase) return null;
   try { return (await supabase.auth.getSession()).data.session?.access_token || null; } catch { return null; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Urheberschafts-Register: SHA-256-Fingerabdruck + Zeitpunkt + Urheberin + Rechte
+// Migration: backend/supabase/migrations/20261208_inhalt_fingerabdruck.sql
+// Gespeichert wird nur der Fingerabdruck, nie die Datei selbst.
+// ═══════════════════════════════════════════════════════════════════════════
+
+export async function fingerabdruckEintragen(eintrag) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const user = await nutzerin();
+  if (!user) throw new Error("Nicht angemeldet");
+  const { data, error } = await supabase.from("inhalt_fingerabdruck").insert({ ...eintrag, erfasst_von: user.id }).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// Nach jedem Hochladen von Team- oder Coachinnen-Inhalten still mitlaufen lassen.
+// Fehler bremsen das Hochladen nie — der Eintrag lässt sich im Admin nachholen.
+export function fingerabdruckAutomatisch(datei, { quelle, titel, urheberin = null, urheberinId = null } = {}) {
+  if (!supabase || !datei) return;
+  (async () => {
+    try {
+      const hash = await sha256(datei);
+      await fingerabdruckEintragen({
+        sha256: hash, titel: (titel || datei.name || "Ohne Titel").slice(0, 200), art: artAusMime(datei.type, datei.name),
+        dateiname: datei.name || null, groesse: datei.size ?? null, mime: datei.type || null,
+        urheberin, urheberin_id: urheberinId, quelle,
+      });
+    } catch (e) { console.warn("fingerabdruckAutomatisch:", e.message); }
+  })();
+}
+
+export async function adminFingerabdruecke() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("inhalt_fingerabdruck").select("*").order("erfasst_am", { ascending: false }).limit(1000);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function fingerabdruckSuchen(hash) {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("inhalt_fingerabdruck").select("*").eq("sha256", hash).order("erfasst_am");
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function fingerabdruckAendern(id, felder) {
+  if (!supabase) return false;
+  const { error } = await supabase.from("inhalt_fingerabdruck").update(felder).eq("id", id);
+  if (error) throw new Error(error.message);
+  return true;
 }
