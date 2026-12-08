@@ -77,6 +77,74 @@ export const THEMEN = [
       rose: "#E99AB0", roseSoft: "#2E1B2A", plum: "#F3B6D0", aufGold: "#FFFFFF",
     },
   },
+  /* Drei Edelstein-Themen (08.12.2026), jedes mit eigener Nacht-Variante
+     für Profil › Darstellung › Dunkel. */
+  {
+    id: "mondstein", panel: "linear-gradient(160deg, #3A5590 0%, #16233F 100%)", panelZeichen: "#A6C3E6", punkt: "rgba(58,85,144,.10)", nav: "rgba(250,251,254,.88)", name: "Mondstein", art: "hell", nachtId: "mondstein-nacht",
+    vorschau: ["#F2F4F9", "#22355F", "#3A5590", "#A6C3E6"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #D6E2F5 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #E4E8F3 0%, transparent 60%), #F2F4F9",
+    farben: {
+      cream: "#F2F4F9", card: "#FFFFFF", beige: "#E8ECF4", line: "#D9E0EC",
+      gold: "#3A5590", goldSoft: "#6F93D0", goldPale: "#E6EDF8",
+      espresso: "#18243F", ink: "#5F6B82", sage: "#5E9E8C",
+      rose: "#A6C3E6", roseSoft: "#F0F4FB", plum: "#22355F", aufGold: "#FFFFFF",
+    },
+  },
+  {
+    id: "amethyst", panel: "linear-gradient(160deg, #5B3FA0 0%, #2A1B4D 100%)", panelZeichen: "#E3C8A4", punkt: "rgba(91,63,160,.10)", nav: "rgba(252,250,254,.88)", name: "Amethyst", art: "hell", nachtId: "amethyst-nacht",
+    vorschau: ["#F5F1FA", "#3E2A70", "#5B3FA0", "#E3C8A4"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #E2D8F4 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #F3E6D4 0%, transparent 60%), #F5F1FA",
+    farben: {
+      cream: "#F5F1FA", card: "#FFFFFF", beige: "#ECE6F4", line: "#E0D7EC",
+      gold: "#5B3FA0", goldSoft: "#8F72D0", goldPale: "#EFE9F8",
+      espresso: "#241A3A", ink: "#6E6585", sage: "#5E9E8C",
+      rose: "#E3C8A4", roseSoft: "#F7F3FB", plum: "#3E2A70", aufGold: "#FFFFFF",
+    },
+  },
+  {
+    id: "rosenquarz", panel: "linear-gradient(160deg, #9A5468 0%, #4A1C2A 100%)", panelZeichen: "#F3CFD9", punkt: "rgba(154,84,104,.10)", nav: "rgba(255,251,252,.88)", name: "Rosenquarz", art: "hell", nachtId: "rosenquarz-nacht",
+    vorschau: ["#FBF3F5", "#6B2E40", "#9A5468", "#E7B5C3"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #F6DCE4 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #F4E4E2 0%, transparent 60%), #FBF3F5",
+    farben: {
+      cream: "#FBF3F5", card: "#FFFFFF", beige: "#F4E8EC", line: "#ECDBE1",
+      gold: "#9A5468", goldSoft: "#D08499", goldPale: "#F8E9EE",
+      espresso: "#3A1C26", ink: "#7C6570", sage: "#5E9E8C",
+      rose: "#E7B5C3", roseSoft: "#FCF3F6", plum: "#6B2E40", aufGold: "#FFFFFF",
+    },
+  },
+  {
+    id: "mondstein-nacht", panel: "linear-gradient(160deg, #2F4A82 0%, #111B33 100%)", panelZeichen: "#A6C3E6", punkt: "rgba(166,195,230,.07)", nav: "rgba(16,24,42,.62)", name: "Mondstein Nacht", art: "dunkel", nurDarstellung: true, tief: "#2A3F6E",
+    vorschau: ["#0F1626", "#5A7BC0", "#A6C3E6", "#22355F"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(58,85,144,.38) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(166,195,230,.16) 0%, transparent 60%), #0F1626",
+    farben: {
+      cream: "#0F1626", card: "#18223A", beige: "#131C30", line: "#2A3654",
+      gold: "#5A7BC0", goldSoft: "#A6C3E6", goldPale: "#1E2B48",
+      espresso: "#EEF2FA", ink: "#AEB8CC", sage: "#7CC4B0",
+      rose: "#A6C3E6", roseSoft: "#1A2540", plum: "#BFD2F0", aufGold: "#FFFFFF",
+    },
+  },
+  {
+    id: "amethyst-nacht", panel: "linear-gradient(160deg, #4E3590 0%, #1E1438 100%)", panelZeichen: "#E3C8A4", punkt: "rgba(179,154,232,.07)", nav: "rgba(26,18,42,.62)", name: "Amethyst Nacht", art: "dunkel", nurDarstellung: true, tief: "#3E2A70",
+    vorschau: ["#150F22", "#7A5CC8", "#B39AE8", "#E3C8A4"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(91,63,160,.40) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(227,200,164,.12) 0%, transparent 60%), #150F22",
+    farben: {
+      cream: "#150F22", card: "#221934", beige: "#1B142B", line: "#3A2D52",
+      gold: "#7A5CC8", goldSoft: "#B39AE8", goldPale: "#2C2145",
+      espresso: "#F3EEFA", ink: "#BDB2D0", sage: "#7CC4B0",
+      rose: "#E3C8A4", roseSoft: "#241B38", plum: "#D4C4F2", aufGold: "#FFFFFF",
+    },
+  },
+  {
+    id: "rosenquarz-nacht", panel: "linear-gradient(160deg, #84475A 0%, #3A1520 100%)", panelZeichen: "#F3CFD9", punkt: "rgba(231,181,195,.07)", nav: "rgba(34,18,25,.62)", name: "Rosenquarz Nacht", art: "dunkel", nurDarstellung: true, tief: "#6B2E40",
+    vorschau: ["#1C1015", "#B5657C", "#E7B5C3", "#6B2E40"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(154,84,104,.36) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(231,181,195,.14) 0%, transparent 60%), #1C1015",
+    farben: {
+      cream: "#1C1015", card: "#2B1A21", beige: "#23141A", line: "#452B35",
+      gold: "#B5657C", goldSoft: "#E7A5B7", goldPale: "#3A1F2A",
+      espresso: "#FAEEF2", ink: "#CDB5BE", sage: "#7CC4B0",
+      rose: "#E7B5C3", roseSoft: "#2E1B23", plum: "#F2C4D1", aufGold: "#FFFFFF",
+    },
+  },
 ];
 
 /* Darstellung: "hell", "dunkel" oder "auto" (folgt dem Gerät). */
@@ -98,15 +166,28 @@ const glas = (hex, a) => {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
 
+// Farbe wählen (Profil › App-Einstellungen › Farbe): Hell-Thema merken,
+// die App zeichnet sich über dasselbe Ereignis neu wie bei der Darstellung.
+export const WAEHLBARE_THEMEN = ["champagner", "mondstein", "amethyst", "rosenquarz"];
+export function gewaehltesThema() {
+  let id = STANDARD_THEMA;
+  try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}
+  return id;
+}
+export function setzeThema(id) {
+  try { localStorage.setItem(SPEICHER, id); } catch {}
+  try { window.dispatchEvent(new Event("s2g-darstellung")); } catch {}
+}
+
 export const thema = (id) => THEMEN.find((t) => t.id === id) || THEMEN.find((t) => t.id === STANDARD_THEMA);
 
 export function gespeichertesThema() {
   let id = STANDARD_THEMA;
   try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}
-  if (id === "nacht") id = STANDARD_THEMA;
+  if (thema(id).nurDarstellung) id = STANDARD_THEMA;
   const d = darstellung();
   const dunkel = d === "dunkel" || (d === "auto" && systemDunkel());
-  if (dunkel && thema(id).art === "hell") return "nacht";
+  if (dunkel && thema(id).art === "hell") return thema(id).nachtId || "nacht";
   // Hell gewählt (oder Gerät hell), aber ein dunkles Thema gespeichert → Standard.
   if (!dunkel && thema(id).art === "dunkel") return STANDARD_THEMA;
   return id;
