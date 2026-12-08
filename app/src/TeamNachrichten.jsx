@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Laden, Leer, Fehler } from "./Zustand";
 import { supabase, ladeTeamNachrichten, sendeTeamNachricht, teamNachrichtenGelesen } from "./supabase";
 
 /* Nachricht ans smile2go-Team — eigener Kanal neben dem Coach-Chat.
@@ -34,11 +35,9 @@ export default function TeamNachrichten() {
 
   if (!supabase || verlauf === null)
     return (
-      <div style={{ padding: 22 }}>
-        <p style={{ ...sys, fontSize: 16.5, color: F.ink, lineHeight: 1.6 }}>
-          Nachrichten ans Team sind gerade nicht erreichbar. Bitte prüfe, ob du angemeldet und online bist, und versuche es etwas später noch einmal.
-        </p>
-      </div>
+      <Fehler titel="Gerade nicht erreichbar" onNochmal={supabase ? () => { setVerlauf(undefined); laden(); } : undefined}>
+        Bitte prüfe, ob du angemeldet und online bist.
+      </Fehler>
     );
 
   return (
@@ -51,8 +50,8 @@ export default function TeamNachrichten() {
       </p>
 
       <div style={{ display: "grid", gap: 9, marginBottom: 16 }}>
-        {verlauf === undefined && <p style={{ ...sys, fontSize: 15.5, color: F.ink }}>Lade …</p>}
-        {verlauf?.length === 0 && <p style={{ ...sys, fontSize: 15.5, color: F.ink }}>Noch keine Nachrichten.</p>}
+        {verlauf === undefined && <Laden zeilen={2} text="Nachrichten werden geladen" />}
+        {verlauf?.length === 0 && <Leer titel="Noch keine Nachrichten" zeichen="nachricht">Schreib uns unten deine erste Frage oder Idee.</Leer>}
         {(verlauf || []).map((n) => {
           const team = n.absender === "team";
           return (
@@ -72,11 +71,9 @@ export default function TeamNachrichten() {
 
       <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} maxLength={4000} placeholder="Deine Nachricht an uns …"
         style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", fontSize: 17.5, ...sys, border: `1.5px solid ${F.line}`, borderRadius: 14, background: F.card, color: F.espresso, outline: "none", resize: "vertical" }} />
-      {fehler && <p style={{ ...sys, fontSize: 14.5, color: "#B0492F", margin: "6px 0 0" }}>{fehler}</p>}
-      <button onClick={senden} disabled={sendet || !text.trim()} style={{
-        marginTop: 10, width: "100%", padding: "14px 16px", borderRadius: 16, border: "none", cursor: "pointer",
-        background: F.gold, color: "#fff", ...sys, fontSize: 17, fontWeight: 700, opacity: text.trim() && !sendet ? 1 : 0.5,
-      }}>{sendet ? "Wird gesendet …" : "An das Team senden"}</button>
+      {fehler && <p style={{ ...sys, fontSize: 14.5, color: "var(--s2g-farbe-fehler)", margin: "6px 0 0" }}>{fehler}</p>}
+      <button type="button" onClick={senden} disabled={!text.trim()} aria-busy={sendet ? "true" : undefined}
+        className="s2g-knopf primaer voll" style={{ marginTop: 12 }}>{sendet ? "Wird gesendet …" : "Senden"}</button>
     </div>
   );
 }

@@ -40,7 +40,7 @@
 
 /* ── Schwebende Tab-Leiste ── */
 .s2g-tabzone {
-  position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 430px;
+  position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: var(--s2g-rahmen, 440px);
   padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px));
   display: flex; gap: 6px; align-items: flex-end;
   z-index: 24; pointer-events: none;
@@ -69,7 +69,7 @@
 }
 .s2g-tableiste button span {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(9px, 2.6vw, 10.5px); font-weight: 600; letter-spacing: -0.02em;
+  font-size: 11px; font-weight: 600; letter-spacing: -0.02em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 .s2g-tableiste button:not(:disabled):active { transform: scale(0.9); }
@@ -88,21 +88,21 @@
   border-radius: 0 !important; border-width: 0 0 1px 0 !important;
 }
 .s2g-kopfleiste .s2g-titel {
-  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 230px); text-align: center;
 }
 .s2g-zurueck {
   justify-self: start;
   display: inline-flex; align-items: center; gap: 4px;
   height: 40px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer;
-  font: 600 15.5px 'Inter', system-ui, sans-serif; color: var(--s2g-plum);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-plum);
 }
 .s2g-zurueck svg { width: 11px; height: 18px; }
 .s2g-kompakt {
-  position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: 430px;
+  position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: var(--s2g-rahmen, 440px);
   z-index: 14; pointer-events: none;
   padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; text-align: center;
-  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
   border-radius: 0 !important; border-width: 0 0 1px 0 !important;
   transform: translateY(-110%); opacity: 0;
   transition: transform 0.4s var(--s2g-gleiten), opacity 0.25s ease;
@@ -133,7 +133,7 @@
 }
 .s2g-blatt-grund.zu { opacity: 0; }
 .s2g-blatt {
-  position: relative; width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+  position: relative; width: 100%; max-width: var(--s2g-rahmen, 440px); max-height: 90vh; overflow-y: auto;
   border-radius: 34px 34px 0 0 !important; border-width: 1px 0 0 0 !important;
   background: var(--s2g-blatt, var(--s2g-glas-dicht)) !important;
   -webkit-backdrop-filter: blur(34px) saturate(180%);

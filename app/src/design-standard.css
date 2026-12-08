@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   smile2go · Design-Standard (08.12.2026)
+   Feste Regeln für die ganze App, ausgerichtet am großen iPhone:
+   Rahmen 440 × 956 pt (1 pt = 1 CSS-Pixel), Export 3× = 1320 × 2868 px.
+
+   - Seitenrand 16 pt, auf breiten Bildschirmen (≥ 400 pt) 20 pt
+   - Abstände auf einem Raster von 4 pt (Grundeinheit 8 pt)
+   - Tippfläche mindestens 44 × 44 pt, 8–12 pt zwischen Knöpfen
+   - Knöpfe 50 pt hoch (48–54), Kapselform, Beschriftung 17 pt halbfett
+   - Schrift: 17 pt Grundgröße, Titel 20–34 pt, Fließtext 13–15 pt,
+     nie kleiner als 11 pt
+   - Kontrast Schrift/Zeichen mindestens 4,5 : 1 (große Schrift 3 : 1)
+
+   Eigene Umsetzung — keine Apple-Schriften oder -Symbole.
+   Farben kommen aus dem Thema (themen.js setzt die --s2g-* Variablen);
+   die semantischen Namen hier sind nur Übersetzungen darauf.
+   Die ausführliche Beschreibung steht in DESIGN-STANDARD.md (Repo-Wurzel).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Rahmen und Raster ── */
+  --s2g-rahmen: 440px;
+  --s2g-rand: 16px;
+  --s2g-e: 4px;              /* Rastereinheit */
+  --s2g-a1: 8px;  --s2g-a2: 12px; --s2g-a3: 16px; --s2g-a4: 20px;
+  --s2g-a5: 24px; --s2g-a6: 32px; --s2g-a7: 40px; --s2g-a8: 48px;
+  --s2g-knopf-abstand: 10px; /* zwischen Knöpfen: 8–12 */
+
+  /* ── Tippflächen und Knöpfe ── */
+  --s2g-tippflaeche: 44px;
+  --s2g-knopf-hoehe: 50px;
+  --s2g-knopf-hoehe-klein: 44px;
+  --s2g-knopf-radius: 999px;  /* Kapsel — die Formensprache der App */
+  --s2g-feld-radius: 14px;    /* Karten, Felder: 12–16 */
+
+  /* ── Schriftstufen ── */
+  --s2g-t-gross: 34px;   /* großer Titel */
+  --s2g-t-titel1: 28px;
+  --s2g-t-titel2: 22px;
+  --s2g-t-titel3: 20px;
+  --s2g-t-basis: 17px;   /* Grundgröße, Navigation, Knöpfe */
+  --s2g-t-text: 15px;    /* Fließtext 13–15 */
+  --s2g-t-fuss: 13px;
+  --s2g-t-min: 11px;     /* darunter nie */
+
+  /* ── Semantische Farben (aus dem Thema) ── */
+  --s2g-farbe-hintergrund: var(--s2g-hintergrund, #FBF6FA);
+  --s2g-farbe-flaeche: var(--s2g-buehne, #F5EBF3);
+  --s2g-farbe-karte: var(--s2g-card, #FFFDFE);
+  --s2g-farbe-primaer: var(--s2g-akzent, #8E4C85);
+  --s2g-farbe-auf-primaer: var(--s2g-auf-akzent, #FFFFFF);
+  --s2g-farbe-marke: var(--s2g-plum, #6E3568);
+  --s2g-farbe-text: var(--s2g-text, #2E2430);
+  --s2g-farbe-text-2: var(--s2g-leise, #76636D);
+  --s2g-farbe-kante: var(--s2g-linie, #EFDFEC);
+  --s2g-farbe-trenner: color-mix(in srgb, var(--s2g-farbe-kante) 70%, transparent);
+  --s2g-farbe-warnung: #8A5A00;     /* 5,6 : 1 auf Hell */
+  --s2g-farbe-fehler: #B3261E;      /* 6,3 : 1 auf Hell */
+  --s2g-farbe-fehler-flaeche: #FCEBEA;
+  --s2g-farbe-warnung-flaeche: #FFF4DC;
+}
+@media (min-width: 400px) {
+  :root { --s2g-rand: 20px; }
+}
+:root[data-thema="dunkel"] {
+  --s2g-farbe-warnung: #F2C46D;
+  --s2g-farbe-fehler: #FF8A80;
+  --s2g-farbe-fehler-flaeche: rgba(255, 138, 128, 0.12);
+  --s2g-farbe-warnung-flaeche: rgba(242, 196, 109, 0.12);
+}
+
+/* ── Rahmen: alle schwebenden Leisten und Sheets so breit wie die App ── */
+.s2g-tabzone, .s2g-kompakt, .s2g-blatt { max-width: var(--s2g-rahmen) !important; }
+
+/* ── Schrift: Grundgröße 17, nie unter 11 ── */
+body { font-size: var(--s2g-t-basis); }
+/* Eingabefelder mit 16 pt und mehr: sonst zoomt iOS beim Antippen hinein. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea, select { font-size: max(16px, 1em); }
+/* Vom Mindestschrift-Netz (standardNetz.js) markierte Inline-Größen unter 11 pt */
+[data-s2g-min] { font-size: var(--s2g-t-min) !important; }
+.s2g-tableiste button span { font-size: var(--s2g-t-min) !important; }
+
+/* ── Tippflächen ── */
+.s2g-zurueck { height: var(--s2g-tippflaeche); }
+.s2g-blatt-x { width: var(--s2g-tippflaeche); height: var(--s2g-tippflaeche); }
+.s2g-segment button { min-height: 40px; }
+.s2g-segment { padding: 2px; }
+/* Schalter bleibt 51 × 31 (die gewohnte Form), die Tippfläche ist 51 × 45. */
+.s2g-schalter::before { content: ""; position: absolute; inset: -7px -2px; }
+/* Vom Netz markierte kleine Knöpfe: unsichtbare Tippfläche auf 44 × 44 */
+[data-s2g-ziel="r"] { position: relative; }
+[data-s2g-ziel]::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, var(--s2g-tippflaeche)); height: max(100%, var(--s2g-tippflaeche));
+  transform: translate(-50%, -50%);
+}
+
+/* ── Knöpfe: eine Hierarchie für die ganze App ──
+   primär    gefüllt in der Akzentfarbe — die eine Hauptaktion pro Ansicht
+   sekundär  leicht gefüllt mit Kante
+   tertiär   nur Text
+   warnung   zerstörende Aktion (Löschen, Abmelden) in Warnrot */
+.s2g-knopf {
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--s2g-knopf-hoehe); min-width: var(--s2g-tippflaeche);
+  padding: 0 22px; border-radius: var(--s2g-knopf-radius);
+  font: 600 var(--s2g-t-basis)/1.2 'Inter', system-ui, sans-serif; letter-spacing: -0.01em;
+  text-align: center; cursor: pointer; max-width: 100%;
+  border: 1.5px solid transparent;
+}
+.s2g-knopf svg { width: 18px; height: 18px; flex: none; }
+.s2g-knopf.klein { min-height: var(--s2g-knopf-hoehe-klein); padding: 0 16px; font-size: 16px; gap: 6px; }
+.s2g-knopf.voll { width: 100%; }
+.s2g-knopf.primaer {
+  background: var(--s2g-farbe-primaer); color: var(--s2g-farbe-auf-primaer);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--s2g-farbe-primaer) 70%, transparent);
+}
+.s2g-knopf.sekundaer {
+  background: color-mix(in srgb, var(--s2g-farbe-primaer) 7%, var(--s2g-farbe-karte));
+  border-color: color-mix(in srgb, var(--s2g-farbe-primaer) 30%, var(--s2g-farbe-kante));
+  color: var(--s2g-farbe-text);
+}
+.s2g-knopf.tertiaer { background: transparent; color: var(--s2g-farbe-primaer); padding: 0 12px; }
+:root[data-thema="dunkel"] .s2g-knopf.tertiaer { color: var(--s2g-plum); }
+.s2g-knopf.warnung { background: var(--s2g-farbe-fehler); color: #fff; }
+:root[data-thema="dunkel"] .s2g-knopf.warnung { color: #2A0B0A; }
+.s2g-knopf.warnung.leise { background: transparent; color: var(--s2g-farbe-fehler); }
+.s2g-knopf-reihe { display: flex; flex-wrap: wrap; gap: var(--s2g-knopf-abstand); }
+
+/* ── Passiv (disabled): überall gleich und eindeutig ── */
+button:disabled, .s2g-knopf:disabled, [aria-disabled="true"] {
+  opacity: 0.42 !important; cursor: not-allowed !important;
+  box-shadow: none !important; filter: saturate(0.6);
+}
+button[aria-busy="true"] { opacity: 0.72 !important; cursor: progress !important; filter: none; }
+
+/* ── Zustände: Laden, Leer, Fehler (Zustand.jsx) ── */
+.s2g-zustand {
+  display: grid; justify-items: center; text-align: center; gap: 8px;
+  padding: var(--s2g-a6) var(--s2g-rand);
+  color: var(--s2g-farbe-text-2); font: 400 var(--s2g-t-text)/1.5 'Inter', system-ui, sans-serif;
+}
+.s2g-zustand-zeichen {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px;
+  background: color-mix(in srgb, var(--s2g-farbe-primaer) 9%, transparent); color: var(--s2g-farbe-primaer);
+}
+:root[data-thema="dunkel"] .s2g-zustand-zeichen { color: var(--s2g-plum); }
+.s2g-zustand-zeichen svg { width: 26px; height: 26px; }
+.s2g-zustand.fehler .s2g-zustand-zeichen { background: var(--s2g-farbe-fehler-flaeche); color: var(--s2g-farbe-fehler); }
+.s2g-zustand-titel { font: 600 var(--s2g-t-basis)/1.3 'Inter', system-ui, sans-serif; color: var(--s2g-farbe-text); }
+.s2g-zustand p { margin: 0; max-width: 32ch; }
+.s2g-zustand .s2g-knopf { margin-top: 8px; }
+.s2g-skelett-zeile { height: 14px; border-radius: 7px; }
+.s2g-skelett-block { border-radius: var(--s2g-feld-radius); }
+.s2g-kreisel {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--s2g-farbe-primaer) 18%, transparent);
+  border-top-color: var(--s2g-farbe-primaer);
+  animation: s2gKreisel 0.8s linear infinite;
+}
+@keyframes s2gKreisel { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .s2g-kreisel { animation-duration: 2.4s; } }
+
+/* ── Texte laufen nicht aus Karten, Listen und Formularen ── */
+.s2g-card, .s2g-blatt { overflow-wrap: anywhere; }
+
+/* ── Export: flacher, deckender Grund (keine Transparenz) ── */
+html[data-export="1"], html[data-export="1"] body { background: var(--s2g-farbe-hintergrund) !important; }
