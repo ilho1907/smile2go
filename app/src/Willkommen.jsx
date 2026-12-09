@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { IlhoFigur } from "./IlhoFigur";
 import { haptik } from "./haptik";
 import { Schleife } from "./BereichVideo";
+import { aktivesThema } from "./themen";
 
 export const WILLKOMMEN_PUNKTE = 10;
 const GRUENDE = [
@@ -40,11 +41,12 @@ export default function Willkommen({ name = "", beiEnde }) {
   const g = GRUENDE.find((x) => x.k === grund);
   const ein = takt % 2 === 0;
   const hell = "#FFFBFD", matt = "rgba(255,251,253,.78)";
-  const knopf = { width: "100%", border: 0, borderRadius: 18, padding: "15px 18px", cursor: "pointer", background: hell, color: "#6E3568", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700 };
+  const th = aktivesThema();
+  const knopf = { width: "100%", border: 0, borderRadius: 999, padding: "15px 22px", cursor: "pointer", background: hell, color: th.farben.plum, fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 700 };
   const wahl = { ...knopf, background: "rgba(255,255,255,.14)", color: hell, border: "1px solid rgba(255,255,255,.3)", textAlign: "left", marginBottom: 10, fontWeight: 600 };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Willkommen" style={{ position: "fixed", inset: 0, zIndex: 400, overflowY: "auto", background: "linear-gradient(165deg, #7A2E66 0%, #B24A78 55%, #D98A6A 100%)", color: hell, display: "flex", justifyContent: "center" }}>
+    <div role="dialog" aria-modal="true" aria-label="Willkommen" style={{ position: "fixed", inset: 0, zIndex: 400, overflowY: "auto", background: th.panel, color: hell, display: "flex", justifyContent: "center" }}>
       <Schleife name="willkommen_hintergrund" dunkel={0.3} style={{ position: "fixed" }} />
       <div style={{ position: "relative", width: "100%", maxWidth: 440, padding: "calc(28px + env(safe-area-inset-top, 0px)) 24px 32px", display: "flex", flexDirection: "column", minHeight: "100%" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 26 }}>

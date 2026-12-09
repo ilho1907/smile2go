@@ -38,14 +38,14 @@ const C = {
 
 const Kpi = ({ t, v, s, accent }) => (
   <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 18px", flex: 1, minWidth: 150 }}>
-    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, letterSpacing: 2, textTransform: "uppercase", color: C.gold, fontWeight: 700 }}>{t}</div>
+    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: C.gold, fontWeight: 700 }}>{t}</div>
     <div style={{ fontFamily: "Georgia, serif", fontSize: 30, color: accent || C.espresso, margin: "6px 0 2px" }}>{v}</div>
     <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11.5, color: C.ink }}>{s}</div>
   </div>
 );
 
 const Eyebrow = ({ children, color = C.gold }) => (
-  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, letterSpacing: 2.5, textTransform: "uppercase", color, fontWeight: 700, marginBottom: 8 }}>{children}</div>
+  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, letterSpacing: 2.5, textTransform: "uppercase", color, fontWeight: 700, marginBottom: 8 }}>{children}</div>
 );
 
 const Card = ({ children, style }) => (
@@ -55,7 +55,7 @@ const Card = ({ children, style }) => (
 const Badge = ({ children, tone }) => {
   const map = { ok: ["#EAF6EC", C.sage], warn: ["#FBF0DC", "#9A6A1F"], rot: ["#F9E8E2", C.rot], gold: [C.goldPale, "#8A6420"], rose: [C.roseSoft, C.plum] };
   const [bg, fg] = map[tone] || map.gold;
-  return <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, fontWeight: 700, background: bg, color: fg, borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>;
+  return <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, fontWeight: 700, background: bg, color: fg, borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap" }}>{children}</span>;
 };
 
 const sys = { fontFamily: "system-ui, sans-serif" };
@@ -812,7 +812,7 @@ function TeamNachrichten({ ziel, setZiel, setOffen }) {
                     background: n.absender === "team" ? C.goldPale : C.beige, ...sys, fontSize: 14.5, color: C.espresso, whiteSpace: "pre-wrap",
                   }}>
                     {n.text}
-                    <div style={{ fontSize: 10.5, color: C.ink, marginTop: 4 }}>{n.rund ? "Rundnachricht · " : ""}{datumZeit(n.created_at)}</div>
+                    <div style={{ fontSize: 11, color: C.ink, marginTop: 4 }}>{n.rund ? "Rundnachricht · " : ""}{datumZeit(n.created_at)}</div>
                   </div>
                 ))}
               </div>

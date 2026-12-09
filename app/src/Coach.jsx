@@ -35,7 +35,7 @@ const C = {
 };
 
 const Eyebrow = ({ children, color = C.gold }) => (
-  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, letterSpacing: 2, textTransform: "uppercase", color, fontWeight: 700, marginBottom: 6 }}>{children}</div>
+  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color, fontWeight: 700, marginBottom: 6 }}>{children}</div>
 );
 
 const Card = ({ children, style }) => (
@@ -325,7 +325,7 @@ function Nachrichten({ klientinnen, offen, setOffen, ungelesenNeu, coachName }) 
                     ? (audioLinks[m.id] ? <audio controls src={audioLinks[m.id]} style={{ width: 200, maxWidth: "100%" }} /> : "🎙️ Sprachnachricht")
                     : m.text}
                 </div>
-                <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 10.5, color: C.ink, opacity: 0.7, marginTop: 3, textAlign: ich ? "right" : "left" }}>
+                <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 11, color: C.ink, opacity: 0.7, marginTop: 3, textAlign: ich ? "right" : "left" }}>
                   {datumZeit(m.created_at)}
                 </div>
               </div>

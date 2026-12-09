@@ -72,11 +72,11 @@ export function Karussell({ titel, unter, karten, filter: FILTER, onOeffnen, sti
           const an = f === filter;
           return (
             <button key={f} onClick={() => setFilter(f)} style={{
-              flexShrink: 0, height: 38, padding: "0 18px", borderRadius: 19, cursor: "pointer",
-              border: an ? "none" : "1px solid #EFDFEC",
-              background: an ? MAGENTA : "#FFFDFE",
-              color: an ? "#fff" : "#2E2430",
-              fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: an ? 600 : 400,
+              flexShrink: 0, height: 40, padding: "0 18px", borderRadius: 999, cursor: "pointer",
+              border: an ? "none" : "1px solid var(--s2g-linie, #EFDFEC)",
+              background: an ? "var(--s2g-akzent, " + MAGENTA + ")" : "var(--s2g-card, #FFFDFE)",
+              color: an ? "var(--s2g-auf-akzent, #fff)" : "var(--s2g-text, #2E2430)",
+              fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600,
               boxShadow: an ? "0 6px 16px rgba(194,65,143,.32)" : "none",
             }}>{f}</button>
           );
@@ -109,14 +109,14 @@ export function Karussell({ titel, unter, karten, filter: FILTER, onOeffnen, sti
               <img src={k.bild} alt={nurBild ? k.titel : ""} loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
               {!nurBild && <>
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(42,23,48,0) 45%, rgba(42,23,48,.82) 100%)" }} />
-              {k.art && <span style={{ position: "absolute", top: 14, left: 14, padding: "5px 11px", borderRadius: 12, background: "rgba(255,255,255,.18)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 13, letterSpacing: ".04em" }}>{k.art}</span>}
+              {k.art && <span style={{ position: "absolute", top: 14, left: 14, padding: "6px 12px", borderRadius: 999, background: "rgba(255,255,255,.2)", border: "1px solid rgba(255,255,255,.35)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.45)", backdropFilter: "blur(14px) saturate(160%)", WebkitBackdropFilter: "blur(14px) saturate(160%)", color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: ".02em" }}>{k.art}</span>}
               <div style={{ position: "absolute", left: 16, right: 60, bottom: 16, color: "#fff" }}>
                 <div style={{ fontFamily: "Georgia, serif", fontSize: 22, lineHeight: 1.15 }}>{k.titel}</div>
                 <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, opacity: .9, marginTop: 5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{k.unter}</div>
                 {k.dauer && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, opacity: .75, marginTop: 2 }}>{k.dauer}</div>}
               </div>
-              <span aria-hidden="true" style={{ position: "absolute", right: 14, bottom: 16, width: 38, height: 38, borderRadius: "50%", background: "rgba(255,255,255,.2)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2"><path d="M7 17L17 7M9 7h8v8" /></svg>
+              <span aria-hidden="true" style={{ position: "absolute", right: 14, bottom: 16, width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,.2)", border: "1px solid rgba(255,255,255,.35)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.45)", backdropFilter: "blur(14px) saturate(160%)", WebkitBackdropFilter: "blur(14px) saturate(160%)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M9 7h8v8" /></svg>
               </span>
               </>}
             </button>
@@ -126,7 +126,7 @@ export function Karussell({ titel, unter, karten, filter: FILTER, onOeffnen, sti
 
       <div style={{ display: "flex", justifyContent: "center", gap: 6 }}>
         {liste.map((k, i) => (
-          <span key={k.key} style={{ width: i === aktiv ? 18 : 6, height: 6, borderRadius: 3, background: i === aktiv ? MAGENTA : "#E8D2E3", transition: "width .3s" }} />
+          <span key={k.key} style={{ width: i === aktiv ? 18 : 6, height: 6, borderRadius: 3, background: i === aktiv ? "var(--s2g-akzent, " + MAGENTA + ")" : "var(--s2g-linie, #E8D2E3)", transition: "width .3s" }} />
         ))}
       </div>
     </div>

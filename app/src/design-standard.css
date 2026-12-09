@@ -1,0 +1,375 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   smile2go · Design-Standard (08.12.2026)
+   Feste Regeln für die ganze App (Fassung 2, ilhos Maßtabelle):
+   Entwurfsrahmen iOS 393 × 852 pt / Android 360 × 800 dp (1 pt = 1 CSS-Pixel);
+   die App wächst bis 440 pt Breite mit. Export 3× = 1179 × 2556 px.
+
+   - Seitenrand 20 pt (Zeitschriften-Luft statt der üblichen 16)
+   - Abstand zwischen Karten 20–24 pt, Innenabstand in Karten 20 pt
+   - Abstände auf einem Raster von 4 pt
+   - Tippfläche mindestens 48 × 48 pt, 12–16 pt zwischen Knöpfen
+   - Hauptknopf 54 pt hoch (52–56), volle Breite oder mind. 200 pt
+   - Schrift: Fließtext 17–18 pt, Zeilenhöhe 1,45; H1 28–32, H2 22–24,
+     Kartentitel 18–20; nie kleiner als 11 pt
+   - Kontrast Schrift/Zeichen mindestens 4,5 : 1 (große Schrift 3 : 1)
+
+   Eigene Umsetzung — keine Apple-Schriften oder -Symbole.
+   Farben kommen aus dem Thema (themen.js setzt die --s2g-* Variablen);
+   die semantischen Namen hier sind nur Übersetzungen darauf.
+   Die ausführliche Beschreibung steht in DESIGN-STANDARD.md (Repo-Wurzel).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Rahmen und Raster ── */
+  --s2g-rahmen: 440px;       /* App wächst bis hierhin mit */
+  --s2g-entwurf-breite: 393px; --s2g-entwurf-hoehe: 852px;
+  --s2g-rand: 20px;
+  --s2g-e: 4px;              /* Rastereinheit */
+  --s2g-a1: 8px;  --s2g-a2: 12px; --s2g-a3: 16px; --s2g-a4: 20px;
+  --s2g-a5: 24px; --s2g-a6: 32px; --s2g-a7: 40px; --s2g-a8: 48px;
+  --s2g-knopf-abstand: 14px; /* zwischen Knöpfen: 12–16 */
+  --s2g-karten-abstand: 20px; /* zwischen Karten: 20–24 */
+  --s2g-karten-innen: 20px;
+
+  /* ── Tippflächen und Knöpfe ── */
+  --s2g-tippflaeche: 48px;
+  --s2g-knopf-hoehe: 52px;
+  --s2g-knopf-hoehe-haupt: 54px; /* Hauptaktion 52–56 */
+  --s2g-knopf-breite-haupt: 200px;
+  --s2g-knopf-hoehe-klein: 48px;
+  --s2g-knopf-radius: 999px;  /* Kapsel — die Formensprache der App */
+  --s2g-feld-radius: 14px;    /* Karten, Felder: 12–16 */
+
+  /* ── Schriftstufen ── */
+  --s2g-t-h1: 30px;      /* 28–32 */
+  --s2g-t-h2: 23px;      /* 22–24 */
+  --s2g-t-karte: 19px;   /* Kartentitel 18–20 */
+  --s2g-t-basis: 17px;   /* Grundgröße, Navigation, Knöpfe */
+  --s2g-t-text: 17px;    /* Fließtext 17–18 */
+  --s2g-zeile: 1.45;
+  --s2g-t-fuss: 13px;
+  --s2g-t-min: 11px;     /* darunter nie */
+
+  /* ── Semantische Farben (aus dem Thema) ── */
+  --s2g-farbe-hintergrund: var(--s2g-hintergrund, #FBF6FA);
+  --s2g-farbe-flaeche: var(--s2g-buehne, #F5EBF3);
+  --s2g-farbe-karte: var(--s2g-card, #FFFDFE);
+  --s2g-farbe-primaer: var(--s2g-akzent, #8E4C85);
+  --s2g-farbe-auf-primaer: var(--s2g-auf-akzent, #FFFFFF);
+  --s2g-farbe-marke: var(--s2g-plum, #6E3568);
+  --s2g-farbe-text: var(--s2g-text, #2E2430);
+  --s2g-farbe-text-2: var(--s2g-leise, #76636D);
+  --s2g-farbe-kante: var(--s2g-linie, #EFDFEC);
+  --s2g-farbe-trenner: color-mix(in srgb, var(--s2g-farbe-kante) 70%, transparent);
+  --s2g-farbe-warnung: #8A5A00;     /* 5,6 : 1 auf Hell */
+  --s2g-farbe-fehler: #B3261E;      /* 6,3 : 1 auf Hell */
+  --s2g-farbe-fehler-flaeche: #FCEBEA;
+  --s2g-farbe-warnung-flaeche: #FFF4DC;
+}
+:root[data-thema="dunkel"] {
+  --s2g-farbe-warnung: #F2C46D;
+  --s2g-farbe-fehler: #FF8A80;
+  --s2g-farbe-fehler-flaeche: rgba(255, 138, 128, 0.12);
+  --s2g-farbe-warnung-flaeche: rgba(242, 196, 109, 0.12);
+}
+
+/* ── Rahmen: alle schwebenden Leisten und Sheets so breit wie die App ── */
+.s2g-tabzone, .s2g-kompakt, .s2g-blatt { max-width: var(--s2g-rahmen) !important; }
+
+/* ── Schrift: Grundgröße 17, nie unter 11 ── */
+body { font-size: var(--s2g-t-basis); }
+/* Eingabefelder mit 16 pt und mehr: sonst zoomt iOS beim Antippen hinein. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea, select { font-size: max(16px, 1em); }
+/* Vom Mindestschrift-Netz (standardNetz.js) markierte Inline-Größen unter 11 pt */
+[data-s2g-min] { font-size: var(--s2g-t-min) !important; }
+.s2g-tableiste button span { font-size: var(--s2g-t-min) !important; }
+
+/* ── Tippflächen ── */
+.s2g-zurueck { height: var(--s2g-tippflaeche); }
+.s2g-blatt-x { width: var(--s2g-tippflaeche); height: var(--s2g-tippflaeche); }
+.s2g-segment button { min-height: 44px; }
+.s2g-segment { padding: 2px; }
+/* Schalter bleibt 51 × 31 (die gewohnte Form), die Tippfläche ist 51 × 49. */
+.s2g-schalter::before { content: ""; position: absolute; inset: -9px -2px; }
+/* Vom Netz markierte kleine Knöpfe: unsichtbare Tippfläche auf 48 × 48 */
+[data-s2g-ziel="r"] { position: relative; }
+[data-s2g-ziel]::before {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: max(100%, var(--s2g-tippflaeche)); height: max(100%, var(--s2g-tippflaeche));
+  transform: translate(-50%, -50%);
+}
+
+/* ── Knöpfe: eine Hierarchie für die ganze App ──
+   primär    gefüllt in der Akzentfarbe — die eine Hauptaktion pro Ansicht
+   sekundär  leicht gefüllt mit Kante
+   tertiär   nur Text
+   warnung   zerstörende Aktion (Löschen, Abmelden) in Warnrot */
+.s2g-knopf {
+  box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--s2g-knopf-hoehe); min-width: var(--s2g-tippflaeche);
+  padding: 0 22px; border-radius: var(--s2g-knopf-radius);
+  font: 600 var(--s2g-t-basis)/1.2 'Inter', system-ui, sans-serif; letter-spacing: -0.01em;
+  text-align: center; cursor: pointer; max-width: 100%;
+  border: 1.5px solid transparent;
+}
+.s2g-knopf svg { width: 18px; height: 18px; flex: none; }
+.s2g-knopf.klein { min-height: var(--s2g-knopf-hoehe-klein); padding: 0 16px; font-size: 16px; gap: 6px; }
+.s2g-knopf.voll { width: 100%; }
+.s2g-knopf.primaer:not(.klein) {
+  min-height: var(--s2g-knopf-hoehe-haupt);
+  min-width: min(var(--s2g-knopf-breite-haupt), 100%);
+}
+.s2g-knopf.primaer {
+  background: var(--s2g-farbe-primaer); color: var(--s2g-farbe-auf-primaer);
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--s2g-farbe-primaer) 70%, transparent);
+}
+.s2g-knopf.sekundaer {
+  background: color-mix(in srgb, var(--s2g-farbe-primaer) 7%, var(--s2g-farbe-karte));
+  border-color: color-mix(in srgb, var(--s2g-farbe-primaer) 30%, var(--s2g-farbe-kante));
+  color: var(--s2g-farbe-text);
+}
+.s2g-knopf.tertiaer { background: transparent; color: var(--s2g-farbe-primaer); padding: 0 12px; }
+:root[data-thema="dunkel"] .s2g-knopf.tertiaer { color: var(--s2g-plum); }
+.s2g-knopf.warnung { background: var(--s2g-farbe-fehler); color: #fff; }
+:root[data-thema="dunkel"] .s2g-knopf.warnung:not(.leise) { color: #2A0B0A; }
+.s2g-knopf.warnung.leise { background: transparent; color: var(--s2g-farbe-fehler); }
+.s2g-knopf-reihe { display: flex; flex-wrap: wrap; gap: var(--s2g-knopf-abstand); }
+
+/* ── Passiv (disabled): überall gleich und eindeutig ── */
+button:disabled, .s2g-knopf:disabled, [aria-disabled="true"] {
+  opacity: 0.42 !important; cursor: not-allowed !important;
+  box-shadow: none !important; filter: saturate(0.6);
+}
+button[aria-busy="true"] { opacity: 0.72 !important; cursor: progress !important; filter: none; }
+
+/* ── Zustände: Laden, Leer, Fehler (Zustand.jsx) ── */
+.s2g-zustand {
+  display: grid; justify-items: center; text-align: center; gap: 8px;
+  padding: var(--s2g-a6) var(--s2g-rand);
+  color: var(--s2g-farbe-text-2); font: 400 var(--s2g-t-text)/1.5 'Inter', system-ui, sans-serif;
+}
+.s2g-zustand-zeichen {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px;
+  background: color-mix(in srgb, var(--s2g-farbe-primaer) 9%, transparent); color: var(--s2g-farbe-primaer);
+}
+:root[data-thema="dunkel"] .s2g-zustand-zeichen { color: var(--s2g-plum); }
+.s2g-zustand-zeichen svg { width: 26px; height: 26px; }
+.s2g-zustand.fehler .s2g-zustand-zeichen { background: var(--s2g-farbe-fehler-flaeche); color: var(--s2g-farbe-fehler); }
+.s2g-zustand-titel { font: 600 var(--s2g-t-basis)/1.3 'Inter', system-ui, sans-serif; color: var(--s2g-farbe-text); }
+.s2g-zustand p { margin: 0; max-width: 32ch; }
+.s2g-zustand .s2g-knopf { margin-top: 8px; }
+.s2g-skelett-zeile { height: 14px; border-radius: 7px; }
+.s2g-skelett-block { border-radius: var(--s2g-feld-radius); }
+.s2g-kreisel {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 3px solid color-mix(in srgb, var(--s2g-farbe-primaer) 18%, transparent);
+  border-top-color: var(--s2g-farbe-primaer);
+  animation: s2gKreisel 0.8s linear infinite;
+}
+@keyframes s2gKreisel { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .s2g-kreisel { animation-duration: 2.4s; } }
+
+/* ── Fließtext: 17 pt, Zeilenhöhe 1,45 (vom Netz markierte Absätze) ── */
+[data-s2g-text] { font-size: var(--s2g-t-text) !important; line-height: var(--s2g-zeile) !important; }
+
+/* ── Texte laufen nicht aus Karten, Listen und Formularen ── */
+.s2g-card, .s2g-blatt { overflow-wrap: anywhere; }
+
+/* ── Export: flacher, deckender Grund (keine Transparenz) ── */
+html[data-export="1"], html[data-export="1"] body { background: var(--s2g-farbe-hintergrund) !important; }
+
+/* ── Tab-Leiste auf 393 pt (und Android 360 dp): Beschriftung nie abgeschnitten.
+   Etwas weniger Rand, Halt-Knopf 50 statt 54 breit (Tippfläche bleibt ≥ 48),
+   zweiwortige Reiter dürfen zweizeilig werden („Meine / Reise"). ── */
+.s2g-tabzone { padding-left: 6px !important; padding-right: 6px !important; gap: 4px !important; }
+.s2g-halt { width: 50px !important; }
+.s2g-tableiste { padding-left: 2px !important; padding-right: 2px !important; }
+.s2g-tableiste button { padding: 0 !important; }
+.s2g-tableiste button span {
+  white-space: normal !important; text-overflow: clip !important; text-align: center;
+  line-height: 1.05; letter-spacing: -0.025em !important;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none;
+}
+@media (max-width: 374px) {
+  .s2g-tableiste button span { letter-spacing: -0.045em !important; }
+}
+
+/* ═══ Buzlu cam · Frosted Glass (08.12.2026, Wunsch ilho) ════════════════════
+   Durchscheinende Flächen, die die Farbe des Hintergrunds (Video, Verlauf)
+   leicht durchlassen; 1 px innere Lichtkante oben; mehrlagiger weicher
+   Schatten. Eigene CSS-Umsetzung, Farben aus dem Thema. Schrift bleibt
+   ≥ 4,5 : 1, weil die Fläche zu ~70 % deckend in Kartenfarbe bleibt. */
+:root {
+  --s2g-karte-glas:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 76%, transparent) 0%,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 66%, transparent) 60%,
+      color-mix(in srgb, var(--s2g-card, #FFFDFE) 58%, color-mix(in srgb, var(--s2g-akzent, #8E4C85) 6%, transparent)) 100%);
+  --s2g-glas-rand: rgba(255, 255, 255, 0.62);
+  --s2g-licht-innen: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  --s2g-schatten-ton: 120, 60, 110;
+  --s2g-tiefe-karte:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 1px 1px rgba(var(--s2g-schatten-ton), 0.04),
+    0 3px 8px -2px rgba(var(--s2g-schatten-ton), 0.07),
+    0 12px 24px -10px rgba(var(--s2g-schatten-ton), 0.12),
+    0 30px 60px -28px rgba(var(--s2g-schatten-ton), 0.22);
+  --s2g-tiefe-schwebend:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    0 2px 4px rgba(var(--s2g-schatten-ton), 0.06),
+    0 10px 24px -6px rgba(var(--s2g-schatten-ton), 0.16),
+    0 28px 56px -18px rgba(var(--s2g-schatten-ton), 0.28);
+}
+:root[data-thema="dunkel"] {
+  --s2g-karte-glas:
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--s2g-card) 72%, transparent) 0%,
+      color-mix(in srgb, var(--s2g-card) 60%, transparent) 100%);
+  --s2g-glas-rand: rgba(255, 255, 255, 0.10);
+  --s2g-licht-innen: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --s2g-tiefe-karte:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 8px 20px -8px rgba(0, 0, 0, 0.45),
+    0 30px 60px -26px rgba(0, 0, 0, 0.6);
+  --s2g-tiefe-schwebend:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 14px 30px -8px rgba(0, 0, 0, 0.5),
+    0 32px 64px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* Karten: Unschärfe + Sättigung lassen die Farbe dahinter weich durchscheinen */
+.s2g-card[data-glas="1"] {
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+.s2g-card[data-glas="1"]:not([data-flach="1"]),
+:root[data-thema="dunkel"] .s2g-card[data-glas="1"]:not([data-flach="1"]) {
+  box-shadow: var(--s2g-tiefe-karte) !important;
+}
+.s2g-card[data-glas="1"][data-klickbar="1"]:hover { box-shadow: var(--s2g-tiefe-schwebend) !important; }
+
+/* Schwebende Leisten, Sheets, Glasknöpfe: gleiche Lichtkante, tiefere Schatten */
+.s2g-glas {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-color: var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-schwebend) !important;
+}
+.s2g-blatt { box-shadow: var(--s2g-licht-innen), 0 -12px 40px -12px rgba(0, 0, 0, 0.18) !important; }
+
+/* Knöpfe: Primär mit feiner Lichtkante oben, Sekundär als Glas */
+.s2g-knopf.primaer {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 1px 2px rgba(var(--s2g-schatten-ton), 0.12),
+    0 10px 22px -10px color-mix(in srgb, var(--s2g-farbe-primaer) 65%, transparent);
+}
+.s2g-knopf.sekundaer {
+  background: color-mix(in srgb, var(--s2g-card, #FFFDFE) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-color: var(--s2g-glas-rand);
+  box-shadow: var(--s2g-licht-innen), 0 6px 16px -10px rgba(var(--s2g-schatten-ton), 0.3);
+}
+
+/* Ohne backdrop-filter (ältere Browser): fast deckend, damit Schrift lesbar bleibt */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --s2g-karte-glas: var(--s2g-card, #FFFDFE); }
+}
+/* „Transparenz reduzieren" im System: deckende Flächen */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --s2g-karte-glas: var(--s2g-card, #FFFDFE); }
+  .s2g-card[data-glas="1"], .s2g-glas, .s2g-knopf.sekundaer { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ═══ Feine Linie & Glaskapsel (08.12.2026, Wunsch ilho) ══════════════════════
+   Alle Strich-Ikonen auf dem 24er-Raster zeichnen mit 1,5 pt – eine Hand,
+   zart, wie gestochen. Gefüllte Formen und große Illustrationen bleiben.
+   Ausnahme pro Stelle: data-strich-frei am <svg>. */
+:root { --s2g-strich: 1.5px; }
+svg[viewBox="0 0 24 24"][fill="none"]:not([data-strich-frei]),
+svg[viewBox="0 0 24 24"][fill="none"]:not([data-strich-frei]) :is(path, circle, rect, line, polyline, polygon, ellipse) {
+  stroke-width: var(--s2g-strich);
+}
+/* Pfeile/Chevrons (12×20-Raster, kleiner gezeichnet): optisch gleich fein */
+svg[viewBox="0 0 12 20"]:not([data-strich-frei]) { stroke-width: 1.8px; }
+
+/* Glaskapsel: Chips, Pillen und Kapselknöpfe mit neutraler Fläche werden vom
+   Standard-Netz (data-s2g-kapsel) erkannt und bekommen dasselbe Glas wie die
+   Karten – Unschärfe, 1 px Innenlicht, feiner Rand, weicher Schatten. Farbige
+   Kapseln (Akzent, aktiv) bleiben deckend. */
+:root { --s2g-kapsel-glas: color-mix(in srgb, var(--s2g-card, #FFFDFE) 74%, transparent); }
+:root[data-thema="dunkel"] { --s2g-kapsel-glas: color-mix(in srgb, var(--s2g-card) 66%, transparent); }
+[data-s2g-kapsel] {
+  background: var(--s2g-kapsel-glas) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-licht-innen), 0 1px 2px rgba(var(--s2g-schatten-ton), 0.06), 0 8px 18px -10px rgba(var(--s2g-schatten-ton), 0.28) !important;
+}
+:root[data-thema="dunkel"] [data-s2g-kapsel] {
+  box-shadow: var(--s2g-licht-innen), 0 8px 18px -10px rgba(0, 0, 0, 0.5) !important;
+}
+/* Tab-Leiste und Halt-Knopf: dieselbe Glaskapsel, tiefer schwebend */
+.s2g-tableiste, .s2g-halt {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+.s2g-linse { box-shadow: var(--s2g-licht-innen) !important; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --s2g-kapsel-glas: var(--s2g-card, #FFFDFE); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --s2g-kapsel-glas: var(--s2g-card, #FFFDFE); }
+  [data-s2g-kapsel], .s2g-tableiste, .s2g-halt { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ═══ Überall Glas (08.12.2026, ilho: „nicht nur die Startseite, alle") ═════
+   Glaskachel (Regale wie „Demnächst") und alle Flächen, die bisher als
+   weiße/cremefarbene Karte inline gezeichnet waren: das Standard-Netz
+   markiert sie mit data-s2g-glasflaeche, CSS gibt ihnen dasselbe Glas wie
+   den Karten. Farbige Kapseln (Akzent) bekommen die feine Lichtkante. */
+.s2g-glaskachel {
+  background: var(--s2g-karte-glas) !important;
+  border: 1px solid var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-karte) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.s2g-glaskachel:active { transform: scale(.97); }
+.s2g-glaskachel-zeichen {
+  background: color-mix(in srgb, var(--s2g-akzent, #8E4C85) 18%, var(--s2g-kapsel-glas));
+  border: 1px solid var(--s2g-glas-rand);
+  box-shadow: var(--s2g-licht-innen);
+}
+[data-s2g-glasflaeche] {
+  background: var(--s2g-karte-glas) !important;
+  border-color: var(--s2g-glas-rand) !important;
+  box-shadow: var(--s2g-tiefe-karte) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+[data-s2g-kapsel-farbe] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 1px 2px rgba(var(--s2g-schatten-ton), 0.12),
+    0 10px 22px -10px rgba(var(--s2g-schatten-ton), 0.45) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .s2g-glaskachel, [data-s2g-glasflaeche] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ilho-Knopf: beim Scrollen zur Seite, damit er keine Inhalte verdeckt */
+.s2g-ilho-knopf { transition: transform .35s var(--s2g-gleiten, ease), opacity .3s ease; }
+.s2g-ilho-knopf.weg { transform: translateX(84px) scale(.8); opacity: 0; pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { .s2g-ilho-knopf { transition: opacity .2s ease; } .s2g-ilho-knopf.weg { transform: none; } }

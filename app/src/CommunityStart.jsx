@@ -158,7 +158,7 @@ export function KanaeleLeiste({ C, kanaele = [] }) {
   return (
     <div style={{ marginBottom: 24 }}>
       <Abschnitt C={C}>Unsere Kanäle</Abschnitt>
-      <div style={{ display: "flex", gap: 10 }}>
+      <div data-farbe-ok style={{ display: "flex", gap: 10 }}>
         {kanaele.map((k) => k.url ? (
           <a key={k.art} href={k.url} target="_blank" rel="noopener noreferrer" style={kachel}>
             <KanalZeichen art={k.art} />{k.t}

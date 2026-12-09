@@ -40,7 +40,7 @@
 
 /* ── Schwebende Tab-Leiste ── */
 .s2g-tabzone {
-  position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 430px;
+  position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: var(--s2g-rahmen, 440px);
   padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px));
   display: flex; gap: 6px; align-items: flex-end;
   z-index: 24; pointer-events: none;
@@ -69,7 +69,7 @@
 }
 .s2g-tableiste button span {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(9px, 2.6vw, 10.5px); font-weight: 600; letter-spacing: -0.02em;
+  font-size: 11px; font-weight: 600; letter-spacing: -0.02em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 .s2g-tableiste button:not(:disabled):active { transform: scale(0.9); }
@@ -88,21 +88,21 @@
   border-radius: 0 !important; border-width: 0 0 1px 0 !important;
 }
 .s2g-kopfleiste .s2g-titel {
-  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 230px); text-align: center;
 }
 .s2g-zurueck {
   justify-self: start;
   display: inline-flex; align-items: center; gap: 4px;
   height: 40px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer;
-  font: 600 15.5px 'Inter', system-ui, sans-serif; color: var(--s2g-plum);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-plum);
 }
 .s2g-zurueck svg { width: 11px; height: 18px; }
 .s2g-kompakt {
-  position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: 430px;
+  position: fixed; top: 0; left: 0; right: 0; margin: 0 auto; max-width: var(--s2g-rahmen, 440px);
   z-index: 14; pointer-events: none;
   padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; text-align: center;
-  font: 600 16.5px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
+  font: 600 17px 'Inter', system-ui, sans-serif; color: var(--s2g-text);
   border-radius: 0 !important; border-width: 0 0 1px 0 !important;
   transform: translateY(-110%); opacity: 0;
   transition: transform 0.4s var(--s2g-gleiten), opacity 0.25s ease;
@@ -133,7 +133,7 @@
 }
 .s2g-blatt-grund.zu { opacity: 0; }
 .s2g-blatt {
-  position: relative; width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+  position: relative; width: 100%; max-width: var(--s2g-rahmen, 440px); max-height: 90vh; overflow-y: auto;
   border-radius: 34px 34px 0 0 !important; border-width: 1px 0 0 0 !important;
   background: var(--s2g-blatt, var(--s2g-glas-dicht)) !important;
   -webkit-backdrop-filter: blur(34px) saturate(180%);
@@ -220,3 +220,54 @@ input[type="range"] { accent-color: var(--s2g-akzent); }
 :root[data-thema="dunkel"] [data-s2g-nt] { color: var(--s2g-text, #F8EDF4) !important; }
 
 @keyframes s2gAufklappen { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* ═══ Glas 2027 (08.12.2026) — nach ilhos Regeln: Lichtkante, 21 über dem Rand,
+   Beschriftung mind. 11, Druck 0.96 mit Feder. Entfernen = diesen Block löschen. ═══ */
+:root { --s2g-feder: cubic-bezier(0.34, 1.56, 0.64, 1); --s2g-licht-winkel: 135deg; }
+.s2g-blatt-x, .s2g-zurueck, .s2g-halt { position: relative; }
+/* Lichtkante: 1px-Kontur, oben links hell, unten rechts schwächer — wie Licht auf Glas */
+.s2g-glas:not(.s2g-kopfleiste):not(.s2g-kompakt)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(var(--s2g-licht-winkel), var(--s2g-glas-licht), transparent 38%, transparent 62%, var(--s2g-glas-kante));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* Schwebende Kapsel: 21 über dem unteren Rand (bzw. über dem Home-Balken) */
+.s2g-tabzone { padding-bottom: max(21px, env(safe-area-inset-bottom, 0px)); }
+/* Kleinste Schrift 11 */
+.s2g-tableiste button span { font-size: clamp(10px, 2.95vw, 11px); font-weight: 500; letter-spacing: -0.03em; }
+.s2g-halt { font-size: 11px; width: 50px; }
+.s2g-tabzone { gap: 4px; }
+/* Druck: 0.96 und federnd zurück */
+.s2g-tableiste button, .s2g-glas:is(button), .s2g-segment button { transition: transform 0.5s var(--s2g-feder); }
+.s2g-tableiste button:not(:disabled):active, .s2g-glas:is(button):not(:disabled):active, .s2g-segment button:not(:disabled):active {
+  transform: scale(0.96); transition-duration: 0.08s;
+}
+/* Die Linse unter dem aktiven Reiter gleitet mit Überschwinger (Wassertropfen) */
+.s2g-linse { transition: transform 0.55s var(--s2g-feder), opacity 0.25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .s2g-tableiste button, .s2g-glas:is(button), .s2g-segment button, .s2g-linse { transition: none; }
+}
+
+/* Bildkachel mit Glas-Etikett (Liquid-Glass-Vorschau, 09.12.2026) */
+.s2g-bildkachel {
+  position: relative; display: flex; align-items: flex-end; width: 100%;
+  aspect-ratio: 4 / 5; min-height: 150px; padding: 7px; border: none; cursor: pointer;
+  border-radius: 22px; overflow: hidden; text-align: left;
+  background-color: #9A6A8F; /* bis das Bild da ist: Text bleibt lesbar */
+  box-shadow: 0 10px 24px -14px rgba(60, 20, 55, .55), inset 0 0 0 1px rgba(255,255,255,.18);
+  transition: transform .2s var(--s2g-gleiten, ease);
+}
+.s2g-bildkachel:active { transform: scale(.97); }
+.s2g-bildkachel-glas {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; box-sizing: border-box;
+  padding: 9px 11px 10px; border-radius: 15px;
+  background: rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.28);
+}
+.s2g-bildkachel-t { font: 600 15.5px/1.2 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 6px rgba(40,10,35,.45); }
+.s2g-bildkachel-s { font: 400 12.5px/1.3 system-ui, sans-serif; color: rgba(255,255,255,.88); text-shadow: 0 1px 6px rgba(40,10,35,.45); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .s2g-bildkachel-glas { background: rgba(60, 25, 55, .55); }
+}

@@ -3,10 +3,11 @@
 // Goldprägung, entzerrt), Rücken, sichtbarer Seitenblock, Lesezeichen. Es
 // schwebt leicht auf der Seite.
 //
-// Öffnen wie beim Orakel: Ein Tipp holt das Buch auf eine dunkle Bühne im
-// Vollbild. Es fliegt aus seiner Position in die Mitte und dreht sich dabei,
-// legt sich gerade hin, der Deckel schwingt auf, und die erste Seite wächst
-// über den ganzen Bildschirm — darauf stehen die Schreibseiten (children).
+// Öffnen: Ein Tipp holt das Buch in den Vollbild-Film (Higgsfield, aus dem
+// Foto des Lederjournals): Es dreht sich einmal langsam um sich selbst, dann
+// schwingt der Deckel auf. Am Ende wächst die aufgeschlagene Seite über den
+// ganzen Bildschirm — darauf stehen die Schreibseiten (children).
+// Ohne Film (Fehler, wenig Bewegung gewünscht) geht das Buch direkt auf.
 // Oben rechts schließt ein Kreuz das Buch wieder.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,6 +17,11 @@ const H = 296;   // Höhe
 const D = 46;    // Dicke
 
 const DECKEL_BILD = "/media/journal/leder-deckel.webp";
+const FILM = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/b9bf028d-f097-412e-811d-7a832b77ea40.mp4";
+const FILM_BILD = "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/5719cd9a-019b-4a73-86f0-667c981207b2.jpg";
+// Wo im letzten Filmbild die aufgeschlagene Seite liegt (Anteile des Bildes)
+const FILM_SEITE = { x: 0.33, y: 0.13, w: 0.38, h: 0.64 };
+const FILM_GRUND = "linear-gradient(180deg, #B58E6F 0%, #CDB09A 45%, #E6D4C6 100%)";
 const LEDER = "#4A2718";
 const LEDER_D = "#2B150C";
 const PLUM = "#5B2A57";
@@ -25,8 +31,6 @@ const GOLD_D = "#B88A35";
 const ROSE = "#E8A8D4";
 const PINK = "#D472BE";
 
-const FLUG_MS = 1500;
-const DECKEL_MS = 1100;
 const SEITE_MS = 750;
 
 const wenigBewegung = () =>
@@ -50,8 +54,10 @@ export default function BookOpen({ children, title = "Mein Tagebuch", subtitle =
       <button onClick={oeffnen} aria-label="Tagebuch öffnen" style={S.btn}>
         <div style={S.stage}>
           <div style={S.shadow} />
-          <div ref={quelleRef} style={{ ...S.float, visibility: offen ? "hidden" : "visible", animation: "s2gFloat 5s ease-in-out infinite" }}>
-            <Buch title={title} subtitle={subtitle} />
+          <div ref={quelleRef} data-hell-ok style={{ ...S.float, visibility: offen ? "hidden" : "visible", animation: "s2gFloat 5s ease-in-out infinite" }}>
+            <img src={FILM_BILD} alt="" draggable={false} style={S.titelbild}
+              onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextSibling.style.display = "block"; }} />
+            <div style={{ display: "none" }}><Buch title={title} subtitle={subtitle} /></div>
           </div>
           <Funken />
         </div>
@@ -60,7 +66,7 @@ export default function BookOpen({ children, title = "Mein Tagebuch", subtitle =
       <div style={S.hint}>Tippe aufs Buch, um es zu öffnen</div>
 
       {offen && (
-        <BuchVollbild quelle={quelleRef} title={title} subtitle={subtitle} onClose={() => setOffen(false)}>
+        <BuchVollbild title={title} onClose={() => setOffen(false)}>
           {children}
         </BuchVollbild>
       )}
@@ -78,54 +84,45 @@ export default function BookOpen({ children, title = "Mein Tagebuch", subtitle =
   );
 }
 
-/* Die Bühne im Vollbild: flug → deckel → seite → offen → zu */
-function BuchVollbild({ quelle, title, subtitle, onClose, children }) {
-  const flugRef = useRef(null);
-  const deckelRef = useRef(null);
-  const ersteRef = useRef(null);
+/* Der Vollbild-Film: film → seite → offen → zu */
+function BuchVollbild({ title, onClose, children }) {
+  const filmRef = useRef(null);
   const seiteRef = useRef(null);
-  const [phase, setPhase] = useState(wenigBewegung() ? "offen" : "flug");
+  const startRef = useRef(null);
+  const [phase, setPhase] = useState(wenigBewegung() ? "offen" : "film");
+  const [laeuft, setLaeuft] = useState(false);
 
-  // 1 · Flug: aus der Position auf der Seite in die Mitte, mit zwei Drehungen
-  useLayoutEffect(() => {
-    if (phase !== "flug") return;
-    const el = flugRef.current;
-    const q = quelle?.current?.getBoundingClientRect();
-    if (!el?.animate || !q) { setPhase("deckel"); return; }
-    const z = el.getBoundingClientRect();
-    const dx = (q.left + q.width / 2) - (z.left + z.width / 2);
-    const dy = (q.top + q.height / 2) - (z.top + z.height / 2);
-    const a = el.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(.82) rotateY(0deg)`, filter: "brightness(1)" },
-      { transform: `translate(${dx * .35}px, ${dy * .35 - 30}px) scale(1.05) rotateY(380deg)`, filter: "brightness(1.3)", offset: .55 },
-      { transform: "translate(0, 0) scale(1) rotateY(720deg)", filter: "brightness(1)" },
-    ], { duration: FLUG_MS, easing: "cubic-bezier(.3,.05,.2,1)", fill: "forwards" });
-    a.onfinish = () => { summe([10, 40, 18]); setPhase("deckel"); };
-    return () => a.cancel();
+  // 1 · Film: dreht sich, Deckel geht auf. Am Ende merken wir uns, wo die Seite liegt.
+  const filmEnde = () => {
+    if (phase !== "film") return;
+    const v = filmRef.current?.getBoundingClientRect();
+    startRef.current = v ? {
+      left: v.left + v.width * FILM_SEITE.x, top: v.top + v.height * FILM_SEITE.y,
+      width: v.width * FILM_SEITE.w, height: v.height * FILM_SEITE.h,
+    } : null;
+    summe([10, 40, 18]);
+    setPhase("seite");
+  };
+
+  useEffect(() => {
+    if (phase !== "film") return;
+    const v = filmRef.current;
+    if (!v) { setPhase("offen"); return; }
+    v.play?.().catch(() => setPhase("offen"));
+    // Falls der Film hängt (schlechtes Netz): nach 12 s trotzdem öffnen
+    const notfall = setTimeout(() => setPhase((p) => (p === "film" ? "offen" : p)), 12000);
+    return () => clearTimeout(notfall);
   }, []);
 
-  // 2 · Deckel schwingt auf
-  useEffect(() => {
-    if (phase !== "deckel") return;
-    const el = deckelRef.current;
-    if (!el?.animate) { setPhase("seite"); return; }
-    const a = el.animate([
-      { transform: `translateZ(${D / 2}px) rotateY(0deg)` },
-      { transform: `translateZ(${D / 2}px) rotateY(-168deg)` },
-    ], { duration: DECKEL_MS, easing: "cubic-bezier(.6,.02,.2,1)", fill: "forwards" });
-    a.onfinish = () => setPhase("seite");
-    return () => a.cancel();
-  }, [phase]);
-
-  // 3 · Die erste Seite wächst über den ganzen Bildschirm
+  // 2 · Die aufgeschlagene Seite wächst über den ganzen Bildschirm
   useLayoutEffect(() => {
     if (phase !== "seite") return;
     const el = seiteRef.current;
-    const q = ersteRef.current?.getBoundingClientRect();
+    const q = startRef.current;
     if (!el?.animate || !q) { setPhase("offen"); return; }
     const z = el.getBoundingClientRect();
     const a = el.animate([
-      { transform: `translate(${q.left - z.left}px, ${q.top - z.top}px) scale(${q.width / z.width}, ${q.height / z.height})`, borderRadius: "10px", opacity: 1 },
+      { transform: `translate(${q.left - z.left}px, ${q.top - z.top}px) scale(${q.width / z.width}, ${q.height / z.height})`, borderRadius: "6px", opacity: 0.85 },
       { transform: "translate(0,0) scale(1)", borderRadius: "0px", opacity: 1 },
     ], { duration: SEITE_MS, easing: "cubic-bezier(.2,.9,.12,1)", fill: "both" });
     a.onfinish = () => { a.cancel(); setPhase("offen"); };
@@ -147,43 +144,36 @@ function BuchVollbild({ quelle, title, subtitle, onClose, children }) {
     setTimeout(onClose, 320);
   };
 
-  const buehneSichtbar = phase === "flug" || phase === "deckel" || phase === "seite";
+  const filmSichtbar = phase === "film" || phase === "seite";
   const seiteSichtbar = phase === "seite" || phase === "offen" || phase === "zu";
   const datum = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  const kante = "min(92vw, 78vh, 560px)";
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={title} style={{
-      position: "fixed", inset: 0, zIndex: 9000,
-      background: `radial-gradient(120% 80% at 50% 35%, #4A2346 0%, #2A1428 55%, #160A16 100%)`,
+      position: "fixed", inset: 0, zIndex: 9000, background: FILM_GRUND,
       opacity: phase === "zu" ? 0 : 1, transition: "opacity .32s ease",
     }}>
-      {/* Bühne: Lichtstrahlen, Goldstaub, das fliegende Buch */}
-      {buehneSichtbar && (
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", perspective: 1200, overflow: "hidden" }}>
-          <div style={{
-            position: "absolute", left: "50%", top: "50%", width: 900, height: 900, pointerEvents: "none",
-            background: "repeating-conic-gradient(from 0deg, rgba(231,194,106,.10) 0deg 6deg, transparent 6deg 22deg)",
-            WebkitMaskImage: "radial-gradient(circle, #000 0%, transparent 62%)", maskImage: "radial-gradient(circle, #000 0%, transparent 62%)",
-            animation: "s2gStrahl 24s linear infinite",
-          }} />
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} style={{
-              position: "absolute", left: `${8 + (i * 53) % 84}%`, top: `${30 + (i * 37) % 55}%`,
-              width: 4 + (i % 3) * 2, height: 4 + (i % 3) * 2, borderRadius: "50%", pointerEvents: "none",
-              background: i % 2 ? GOLD : "#FFE6F6", boxShadow: `0 0 8px ${i % 2 ? GOLD : PINK}`,
-              animation: `s2gStaub ${2.6 + (i % 4) * .5}s ${(i % 6) * .35}s ease-out infinite`, opacity: 0,
-            }} />
-          ))}
-          <div ref={flugRef} style={{ transformStyle: "preserve-3d", transform: "scale(1)", visibility: phase === "seite" ? "hidden" : "visible" }}>
-            {/* Beim Aufschlagen rückt das Buch nach rechts und wird kleiner, damit der
-                aufgeklappte Deckel links noch auf den Bildschirm passt. */}
-            <div style={{
-              transform: phase === "flug" ? "scale(1.25)" : `translateX(${W * 0.46}px) scale(.84)`,
-              transition: `transform ${DECKEL_MS}ms cubic-bezier(.6,.02,.2,1)`, transformStyle: "preserve-3d",
-            }}>
-              <Buch title={title} subtitle={subtitle} gerade={phase !== "flug"} deckelRef={deckelRef} ersteRef={ersteRef} />
-            </div>
-          </div>
+      {filmSichtbar && (
+        <div data-hell-ok style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+          <video
+            ref={filmRef} src={FILM} poster={FILM_BILD} muted playsInline preload="auto"
+            onPlaying={() => setLaeuft(true)} onEnded={filmEnde} onError={() => setPhase("offen")}
+            style={{
+              width: kante, height: kante, objectFit: "cover", display: "block",
+              WebkitMaskImage: "radial-gradient(closest-side, #000 82%, transparent 100%)",
+              maskImage: "radial-gradient(closest-side, #000 82%, transparent 100%)",
+              opacity: laeuft || phase === "seite" ? 1 : 0.92, transition: "opacity .3s",
+            }}
+          />
+          {phase === "film" && (
+            <button onClick={() => setPhase("offen")} style={{
+              position: "absolute", bottom: "calc(env(safe-area-inset-bottom, 0px) + 22px)", left: "50%", transform: "translateX(-50%)",
+              border: "none", background: "rgba(43,21,12,.35)", color: "#FFF6E8", borderRadius: 20, padding: "8px 18px",
+              fontFamily: "system-ui, sans-serif", fontSize: 14, letterSpacing: .3, cursor: "pointer",
+              backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
+            }}>Überspringen</button>
+          )}
         </div>
       )}
 
@@ -279,6 +269,11 @@ const S = {
   stage: { position: "relative", width: W + 110, height: H + 90, perspective: 1100, display: "flex", alignItems: "center", justifyContent: "center" },
   shadow: { position: "absolute", bottom: 22, left: "50%", width: W + 20, height: 34, transform: "translateX(-45%)", borderRadius: "50%", background: "radial-gradient(ellipse, rgba(62,26,59,.42), transparent 70%)", filter: "blur(4px)" },
   float: { transformStyle: "preserve-3d" },
+  titelbild: {
+    width: W + 90, height: W + 90, display: "block", objectFit: "cover", borderRadius: 28,
+    WebkitMaskImage: "radial-gradient(closest-side, #000 80%, transparent 100%)",
+    maskImage: "radial-gradient(closest-side, #000 80%, transparent 100%)",
+  },
   book: {
     position: "relative", width: W, height: H, transformStyle: "preserve-3d",
     transform: "rotateX(20deg) rotateY(24deg) rotateZ(-3deg)", transition: "transform 1s cubic-bezier(.4,0,.2,1)",
