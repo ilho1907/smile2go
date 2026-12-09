@@ -584,14 +584,14 @@ export function Weiterempfehlen({ C, id = "empfehlen" }) {
 
 /* ── Gemeinsam erleben (Wunsch ilho, 09.12.2026) ──
    Gemeinsame Flamme, Challenges und zeitweise Bereiche (Tagesfaden,
-   Freundinnen-Kreis, Me-Time). Vor ihrem Datum verschlossen mit Countdown,
-   danach offen. Daten stehen in zeitweise.js (ab) und challenges.js (start). */
+   Freundinnen-Kreis). Vor ihrem Datum verschlossen mit Countdown,
+   danach offen. Me-Time gehört nicht hierher (Wunsch ilho, 09.12.2026):
+   sie ist Zeit nur für dich und öffnet sich ab ihrem Datum in Entdecken. Daten stehen in zeitweise.js (ab) und challenges.js (start). */
 const GEMEINSAM = [
   { art: "challenge", id: "dankbarkeit21", icon: "🏆" },
   { art: "zeitweise", k: "flamme", icon: "🕯️" },
   { art: "zeitweise", k: "tagesfaden", icon: "🧵" },
   { art: "zeitweise", k: "kreis", icon: "🤍" },
-  { art: "zeitweise", k: "metime", icon: "🌸" },
 ];
 
 const restText = (ms) => {
