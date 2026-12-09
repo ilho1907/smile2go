@@ -14,7 +14,8 @@ const F = new Proxy({}, {
     ? { pflaume: FARBEN.espresso, tinte: FARBEN.ink, gold: FARBEN.goldSoft, linie: FARBEN.line, rosa: FARBEN.rose, karte: FARBEN.card, zart: FARBEN.goldPale, zart2: FARBEN.roseSoft }
     : F_HELL)[k],
 });
-const heuteISO = () => new Date().toISOString().slice(0, 10);
+// Lokales Datum (nicht UTC), wie zeitweise.js und der Countdown in der Community.
+const heuteISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const datum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
 function Zeile({ ikon, label, wert }) {

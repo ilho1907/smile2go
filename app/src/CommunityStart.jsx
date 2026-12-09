@@ -603,11 +603,9 @@ const restText = (ms) => {
   return `${m} Min`;
 };
 
-export function GemeinsamErleben({ C, go }) {
-  const [jetzt, setJetzt] = useState(() => Date.now());
-  useEffect(() => { const t = setInterval(() => setJetzt(Date.now()), 60000); return () => clearInterval(t); }, []);
-
-  const eintraege = GEMEINSAM.map((g) => {
+/* Einträge mit Countdown — auch für das Regal „Demnächst“ in der Community. */
+export function gemeinsamEintraege(jetzt = Date.now()) {
+  return GEMEINSAM.map((g) => {
     if (g.art === "challenge") {
       const c = CHALLENGES.find((x) => x.id === g.id);
       if (!c) return null;
@@ -621,6 +619,13 @@ export function GemeinsamErleben({ C, go }) {
     const offen = e.an || !e.ab || start <= jetzt;
     return { ...e, offen, rest: offen ? 0 : start - jetzt };
   }).sort((a, b) => (a.offen === b.offen ? a.rest - b.rest : a.offen ? -1 : 1));
+}
+export { restText };
+
+export function GemeinsamErleben({ C, go }) {
+  const [jetzt, setJetzt] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setJetzt(Date.now()), 60000); return () => clearInterval(t); }, []);
+  const eintraege = gemeinsamEintraege(jetzt);
 
   const datum = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
 
