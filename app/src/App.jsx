@@ -47,6 +47,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
+import RitualGlas from "./RitualGlas";
 import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
@@ -1671,6 +1672,10 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   // Programme, Challenges & Shop) wohnt jetzt in „Entdecken" (HeuteKatalog).
   return (
     <div style={{ padding: "0 20px 20px" }}>
+      <RitualGlas
+        onStart={(zeit) => { if (zeit === "abend") { setJournalSec?.("rituale"); setJournalRitual?.(null); go("tagebuch"); } else go("meditation"); }}
+        onMehr={() => { setJournalSec?.("rituale"); setJournalRitual?.(null); go("tagebuch"); }}
+      />
       <AbschnittTitel>Dein Tag</AbschnittTitel>
       <DeinTagKarten go={go} entries={entries} laufend={laufend} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} />
     </div>
