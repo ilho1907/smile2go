@@ -1645,11 +1645,11 @@ const TILE_KATALOG = {
 };
 
 /* Leiste direkt unter dem Titelbild: links die Challenges, rechts das s2go Radio. */
-function HeuteLeiste({ go }) {
+function HeuteLeiste({ go, nurRadio = false }) {
   const stil = { display: "inline-flex", alignItems: "center", gap: 7, fontFamily: "system-ui, sans-serif", fontSize: 13.5, fontWeight: 600, color: C.plum, background: C.goldPale, border: `1px solid ${C.line}`, borderRadius: 20, padding: "8px 13px" };
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "12px 20px 0" }}>
-      <button onClick={() => go("challenges")} style={{ ...stil, cursor: "pointer" }}><Ikon n="pokal" size={14} />Challenges</button>
+      {!nurRadio && <button onClick={() => go("challenges")} style={{ ...stil, cursor: "pointer" }}><Ikon n="pokal" size={14} />Challenges</button>}
       <S2gRadio stil={stil} panelStil={{ flex: "1 0 100%", marginTop: 2 }} />
     </div>
   );
@@ -1732,17 +1732,14 @@ function HeuteKatalog({ go, metime, punkte, prefs, setPrefs, openPunkte, drawn, 
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
   return (
     <div style={{ padding: "0 20px 8px" }}>
-      <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
-      <FuerDichReihe go={go} metime={metime} laufend={laufend} heutigeKarte={heutigeKarte} />
+      {/* „Für dich vorbereitet" steht nur auf Heute (09.12.2026, ilho: „heute da var zaten") */}
       <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
       <HeuteRegale C={C} go={go} openThema={openThema} />
-      <div style={{ marginTop: 4 }}>
-        <Entdecken go={go} setJournalSec={setJournalSec} />
-      </div>
+      {/* Zweites „Entdecken"-Karussell raus (09.12.2026, ilho: doppelt) — Inhalte stehen in den Themen-Kacheln */}
       <AbschnittTitel>Challenges & Shop</AbschnittTitel>
       <KartenStapel karten={stapel} />
     </div>
@@ -10089,61 +10086,82 @@ function CommunityLink({ go, text = "In der Community" }) {
   );
 }
 
-/* Entdecken (08.12.2026, Wunsch ilho): zehn Bereiche als Kacheln in zwei
-   Spalten statt langer Listen. Ein Tipp auf eine Kachel mit mehreren
-   Angeboten oeffnet ein Blatt von unten; hat sie nur eines, geht es direkt
-   dorthin. Konto, Coachinnen & Expertinnen stehen nicht mehr hier — die
-   Coachin ist im Profil und in „Meine Reise", Konto-Dinge im Profil. */
+/* Entdecken (09.12.2026, Wunsch ilho nach Foto): zehn Themenbereiche als
+   Kacheln. Ein Tipp oeffnet von unten die Unterthemen. Was es in der App
+   schon gibt, ist eingeordnet; Unterthemen ohne Inhalt stehen als
+   „Demnächst" da (bald: true). Zeitweise geoeffnete Bereiche haengen sich
+   ueber zeitweise.js an (Schluessel k unten). */
 const ENTDECKEN_KACHELN = [
-  { k: "rituale", ikon: "mond", t: "Rituale", s: "Mond & Jahreskreis", ton: ["#F7E4F0", "#EDD3EC"], items: [
-    { t: "Rituale", s: "Kleine Rituale, große Wirkung", tab: "tagebuch", sec: "rituale" },
+  { k: "mindset", ikon: "spirale", t: "Mindset & Bewusstsein", ton: ["#EEE6F6", "#DFD2EE"], items: [
+    { t: "Archetypen-Test", s: "Welche innere Kraft leitet dich?", tab: "archetyp" },
+    { t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
+    { t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
+    { t: "Neuanfang", s: "Wenn etwas Neues beginnen will", tab: "thema:neuanfang" },
+    { t: "Podcast", s: "Impulse zum Hören", tab: "podcast" },
+  ] },
+  { k: "ziele", ikon: "ziel", t: "Ziele & Fokus", ton: ["#F7E3EC", "#EFCFDD"], items: [
+    { t: "Warum sind Ziele wichtig?", bald: true },
+    { t: "Disziplin und Motivation", bald: true },
+    { t: "Wie halte ich meinen Fokus?", bald: true },
+    { t: "Vision Board", bald: true },
+    { t: "Gewohnheiten verändern", bald: true },
+    { t: "Vom Wissen ins Handeln", bald: true },
+    { t: "Selbstsabotage erkennen", bald: true },
+    { kopf: "Schon für dich da" },
+    { t: "Meine Ziele & Aufgaben", s: "Meilensteine & deine To-dos", tab: "aufgaben" },
+    { t: "Challenges", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
+    { t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
+    { t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
+  ] },
+  { k: "manifest", ikon: "funke", t: "Manifestieren & Fülle", ton: ["#FBEFD9", "#F4E0BE"], items: [
+    { t: "Geld & Fülle", s: "Dein Verhältnis zu Geld", tab: "thema:geld" },
+    { t: "Fülle-Journal", s: "Money Mind · schreiben & manifestieren", tab: "tagebuch", sec: "money" },
     { t: "Mondrituale", s: "Loslassen & manifestieren im Mondrhythmus", tab: "mondrituale" },
+    { t: "Affirmationen", s: "Ein Satz für heute", tab: "mantra" },
+    { t: "Dankbarkeit", s: "Drei Dinge am Tag · dein Rückblick", tab: "dankbarkeit" },
+  ] },
+  { k: "emotionen", ikon: "herz", t: "Emotionen & innere Heilung", ton: ["#FBE3E6", "#F5CDD6"], items: [
+    { t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
+    { t: "Loslassen", s: "Was darf gehen? · ablegen & freigeben", tab: "loslassen" },
+    { t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
+    { t: "Trauer", s: "Wenn jemand fehlt", tab: "thema:trauer" },
+    { t: "Unruhe & Anspannung", s: "Wenn der Kopf nicht still wird", tab: "thema:unruhe" },
+  ] },
+  { k: "selbstwert", ikon: "spiegel", t: "Selbstwert & Selbstliebe", ton: ["#F9E4EE", "#F0D0E1"], items: [
+    { t: "Selbstwert", s: "Du bist genug", tab: "thema:selbstwert" },
+    { t: "Grenzen", s: "Dein klares Nein", tab: "thema:grenzen" },
+    { t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
+  ] },
+  { k: "liebe", ikon: "umarmung", t: "Liebe & Beziehungen", ton: ["#FCE6E2", "#F6D2CB"], items: [
+    { t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
+    { t: "Trennung & Liebeskummer", s: "Wenn ein Kapitel endet", tab: "thema:trennung" },
+    { t: "Nach dem Betrug", s: "Vertrauen wiederfinden", tab: "thema:betrug" },
+  ] },
+  { k: "energie", ikon: "sonne", t: "Energie & Spiritualität", ton: ["#FCEBDD", "#F6DAC6"], items: [
+    { t: "Tageskarte & Horoskop", s: "Deine Karte für heute", tab: "orakel" },
+    { t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
+    { t: "Rituale", s: "Kleine Rituale, große Wirkung", tab: "tagebuch", sec: "rituale" },
     { t: "Jahreskreis", s: "Die acht Feste des Jahres", tab: "jahreskreis" },
     { t: "Gemeinsame Flamme", s: "Das Licht, das uns allen gehört", tab: "flamme" },
     { t: "Ritual der Leere", s: "24 Stunden ohne App — bewusst", tab: "leere" },
   ] },
-  { k: "meditation", ikon: "kopfhoerer", t: "Meditationen", s: "Ankommen & atmen", ton: ["#EDE6F7", "#DCD2F0"], items: [
-    { t: "Meditation", s: "Geführt & still · für jeden Tag", tab: "meditation" },
-    { t: "Achtsamkeit", s: "Atem, Sinne & Körperreise", tab: "achtsamkeit" },
+  { k: "koerper", ikon: "blatt", t: "Körper & Wohlbefinden", ton: ["#E8F1E4", "#D6E6CF"], items: [
     { t: "Qigong", s: "Die Acht Brokate · zehn ruhige Minuten", tab: "qigong" },
+    { t: "Achtsamkeit", s: "Atem, Sinne & Körperreise", tab: "achtsamkeit" },
+    ...HOER_UEBUNGEN.filter((u) => u.k === "bodyscan").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
     { t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
-    // Hör-Übungen (PR #103): Erdung & Body Scan hier, Autogenes Training unter Selbsthypnose.
-    ...HOER_UEBUNGEN.filter((u) => u.k !== "autogen").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
   ] },
-  { k: "healing", ikon: "herz", t: "Healing", s: "Fühlen, loslassen, heilen", ton: ["#FBE3E6", "#F5CDD6"], items: [
-    { t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
-    { t: "Loslassen", s: "Was darf gehen? · ablegen & freigeben", tab: "loslassen" },
-    { t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
-    { t: "Dankbarkeit", s: "Drei Dinge am Tag · dein Rückblick", tab: "dankbarkeit" },
-    { t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
-  ] },
-  { k: "orakel", ikon: "karte", t: "Kartenorakel", s: "Deine Karte für heute", ton: ["#F3E6F6", "#E6D0EE"], items: [
-    { t: "Tageskarte & Horoskop", s: "Deine Karte für heute", tab: "orakel" },
-    { t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
-    { t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
-  ] },
-  { k: "affirmation", ikon: "sonne", t: "Affirmationen", s: "Ein Satz für heute", ton: ["#FCEBDD", "#F7DACB"], items: [
-    { t: "Mantra", s: "Ein Satz für heute", tab: "mantra" },
-  ] },
-  { k: "tools", ikon: "kompass", t: "Coaching-Tools", s: "Klarheit & Richtung", ton: ["#E6EEF4", "#D3E0EC"], items: [
-    { t: "Archetypen-Test", s: "Welche innere Kraft leitet dich?", tab: "archetyp" },
-    { t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
-    { t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
+  { k: "techniken", ikon: "hand", t: "Techniken & Übungen", ton: ["#F6EEE2", "#EDE0CB"], items: [
+    ...HOER_UEBUNGEN.filter((u) => u.k === "autogen").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
+    ...HOER_UEBUNGEN.filter((u) => u.k === "erdung").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
     { t: "Journal", s: "Schreiben, Rituale, Briefe", tab: "tagebuch" },
-  ] },
-  { k: "frequenz", ikon: "note", t: "Frequenzmusik", s: "Klänge zum Eintauchen", ton: ["#E3F1EE", "#CFE6E0"], bald: true },
-  { k: "wissen", ikon: "buch", t: "Wissen & Impulse", s: "Hören, lernen, wachsen", ton: ["#F6EEE2", "#EDE0CB"], items: [
-    { t: "Podcast", s: "Impulse zum Hören", tab: "podcast" },
-    { t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
     { t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
     { t: "Kurse & Retreats", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
   ] },
-  { k: "hypnose", ikon: "funke", t: "Selbsthypnose", s: "Tief entspannen", ton: ["#EEE3F6", "#E0CFEF"], items:
-    HOER_UEBUNGEN.filter((u) => u.k === "autogen").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })) },
-  { k: "challenges", ikon: "pokal", t: "Challenges", s: "Dranbleiben & feiern", ton: ["#FBEFD9", "#F5E0BE"], items: [
-    { t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
-    { t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
-    { t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
+  { k: "musik", ikon: "kopfhoerer", t: "Musik & Meditation", ton: ["#EDE6F7", "#DCD2F0"], items: [
+    { t: "Meditation", s: "Geführt & still · für jeden Tag", tab: "meditation" },
+    { t: "Frequenzmusik", s: "Klänge zum Eintauchen", bald: true },
+    { t: "Selbsthypnose", s: "Tief entspannen", bald: true },
   ] },
 ];
 
@@ -10165,8 +10183,9 @@ function EntdeckenKachel({ x, onClick }) {
       }}>
         <Ikon n={x.ikon} size={25} strich={1.7} />
       </span>
-      <span style={{ position: "relative", fontFamily: sans, fontSize: 16.5, fontWeight: 700, color: C.plum, textAlign: "center", lineHeight: 1.2 }}>{x.t}</span>
-      <span style={{ position: "relative", fontFamily: sans, fontSize: 12.5, color: C.ink, textAlign: "center", lineHeight: 1.3, marginTop: -4 }}>{x.s}</span>
+      {/* Woerter nie mitten im Wort umbrechen (ilho: „Bewusstsein" nicht zerteilen) */}
+      <span style={{ position: "relative", fontFamily: sans, fontSize: 16, fontWeight: 700, color: C.plum, textAlign: "center", lineHeight: 1.25, wordBreak: "keep-all", overflowWrap: "normal", hyphens: "none", textWrap: "balance" }}>{x.t}</span>
+      {x.s && <span style={{ position: "relative", fontFamily: sans, fontSize: 12.5, color: C.ink, textAlign: "center", lineHeight: 1.3, marginTop: -4 }}>{x.s}</span>}
       {x.bald && (
         <span style={{ position: "absolute", top: 10, right: 10, padding: "3px 8px", borderRadius: 10, background: "rgba(255,255,255,.85)", fontFamily: sans, fontSize: 11, fontWeight: 700, color: C.gold, letterSpacing: .3 }}>Bald</span>
       )}
@@ -10180,6 +10199,7 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
   const sans = "system-ui, sans-serif";
 
   const oeffne = (it) => {
+    if (it.bald || !it.tab) return;
     setBlatt(null);
     if (it.tab === "__punkte") { openPunkte?.(); return; }
     if (it.tab.startsWith("thema:")) { openThema?.(it.tab.slice(6)); return; }
@@ -10191,7 +10211,7 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
     setHinweis(null);
     // Zeitweise geoeffnete Bereiche (zeitweise.js) haengen sich an die Kachel an.
     const items = [...x.items, ...zeitweiseFuer(x.k)];
-    if (items.length === 1) { oeffne(items[0]); return; }
+    if (items.length === 1 && !items[0].bald) { oeffne(items[0]); return; }
     setBlatt({ ...x, items });
   };
   const baldKachel = ENTDECKEN_KACHELN.find((x) => x.k === hinweis);
@@ -10224,9 +10244,10 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
       </div>
 
       {/* Shop & Lichtpunkte — klein, am Ende */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-        {[{ ikon: "kerze", t: "smile2go Shop", s: "Für deine Rituale", fn: () => go("shop") },
-          { ikon: "geschenk", t: "Lichtpunkte", s: "Einlösen & Gutscheine", fn: () => openPunkte?.() }].map((z) => (
+      <div style={{ display: "grid", gridTemplateColumns: zeitweiseAn("shop") ? "1fr 1fr" : "1fr", gap: 10, marginTop: 10 }}>
+        {/* Shop-Knopf ausgeblendet (09.12.2026, Wunsch ilho) — wieder an: zeitweise.js „shop" */}
+        {[zeitweiseAn("shop") && { ikon: "kerze", t: "smile2go Shop", s: "Für deine Rituale", fn: () => go("shop") },
+          { ikon: "geschenk", t: "Lichtpunkte", s: "Einlösen & Gutscheine", fn: () => openPunkte?.() }].filter(Boolean).map((z) => (
           <Card key={z.t} onClick={z.fn} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", marginBottom: 0 }}>
             <span style={{ width: 38, height: 38, borderRadius: 12, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n={z.ikon} size={20} /></span>
             <span style={{ minWidth: 0 }}>
@@ -10253,16 +10274,19 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
               </span>
               <button onClick={() => setBlatt(null)} aria-label="Schließen" style={{ width: 40, height: 40, borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", color: C.ink, fontSize: 18 }}>×</button>
             </div>
-            {blatt.items.map((it) => (
+            {blatt.items.map((it) => it.kopf ? (
+              <div key={it.kopf} style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.plum, margin: "16px 4px 8px" }}>{it.kopf}</div>
+            ) : (
               <button key={it.t} onClick={() => oeffne(it)} style={{
                 display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 62, padding: "12px 14px", marginBottom: 8,
-                borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left",
+                borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: it.bald ? "default" : "pointer", textAlign: "left",
               }}>
-                <span style={{ flex: 1 }}>
+                <span style={{ width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum, background: `linear-gradient(150deg, ${blatt.ton[0]}, ${blatt.ton[1]})` }}><Ikon n={it.bald ? "uhr" : "play"} size={17} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontFamily: sans, fontSize: 16.5, fontWeight: 700, color: C.espresso }}>{it.t}</span>
-                  <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink, marginTop: 2 }}>{it.s}</span>
+                  <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink, marginTop: 2 }}>{it.bald ? "Demnächst" + (it.s ? " · " + it.s : "") : it.s}</span>
                 </span>
-                <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+                {!it.bald && <span style={{ color: C.gold, fontSize: 20 }}>›</span>}
               </button>
             ))}
           </div>
@@ -12959,7 +12983,8 @@ const meinePlaetze = (prefs) => {
    „Entdecken" ist die bisherige Seite „Mehr" (Schluessel bleibt "mehr", damit
    alle alten Spruenge weiter dort landen). Expertinnen und Meine Coachin sind
    jetzt Unterseiten — erreichbar ueber Entdecken und Meine Reise. */
-const wurzeln = () => ["heute", "mehr", "gemeinschaft", "begleitung", "profil"];
+// 09.12.2026 (Wunsch ilho): Profil ist kein Reiter mehr — oben auf Heute (Bild/Name) erreichbar, als Unterseite mit Zurück.
+const wurzeln = () => ["heute", "mehr", "gemeinschaft", "begleitung"];
 
 /* Meine Reise — alles, was ihren eigenen Weg betrifft: was sie festhaelt,
    woran sie arbeitet, und wer sie dabei begleitet (eigene Coachin). */
@@ -13545,7 +13570,7 @@ export default function IlhoApp() {
     { k: "mehr", art: "kompass", t: "Entdecken" },
     { k: "gemeinschaft", art: "menschen", t: "Community" },
     { k: "begleitung", art: "reise", t: "Coaching" },
-    { k: "profil", art: "person", t: "Profil" },
+    // Profil: kein Reiter mehr (09.12.2026, ilho: „yukarıda var") — oben auf Heute.
   ];
 
   // Farbthema der Nutzerin (Profil › Design) — vor dem Zeichnen in C schreiben.
@@ -13694,7 +13719,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} onPunkte={() => setPkModal(true)} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} onPunkte={() => setPkModal(true)} />{/* 09.12.2026 (Wunsch ilho): Challenges (alle) und s2g Radio wieder oben auf Heute */}<HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
@@ -13709,7 +13734,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Rituale, Meditationen, Orakel & mehr" height={190} /><Mehr aufgaben={aufgaben} go={go} setJournalSec={setJournalSec} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteLeiste go={go} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Zehn Themen für dich" height={190} /><Mehr aufgaben={aufgaben} go={go} setJournalSec={setJournalSec} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} dabei={prefs.challengesDabei || []} setDabei={(ids) => setPrefs((p) => ({ ...p, challengesDabei: ids }))} /></>}
