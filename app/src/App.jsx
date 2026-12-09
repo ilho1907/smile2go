@@ -1731,15 +1731,18 @@ function HeuteKatalog({ go, metime, punkte, prefs, setPrefs, openPunkte, drawn, 
   const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
+  const oeffneZiel = (z) => {
+    if (z.sec) setJournalSec?.(z.sec);
+    setJournalRitual?.(z.ritual || null);
+    go(z.nav);
+  };
   return (
     <div style={{ padding: "0 20px 8px" }}>
       {/* „Für dich vorbereitet" steht nur auf Heute (09.12.2026, ilho: „heute da var zaten") */}
-      <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
-        if (z.sec) setJournalSec?.(z.sec);
-        setJournalRitual?.(z.ritual || null);
-        go(z.nav);
-      }} />
-      <HeuteRegale C={C} go={go} openThema={openThema} />
+      {/* 09.12.2026 (Wunsch ilho): sechs Regale — Podcast & Audios, Videos, Kurse,
+          Rituale, Achtsamkeits-Übungen, Musik & Kunst. Das Video-Karussell steht im Regal „Videos". */}
+      <HeuteRegale C={C} go={go} openThema={openThema} oeffne={oeffneZiel}
+        videos={<HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={oeffneZiel} />} />
       {/* Zweites „Entdecken"-Karussell raus (09.12.2026, ilho: doppelt) — Inhalte stehen in den Themen-Kacheln */}
       <AbschnittTitel>Challenges & Shop</AbschnittTitel>
       <KartenStapel karten={stapel} />
