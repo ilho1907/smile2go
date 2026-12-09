@@ -1739,9 +1739,7 @@ function HeuteKatalog({ go, metime, punkte, prefs, setPrefs, openPunkte, drawn, 
         go(z.nav);
       }} />
       <HeuteRegale C={C} go={go} openThema={openThema} />
-      <div style={{ marginTop: 4 }}>
-        <Entdecken go={go} setJournalSec={setJournalSec} />
-      </div>
+      {/* Zweites „Entdecken"-Karussell raus (09.12.2026, ilho: doppelt) — Inhalte stehen in den Themen-Kacheln */}
       <AbschnittTitel>Challenges & Shop</AbschnittTitel>
       <KartenStapel karten={stapel} />
     </div>
