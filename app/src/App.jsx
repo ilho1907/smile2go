@@ -1656,9 +1656,61 @@ function HeuteLeiste({ go }) {
 function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, setTermine, prefs, setPrefs, ch369, meinZeichen, openPunkte, drawn, horo, entries, setJournalSec, setJournalRitual, twinTon = "", oeffneIlho, bindung, openExpertin, openThema }) {
   const serie = serieStand(prefs?.serie);
   const ilhoName = (prefs?.ilhoProfil?.tief?.aktiv && prefs.ilhoProfil.tief.ilhoName) || "ilho";
+  // Laufendes Programm: der heutige Tag steht in der Karte unten.
+  const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
+  // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
+  const di = dayIndex();
+  const mot = MOTIVATION[di % MOTIVATION.length];
+  const hour = new Date().getHours();
+  const gruss = hour < 11 ? "Guten Morgen" : hour < 18 ? "Schön, dass du da bist" : "Guten Abend";
+  const heuteStr = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+
+
+  // 09.12.2026 (Wunsch ilho): Heute ist nur noch ihr Tag — Energie (oben, im
+  // Kompass), Journal, zwei Minuten Atem. Alles zum Stöbern (Regale, Videos,
+  // Programme, Challenges & Shop) wohnt jetzt in „Entdecken" (HeuteKatalog).
+  return (
+    <div style={{ padding: "0 20px 20px" }}>
+      <AbschnittTitel>Dein Tag</AbschnittTitel>
+      <DeinTagKarten go={go} entries={entries} laufend={laufend} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} />
+    </div>
+  );
+}
+
+/* Heute · „Dein Tag": zwei große Karten — Journal und 2 Minuten Atem.
+   Läuft ein Programm, kommt sein heutiger Tag als dritte Karte dazu. */
+function DeinTagKarten({ go, entries, laufend, setJournalSec, setJournalRitual }) {
+  const heuteIso = new Date().toISOString().slice(0, 10);
+  const heuteGeschrieben = (entries || []).some((e) => (e.datum || e.date || "").slice(0, 10) === heuteIso);
+  const karten = [
+    { k: "journal", ikon: "feder", t: "Journal", s: heuteGeschrieben ? "Heute schon festgehalten · weiterschreiben" : "Heute festhalten · ein paar Zeilen", bild: kachelStil(3), ziel: () => { setJournalSec?.("journal"); setJournalRitual?.(null); go("tagebuch"); } },
+    { k: "atem", ikon: "kerze", t: "2 Minuten Atem", s: "Ankommen, bevor der Tag weitergeht", bild: kachelStil(10), ziel: () => go("meditation") },
+    laufend && { k: "programm", ikon: "weg", t: `${laufend.p.t || "Dein Programm"} · Tag ${laufend.st.tagNr}`, s: "Weiter, wo du gestern warst", bild: kachelStil(9), ziel: () => go("programme") },
+  ].filter(Boolean);
+  return (
+    <div style={{ display: "grid", gap: 12, marginBottom: 8 }}>
+      {karten.map((k) => (
+        <button key={k.k} type="button" onClick={k.ziel} data-klickbar="1" className="s2g-card" style={{
+          display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 88, padding: 10,
+          borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left",
+        }}>
+          <span aria-hidden="true" style={{ width: 84, height: 68, borderRadius: 14, flexShrink: 0, ...k.bild }} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, lineHeight: 1.2 }}>{k.t}</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 4, lineHeight: 1.4 }}>{k.s}</span>
+          </span>
+          <span style={{ color: C.gold, display: "inline-flex", flexShrink: 0 }}><Ikon n={k.ikon} size={20} /></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* Entdecken · Katalog (bis 09.12.2026 auf Heute): Vorbereitetes, Videos,
+   Regale mit „Alle anzeigen", Entdecken-Karussell, Challenges & Shop.
+   Bekommt dieselben Daten wie Heute, damit nichts seine Quelle verliert. */
+function HeuteKatalog({ go, metime, punkte, prefs, setPrefs, openPunkte, drawn, setJournalSec, setJournalRitual, openThema }) {
   const advent = adventStand(prefs);
-  // „Challenges & Shop“: gestapelte Karten. Erst die Monatsaktion, dann Challenges,
-  // dann das Neueste aus dem Shop (die zuletzt in shop.js eingetragenen Produkte), dann der Rest.
   const neuImShop = PRODUKTE.filter((x) => x.verfuegbar !== false).slice(-3).reverse();
   const stapel = [
     advent.aktiv && { id: "advent", video: "karte_advent", titel: "24 Lichtmomente bis Weihnachten", ikon: "funke", hinweis: `${advent.offen.length} von 24 Sternen · jeden Tag ein Türchen`, von: "smile2go", knopf: "Alle ansehen", farben: ["#1F1436", "#7B3FA0", "#E9A6C8"], aktion: () => go("advent") },
@@ -1672,27 +1724,8 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
   const laufend = PROGRAMME.map((p) => ({ p, st: programmStand(p, prefs?.programme?.[p.id], tagISO()) })).find((x) => x.st.gestartet && !x.st.fertig);
   // Nur eine heute gezogene Karte gilt als gezogen — sonst wartet sie wieder.
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
-  // Morgen-Impuls kommt als echter Web-Push vom Server (Edge Function "erinnerungen").
-  const di = dayIndex();
-  const mot = MOTIVATION[di % MOTIVATION.length];
-  const hour = new Date().getHours();
-  const gruss = hour < 11 ? "Guten Morgen" : hour < 18 ? "Schön, dass du da bist" : "Guten Abend";
-  const heuteStr = new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long" });
-
-
   return (
-    <div style={{ padding: "0 20px 20px" }}>
-      {/* Reihenfolge der Seite: erst die Antwort auf ihren Check-in (ein
-          Ritual, ein Knopf), dann das Vorbereitete, dann das Offene. Der
-          Katalog "Entdecken" steht bewusst ganz unten — wer stoebern will,
-          rollt; wer nur ihren Tag will, ist nach dem ersten Schirm fertig. */}
-      {/* 03.12.2026 (Wunsch ilho): Statt der ilho-Karte („ilho schläft …") steht
-          oben ihr eigener Platz — dasselbe, was sie im Profil für die Leiste wählt. */}
-      <MeinPlatzKarte prefs={prefs} go={go} />
-      {/* 03.12.2026 (Wunsch ilho): Die frühere Liste (Programm, Neu diese Woche,
-          Tageskarte, Mantra, Atem, Schlaf, Me-Time) ist mit „Für dich vorbereitet“
-          zusammengelegt — oben eine kurze Reihe zum Antippen, darunter die Videos.
-          „Challenges & Shop“ steht ganz unten, nach „Entdecken“. */}
+    <div style={{ padding: "0 20px 8px" }}>
       <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
       <FuerDichReihe go={go} metime={metime} laufend={laufend} heutigeKarte={heutigeKarte} />
       <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
@@ -1700,23 +1733,10 @@ function Heute({ name, go, metime, energie, streak, punkte, addPunkte, termine, 
         setJournalRitual?.(z.ritual || null);
         go(z.nav);
       }} />
-
-      {/* 04.12.2026 (Wunsch ilho): Ihre Coachin bzw. die Expertin der Woche —
-          Vertrauen statt Verkauf, darum ohne Preise. */}
-      <DeineCoachinKarte C={C} bindung={bindung} go={go} openExpertin={openExpertin} />
-
-      {/* 03.12.2026 (Wunsch ilho): „Von unseren Expertinnen kürzlich hinzugefügt"
-          ist entfallen — Ivonne & Co. stehen im Reiter „Expertin". */}
-      {/* Lernen & Hören — zum Wischen, wie die Videoreihen (Wunsch ilho, 03.12.2026).
-          Meditation fehlt hier bewusst: sie steht gleich darunter in „Entdecken“. */}
-      {/* 06.12.2026 (Wunsch ilho): Regale mit „Alle anzeigen ›“ statt der einen
-          Reihe „Lernen, Hören & Sehen“ — Wissen, Yoga, Loslassen, Unruhe, Tools, Journaling. */}
       <HeuteRegale C={C} go={go} openThema={openThema} />
-
       <div style={{ marginTop: 4 }}>
         <Entdecken go={go} setJournalSec={setJournalSec} />
       </div>
-
       <AbschnittTitel>Challenges & Shop</AbschnittTitel>
       <KartenStapel karten={stapel} />
     </div>
@@ -13595,7 +13615,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr aufgaben={aufgaben} go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr aufgaben={aufgaben} go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}
