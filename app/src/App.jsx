@@ -5445,8 +5445,14 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
     catch (e) { setPwInfo(e.message || "Das hat nicht geklappt."); }
   };
 
-  const Zeile = ({ t, s, fn, bald, letzte, rechts }) => (
-    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "14px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+  // Farbiges Zeichen links wie in der Liquid-Glass-Vorschau (09.12.2026): i = Ikon-Name, f = Farbe.
+  const Zeile = ({ t, s, fn, bald, letzte, rechts, i: ikon, f: farbe }) => (
+    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+      {ikon && (
+        <span aria-hidden data-farbe-ok style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center", background: farbe || C.gold, color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px -2px rgba(0,0,0,.25)", opacity: bald ? 0.6 : 1 }}>
+          <Ikon n={ikon} size={17} />
+        </span>
+      )}
       <div style={{ flex: 1, minWidth: 0, opacity: bald ? 0.6 : 1 }}>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso, fontWeight: 600 }}>{t}</div>
         {s && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13.5, color: C.ink, lineHeight: 1.4, marginTop: 2 }}>{s}</div>}
@@ -5534,9 +5540,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         <H size={24} style={{ marginTop: 4 }}>Meine Unterlagen</H>
       </div>
       <Liste items={[
-        { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
-        { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
-        { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
+        { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+        { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+        { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
       ]} />
     </>),
     privat: () => (<>
@@ -5610,9 +5616,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
     hilfe: () => (<>
       <Zurueck titel="Hilfe & Support" />
       <Liste items={[
-        { t: "App-Guide", s: "So funktioniert smile2go", fn: () => go("appguide") },
-        { t: "Support kontaktieren", s: "Schreib dem smile2go-Team", fn: () => go("team") },
-        { t: "In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112" },
+        { i: "kompass", f: "#8B6BD6", t: "App-Guide", s: "So funktioniert smile2go", fn: () => go("appguide") },
+        { i: "sprechblase", f: "#3FA97A", t: "Support kontaktieren", s: "Schreib dem smile2go-Team", fn: () => go("team") },
+        { i: "warnung", f: "#E0574F", t: "In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112" },
       ]} />
       {istCoach && <>
         <Eyebrow color={C.plum}>Coach-Werkstatt</Eyebrow>
@@ -5678,28 +5684,28 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
         <Liste items={[
-          { t: "Meine Reise", s: "Journal, Fortschritt, Ziele & Programme", fn: () => go("reise") },
-          { t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
+          { i: "weg", f: "#D6468A", t: "Meine Reise", s: "Journal, Fortschritt, Ziele & Programme", fn: () => go("reise") },
+          { i: "glocke", f: "#E0574F", t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
         ]} />
 
         {/* Mediathek (Wunsch ilho, 08.12.2026: statt „Mein Bereich“) */}
         {/* 09.12.2026 (Wunsch ilho): Mediathek (Videos & Audios) gehört nach Entdecken, nicht ins Profil. */}
         <Eyebrow color={C.plum}>Meine Unterlagen</Eyebrow>
         <Liste items={[
-          { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
-          { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
-          { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
+          { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+          { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+          { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
         ]} />
 
         {/* Einstellungen */}
         <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
         <Liste items={[
-          { t: "Account-Verwaltung", s: "Passwort, Sicherheit, Unterlagen, Daten", fn: () => oeffne("account") },
-          { t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
-          { t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
-          { t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
-          { t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
-          { t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
+          { i: "person", f: "#8E8A99", t: "Account-Verwaltung", s: "Passwort, Sicherheit, Unterlagen, Daten", fn: () => oeffne("account") },
+          { i: "schloss", f: "#4C8FE0", t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
+          { i: "glocke", f: "#E0574F", t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
+          { i: "palette", f: "#8B6BD6", t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
+          { i: "funke", f: "#9A4E8F", t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
+          { i: "sprechblase", f: "#3FA97A", t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
         ]} />
 
         {/* Community & Connect — nur echte Links der eigenen Coachin */}
@@ -5719,10 +5725,10 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Rechtliches */}
         <Eyebrow color={C.plum}>Rechtliches</Eyebrow>
         <Liste items={[
-          { t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
-          { t: "AGB", fn: () => go("agb") },
-          { t: "Datenschutz", fn: () => go("datenschutz") },
-          { t: "Impressum", fn: () => go("impressum") },
+          { i: "blattPapier", f: "#8E8A99", t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
+          { i: "haken", f: "#8E8A99", t: "AGB", fn: () => go("agb") },
+          { i: "schild", f: "#4C8FE0", t: "Datenschutz", fn: () => go("datenschutz") },
+          { i: "saeulen", f: "#8E8A99", t: "Impressum", fn: () => go("impressum") },
         ]} />
 
         {/* Coachin & Expertin — ganz unten (Wunsch ilho, 08.12.2026) */}
@@ -5730,9 +5736,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Gleicher Listen-Stil; der Einladungscode liegt auf einer eigenen Unterseite. */}
         <Liste items={[
           bindung?.coach_id
-            ? { t: "Meine Coachin", s: `${bindung.coach_name || "Verbunden"} · seit ${new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}`, fn: () => go && go("meinecoachin") }
-            : { t: "Meine Coachin", s: "Mit Einladungscode verbinden", fn: () => oeffne("coachin") },
-          !bindung?.coach_id && { t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
+            ? { i: "herz", f: "#D6468A", t: "Meine Coachin", s: `${bindung.coach_name || "Verbunden"} · seit ${new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}`, fn: () => go && go("meinecoachin") }
+            : { i: "herz", f: "#D6468A", t: "Meine Coachin", s: "Mit Einladungscode verbinden", fn: () => oeffne("coachin") },
+          !bindung?.coach_id && { i: "lupe", f: "#8B6BD6", t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
         ]} />
 
         {hinweis}
@@ -13003,7 +13009,7 @@ function MeineReise({ go, bindung, openExpertin, verbinden }) {
       <div style={{ padding: "24px 20px 0" }}>
         <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Meine Reise</h1>
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Dein Weg mit smile2go — was du festhältst und woran du wächst.</p>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {REISE_KACHELN.map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
       </div>
@@ -13034,14 +13040,14 @@ function MeinPlatzKarte({ prefs, go }) {
 
 /* Bild-Kachel fuer Profil-Bereiche (Mein Bereich, Mediathek) */
 function BildKachel({ x, onClick }) {
+  /* Liquid-Glass-Vorschau (09.12.2026): Bild füllt die Kachel, Titel liegt auf einem Glas-Etikett. */
   return (
-    <Card onClick={onClick} style={{ padding: 0, overflow: "hidden" }}>
-      <div aria-hidden="true" style={{ height: 92, ...kachelStil(x.b) }} />
-      <div style={{ padding: "9px 12px 12px" }}>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 16, color: C.espresso }}>{x.t}</div>
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12.5, color: C.ink, marginTop: 2 }}>{x.s}</div>
-      </div>
-    </Card>
+    <button onClick={onClick} className="s2g-bildkachel" data-standard-aus style={{ ...kachelStil(x.b) }}>
+      <span className="s2g-bildkachel-glas">
+        <span className="s2g-bildkachel-t">{x.t}</span>
+        {x.s && <span className="s2g-bildkachel-s">{x.s}</span>}
+      </span>
+    </button>
   );
 }
 
