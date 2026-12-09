@@ -277,7 +277,7 @@ input[type="range"] { accent-color: var(--s2g-akzent); }
    Hintergrund lesbar bleibt. Tastatur-Fokus: deutlicher Ring in der Themenfarbe.
    Hover nur mit Maus: −2 px, 200 ms. */
 @media (prefers-reduced-transparency: reduce) {
-  .s2g-glas, .s2g-blatt { background: var(--s2g-blatt) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .s2g-glas, .s2g-blatt { background: var(--s2g-card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 :where(button, a, [role="button"], input, select, textarea):focus-visible {
   outline: 3px solid var(--s2g-gold);
