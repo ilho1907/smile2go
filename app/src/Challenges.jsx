@@ -29,8 +29,11 @@ function Zeile({ ikon, label, wert }) {
   );
 }
 
-function Karte({ c, offen, umschalten, go }) {
+function Karte({ c, offen, umschalten, go, dabei, setDabei }) {
+  const istDabei = (dabei || []).includes(c.id);
   const mitmachen = () => {
+    // Merken, damit die Challenge auf „Heute" unter „Deine Challenge" steht.
+    if (!istDabei) setDabei?.([...(dabei || []), c.id]);
     if (c.link?.url) window.open(c.link.url, "_blank", "noopener");
     else if (c.link?.nav) go(c.link.nav);
   };
@@ -63,7 +66,7 @@ function Karte({ c, offen, umschalten, go }) {
           <Zeile ikon="weg" label="Link" wert={c.link?.url ? c.link.url.replace(/^https?:\/\//, "") : ""} />
           {(c.link?.url || c.link?.nav) && (
             <button onClick={mitmachen} style={{ marginTop: 12, width: "100%", border: 0, borderRadius: 16, padding: "14px 18px", cursor: "pointer", background: `linear-gradient(135deg, #C1913C, ${F.rosa})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600 }}>
-              Mitmachen
+              {istDabei ? "Weitermachen" : "Mitmachen"}
             </button>
           )}
         </div>
@@ -80,7 +83,7 @@ const istNeu = (c, heute) => {
 // Startet später = öffnet sich von selbst an ihrem Tag.
 const kommtNoch = (c, heute) => c.start && c.start > heute;
 
-export default function Challenges({ go }) {
+export default function Challenges({ go, dabei = [], setDabei }) {
   const [offen, setOffen] = useState(CHALLENGES.length === 1 ? CHALLENGES[0].id : null);
   const heute = heuteISO();
   const laufend = CHALLENGES.filter((c) => (!c.ende || c.ende >= heute) && !kommtNoch(c, heute));
@@ -89,7 +92,7 @@ export default function Challenges({ go }) {
   const neu = laufend.filter((c) => istNeu(c, heute));
   const themen = [...new Set(laufend.map((c) => c.thema || "Weitere"))];
   const liste = (arr) => arr.map((c) => (
-    <Karte key={c.id} c={c} go={go} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
+    <Karte key={c.id} c={c} go={go} dabei={dabei} setDabei={setDabei} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
   ));
   const ueberschrift = { fontFamily: "Georgia, serif", fontSize: 19, color: F.pflaume, margin: "22px 0 12px" };
   return (
