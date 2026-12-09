@@ -1732,8 +1732,7 @@ function HeuteKatalog({ go, metime, punkte, prefs, setPrefs, openPunkte, drawn, 
   const heutigeKarte = drawn && (!drawn.tag || drawn.tag === new Date().toDateString()) ? drawn : null;
   return (
     <div style={{ padding: "0 20px 8px" }}>
-      <AbschnittTitel>Für dich vorbereitet</AbschnittTitel>
-      <FuerDichReihe go={go} metime={metime} laufend={laufend} heutigeKarte={heutigeKarte} />
+      {/* „Für dich vorbereitet" steht nur auf Heute (09.12.2026, ilho: „heute da var zaten") */}
       <HeuteVideos prefs={prefs} setPrefs={setPrefs} onOeffnen={(z) => {
         if (z.sec) setJournalSec?.(z.sec);
         setJournalRitual?.(z.ritual || null);
