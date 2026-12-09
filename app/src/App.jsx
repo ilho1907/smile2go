@@ -5516,7 +5516,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       <Eyebrow color={C.plum}>Meine Inhalte</Eyebrow>
       <Liste items={[
         { t: "smile2go Card", s: "Deine Mitgliedskarte — kommt in Kürze", bald: true },
-        { t: "Mediathek", s: "Materialien, Vorlagen, Dokumente & Kurse", fn: () => oeffne("mediathek") },
+        { t: "Meine Unterlagen", s: "Vorlagen, Dokumente & Kurse", fn: () => oeffne("mediathek") },
         { t: "Meine Käufe", s: "Pakete, Kurse und Shop-Bestellungen", bald: true },
       ]} />
       <Eyebrow color={C.plum}>Daten & Recht</Eyebrow>
@@ -5531,10 +5531,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
     mediathek: () => (<>
       <div style={{ marginBottom: 14 }}>
         <button onClick={() => oeffne("account")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Account-Verwaltung</button>
-        <H size={24} style={{ marginTop: 4 }}>Mediathek</H>
+        <H size={24} style={{ marginTop: 4 }}>Meine Unterlagen</H>
       </div>
       <Liste items={[
-        { t: "Materialien", s: "Von deiner Coachin & deine Dateien", fn: () => go("media") },
         { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
         { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
         { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
@@ -5684,9 +5683,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         ]} />
 
         {/* Mediathek (Wunsch ilho, 08.12.2026: statt „Mein Bereich“) */}
-        <Eyebrow color={C.plum}>Mediathek</Eyebrow>
+        {/* 09.12.2026 (Wunsch ilho): Mediathek (Videos & Audios) gehört nach Entdecken, nicht ins Profil. */}
+        <Eyebrow color={C.plum}>Meine Unterlagen</Eyebrow>
         <Liste items={[
-          { t: "Materialien", s: "Von deiner Coachin & deine Dateien", fn: () => go("media") },
           { t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
           { t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
           { t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
@@ -5695,7 +5694,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Einstellungen */}
         <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
         <Liste items={[
-          { t: "Account-Verwaltung", s: "Passwort, Sicherheit, Mediathek, Daten", fn: () => oeffne("account") },
+          { t: "Account-Verwaltung", s: "Passwort, Sicherheit, Unterlagen, Daten", fn: () => oeffne("account") },
           { t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
           { t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
           { t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
