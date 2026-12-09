@@ -46,20 +46,43 @@ export function angemeldeteChallenges(prefs, ch369) {
   });
 }
 
-export default function HeuteVorbereitet({ C, go, metime, prefs, ch369 }) {
+/* Wie es ihr heute geht: Energie-Zahl (0–10) und das letzte Gefühl von heute
+   (Wohlbefinden −5…+5, Energie 0…10). Daraus wird nur die Reihenfolge — nichts
+   verschwindet, sie entscheidet selbst. */
+export function heuteStimmung(energie, gefuehle) {
+  const heute = new Date().toDateString();
+  const ci = (gefuehle?.checkins || []).filter((c) => new Date(c.createdAt).toDateString() === heute).pop();
+  const e = ci?.arousal ?? energie?.v;
+  const w = ci?.valence;
+  if (e == null && w == null) return null;
+  if ((w != null && w <= -2) || (e != null && e >= 8 && w != null && w < 0)) return { art: "ruhe", text: "Heute zuerst: runterkommen und durchatmen." };
+  if (e != null && e <= 4) return { art: "sanft", text: "Wenig Energie heute — erst sanft, dann Zeit für dich." };
+  if (e != null && e >= 7) return { art: "kraft", text: "Viel Energie heute — bring sie in Bewegung." };
+  return { art: "mitte", text: "Passend zu deinem Gefühl von heute." };
+}
+const REIHENFOLGE = {
+  ruhe: ["atmung", "entspannung", "metime", "bewegung"],
+  sanft: ["entspannung", "metime", "atmung", "bewegung"],
+  kraft: ["bewegung", "atmung", "metime", "entspannung"],
+  mitte: ["entspannung", "atmung", "bewegung", "metime"],
+};
+
+export default function HeuteVorbereitet({ C, go, metime, prefs, ch369, energie }) {
   const n = tagNr();
   const heute = heuteISO();
   const mt = (metime || []).find((t) => t.datum === heute && !t.erledigt);
+  const stimmung = heuteStimmung(energie, prefs?.gefuehle);
+  const folge = REIHENFOLGE[stimmung?.art || "mitte"];
   const kacheln = gruppen().map((g) => {
     const u = g.pool[n % g.pool.length];
     return g.k === "metime" && mt ? { ...g, u: { ...u, t: `Heute · ${mt.uhrzeit}`, s: mt.text || "Dein Termin mit dir" } } : { ...g, u };
-  });
+  }).sort((a, b) => folge.indexOf(a.k) - folge.indexOf(b.k));
   const dabei = angemeldeteChallenges(prefs, ch369);
 
   return (
     <section aria-label="Heute für dich vorbereitet" style={{ marginTop: 18 }}>
       <div style={{ fontFamily: serif, fontSize: 23, letterSpacing: "-0.018em", lineHeight: 1.2, color: C.espresso, marginBottom: 4 }}>Heute für dich vorbereitet</div>
-      <div style={{ fontFamily: sans, fontSize: 15, color: C.ink, lineHeight: 1.45, marginBottom: 12 }}>Deine Übungen für heute — jeden Tag neu zusammengestellt.</div>
+      <div style={{ fontFamily: sans, fontSize: 15, color: C.ink, lineHeight: 1.45, marginBottom: 12 }}>{stimmung ? stimmung.text : "Deine Übungen für heute — jeden Tag neu zusammengestellt."}</div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         {kacheln.map(({ k, gruppe, ikon, u }) => (
           <button key={k} type="button" onClick={() => go(u.ziel)} data-klickbar="1" className="s2g-card" style={{
