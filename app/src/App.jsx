@@ -15,6 +15,7 @@ import KartenStapel from "./KartenStapel";
 import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
 import { umfaerben } from "./farbNetz";
+import IntroFenster from "./IntroFenster";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -46,7 +47,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
@@ -1497,6 +1498,17 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
   );
 }
 
+/* ── Begrüßung auf „Heute“: einmal pro Konto statt des Energie-Checks ── */
+
+function IntroAbschnitt({ beiEnde }) {
+  return (
+    <div style={{ marginBottom: 32 }}>
+      <AbschnittTitel unter="Ein kurzer Gruß, bevor dein Tag beginnt.">Willkommen bei smile2go</AbschnittTitel>
+      <IntroFenster beiEnde={beiEnde} />
+    </div>
+  );
+}
+
 /* ── Energie-Kompass ── */
 
 function EnergieKompass({ energie, setEnergie, addPunkte, entries, setEntries, children }) {
@@ -1540,7 +1552,7 @@ function EnergieKompass({ energie, setEnergie, addPunkte, entries, setEntries, c
   const PF = DUNKEL_TON.pflaume;
 
   return (
-    <div style={{ marginBottom: 32 }}>
+    <div id="s2g-energie" style={{ marginBottom: 32, scrollMarginTop: "calc(72px + env(safe-area-inset-top, 0px))" }}>
       <AbschnittTitel unter="ilho richtet den Tag danach aus.">Wie ist deine Energie heute?</AbschnittTitel>
       {/* Der eine dunkle Block der Seite: Pflaume. Er trennt den Check-in
           sichtbar vom hellen Rest — vorher lag hier Perlmutt auf Creme. */}
@@ -5632,6 +5644,19 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
       <div style={{ padding: "18px 20px 26px" }}>
+        {/* App-Guide gut sichtbar ganz oben (Wunsch ilho, 08.12.2026) */}
+        <button onClick={() => go("appguide")} style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", padding: 10, marginBottom: 20, borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
+          <span style={{ position: "relative", width: 64, height: 80, borderRadius: 12, flexShrink: 0, background: `center 40% / cover url(${INTRO_VIDEO.offen})` }}>
+            <span style={{ position: "absolute", inset: 0, margin: "auto", width: 28, height: 28, borderRadius: "50%", background: "rgba(255,250,244,.9)", color: C.plum, fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>▶</span>
+          </span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>App-Guide</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2, lineHeight: 1.4 }}>Begrüßungsvideo & so funktioniert smile2go</span>
+          </span>
+          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+        </button>
+
+        {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
         <Liste items={[
           { t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
@@ -7486,6 +7511,7 @@ function Community({ addPunkte, alias, anon, bindung }) {
 /* ── App-Guide (mit Begrüßungsvideo von Anja) ── */
 function AppGuide() {
   const [ab, setAb] = useState(false);
+  const [introRunde, setIntroRunde] = useState(0);
   const schritte = [
     { icon: "☀️", t: "Heute", s: "Dein Tagesüberblick & tägliche Impulse." },
     { icon: "🔮", t: "Orakel", s: "Tageskarte, Horoskop & Mystik." },
@@ -7497,6 +7523,12 @@ function AppGuide() {
     <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>App-Guide</Eyebrow>
       <H size={25} style={{ marginBottom: 12 }}>Willkommen bei smile2go 🤍</H>
+      <div style={{ marginBottom: 22 }}>
+        <IntroFenster key={introRunde} wiederholung beiEnde={() => setIntroRunde((n) => n + 1)} />
+        <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso, marginTop: 14 }}>Das Fenster zu deinem Tag</div>
+        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 4, lineHeight: 1.55 }}>
+          Dieses Video begrüßt dich nach der Anmeldung. Danach öffnet sich dein Fenster: Jeden Morgen sagst du auf „Heute“, wie deine Energie ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
+        </div>
       <Card style={{ marginBottom: 20, padding: 10, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
         {!ab ? (
           <button onClick={() => setAb(true)} style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", background: "none", border: "none", cursor: "pointer", padding: 6 }}>
@@ -7512,6 +7544,7 @@ function AppGuide() {
           </video>
         )}
       </Card>
+      </div>
       <Eyebrow color={C.plum}>So findest du dich zurecht</Eyebrow>
       <div style={{ marginTop: 8 }}>
         {schritte.map((s) => (
@@ -13486,7 +13519,8 @@ export default function IlhoApp() {
               <div className={"s2g-kompakt s2g-glas" + (obenKlein ? " an" : "")} aria-hidden="true">{(NAV.find((n) => n.k === tab) || {}).t || TITLES[tab] || ""}</div>
             )}
 
-            {user && (!supabase || cloudBereit) && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
+
+            {user && (!supabase || cloudBereit) && prefs.intro && !prefs.willkommen && !prefs.serie && !intake && entries.length === 0 && tab === "heute" && (
               <Willkommen name={anzeigeName} beiEnde={({ grund, punkte: p, ziel }) => {
                 setPrefs((pr) => ({ ...pr, willkommen: { grund, datum: tagISO() } }));
                 if (p) addPunkte(p, "Willkommen bei smile2go");
@@ -13547,7 +13581,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} onPunkte={() => setPkModal(true)} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} onPunkte={() => setPkModal(true)} /><HeuteLeiste go={go} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}><GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /><FadenZeileHeute dunkel daten={prefs.tagesfaden} onOeffnen={() => go("tagesfaden")} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
