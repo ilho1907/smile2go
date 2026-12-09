@@ -27,6 +27,8 @@ export const ZEITWEISE = [
   { k: "shop", an: false, kachel: "manifest", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen", tab: "shop" },
   // Gemeinsame Flamme: bleibt in Entdecken › Demnächst; in der Community mit Countdown.
   { k: "flamme", an: false, ab: "2026-12-21", kachel: "", t: "Gemeinsame Flamme", s: "Das Licht, das uns allen gehört", tab: "flamme" },
+  // 09.12.2026 (Wunsch ilho): „Meine Vorlagen" aus dem Profil genommen — nur ausgeblendet.
+  { k: "vorlagen", an: false, kachel: "techniken", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
   { k: "advent", an: false, kachel: "energie", t: "Adventskalender", s: "Jeden Tag ein Türchen", tab: "advent" },
 ];
 
