@@ -6,7 +6,7 @@
 -- Empfehlungen (500 Lichtpunkte).
 --
 -- Datenschutz: Die Empfehlende sieht nur eine Zahl, nie wer sich angemeldet hat.
--- Die neue Frau trägt nur sich selbst ein (RLS).
+-- Eintragen nur über die RPC empfehlung_anmelden (nur neue Konten).
 
 CREATE TABLE IF NOT EXISTS empfehlung_anmeldungen (
   neu_user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
