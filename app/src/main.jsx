@@ -9,6 +9,7 @@ import "@fontsource/inter/700.css";
 import "./premium.css";
 import "./liquid-glass.css";
 import "./design-standard.css";
+import "./ritual-glas.css";
 import { starteDunkelNetz } from "./dunkelNetz";
 import { starteFarbNetz } from "./farbNetz";
 import { starteStandardNetz } from "./standardNetz";
