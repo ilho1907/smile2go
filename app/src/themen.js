@@ -4,10 +4,10 @@
 // bevor die App neu gezeichnet wird. Neue Komponenten lesen ihre Farben aus C,
 // dann folgen sie dem Thema automatisch.
 
-export const STANDARD_THEMA = "wellbeing";
-// Neuer Schlüssel (08.12.2026): bisher wurde "champagner" bei allen gespeichert,
-// mit dem alten Schlüssel käme das neue Standardthema bei niemandem an.
-const SPEICHER = "s2g_thema_2027";
+// Standard bleibt Champagner (09.12.2026): „Wellbeing Sand" ist wählbar, wird aber
+// niemandem ungefragt aufgedrückt — ilho wollte im November kein Braun als Grundton.
+export const STANDARD_THEMA = "champagner";
+const SPEICHER = "s2g_thema";
 
 export const THEMEN = [
   {
