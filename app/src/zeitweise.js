@@ -11,21 +11,29 @@
 //   tab:    die Seite, die sich oeffnet (gleicher Schluessel wie go(...))
 //
 // Bisher nur hier im Code. Ein Schalter im Admin-Bereich kann folgen.
+//
+//   ab:     optional, Datum JJJJ-MM-TT (09.12.2026, Wunsch ilho): ab diesem Tag
+//           öffnet sich der Bereich von selbst. Bis dahin zeigt die Community
+//           ihn verschlossen mit Countdown („Gemeinsam erleben“).
 
 export const ZEITWEISE = [
   { k: "tarot", an: false, kachel: "energie", t: "Tarot mit Ivonne", s: "Die Karten als Spiegel · mit Expertin", tab: "tarot" },
   { k: "rueckblick", an: false, kachel: "ziele", t: "Jahres-Rückblick", s: "Dein Jahr in Karten & Worten", tab: "rueckblick" },
   // Tagesfaden: an → auch wieder auf Heute (Zeile unter Gefühlskompass), in Mein Täglich, Regalen und Neuigkeiten
-  { k: "tagesfaden", an: false, kachel: "mindset", t: "Tagesfaden", s: "Ein Gedanke am Tag", tab: "tagesfaden" },
-  { k: "kreis", an: false, kachel: "liebe", t: "Freundinnen-Kreis", s: "Du musst da nicht allein durch", tab: "kreis" },
-  { k: "metime", an: false, kachel: "selbstwert", t: "Me-Time", s: "Zeit nur für dich", tab: "metime" },
+  { k: "tagesfaden", an: false, ab: "2027-01-01", kachel: "mindset", t: "Tagesfaden", s: "Ein Gedanke am Tag", tab: "tagesfaden" },
+  { k: "kreis", an: false, ab: "2027-01-11", kachel: "liebe", t: "Freundinnen-Kreis", s: "Du musst da nicht allein durch", tab: "kreis" },
+  { k: "metime", an: false, ab: "2027-01-25", kachel: "selbstwert", t: "Me-Time", s: "Zeit nur für dich", tab: "metime" },
   // Shop-Knopf unten in Entdecken (ausgeblendet 09.12.2026, Wunsch ilho)
   { k: "shop", an: false, kachel: "manifest", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen", tab: "shop" },
+  // Gemeinsame Flamme: bleibt in Entdecken › Demnächst; in der Community mit Countdown.
+  { k: "flamme", an: false, ab: "2026-12-21", kachel: "", t: "Gemeinsame Flamme", s: "Das Licht, das uns allen gehört", tab: "flamme" },
   { k: "advent", an: false, kachel: "energie", t: "Adventskalender", s: "Jeden Tag ein Türchen", tab: "advent" },
 ];
 
 /* Die zeitweise geoeffneten Eintraege einer Kachel. */
-export const zeitweiseFuer = (kachel) => ZEITWEISE.filter((z) => z.an && z.kachel === kachel);
+const heuteISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const istOffen = (z) => !!z && (z.an || (!!z.ab && z.ab <= heuteISO()));
+export const zeitweiseFuer = (kachel) => ZEITWEISE.filter((z) => istOffen(z) && z.kachel === kachel);
 
 /* Ist ein zeitweiser Bereich gerade offen? (z. B. Tagesfaden auf Heute) */
-export const zeitweiseAn = (k) => !!ZEITWEISE.find((z) => z.k === k)?.an;
+export const zeitweiseAn = (k) => istOffen(ZEITWEISE.find((z) => z.k === k));

@@ -35,7 +35,7 @@ import MitgliedSeite, { ProfilAnlegenHinweis } from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
-import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
+import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -9354,6 +9354,23 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
 
       {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
       <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
+
+      {/* Unter den Kanälen (Wunsch ilho, 09.12.2026): Beiträge der Coachinnen &
+          Expertinnen, dann „Gemeinsam erleben“ mit Countdown. */}
+      {!wort && !alleOffen && (
+        <>
+          <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Von Coachinnen & Expertinnen</Abschnitt>
+          {neueste.length > 0 ? (
+            <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
+          ) : (
+            <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px", marginBottom: 26, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55 }}>
+              Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
+            </div>
+          )}
+          <GemeinsamErleben C={C} go={go} />
+        </>
+      )}
+
       <Neuigkeiten C={C} go={go} />
 
 
@@ -9420,13 +9437,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         </>
       ) : (
         <>
-          {neueste.length > 0 && (
-            <>
-              <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Zuletzt hinzugefügt</Abschnitt>
-              <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
-            </>
-          )}
-
+          {/* „Zuletzt hinzugefügt“ steht jetzt oben unter den Kanälen. */}
           <ThemenRegal />
 
           {/* Ein Regal je Thema, das sie selbst gewaehlt hat — dann die uebrigen. */}

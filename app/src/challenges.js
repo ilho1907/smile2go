@@ -25,6 +25,7 @@ export const CHALLENGES = [
     dauer: "21 Tage",
     punkte: "10 + Tageszahl pro Tag · bis zu 441 Lichtpunkte",
     belohnung: "",
+    start: "2026-12-14", // bis dahin in der Community verschlossen mit Countdown (Wunsch ilho, 09.12.2026)
     link: { nav: "aufgaben" },
   },
 ];
