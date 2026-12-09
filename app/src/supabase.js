@@ -978,13 +978,14 @@ export async function merkeEinladung(code, kanal = "share") {
 }
 
 // Weiterempfehlen: die neue Frau trägt ihre Anmeldung über einen Link ein.
-// true = eingetragen (oder schon vorhanden), null = kein Konto / keine Cloud.
+// Der Server prüft, ob das Konto wirklich neu ist (RPC empfehlung_anmelden).
+// true = jetzt eingetragen, false = zählt nicht / schon eingetragen, null = keine Cloud.
 export async function meldeEmpfehlungsAnmeldung(code) {
   const user = await nutzerin();
   if (!user || !code) return null;
-  const { error } = await supabase.from("empfehlung_anmeldungen").insert({ neu_user_id: user.id, code });
-  if (error && error.code !== "23505") { console.warn("meldeEmpfehlungsAnmeldung:", error.message); return null; }
-  return true;
+  const { data, error } = await supabase.rpc("empfehlung_anmelden", { p_code: code });
+  if (error) { console.warn("meldeEmpfehlungsAnmeldung:", error.message); return null; }
+  return data === true;
 }
 
 // Wie viele freigeschaltete Frauen kamen über meine Links? (nur eine Zahl, max. 10)

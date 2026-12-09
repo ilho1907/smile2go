@@ -13522,14 +13522,21 @@ export default function IlhoApp() {
       let plus = 0, merk = {};
       if (von && !prefs.empfehlungGemeldet) {
         const ok = await meldeEmpfehlungsAnmeldung(von);
-        if (ok) { plus += EMPFEHL_BONUS.sie; merk.empfehlungGemeldet = true; }
+        if (ok) plus += EMPFEHL_BONUS.sie;
+        if (ok !== null) merk.empfehlungGemeldet = true; // geprüft — nicht erneut fragen
       }
       const n = await meineEmpfehlungenAnzahl();
       const schon = prefs.empfehlungenGutgeschrieben || 0;
       if (n != null && n > schon) { plus += (n - schon) * EMPFEHL_BONUS.du; merk.empfehlungenGutgeschrieben = n; }
-      if (!aktiv || !plus) return;
-      setPrefs((p) => ({ ...p, ...merk }));
-      addPunkte(plus, merk.empfehlungenGutgeschrieben ? "Danke fürs Weiterempfehlen" : "Willkommen über deine Freundin");
+      if (!aktiv) return;
+      if (Object.keys(merk).length) setPrefs((p) => ({ ...p, ...merk }));
+      if (!plus) return;
+      // Auf den aktuellen Stand addieren (nicht auf den beim Start des Effekts).
+      setPunkte((p) => p + plus);
+      setPrefs((p) => { const h = tagISO(); return { ...p, punkteTage: { ...(p.punkteTage || {}), [h]: ((p.punkteTage || {})[h] || 0) + plus } }; });
+      haptik("erfolg");
+      setToast(`+${plus} ✨ ${merk.empfehlungenGutgeschrieben ? "Danke fürs Weiterempfehlen" : "Willkommen über deine Freundin"}`);
+      setTimeout(() => setToast(null), 3600);
     })();
     return () => { aktiv = false; };
   }, [user, cloudBereit]); // eslint-disable-line
