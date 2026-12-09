@@ -302,8 +302,9 @@ export const TAROT_MEDIEN = {
     musik: [
       { titel: "Ivonnes Musik", src: "/media/audio/ivonne_musik.mp3", dauer: "0:34" },
     ],
-    foto: "",
-    text: "Ich bin eine Spätaufgewachte. Vor fünf Jahren dachte ich noch, ich hätte alle Schlüssel des Lebens gefunden, doch das Universum hatte einen anderen Plan für mich. Bequem war dieser Weg nicht. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gefunden, um mit Energie zu kommunizieren. Meine Intuition lässt mich zwischen den Zeilen lesen, und ich hoffe, euch damit eine Hilfe zu sein.",
+    foto: "/media/img/ivonne_foto.jpg",   // Porträt (06.12.2026)
+    logo: "/media/img/ivonne_logo.jpg",   // ihr Zeichen: Mond und Sterne (06.12.2026)
+    text: "Ich bin eine Frau, die spät aufgewacht ist. Noch vor fünf Jahren hätte ich gesagt, ich hätte alle Schlüssel im Leben gefunden. Doch das Universum lehrte mich einen anderen Plan. Bequem war es für mich sicher nicht, diesen Weg zu gehen. Seitdem öffne ich mich den Geheimnissen des Universums und habe Wissen und Fähigkeiten gesucht und gefunden, um mit der Energie zu kommunizieren. Das hat etwas Unbeschreibliches in mir geweckt, nicht weil ich chaotisch bin, sondern weil ich seitdem meinen eigenen Weg gehe. Meine Intuition erlaubt mir, zwischen den Zeilen zu lesen, und ich hoffe, auch euch damit eine Hilfe sein zu dürfen.",
     // Ivonnes eigene Links. url leer = „folgt“ (Knopf ist sichtbar, aber noch ohne Ziel).
     links: [
       { art: "instagram", name: "Instagram", url: "" },

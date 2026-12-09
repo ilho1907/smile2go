@@ -85,6 +85,9 @@ export default function ExpertinProfil({ ex }) {
             <div style={{ fontFamily: "Georgia, serif", fontSize: 23 }}>{ex.anzeigename || ex.name}</div>
             <div style={{ fontFamily: SYS, fontSize: 14, color: GOLD, letterSpacing: .4, marginTop: 2 }}>{ex.rolle}</div>
           </div>
+          {ex.logo && (
+            <img src={ex.logo} alt={`Zeichen von ${ex.name}`} style={{ width: 48, height: 48, borderRadius: "50%", border: `1px solid ${GOLD}`, objectFit: "cover", flexShrink: 0, background: "#000" }} />
+          )}
         </div>
 
         {links.length > 0 && (
