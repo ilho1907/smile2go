@@ -7,7 +7,9 @@
 // Sichtbar ändert sich an den Knöpfen nichts, nur der Finger trifft leichter.
 // Bewusst ausgenommen: Elemente mit data-standard-aus.
 
-const MIN_SCHRIFT = 11;
+const MIN_SCHRIFT = 13; // Lesbarkeit (09.12.2026): nichts mehr unter 13 pt
+const KLEIN_BIS = 15;   // 13–14,9 → 15 (Fußnoten, Meta, Chips)
+const TEXT_BIS = 17;    // 15–16,9 → 17 (Fließtext, Listen, Labels)
 const ZIEL = 48;
 const KNOPF = 'button, [role="button"], a[href], input[type="checkbox"], input[type="radio"], summary';
 
@@ -20,14 +22,27 @@ function schrift(wurzel) {
   }
 }
 
-// 3. Fließtext 17 pt, Zeilenhöhe 1,45: Absätze (<p>) mit 14–16,9 pt werden
-//    angehoben. Kleinere Größen sind bewusst Fußnoten, größere schon gut.
+// 3. Lesbare Schrift in drei Stufen (09.12.2026, „die Schrift ist zu klein“):
+//    jedes Element mit eigenem Text und Inline-Größe in px wird angehoben:
+//      13–14,9 → 15 (data-s2g-klein)   Fußnoten, Meta-Zeilen, Chips, kleine Knöpfe
+//      15–16,9 → 17 (data-s2g-text)    Fließtext, Listen, Labels (nicht in Knöpfen:
+//                                       Kapseln und Chips würden sonst überlaufen)
+//    Größere Werte sind schon gut; unter 13 fängt schrift() ab.
+const TEXTIG = 'p[style*="font"], span[style*="font"], div[style*="font"], li[style*="font"], label[style*="font"], small[style*="font"], b[style*="font"], strong[style*="font"], em[style*="font"], i[style*="font"], td[style*="font"], th[style*="font"], a[style*="font"], button[style*="font"]';
+function eigenerText(el) {
+  for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true;
+  return false;
+}
 function fliesstext(wurzel) {
-  for (const el of wurzel.querySelectorAll("p[style]")) {
-    if (el.closest("[data-standard-aus]")) continue;
+  for (const el of wurzel.querySelectorAll(TEXTIG)) {
+    if (el.closest("[data-standard-aus], .s2g-tableiste")) continue;
     const g = parseFloat(el.style.fontSize || "");
-    const heben = g >= 14 && g < 17 && /px$/.test(el.style.fontSize);
-    if (heben !== el.hasAttribute("data-s2g-text")) heben ? el.setAttribute("data-s2g-text", "") : el.removeAttribute("data-s2g-text");
+    const px = g > 0 && /px$/.test(el.style.fontSize) && eigenerText(el);
+    const imKnopf = !!el.closest(KNOPF);
+    const klein = px && g >= MIN_SCHRIFT && g < KLEIN_BIS;
+    const text = px && !imKnopf && g >= KLEIN_BIS && g < TEXT_BIS;
+    if (klein !== el.hasAttribute("data-s2g-klein")) klein ? el.setAttribute("data-s2g-klein", "") : el.removeAttribute("data-s2g-klein");
+    if (text !== el.hasAttribute("data-s2g-text")) text ? el.setAttribute("data-s2g-text", "") : el.removeAttribute("data-s2g-text");
   }
 }
 
