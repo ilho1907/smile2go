@@ -4,10 +4,26 @@
 // bevor die App neu gezeichnet wird. Neue Komponenten lesen ihre Farben aus C,
 // dann folgen sie dem Thema automatisch.
 
-export const STANDARD_THEMA = "champagner";
-const SPEICHER = "s2g_thema";
+export const STANDARD_THEMA = "wellbeing";
+// Neuer Schlüssel (08.12.2026): bisher wurde "champagner" bei allen gespeichert,
+// mit dem alten Schlüssel käme das neue Standardthema bei niemandem an.
+const SPEICHER = "s2g_thema_2027";
 
 export const THEMEN = [
+  {
+    // Pantone Color of the Year 2027 Aqua Splash, Palette „Surf & Turf“ (Meer und Sand).
+    // ilho 08.12.: nicht blau — Hauptfarbe aus Cuban Sand (abgedunkelt für Lesbarkeit),
+    // Grund Seed Pearl, Schimmer Sun Kiss; Aqua Splash nur als leiser Hauch.
+    id: "wellbeing", panel: "linear-gradient(160deg, #A8876C 0%, #5E4636 100%)", panelZeichen: "#CFEDEE", punkt: "rgba(134,102,77,.10)", nav: "rgba(255,253,249,.88)", name: "Wellbeing Sand", art: "hell",
+    vorschau: ["#F8F3EA", "#EBD0BB", "#C1A58D", "#86664D"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #F1DCCB 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #DDEFEA 0%, transparent 60%), #F8F3EA",
+    farben: {
+      cream: "#F8F3EA", card: "#FFFDF9", beige: "#EFE7DA", line: "#E8DFD0",
+      gold: "#86664D", goldSoft: "#A07A5E", goldPale: "#F3EAE1",
+      espresso: "#2E2620", ink: "#6A625C", sage: "#6E9466",
+      rose: "#9C6E54", roseSoft: "#F7F1EA", plum: "#5E4636", aufGold: "#FFFFFF",
+    },
+  },
   {
     id: "champagner", panel: "linear-gradient(160deg, #9E1F52 0%, #5E1233 100%)", panelZeichen: "#F7D9A0", punkt: "rgba(194,24,91,.10)", nav: "rgba(255,253,251,.88)", name: "Champagner Rosé", art: "hell",
     vorschau: ["#FBF4EF", "#E8C383", "#F3B4C4", "#C2185B"],
