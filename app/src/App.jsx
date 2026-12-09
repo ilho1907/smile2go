@@ -13416,14 +13416,22 @@ export default function IlhoApp() {
   }, []);
 
   // Freischaltung & Sperre (s2g.admin): neue Konten warten auf die Freischaltung
-  // nach dem Kennenlerngespräch; gesperrte Konten fallen heraus. Unbekannt = durchlassen.
+  // nach dem Kennenlerngespräch; gesperrte Konten fallen heraus.
+  // Unbekannt (Netz weg, Antwort fehlt) = der zuletzt bekannte Stand dieses Kontos;
+  // gibt es keinen, bleibt sie auf der Warteseite. Die Datenbank prüft zusätzlich
+  // selbst (ist_freigeschaltet), die App ist nur die Oberfläche dazu.
+  const kontoSchluessel = user ? `s2g.konto.${user}` : null;
+  const kontoGemerkt = () => { try { return JSON.parse(localStorage.getItem(kontoSchluessel) || "null"); } catch { return null; } };
   const [kontoStatus, setKontoStatus] = useState(null);   // null | { freigeschaltet, gesperrt }
   useEffect(() => {
     if (!supabase || !user || mfaFaktor) { setKontoStatus(null); return; }
     let aktiv = true;
+    // Sofort den gemerkten Stand zeigen, damit vor der Antwort nichts aufblitzt.
+    setKontoStatus(kontoGemerkt() || { freigeschaltet: false, gesperrt: false, unsicher: true, laedt: true });
     const pruefen = () => meinKontoStatus().then((st) => {
       if (!aktiv) return;
-      setKontoStatus(st);
+      if (st) { try { localStorage.setItem(kontoSchluessel, JSON.stringify({ freigeschaltet: !!st.freigeschaltet, gesperrt: !!st.gesperrt })); } catch {} }
+      setKontoStatus(st || kontoGemerkt() || { freigeschaltet: false, gesperrt: false, unsicher: true });
       if (st?.gesperrt) supabase.auth.signOut().catch(() => {});
     });
     pruefen();
@@ -13434,6 +13442,7 @@ export default function IlhoApp() {
   }, [user, mfaFaktor]);
   const kontoGesperrt = !!kontoStatus?.gesperrt;
   const kontoWartet = !!kontoStatus && !kontoStatus.gesperrt && kontoStatus.freigeschaltet === false;
+  const kontoLaedt = !!kontoStatus?.laedt;
 
   // Echte Cloud-Persistenz: sobald eine echte Supabase-Nutzerin eingeloggt ist, wird ihr
   // gesamter App-Zustand (Journal, Mood, Challenge, Streak, ...) geräteübergreifend geladen
@@ -13626,6 +13635,8 @@ export default function IlhoApp() {
               <Btn ghost onClick={() => { supabase?.auth.signOut(); setUser(null); setKontoStatus(null); }}>Zur Anmeldung</Btn>
             </Card>
           </div>
+        ) : user && kontoLaedt ? (
+          <div style={{ padding: "80px 24px", textAlign: "center", fontFamily: "Georgia, serif", color: C.ink, opacity: 0.7 }}>Einen Moment …</div>
         ) : user && kontoWartet ? (
           <div style={{ padding: "48px 20px", animation: "fadeUp .5s ease" }}>
             <Card>
@@ -13639,7 +13650,7 @@ export default function IlhoApp() {
               <TeamNachrichten />
               <MeineDokumente warteseite />
               <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-                <Btn small onClick={() => meinKontoStatus().then(setKontoStatus)}>Neu prüfen</Btn>
+                <Btn small onClick={() => meinKontoStatus().then((st) => { if (st) { try { localStorage.setItem(`s2g.konto.${user}`, JSON.stringify({ freigeschaltet: !!st.freigeschaltet, gesperrt: !!st.gesperrt })); } catch {} setKontoStatus(st); } })}>Neu prüfen</Btn>
                 <Btn small ghost onClick={() => { supabase?.auth.signOut(); setUser(null); setKontoStatus(null); }}>Abmelden</Btn>
               </div>
             </Card>
