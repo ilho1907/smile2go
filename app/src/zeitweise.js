@@ -19,6 +19,8 @@ export const ZEITWEISE = [
   { k: "tagesfaden", an: false, kachel: "mindset", t: "Tagesfaden", s: "Ein Gedanke am Tag", tab: "tagesfaden" },
   { k: "kreis", an: false, kachel: "liebe", t: "Freundinnen-Kreis", s: "Du musst da nicht allein durch", tab: "kreis" },
   { k: "metime", an: false, kachel: "selbstwert", t: "Me-Time", s: "Zeit nur für dich", tab: "metime" },
+  // Shop-Knopf unten in Entdecken (ausgeblendet 09.12.2026, Wunsch ilho)
+  { k: "shop", an: false, kachel: "manifest", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen", tab: "shop" },
   { k: "advent", an: false, kachel: "energie", t: "Adventskalender", s: "Jeden Tag ein Türchen", tab: "advent" },
 ];
 
