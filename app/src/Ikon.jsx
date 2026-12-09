@@ -178,6 +178,7 @@ const P = {
   bild:       <><rect x="3.4" y="5" width="17.2" height="14" rx="2.4" /><circle cx="8.6" cy="10" r="1.6" /><path d="m4.4 17 5-5 4.6 4.4 2.6-2.4 3 3" /></>,
   film:       <><rect x="3" y="5.4" width="18" height="13.2" rx="2.4" /><path d="M3 9.6h18M3 14.4h18M8.4 5.4v13.2M15.6 5.4v13.2" /></>,
   mikro:      <><rect x="9" y="2.6" width="6" height="11" rx="3" /><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0" /><path d="M12 17.4V21" /></>,
+  note:       <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>,
   kopfhoerer: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="2.8" y="13.4" width="4.4" height="6.4" rx="2.2" /><rect x="16.8" y="13.4" width="4.4" height="6.4" rx="2.2" /></>,
   laut:       <><path d="M4 9.6h3.4L12 5.6v12.8L7.4 14.4H4z" /><path d="M15.6 9.4a3.6 3.6 0 0 1 0 5.2M18.2 7a7.2 7.2 0 0 1 0 10" /></>,
   stumm:      <><path d="M4 9.6h3.4L12 5.6v12.8L7.4 14.4H4z" /><path d="m16 9.6 4.4 4.8M20.4 9.6 16 14.4" /></>,

@@ -1,4 +1,5 @@
 import { YOGA_FOLGEN } from "./Yoga";
+import { zeitweiseAn } from "./zeitweise";
 import { kachelStil as spriteStil } from "./media";
 
 /* Regale auf „Heute“ (Wunsch ilho, 06.12.2026)
@@ -17,7 +18,8 @@ const YOGA_BILD = { morgen: 4, nacken: 5, ruecken: 6, abend: 7 };
 /* ziel = Reiter der App · thema = Themenseite (openThema) */
 const REGALE = [
   { id: "wissen", t: "Wissen & Impulse", alle: "media", karten: [
-    { i: "🧵", t: "Tagesfaden", s: "Ein Gedanke am Tag", ziel: "tagesfaden", b: 0 },
+    // Tagesfaden nur, wenn er in zeitweise.js offen ist (ilho, 08.12.2026)
+    ...(zeitweiseAn("tagesfaden") ? [{ i: "🧵", t: "Tagesfaden", s: "Ein Gedanke am Tag", ziel: "tagesfaden", b: 0 }] : []),
     { i: "🎬", t: "Mediathek", s: "Videos & Audios", ziel: "media", b: 1 },
     { i: "☀️", t: "Mantra", s: "Sätze, die tragen", ziel: "mantra", b: 2 },
     { i: "🎧", t: "Podcast", s: "Zum Zuhören", ziel: "podcast", b: 27 },

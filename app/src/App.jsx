@@ -47,6 +47,7 @@ import MediaBanner from "./MediaBanner";
 import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
+import { zeitweiseFuer, zeitweiseAn } from "./zeitweise";
 import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
@@ -10001,7 +10002,8 @@ const MEHR_GRUPPEN = [
       { icon: "🕰️", t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
       { icon: "🖤", t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
       { icon: "🕯️", t: "Gemeinsame Flamme", s: "Das Licht, das uns allen gehört", tab: "flamme" },
-      { icon: "🃏", t: "Tarot mit Ivonne", s: "Die Karten als Spiegel · mit Expertin", tab: "tarot" },
+      // Tarot mit Ivonne nur, wenn zeitweise geoeffnet (zeitweise.js, Wunsch ilho 08.12.2026)
+      ...(zeitweiseAn("tarot") ? [{ icon: "🃏", t: "Tarot mit Ivonne", s: "Die Karten als Spiegel · mit Expertin", tab: "tarot" }] : []),
       { icon: "🌕", t: "Mondrituale", s: "Loslassen & manifestieren im Mondrhythmus", tab: "mondrituale" },
       { icon: "🎡", t: "Jahreskreis", s: "Die acht Feste des Jahres", tab: "jahreskreis" },
       { icon: "🃏", t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
@@ -10082,203 +10084,187 @@ function CommunityLink({ go, text = "In der Community" }) {
   );
 }
 
-function Mehr({ go, addPunkte, openThema, bindung, openPunkte, openExpertin, punkte = 0, istCoach = false, aufgaben = [] }) {
-  const [auf, setAuf] = useState(null);
-  // Coach-Chat erst zeigen, wenn sie mit einer Coachin verbunden ist.
-  const gruppen = MEHR_GRUPPEN
-    .map((gr) => ({ ...gr, items: gr.items.filter((it) => (it.tab !== "coach" || bindung?.coach_id) && (it.tab !== "office" || istCoach)) }))
-    .filter((gr) => gr.items.length > 0);
-  // Alle Übungen der Wochen-Gruppen in einer Reihe — daraus rotiert die offene Tür.
-  const wochenPool = gruppen.filter((gr) => WOCHEN_GRUPPEN.includes(gr.g)).flatMap((gr) => gr.items);
-  const woche = wochenNummer();
-  const offenIdx = wochenPool.length ? ((woche % wochenPool.length) + wochenPool.length) % wochenPool.length : 0;
-  const offenTab = wochenPool[offenIdx]?.tab;
-  // Kein Countdown mehr — nur eine ruhige Nachricht, wann das Nächste kommt.
-  const [jetzt] = useState(() => Date.now());
-  const naechstesIdx = wochenPool.length ? (offenIdx + 1) % wochenPool.length : 0;
+/* Entdecken (08.12.2026, Wunsch ilho): zehn Bereiche als Kacheln in zwei
+   Spalten statt langer Listen. Ein Tipp auf eine Kachel mit mehreren
+   Angeboten oeffnet ein Blatt von unten; hat sie nur eines, geht es direkt
+   dorthin. Konto, Coachinnen & Expertinnen stehen nicht mehr hier — die
+   Coachin ist im Profil und in „Meine Reise", Konto-Dinge im Profil. */
+const ENTDECKEN_KACHELN = [
+  { k: "rituale", ikon: "mond", t: "Rituale", s: "Mond & Jahreskreis", ton: ["#F7E4F0", "#EDD3EC"], items: [
+    { t: "Rituale", s: "Kleine Rituale, große Wirkung", tab: "tagebuch", sec: "rituale" },
+    { t: "Mondrituale", s: "Loslassen & manifestieren im Mondrhythmus", tab: "mondrituale" },
+    { t: "Jahreskreis", s: "Die acht Feste des Jahres", tab: "jahreskreis" },
+    { t: "Gemeinsame Flamme", s: "Das Licht, das uns allen gehört", tab: "flamme" },
+    { t: "Ritual der Leere", s: "24 Stunden ohne App — bewusst", tab: "leere" },
+  ] },
+  { k: "meditation", ikon: "kopfhoerer", t: "Meditationen", s: "Ankommen & atmen", ton: ["#EDE6F7", "#DCD2F0"], items: [
+    { t: "Meditation", s: "Geführt & still · für jeden Tag", tab: "meditation" },
+    { t: "Achtsamkeit", s: "Atem, Sinne & Körperreise", tab: "achtsamkeit" },
+    { t: "Qigong", s: "Die Acht Brokate · zehn ruhige Minuten", tab: "qigong" },
+    { t: "Schlaf", s: "Schlafgeschichten & Klänge mit Timer", tab: "schlaf" },
+    // Hör-Übungen (PR #103): Erdung & Body Scan hier, Autogenes Training unter Selbsthypnose.
+    ...HOER_UEBUNGEN.filter((u) => u.k !== "autogen").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })),
+  ] },
+  { k: "healing", ikon: "herz", t: "Healing", s: "Fühlen, loslassen, heilen", ton: ["#FBE3E6", "#F5CDD6"], items: [
+    { t: "Gefühlskompass", s: "Wie geht es dir gerade?", tab: "gefuehle" },
+    { t: "Loslassen", s: "Was darf gehen? · ablegen & freigeben", tab: "loslassen" },
+    { t: "Schattenspiegel", s: "Schreiben & verbrennen — nichts wird gespeichert", tab: "schatten" },
+    { t: "Dankbarkeit", s: "Drei Dinge am Tag · dein Rückblick", tab: "dankbarkeit" },
+    { t: "Beziehung", s: "Das Beziehungshaus · Übungen & Test", tab: "thema:beziehung" },
+  ] },
+  { k: "orakel", ikon: "karte", t: "Kartenorakel", s: "Deine Karte für heute", ton: ["#F3E6F6", "#E6D0EE"], items: [
+    { t: "Tageskarte & Horoskop", s: "Deine Karte für heute", tab: "orakel" },
+    { t: "Wochen-Orakel", s: "Die Karte deiner Coachin · jede Woche neu", tab: "wochenorakel" },
+    { t: "Intuitions-Training", s: "Trainiere dein Gefühl · Trefferquote", tab: "intuition" },
+  ] },
+  { k: "affirmation", ikon: "sonne", t: "Affirmationen", s: "Ein Satz für heute", ton: ["#FCEBDD", "#F7DACB"], items: [
+    { t: "Mantra", s: "Ein Satz für heute", tab: "mantra" },
+  ] },
+  { k: "tools", ikon: "kompass", t: "Coaching-Tools", s: "Klarheit & Richtung", ton: ["#E6EEF4", "#D3E0EC"], items: [
+    { t: "Archetypen-Test", s: "Welche innere Kraft leitet dich?", tab: "archetyp" },
+    { t: "Zukunfts-Ich", s: "Sprich mit dir in 10 Jahren", tab: "zukunftsich" },
+    { t: "Meine Ziele", s: "Aufgaben, Meilensteine & deine Ziele", tab: "aufgaben" },
+    { t: "Journal", s: "Schreiben, Rituale, Briefe", tab: "tagebuch" },
+  ] },
+  { k: "frequenz", ikon: "note", t: "Frequenzmusik", s: "Klänge zum Eintauchen", ton: ["#E3F1EE", "#CFE6E0"], bald: true },
+  { k: "wissen", ikon: "buch", t: "Wissen & Impulse", s: "Hören, lernen, wachsen", ton: ["#F6EEE2", "#EDE0CB"], items: [
+    { t: "Podcast", s: "Impulse zum Hören", tab: "podcast" },
+    { t: "Programme", s: "7 Tage weniger Stress · 21 Tage Selbstwert", tab: "programme" },
+    { t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", tab: "reisen" },
+    { t: "Kurse & Retreats", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
+  ] },
+  { k: "hypnose", ikon: "funke", t: "Selbsthypnose", s: "Tief entspannen", ton: ["#EEE3F6", "#E0CFEF"], items:
+    HOER_UEBUNGEN.filter((u) => u.k === "autogen").map((u) => ({ t: u.t, s: HOER_UEBUNG_AUDIOS[u.k] ? u.s : "Demnächst · Audio folgt", tab: u.k })) },
+  { k: "challenges", ikon: "pokal", t: "Challenges", s: "Dranbleiben & feiern", ton: ["#FBEFD9", "#F5E0BE"], items: [
+    { t: "Challenges nach Themen", s: "Von Coachinnen, Expertinnen & dem Team", tab: "challenges" },
+    { t: "Abzeichen & Statistiken", s: "Lichtpunkte, Abzeichen und deine Zahlen", tab: "__punkte" },
+    { t: "Mein Fortschritt", s: "Wohlbefindens-Index & Trend", tab: "fortschritt" },
+  ] },
+];
 
-  const [belohnt, setBelohnt] = useState(() => {
-    try { return localStorage.getItem("s2g_woche_bonus"); } catch { return null; }
-  });
-  const schonBelohnt = belohnt === String(woche);
+function EntdeckenKachel({ x, onClick }) {
+  const sans = "system-ui, sans-serif";
+  return (
+    <button onClick={onClick} className="s2g-kachel" style={{
+      position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 9,
+      minHeight: 132, padding: "18px 10px 16px", borderRadius: 24, cursor: "pointer", overflow: "hidden",
+      border: "1px solid rgba(255,255,255,.7)",
+      background: `linear-gradient(150deg, ${x.ton[0]} 0%, ${x.ton[1]} 100%)`,
+      boxShadow: "0 1px 0 rgba(255,255,255,.8) inset, 0 6px 18px -10px rgba(110,53,104,.35)",
+    }}>
+      {/* leiser Lichtfleck oben links */}
+      <span aria-hidden="true" style={{ position: "absolute", top: -30, left: -24, width: 96, height: 96, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,.75), rgba(255,255,255,0) 70%)" }} />
+      <span style={{
+        position: "relative", width: 52, height: 52, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+        background: "rgba(255,255,255,.82)", color: C.plum, boxShadow: "0 4px 12px -6px rgba(110,53,104,.45)",
+      }}>
+        <Ikon n={x.ikon} size={25} strich={1.7} />
+      </span>
+      <span style={{ position: "relative", fontFamily: sans, fontSize: 16.5, fontWeight: 700, color: C.plum, textAlign: "center", lineHeight: 1.2 }}>{x.t}</span>
+      <span style={{ position: "relative", fontFamily: sans, fontSize: 12.5, color: C.ink, textAlign: "center", lineHeight: 1.3, marginTop: -4 }}>{x.s}</span>
+      {x.bald && (
+        <span style={{ position: "absolute", top: 10, right: 10, padding: "3px 8px", borderRadius: 10, background: "rgba(255,255,255,.85)", fontFamily: sans, fontSize: 11, fontWeight: 700, color: C.gold, letterSpacing: .3 }}>Bald</span>
+      )}
+    </button>
+  );
+}
+
+function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
+  const [blatt, setBlatt] = useState(null);   // offene Kachel (Blatt von unten)
   const [hinweis, setHinweis] = useState(null);
+  const sans = "system-ui, sans-serif";
 
-  // Wann öffnet sich diese Tür? 1 = nächste Woche, 2 = übernächste …
-  const wartetWochen = (tab) => {
-    const i = wochenPool.findIndex((p) => p.tab === tab);
-    if (i < 0) return 0;
-    return (i - offenIdx + wochenPool.length) % wochenPool.length;
+  const oeffne = (it) => {
+    setBlatt(null);
+    if (it.tab === "__punkte") { openPunkte?.(); return; }
+    if (it.tab.startsWith("thema:")) { openThema?.(it.tab.slice(6)); return; }
+    if (it.sec) setJournalSec?.(it.sec);
+    go(it.tab);
   };
-  const oeffnetAm = (wochen) => {
-    const d = naechsterMontag(jetzt);
-    d.setDate(d.getDate() + (wochen - 1) * 7);
-    return d.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+  const tippe = (x) => {
+    if (x.bald) { setHinweis(x.k); return; }
+    setHinweis(null);
+    // Zeitweise geoeffnete Bereiche (zeitweise.js) haengen sich an die Kachel an.
+    const items = [...x.items, ...zeitweiseFuer(x.k)];
+    if (items.length === 1) { oeffne(items[0]); return; }
+    setBlatt({ ...x, items });
   };
-
-  // Ist diese Übung gerade zu? Hängt allein am Schalter RITUAL_FREISCHALTUNG.
-  const istGesperrt = (tab, offen) => {
-    if (offen || IMMER_OFFEN.includes(tab)) return false;
-    if (RITUAL_FREISCHALTUNG === "punkte") return punkte < ritualSchwelle(tab);
-    if (RITUAL_FREISCHALTUNG === "woche") return true;
-    return false;
-  };
-
-  const antippen = (x, gesperrt, offen) => {
-    if (gesperrt && RITUAL_FREISCHALTUNG === "punkte") {
-      const fehlt = ritualSchwelle(x.tab) - punkte;
-      setHinweis({ tab: x.tab, text: `„${x.t}" öffnet sich ab ${ritualSchwelle(x.tab)} Lichtpunkten — dir fehlen noch ${fehlt}. Sammle sie mit deinen Ritualen und Challenges.` });
-      return;
-    }
-    if (gesperrt) {
-      const w = wartetWochen(x.tab);
-      setHinweis({
-        tab: x.tab,
-        text: w === 1
-          ? `„${x.t}" öffnet sich am Montag, ${oeffnetAm(1)}.`
-          : `„${x.t}" ist in ${w} Wochen dran — ab ${oeffnetAm(w)}.`,
-      });
-      return;
-    }
-    if (offen && !schonBelohnt) {
-      try { localStorage.setItem("s2g_woche_bonus", String(woche)); } catch {}
-      setBelohnt(String(woche));
-      addPunkte?.(WOCHEN_BONUS, "Deine Woche geöffnet");
-    }
-    if (x.tab === "__punkte") { openPunkte?.(); return; }
-    if (x.tab.startsWith("thema:")) { openThema?.(x.tab.slice(6)); return; }
-    go(x.tab);
-  };
+  const baldKachel = ENTDECKEN_KACHELN.find((x) => x.k === hinweis);
 
   return (
-    <div style={{ padding: "24px var(--s2g-rand)" }}>
-      {/* To-do-Liste ganz oben (08.12.2026, ilho: „to do list yok") — vorher nur
-          versteckt unter „Challenges & Fortschritt › Meine Ziele". */}
+    <div style={{ padding: "22px 18px 26px" }}>
+      <style>{`.s2g-kachel{transition:transform .16s ease, box-shadow .16s ease}.s2g-kachel:active{transform:scale(.97)}
+@keyframes s2gBlattAuf{from{transform:translateY(100%)}to{transform:none}}`}</style>
+      {/* To-do-Liste ganz oben (08.12.2026, ilho) */}
       <ToDoKarte aufgaben={aufgaben} go={go} />
+      <p style={{ fontFamily: "Georgia, serif", fontSize: 21, color: C.espresso, margin: "2px 2px 16px", lineHeight: 1.4 }}>Wonach ist dir heute?</p>
 
-      {/* Themen: nach dem sortiert, was gerade los ist — nicht nach Funktion.
-          Dazwischen die Übungen aus „Üben & Ankommen" als eigene Bildkarten. */}
-      <Karussell
-        titel="Themen & Bereiche"
-        unter="Was beschäftigt dich gerade?"
-        karten={[
-          ...THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" })),
-          ...UEBEN_ANKOMMEN.map((x) => ({ key: "ueben:" + x.tab, titel: x.t, unter: x.s, bild: x.bild, art: "Üben" })),
-        ]}
-        onOeffnen={(k) => (k.key.startsWith("ueben:") ? go(k.key.slice(6)) : openThema?.(k.key))}
-        stil={{ marginBottom: 8 }}
-      />
-      <CommunityLink go={go} text="Zu den Themen in der Community" />
-      <ExpertinnenKarussell onOeffnen={openExpertin} stil={{ marginBottom: 8 }} />
-      <Card onClick={() => go("expertinnen")} style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 14 }}>
-        <span className="s2g-glaskachel-zeichen" style={{ width: 44, height: 44, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.plum, flexShrink: 0 }}><Sym e="✨" size={22} /></span>
-        <span style={{ flex: 1 }}>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontWeight: 700, fontSize: 17, color: C.espresso }}>Alle Coachinnen & Expertinnen</span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 2 }}>Finden, kennenlernen, Angebote</span>
-        </span>
-        <ChevronRechts />
-      </Card>
-      <CommunityLink go={go} text="Expertinnen in der Community" />
-      {gruppen.map((gr) => {
-        const rhythmus = WOCHEN_GRUPPEN.includes(gr.g);
-        const ersterBlock = rhythmus && gr.g === gruppen.find((g) => WOCHEN_GRUPPEN.includes(g.g))?.g;
-        return (
-        <div key={gr.g} data-glas="1" className="s2g-glaskachel" style={{ marginBottom: 14, borderRadius: 22, padding: auf === gr.g ? "4px 14px 6px" : "4px 14px" }}>
-          <button
-            onClick={() => setAuf(auf === gr.g ? null : gr.g)}
-            aria-expanded={auf === gr.g}
-            style={{
-              width: "100%", display: "flex", alignItems: "center", gap: 10, minHeight: 56,
-              padding: "12px 4px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
-            }}
-          >
-            <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17.5, fontWeight: 700, color: C.espresso }}>{gr.g}</span>
-            {rhythmus && auf !== gr.g && wochenPool[offenIdx] && (
-              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: C.gold, textAlign: "right", lineHeight: 1.3 }}>
-                Neu: {wochenPool[offenIdx].t}
-              </span>
-            )}
-            <span style={{ minWidth: 26, height: 26, padding: "0 8px", borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: C.plum, background: C.goldPale }}>{gr.items.length}</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, transform: auf === gr.g ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="m6 9 6 6 6-6" /></svg>
-          </button>
-          {auf === gr.g && (<>
-          {rhythmus && !ersterBlock && (
-            <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, opacity: 0.75, margin: "8px 0 2px" }}>
-              Gehört zum selben Wochen-Rhythmus.
-            </div>
-          )}
-          {ersterBlock && (
-            <div style={{
-              display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-              margin: "8px 0 10px", padding: "9px 12px", borderRadius: 12,
-              background: C.goldPale, border: `1px solid ${C.line}`,
-            }}>
-              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>
-                <b style={{ color: C.plum }}>Neuigkeit:</b> Diese Woche ist <b style={{ color: C.plum }}>{wochenPool[offenIdx]?.t}</b> für dich offen.
-                {wochenPool.length > 1 && <> Am Montag, {oeffnetAm(1)}, kommt <b>{wochenPool[naechstesIdx]?.t}</b> dazu.</>}
-              </span>
-            </div>
-          )}
-          <div style={{ marginTop: 8 }}>
-            {gr.items.map((x) => {
-              const offen = rhythmus && x.tab === offenTab;
-              const gesperrt = rhythmus && istGesperrt(x.tab, offen);
-              return (
-              <div key={x.t}>
-                <Card
-                  liste
-                  onClick={() => antippen(x, gesperrt, offen)}
-                  style={{
-                    /* Listen-Knopf nach Design-Standard: mind. 72 hoch, 12 Abstand, 16 innen */
-                    marginBottom: hinweis?.tab === x.tab ? 4 : 12, display: "flex", gap: 14, alignItems: "center",
-                    minHeight: 72, padding: "14px 16px", borderRadius: 20,
-                    opacity: gesperrt ? 0.5 : 1,
-                    border: offen ? `2px solid ${C.gold}` : `1px solid ${C.line}`,
-                    background: offen ? `linear-gradient(135deg, ${C.goldPale}, ${C.card})` : C.card,
-                  }}
-                >
-                  <div className="s2g-glaskachel-zeichen" style={{
-                    width: 44, height: 44, borderRadius: 999, color: C.plum,
-                    display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                    filter: gesperrt ? "grayscale(.75)" : "none",
-                  }}><Sym e={x.icon} size={20} /></div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontWeight: 600, fontSize: 18, lineHeight: 1.25, color: C.espresso }}>{x.t}</div>
-                    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.4, color: C.ink, marginTop: 2 }}>{x.s}</div>
-                    {offen && (
-                      <div style={{
-                        display: "inline-block", marginTop: 7, padding: "3px 9px", borderRadius: 20,
-                        background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff",
-                        fontFamily: "system-ui, sans-serif", fontSize: 12.5, fontWeight: 700,
-                      }}>
-                        {schonBelohnt ? `✓ +${WOCHEN_BONUS} geholt` : `Diese Woche offen · +${WOCHEN_BONUS} ✨`}
-                      </div>
-                    )}
-                  </div>
-                  {offen ? (
-                    <ChevronRechts />
-                  ) : gesperrt ? (
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <div style={{ fontSize: 18 }}><Sym e="🔒" size={15} /></div>
-                      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, color: C.ink, whiteSpace: "nowrap" }}>
-                        {RITUAL_FREISCHALTUNG === "punkte" ? `ab ${ritualSchwelle(x.tab)} ✨`
-                          : `ab ${oeffnetAm(wartetWochen(x.tab))}`}
-                      </div>
-                    </div>
-                  ) : (
-                    <ChevronRechts />
-                  )}
-                </Card>
-                {hinweis?.tab === x.tab && (
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, margin: "0 0 10px 6px", animation: "fadeUp .3s ease" }}>
-                    {hinweis.text}
-                  </div>
-                )}
-              </div>
-            );})}
-          </div>
-          </>)}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        {ENTDECKEN_KACHELN.map((x) => <EntdeckenKachel key={x.k} x={x} onClick={() => tippe(x)} />)}
+      </div>
+      {baldKachel && (
+        <div style={{ margin: "12px 4px 0", fontFamily: sans, fontSize: 14.5, color: C.plum, lineHeight: 1.5, animation: "fadeUp .3s ease" }}>
+          „{baldKachel.t}" kommt bald — wir bereiten es gerade liebevoll für dich vor.
         </div>
-      );})}
+      )}
+
+      {/* Themen: nach dem sortiert, was gerade los ist */}
+      <div style={{ marginTop: 26 }}>
+        <Karussell
+          titel="Themen & Bereiche"
+          unter="Was beschäftigt dich gerade?"
+          karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
+          onOeffnen={(k) => openThema?.(k.key)}
+          stil={{ marginBottom: 8 }}
+        />
+      </div>
+
+      {/* Shop & Lichtpunkte — klein, am Ende */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+        {[{ ikon: "kerze", t: "smile2go Shop", s: "Für deine Rituale", fn: () => go("shop") },
+          { ikon: "geschenk", t: "Lichtpunkte", s: "Einlösen & Gutscheine", fn: () => openPunkte?.() }].map((z) => (
+          <Card key={z.t} onClick={z.fn} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", marginBottom: 0 }}>
+            <span style={{ width: 38, height: 38, borderRadius: 12, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n={z.ikon} size={20} /></span>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 15, fontWeight: 700, color: C.espresso }}>{z.t}</span>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>{z.s}</span>
+            </span>
+          </Card>
+        ))}
+      </div>
+
+      {/* Blatt von unten: die Angebote einer Kachel */}
+      {blatt && createPortal(
+        <div onClick={() => setBlatt(null)} style={{ position: "fixed", inset: 0, zIndex: 2000, background: "rgba(46,36,48,.38)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+          <div role="dialog" aria-label={blatt.t} onClick={(e) => e.stopPropagation()} style={{
+            width: "100%", maxWidth: 520, maxHeight: "78vh", overflowY: "auto", borderRadius: "26px 26px 0 0",
+            background: C.cream, padding: "10px 18px calc(24px + env(safe-area-inset-bottom))", animation: "s2gBlattAuf .26s ease",
+          }}>
+            <div aria-hidden="true" style={{ width: 40, height: 5, borderRadius: 3, background: C.line, margin: "0 auto 14px" }} />
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+              <span style={{ width: 46, height: 46, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: C.plum, background: `linear-gradient(150deg, ${blatt.ton[0]}, ${blatt.ton[1]})` }}><Ikon n={blatt.ikon} size={23} strich={1.7} /></span>
+              <span style={{ flex: 1 }}>
+                <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso }}>{blatt.t}</span>
+                <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink }}>{blatt.s}</span>
+              </span>
+              <button onClick={() => setBlatt(null)} aria-label="Schließen" style={{ width: 40, height: 40, borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", color: C.ink, fontSize: 18 }}>×</button>
+            </div>
+            {blatt.items.map((it) => (
+              <button key={it.t} onClick={() => oeffne(it)} style={{
+                display: "flex", alignItems: "center", gap: 12, width: "100%", minHeight: 62, padding: "12px 14px", marginBottom: 8,
+                borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left",
+              }}>
+                <span style={{ flex: 1 }}>
+                  <span style={{ display: "block", fontFamily: sans, fontSize: 16.5, fontWeight: 700, color: C.espresso }}>{it.t}</span>
+                  <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink, marginTop: 2 }}>{it.s}</span>
+                </span>
+                <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+              </button>
+            ))}
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
@@ -12932,6 +12918,7 @@ const MEIN_TAEGLICH_THEMEN = [
   { k: "schreiben", t: "Schreiben", s: "Journal & Gefühle", b: 16 },
   { k: "karten", t: "Karten", s: "Orakel & Intuition", b: 28 },
 ];
+/* Tagesfaden nur, wenn er in zeitweise.js offen ist (ilho, 08.12.2026). */
 const MEIN_PLATZ = [
   { k: "tagebuch", thema: "schreiben", b: 16, t: "Journal", s: "Heute festhalten" },
   { k: "tagesfaden", thema: "schreiben", b: 0, t: "Tagesfaden", s: "Ein Gedanke am Tag" },
@@ -12954,7 +12941,7 @@ const MEIN_PLATZ = [
   { k: "reisen", thema: "kurse", b: 9, t: "Reisen", s: "21 Tage zu einem Thema" },
   { k: "podcast", thema: "kurse", b: 27, t: "Podcast", s: "Zum Zuhören" },
   { k: "media", thema: "kurse", b: 1, t: "Mediathek", s: "Videos & Audios" },
-];
+].filter((x) => x.k !== "tagesfaden" || zeitweiseAn("tagesfaden"));
 const meinPlatz = (prefs) => meinePlaetze(prefs)[0];
 /* Seit 07.12.2026 bis zu drei (Wunsch ilho). Frueher stand hier ein einzelner
    Schluessel — der wird weiter gelesen. */
@@ -13012,6 +12999,80 @@ function MeineReise({ go, bindung, openExpertin, verbinden }) {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {REISE_KACHELN.map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
+      </div>
+      {/* 08.12.2026 (Wunsch ilho): kein „Coachin finden", keine Liste der
+          Coachinnen & Expertinnen, kein „Coaching nach Themen" mehr hier.
+          Wer schon eine Coachin hat, sieht nur den kurzen Draht zu ihr. */}
+      <MeineBuchungen bindung={bindung} go={go} />
+      {bindung?.coach_id && <MeineCoachinKurz bindung={bindung} go={go} />}
+    </div>
+  );
+}
+
+/* Meine Buchungen (08.12.2026, Wunsch ilho): ihre kommenden Termine auf
+   einen Blick — mit Beitreten und Stornieren, ohne erst in „Termin buchen". */
+function MeineBuchungen({ bindung, go }) {
+  const [liste, setListe] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const laden = () => ladeMeineTermine().then((d) => setListe(d || []));
+  useEffect(() => { laden(); }, [bindung?.coach_id]);
+  const stornieren = async (id) => {
+    setBusy(true); setErr("");
+    try { await terminStornieren(id); await laden(); } catch (e) { setErr(e.message || "Stornieren hat nicht geklappt."); }
+    setBusy(false);
+  };
+  const sans = "system-ui, sans-serif";
+  const kanal = (k) => (k === "video" ? "Video" : k === "telefon" ? "Telefon" : "Vor Ort");
+  return (
+    <div style={{ margin: "24px 20px 0" }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
+        <h2 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 23, color: C.espresso, margin: 0 }}>Meine Buchungen</h2>
+        <button onClick={() => go("buchen")} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>Termin buchen ›</button>
+      </div>
+      {err && <div style={{ fontFamily: sans, fontSize: 14.5, color: "#A8552F", background: "#F9EBE2", borderRadius: 12, padding: "10px 13px", marginBottom: 10 }}>{err}</div>}
+      {liste === null ? null : liste.length === 0 ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 20, background: C.card, border: `1px solid ${C.line}` }}>
+          <span style={{ width: 42, height: 42, borderRadius: 13, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n="kalender" size={21} /></span>
+          <span style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45 }}>Noch keine Termine gebucht. Wenn du einen Termin buchst, findest du ihn hier.</span>
+        </div>
+      ) : liste.map((t) => {
+        const d = new Date(t.beginn);
+        return (
+          <div key={t.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 16px", marginBottom: 10, borderRadius: 20, background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft})`, border: `1px solid ${C.line}` }}>
+            <span style={{ width: 54, flexShrink: 0, textAlign: "center", padding: "6px 0", borderRadius: 14, background: C.card }}>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.plum }}>{d.toLocaleDateString("de-DE", { month: "short" })}</span>
+              <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso, lineHeight: 1.1 }}>{d.getDate()}</span>
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 16, fontWeight: 700, color: C.espresso }}>{t.titel || "Coaching-Session"}</span>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 13.5, color: C.ink, marginTop: 2 }}>
+                {d.toLocaleDateString("de-DE", { weekday: "long" })}, {d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr · {t.dauer_min} Min · {kanal(t.kanal)}
+              </span>
+              <span style={{ display: "flex", gap: 14, marginTop: 6 }}>
+                {t.video_url && <a href={t.video_url} target="_blank" rel="noreferrer" style={{ fontFamily: sans, fontSize: 14, fontWeight: 700, color: C.plum, textDecoration: "none" }}>Beitreten ›</a>}
+                <button onClick={() => stornieren(t.id)} disabled={busy} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14, color: C.ink, textDecoration: "underline" }}>Stornieren</button>
+              </span>
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function MeineCoachinKurz({ bindung, go }) {
+  const knopf = (voll) => ({
+    flex: 1, minHeight: 46, borderRadius: 23, cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 600,
+    border: voll ? "none" : `1.5px solid ${C.line}`, background: voll ? `linear-gradient(90deg, ${C.plum}, ${C.goldSoft})` : C.card, color: voll ? "#fff" : C.plum,
+  });
+  return (
+    <div style={{ margin: "22px 20px 10px", background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 18 }}>
+      <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, marginBottom: 2 }}>Meine Coachin</div>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: 23, color: C.espresso, marginBottom: 14 }}>{bindung.coach_name || "Deine Coachin"}</div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button onClick={() => go("coach")} style={knopf(true)}>Nachricht</button>
+        <button onClick={() => go("buchen")} style={knopf(false)}>Termin buchen</button>
       </div>
     </div>
   );
@@ -13644,7 +13705,7 @@ export default function IlhoApp() {
               {tab === "agb" && <Nutzungsbedingungen />}
               {tab === "derinilho" && <DerinIlho C={C} prefs={prefs} setPrefs={setPrefs} name={anzeigeName} go={go} oeffneIlho={() => setIlhoOpen(true)} />}
               {tab === "tagebuch" && <Journal entries={entries} setEntries={setEntries} ritual={ritual} setRitual={setRitual} ch369={ch369} setCh369={setCh369} mm={mm} setMm={setMm} briefe={briefe} setBriefe={setBriefe} briefPost={briefPost} setBriefPost={setBriefPost} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} streak={streak} punkte={punkte} initialSec={journalSec} initialRitual={journalRitual} />}
-              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Alle Bereiche, Themen & Expertinnen" height={190} /><Mehr aufgaben={aufgaben} go={go} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteLeiste go={go} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
+              {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Rituale, Meditationen, Orakel & mehr" height={190} /><Mehr aufgaben={aufgaben} go={go} setJournalSec={setJournalSec} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteLeiste go={go} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
               {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} /></>}

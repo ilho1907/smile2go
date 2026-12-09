@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { zeitweiseAn } from "./zeitweise";
 import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
 import { FUF_PLAKATE } from "./media";
 import { CHALLENGES } from "./challenges";
@@ -31,7 +32,7 @@ export const NEUIGKEITEN = [
   { datum: "2026-12-01", t: "Der Adventskalender ist offen", s: "Jeden Tag ein Türchen mit einem kleinen Impuls.", ziel: "advent" },
   { datum: "2026-12-01", t: "Neu: Tagesfaden", s: "Ein Gedanke am Tag, der dich durch den Tag trägt.", ziel: "tagesfaden" },
   { datum: "2026-11-28", t: "Wir suchen Expertinnen", s: "Du kennst eine Coachin, die hierher passt? Schreib uns über „Nachricht ans Team“.", ziel: "team" },
-];
+].filter((n) => n.ziel !== "tagesfaden" || zeitweiseAn("tagesfaden")); // Tagesfaden zeitweise (zeitweise.js)
 
 const datumKurz = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
 const euro = (cent) => cent == null ? "" : (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
