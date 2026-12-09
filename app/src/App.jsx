@@ -5679,6 +5679,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
         <Liste items={[
+          { t: "Meine Reise", s: "Journal, Fortschritt, Ziele & Programme", fn: () => go("reise") },
           { t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
         ]} />
 
@@ -12962,7 +12963,7 @@ const meinePlaetze = (prefs) => {
    „Entdecken" ist die bisherige Seite „Mehr" (Schluessel bleibt "mehr", damit
    alle alten Spruenge weiter dort landen). Expertinnen und Meine Coachin sind
    jetzt Unterseiten — erreichbar ueber Entdecken und Meine Reise. */
-const wurzeln = () => ["heute", "mehr", "reise", "gemeinschaft", "profil"];
+const wurzeln = () => ["heute", "mehr", "gemeinschaft", "begleitung", "profil"];
 
 /* Meine Reise — alles, was ihren eigenen Weg betrifft: was sie festhaelt,
    woran sie arbeitet, und wer sie dabei begleitet (eigene Coachin). */
@@ -12976,17 +12977,37 @@ const REISE_KACHELN = [
   { b: 22, t: "Favoriten", s: "Was du dir gemerkt hast", tab: "favoriten" },
 ];
 
+/* Coaching-Reiter (09.12.2026, Wunsch ilho): „Expertinnen finden" und „Meine Coachin". */
+function CoachingReiter({ go, bindung, openExpertin, verbinden }) {
+  return (
+    <div>
+      <div style={{ padding: "24px 20px 0" }}>
+        <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Coaching</h1>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Finde die Expertin, die zu dir passt — oder schreib deiner Coachin.</p>
+        <button type="button" onClick={() => go("expertinnen")} data-klickbar="1" className="s2g-card" style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 76, padding: "14px 16px", borderRadius: 20, border: "none", background: `linear-gradient(135deg, ${C.gold}, ${C.rose})`, color: "#fff", cursor: "pointer", textAlign: "left" }}>
+          <span style={{ display: "inline-flex", flexShrink: 0 }}><Ikon n="funke" size={24} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2 }}>Expertinnen finden</span>
+            <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, opacity: 0.92, marginTop: 3 }}>Alle Coachinnen & Expertinnen ansehen</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: 22 }}>›</span>
+        </button>
+      </div>
+      <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={verbinden} />
+    </div>
+  );
+}
+
 function MeineReise({ go, bindung, openExpertin, verbinden }) {
   return (
     <div>
       <div style={{ padding: "24px 20px 0" }}>
         <h1 style={{ fontFamily: "Georgia, serif", fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Meine Reise</h1>
-        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Dein Weg mit smile2go — was du festhältst, woran du wächst und wer dich begleitet.</p>
+        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, margin: "0 0 16px", lineHeight: 1.5 }}>Dein Weg mit smile2go — was du festhältst und woran du wächst.</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
           {REISE_KACHELN.map((x) => <BildKachel key={x.tab} x={x} onClick={() => go(x.tab)} />)}
         </div>
       </div>
-      <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={verbinden} />
     </div>
   );
 }
@@ -13087,7 +13108,7 @@ function PlatzWahl({ prefs, setPrefs, onFertig }) {
   );
 }
 let abmeldungLaeuft = false; // true ab Klick auf „Abmelden“ — danach wird s2g_state nicht mehr geschrieben
-const TITLES = { reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coachinnen & Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Deine Woche", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick", autogen: "Autogenes Training", erdung: "Erdung", bodyscan: "Body Scan" };
+const TITLES = { begleitung: "Coaching", reise: "Meine Reise", orakel: "Orakel", tagebuch: "Journal", expertinnen: "Coachinnen & Expertinnen", meinecoachin: "Meine Coachin", shop: "smile2go Shop", favoriten: "Favoriten", advent: "Adventskalender", schlaf: "Schlaf", programme: "Programme", challenges: "Challenges", derinilho: "Dein ilho", agb: "Nutzungsbedingungen", team: "smile2go-Team", dokumente: "Meine Dokumente", expertin: "Expertin", seite: "Mitglieder-Seite", mantra: "Mantra", tarot: "Tarot", gefuehle: "Gefühlskompass", tagesfaden: "Tagesfaden", gemeinschaft: "Community", recherche: "Recherche", werkstatt: "KI-Werkstatt", zweifaktor: "Sicherheit", ziele: "Ziele & Meilensteine", aufgaben: "Challenges & Ziele", kurse: "Kurse", buchen: "Termin buchen", coach: "Coach-Nachrichten", media: "Mediathek", meditation: "Meditation", podcast: "Podcast", community: "Community", fortschritt: "Fortschritt", fragebogen: "Willkommens-Fragebogen", pakete: "Coaching-Pakete", coaching: "Coaching", wochenbericht: "Deine Woche", profil: "Mein Bereich", appguide: "App-Guide", impressum: "Impressum", datenschutz: "Datenschutz", schatten: "Schattenspiegel", zukunftsich: "Zukunfts-Ich", archetyp: "Archetypen-Test", flamme: "Gemeinsame Flamme", yoga: "Yoga", qigong: "Qigong", metime: "Me-Time", achtsamkeit: "Achtsamkeit", dankbarkeit: "Dankbarkeit", loslassen: "Loslassen", kreis: "Freundinnen-Kreis", mondrituale: "Mondrituale", coachtwin: "KI Coach Twin", sessionnotiz: "Session-Notiz", wissen: "Wissensarchiv", office: "Mein Office", thema: "Thema", intuition: "Intuitions-Training", reisen: "Transformations-Reisen", jahreskreis: "Jahreskreis", leere: "Ritual der Leere", wochenorakel: "Wochen-Orakel", rueckblick: "Jahres-Rückblick", autogen: "Autogenes Training", erdung: "Erdung", bodyscan: "Body Scan" };
 
 export default function IlhoApp() {
   const [user, setUser] = useState(null);
@@ -13444,14 +13465,16 @@ export default function IlhoApp() {
   const platz = meinPlatz(prefs);
   const isSub = !ROOTS.includes(tab);
 
+  /* 09.12.2026 (Wunsch ilho): Heute · Entdecken · Community · Coaching · Profil.
+     „Meine Reise" ist kein Reiter mehr — sie liegt im Profil (Status › Meine Reise). */
   /* 07.12.2026 (Vorlage ilho): fuenf gleich grosse Reiter, ohne erhobenen
      Mittelknopf. Coachin und Expertinnen wohnen jetzt in „Meine Reise" bzw.
      „Entdecken"; das Profil ist ein eigener Reiter. */
   const NAV = [
     { k: "heute", art: "haus", t: "Heute" },
     { k: "mehr", art: "kompass", t: "Entdecken" },
-    { k: "reise", art: "reise", t: "Meine Reise" },
     { k: "gemeinschaft", art: "menschen", t: "Community" },
+    { k: "begleitung", art: "reise", t: "Coaching" },
     { k: "profil", art: "person", t: "Profil" },
   ];
 
@@ -13605,6 +13628,7 @@ export default function IlhoApp() {
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
+              {tab === "begleitung" && <CoachingReiter go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "reise" && <MeineReise go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "meinecoachin" && <ExpertinnenSeite teil="coach" pakete={PAKETE} C={C} go={go} bindung={bindung} openExpertin={openExpertin} verbinden={<CoachVerbinden kompakt onVerbunden={aufBindung} />} />}
               {tab === "expertin" && <div style={{ margin: "0 0 -20px" }}><ExpertinProfil e={expertin} go={go} /></div>}

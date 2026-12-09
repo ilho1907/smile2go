@@ -185,21 +185,23 @@ export const PALETTE = {
 
 // Entdecken-Karussell auf Heute (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026) — vom CDN wie die Videos oben.
 export const ENTDECKEN_BILDER = {
-  meditation:  `${HF}/hf_20261117_004715_c2c3eb3e-347a-4540-9a31-3ea51daa63e8.png`,
-  achtsamkeit: `${HF}/hf_20261117_004715_61e2b7af-9804-45ba-9d73-d1ba7bb242f4.png`,
-  mond:        `${HF}/hf_20261117_004715_8200b8e9-3ce8-4b9f-ba95-35e4bf73216b.png`,
-  qigong:      `${HF}/hf_20261117_004715_519126f8-52d1-44a8-b9cb-0f826c8703b2.png`,
-  klang:       `${HF}/hf_20261117_004715_937f5667-3248-4e4b-895e-6f1ec5d8a5fd.png`,
-  loslassen:   `${HF}/hf_20261117_004715_f471a399-faf1-4b96-9a48-43f7c65e8d01.png`,
-  kerze:       `${HF}/hf_20261117_011216_959c5c9a-7d2e-49b2-9e4f-f29bec3dfa30.png`,
-  natur:       `${HF}/hf_20261117_011216_0e0270fd-1875-4734-b809-7566cc9d5da7.png`,
-  wasser:      `${HF}/hf_20261117_011216_35c1d788-019e-4e9b-bb71-c6cd58e129cb.png`,
-  tarot:       `${HF}/hf_20261117_021713_6c8af5ab-185b-42c5-b580-83ed474ff0c6.png`,
+  meditation:  `${HF}/hf_20261209_033204_7d2f8b22-040a-4108-9c81-5e0aaa27f1e5.png`,
+  achtsamkeit: `${HF}/hf_20261209_033204_a34a398b-ca34-48f8-9275-d772c3614106.png`,
+  mond:        `${HF}/hf_20261209_033205_0d68d178-c58d-4c6d-bb19-af8b1250d1a5.png`,
+  qigong:      `${HF}/hf_20261209_033205_4c34cb5a-9239-48dc-b74c-9e6208335ba7.png`,
+  klang:       `${HF}/hf_20261209_033203_e0250ecc-585d-4c4d-8388-43a2fb634d61.png`,
+  loslassen:   `${HF}/hf_20261209_033204_b0a3289a-2da1-4986-bea5-024700893163.png`,
+  kerze:       `${HF}/hf_20261209_033203_d30780fd-0a9f-47e3-a9cc-f6c90f9f048f.png`,
+  natur:       `${HF}/hf_20261209_033205_eb56cf89-b4ea-4122-b875-c89997495ffa.png`,
+  wasser:      `${HF}/hf_20261209_033204_c6eb7a14-e01d-44aa-b5d0-3f7b6fd0f1c5.png`,
+  tarot:       `${HF}/hf_20261209_033207_5e81a900-be51-45b1-8c8a-e8b605caa8e1.png`,
 };
 
 // Kachel-Regale auf Heute (HeuteRegale.jsx): 28 Bilder als ein Sprite, 6 × 5 Felder à 264 × 224
 // (20 neu mit gpt_image_2_6 4:3 am 06.12.2026, 8 aus Entdecken/Themen). Reihenfolge der Felder steht in HeuteRegale.jsx.
-export const HEUTE_KACHELN = "/media/img/heute-kacheln-v2.jpg";
+// 09.12.2026 (Wunsch ilho: „nicht mehr so bunt"): alle 36 Felder neu — ruhige Fotos in Creme, Puder, mattem Gold.
+// Das Sprite liegt auf dem Higgsfield-CDN (wie die Themenbilder); v2 bleibt als Datei im Repo.
+export const HEUTE_KACHELN = `${HFC}/fd1d25bd-43c1-4886-ba57-2c9d3a57bf36.jpg`;
 /* Sprite 6 × 6 Felder à 264 × 224 (seit 07.12.2026 eine sechste Reihe:
    28 Orakel · 29 Me-Time · 30 Wochenbericht · 31 Nachricht ans Team ·
    32 Materialien · 33 Vorlagen · 34 Dokumente · 35 Deine Kurse). */
@@ -211,16 +213,16 @@ export const kachelStil = (b) => ({
 
 // Themen-Karussell unter „Mehr" (Higgsfield · gpt_image_2_6, 3:4, 17.11.2026)
 export const THEMEN_BILDER = {
-  trauer:     `${HF}/hf_20261117_010043_4ea1d5c0-b344-4bea-8f2d-eaffe8ba93cb.png`,
-  trennung:   `${HF}/hf_20261117_010042_cf364e7d-d7a0-4701-ab8e-bb8039465d79.png`,
-  beziehung:  `${HF}/hf_20261117_010042_8ce414de-2d69-4d30-8a00-1c576a72605d.png`,
-  selbstwert: `${HF}/hf_20261117_010042_e08223f3-a2a0-4aad-9442-5e09a0bc3aa6.png`,
-  grenzen:    `${HF}/hf_20261117_010041_a0a1b625-0371-4f97-ad86-72d3b6a6cbc1.png`,
-  neuanfang:  `${HF}/hf_20261117_010041_b20a4380-abba-48a9-895e-ac94e2e7862d.png`,
-  geld:       `${HF}/hf_20261117_010042_0638ae9d-4812-4a42-8e97-9c05855e85ca.png`,
-  loslassen:  `${HF}/hf_20261117_010043_cd2f7e90-ef5b-41f7-9429-a102612838e0.png`,
-  unruhe:     `${HF}/hf_20261117_010042_906e2937-375e-4434-984d-298f7a1d0a7e.png`,
-  betrug:     `${HF}/hf_20261117_010042_8c67d928-30f1-4361-986c-fe52bae68432.png`,
+  trauer:     `${HF}/hf_20261209_033200_e82fadf6-ba15-4cd1-969e-d33f40ea7088.png`,
+  trennung:   `${HF}/hf_20261209_033201_2712f5bc-368d-482f-ac8c-cb7b9cf0c1c6.png`,
+  beziehung:  `${HF}/hf_20261209_033202_7f8280e7-39ee-46c2-bbb9-637b2bb0db05.png`,
+  selbstwert: `${HF}/hf_20261209_033201_a237de91-09f0-4211-982b-1cfe8aba2267.png`,
+  grenzen:    `${HF}/hf_20261209_033200_b563ce06-50fc-4ef2-a24a-5c68b02453b4.png`,
+  neuanfang:  `${HF}/hf_20261209_033159_9110f0c8-09d7-48f9-926e-7ba087a5d316.png`,
+  geld:       `${HF}/hf_20261209_033159_23cf89e8-6bae-4a1e-bc0d-42573236e31e.png`,
+  loslassen:  `${HF}/hf_20261209_033159_1eb66373-9038-4bcb-8630-8b89265abf56.png`,
+  unruhe:     `${HF}/hf_20261209_033201_dfaeec4d-824c-4402-83a0-22b4fa679693.png`,
+  betrug:     `${HF}/hf_20261209_033201_9c776f5a-5b3b-45fb-a507-2e96ced2be0e.png`,
 };
 
 // FuF · Frauen unterstützen Frauen — Plakate und Logo (lokal, von ilho, 17.11.2026)

@@ -12,7 +12,7 @@ const [basis = "http://localhost:4173", ziel = "./fotos", modus = "hell", rahmen
 const RAHMEN = { ios: [393, 852], android: [360, 800], gross: [440, 956] };
 const [breite, hoehe] = RAHMEN[rahmen] || RAHMEN.ios;
 const SEITEN = [
-  ["heute", "Heute"], ["entdecken", "Entdecken"], ["reise", "Meine Reise"],
+  ["heute", "Heute"], ["entdecken", "Entdecken"], ["coaching", "Coaching"],
   ["community", "Community"], ["profil", "Profil"],
 ];
 
