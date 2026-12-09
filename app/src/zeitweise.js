@@ -21,6 +21,8 @@ export const ZEITWEISE = [
   { k: "metime", an: false, kachel: "selbstwert", t: "Me-Time", s: "Zeit nur für dich", tab: "metime" },
   // Shop-Knopf unten in Entdecken (ausgeblendet 09.12.2026, Wunsch ilho)
   { k: "shop", an: false, kachel: "manifest", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen", tab: "shop" },
+  // 09.12.2026 (Wunsch ilho): „Meine Vorlagen" aus dem Profil genommen — nur ausgeblendet.
+  { k: "vorlagen", an: false, kachel: "techniken", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", tab: "tagebuch" },
   { k: "advent", an: false, kachel: "energie", t: "Adventskalender", s: "Jeden Tag ein Türchen", tab: "advent" },
 ];
 

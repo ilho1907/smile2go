@@ -5547,7 +5547,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         <H size={24} style={{ marginTop: 4 }}>Meine Unterlagen</H>
       </div>
       <Liste items={[
-        { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+        zeitweiseAn("vorlagen") && { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
         { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
         { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
       ]} />
@@ -5699,7 +5699,7 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* 09.12.2026 (Wunsch ilho): Mediathek (Videos & Audios) gehört nach Entdecken, nicht ins Profil. */}
         <Eyebrow color={C.plum}>Meine Unterlagen</Eyebrow>
         <Liste items={[
-          { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+          zeitweiseAn("vorlagen") && { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
           { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
           { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
         ]} />
