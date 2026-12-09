@@ -509,9 +509,10 @@ export function Empfehlung({ C, id = "empfehlen" }) {
 
 /* ── 5 · Weiterempfehlen (Wunsch ilho, 07.12.2026) ──
    Persönlicher Link zum Teilen, nach dem Vorbild „Freundin einladen“ in Claude.
-   Belohnung: Vorschlag in Lichtpunkten — ilho legt die endgültige Regel fest.
-   Hinweis: Die Anmeldung über den Link wird noch nicht gezählt. Der Code aus
-   ?von= wird beim Öffnen nur gemerkt (main.jsx, localStorage s2g_empfohlen_von). */
+   Regel (09.12.2026): Die neue Frau bekommt 20 Lichtpunkte, sobald sie sich über
+   den Link anmeldet; die Empfehlende 50, sobald die neue Frau freigeschaltet ist
+   (höchstens 10 Empfehlungen). Gutschrift in IlhoApp, Zählung serverseitig
+   (Migration 20261209_empfehlung_belohnung.sql). ?von= merkt main.jsx. */
 export const EMPFEHL_BONUS = { du: 50, sie: 20 };
 
 const empfehlCode = () => {
@@ -571,10 +572,8 @@ export function Weiterempfehlen({ C, id = "empfehlen" }) {
         <div style={{ marginTop: 16, padding: "12px 14px 8px", borderRadius: 15, background: C.goldPale }}>
           <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.plum, marginBottom: 2 }}>So funktioniert's</div>
           {schritt(1, "Du teilst deinen Link – per WhatsApp, Nachricht oder E-Mail.")}
-          {schritt(2, "Sie meldet sich über deinen Link bei smile2go an.")}
-          {/* Belohnung (Vorschlag EMPFEHL_BONUS) erst anzeigen, wenn ilho die Regel festlegt
-              und die Gutschrift gebaut ist — kein Versprechen, das die App nicht hält. */}
-          {schritt(3, "Ihr wachst gemeinsam – ein Dankeschön in Lichtpunkten für Empfehlungen kommt bald.")}
+          {schritt(2, `Sie meldet sich über deinen Link an und bekommt ${EMPFEHL_BONUS.sie} Lichtpunkte zur Begrüßung.`)}
+          {schritt(3, `Sobald sie freigeschaltet ist, bekommst du ${EMPFEHL_BONUS.du} Lichtpunkte – für bis zu 10 Freundinnen.`)}
         </div>
       </div>
     </div>

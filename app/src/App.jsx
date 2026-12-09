@@ -35,7 +35,7 @@ import MitgliedSeite, { ProfilAnlegenHinweis } from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
-import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben, gemeinsamEintraege, restText } from "./CommunityStart";
+import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben, gemeinsamEintraege, restText, EMPFEHL_BONUS } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -63,6 +63,7 @@ import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gib
   exportiereMeineDaten, loescheKonto, passwortZuruecksetzen, neuesPasswortSetzen,
   pushMoeglich, pushStatus, pushAktivieren, pushDeaktivieren, cloudErreichbar,
   ladeCoachBeitraege, ladeCoachProfil, merkeEinladung, ladeTwinMeinerCoachin,
+  meldeEmpfehlungsAnmeldung, meineEmpfehlungenAnzahl,
   ladeMaterialien, ladeAngebote, ladeKursModule, ladeKursFortschritt,
   modulErledigt, modulZurueck, stelleAnfrage,
   rolleWunschMerken, rolleAbgleichen, coachRolleSetzen, coachCodePruefen, coachCodeEinloesen,
@@ -13508,6 +13509,30 @@ export default function IlhoApp() {
     const timer = setTimeout(() => { speichereAppState(state); }, 1200); // debounced, kein Schreiben bei jeder Mikro-Änderung
     return () => clearTimeout(timer);
   }, [user, cloudBereit, entries, ziele, aufgaben, energie, ch369, briefe, briefPost, mm, punkte, ritual, alias, anon, kursWahl, prefs, meinZeichen, drawn, horo, akarte, coachMsgs, termine, lumaMsgs, intake, checkins, ilhoAktiv, archetyp, qigong, metime, achtsam, dank, losgelassen, flamme, zkMsgs, kreis, mondrit, caches, intu, reisen, feste, leere, wo, office]);
+
+  // Weiterempfehlen (Regel 09.12.2026, siehe EMPFEHL_BONUS in CommunityStart.jsx):
+  // Kam sie über einen Link, trägt sie das einmal ein und bekommt 20 Lichtpunkte.
+  // Als Empfehlende bekommt sie 50 je freigeschalteter Frau (höchstens 10).
+  useEffect(() => {
+    if (!supabase || !user || !cloudBereit) return;
+    let aktiv = true;
+    (async () => {
+      let von = null;
+      try { von = localStorage.getItem("s2g_empfohlen_von"); } catch { /* privat */ }
+      let plus = 0, merk = {};
+      if (von && !prefs.empfehlungGemeldet) {
+        const ok = await meldeEmpfehlungsAnmeldung(von);
+        if (ok) { plus += EMPFEHL_BONUS.sie; merk.empfehlungGemeldet = true; }
+      }
+      const n = await meineEmpfehlungenAnzahl();
+      const schon = prefs.empfehlungenGutgeschrieben || 0;
+      if (n != null && n > schon) { plus += (n - schon) * EMPFEHL_BONUS.du; merk.empfehlungenGutgeschrieben = n; }
+      if (!aktiv || !plus) return;
+      setPrefs((p) => ({ ...p, ...merk }));
+      addPunkte(plus, merk.empfehlungenGutgeschrieben ? "Danke fürs Weiterempfehlen" : "Willkommen über deine Freundin");
+    })();
+    return () => { aktiv = false; };
+  }, [user, cloudBereit]); // eslint-disable-line
 
   // Erreichbarkeit der Cloud einmal beim Start pruefen (pausiertes Projekt, Funkloch).
   useEffect(() => {
