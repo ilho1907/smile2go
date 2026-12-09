@@ -12985,7 +12985,8 @@ const meinePlaetze = (prefs) => {
    „Entdecken" ist die bisherige Seite „Mehr" (Schluessel bleibt "mehr", damit
    alle alten Spruenge weiter dort landen). Expertinnen und Meine Coachin sind
    jetzt Unterseiten — erreichbar ueber Entdecken und Meine Reise. */
-const wurzeln = () => ["heute", "mehr", "gemeinschaft", "begleitung", "profil"];
+// 09.12.2026 (Wunsch ilho): Profil ist kein Reiter mehr — oben auf Heute (Bild/Name) erreichbar, als Unterseite mit Zurück.
+const wurzeln = () => ["heute", "mehr", "gemeinschaft", "begleitung"];
 
 /* Meine Reise — alles, was ihren eigenen Weg betrifft: was sie festhaelt,
    woran sie arbeitet, und wer sie dabei begleitet (eigene Coachin). */
@@ -13571,7 +13572,7 @@ export default function IlhoApp() {
     { k: "mehr", art: "kompass", t: "Entdecken" },
     { k: "gemeinschaft", art: "menschen", t: "Community" },
     { k: "begleitung", art: "reise", t: "Coaching" },
-    { k: "profil", art: "person", t: "Profil" },
+    // Profil: kein Reiter mehr (09.12.2026, ilho: „yukarıda var") — oben auf Heute.
   ];
 
   // Farbthema der Nutzerin (Profil › Design) — vor dem Zeichnen in C schreiben.
@@ -13720,7 +13721,7 @@ export default function IlhoApp() {
                   ist rund 72 Pixel hoch und sitzt ueber der Leiste; die Zahlen
                   hier sind sein Platz plus der Rand, auf dem die Leiste steht. */}
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
-              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => goRoot("profil")} onPunkte={() => setPkModal(true)} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
+              {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} onPunkte={() => setPkModal(true)} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
               {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
