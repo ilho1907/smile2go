@@ -368,3 +368,8 @@ svg[viewBox="0 0 12 20"]:not([data-strich-frei]) { stroke-width: 1.8px; }
 @media (prefers-reduced-transparency: reduce) {
   .s2g-glaskachel, [data-s2g-glasflaeche] { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ilho-Knopf: beim Scrollen zur Seite, damit er keine Inhalte verdeckt */
+.s2g-ilho-knopf { transition: transform .35s var(--s2g-gleiten, ease), opacity .3s ease; }
+.s2g-ilho-knopf.weg { transform: translateX(84px) scale(.8); opacity: 0; pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { .s2g-ilho-knopf { transition: opacity .2s ease; } .s2g-ilho-knopf.weg { transform: none; } }
