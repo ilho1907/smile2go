@@ -49,7 +49,7 @@ import BookOpen from "./BookOpen";
 import Federkiel from "./Federkiel";
 import { Ikon, Sym } from "./Ikon";
 import { zeitweiseFuer, zeitweiseAn } from "./zeitweise";
-import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil } from "./media";
+import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER_VIDEO_ERSATZ, AUDIO as S2GAUDIO, THEMEN_BILDER, ENTDECKEN_BILDER, FUF_LOGO, FUF_PLAKATE, DANKBARKEIT_VIDEO, DANKBARKEIT_POSTER, RITUAL_VIDEOS, BRIEF_VIDEO, BRIEF_UMSCHLAG, FUELLE_VIDEO, INTRO_VIDEO, QIGONG_VIDEOS, GEFUEHRTE_MEDITATIONEN, KARTEN_RUECKSEITE, HOER_UEBUNG_AUDIOS, kachelStil, TAROT_MEDIEN } from "./media";
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
@@ -9302,6 +9302,17 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
     </button>
   );
 
+  // Ivonne (Tarot-Expertin) als feste erste Karte unter „Von Coachinnen & Expertinnen".
+  const IvonneCover = ({ kopie }) => (
+    <button onClick={() => go("tarot")} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} style={{ flex: "0 0 auto", width: 132, padding: 0, border: "none", background: "none", textAlign: "left", cursor: "pointer", scrollSnapAlign: "start" }}>
+      <span style={{ position: "relative", display: "block", aspectRatio: "1 / 1", borderRadius: 14, overflow: "hidden", background: "#2A1730", boxShadow: "0 12px 24px -16px rgba(120,60,110,.55)" }}>
+        <img src={TAROT_MEDIEN.expertin?.foto || TAROT_MEDIEN.titelbild} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      </span>
+      <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.espresso, lineHeight: 1.3, marginTop: 9 }}>Tarot mit Ivonne</span>
+      <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Ivonne · Expertin</span>
+    </button>
+  );
+
   const NeuKarte = ({ b, breit }) => (
     <button onClick={() => oeffnen(b)} style={{
       flex: "0 0 auto", width: breit ? "100%" : 234, display: "block", textAlign: "left", padding: 0, overflow: "hidden", cursor: "pointer",
@@ -9370,12 +9381,17 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       {!wort && !alleOffen && (
         <>
           <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Von Coachinnen & Expertinnen</Abschnitt>
+          {/* 09.12.2026 (Wunsch ilho): Ivonne (Tarot) steht jetzt hier in der
+              Community statt im Coaching-Reiter — immer als erste Karte. */}
           {neueste.length > 0 ? (
-            <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
+            <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => [<IvonneCover key={"ivonne" + (k ? "k" : "")} kopie={k} />, ...neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)]}</LaufRegal>
           ) : (
-            <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px", marginBottom: 26, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55 }}>
-              Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
-            </div>
+            <>
+              <Regal><IvonneCover /></Regal>
+              <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px", marginBottom: 26, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55 }}>
+                Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
+              </div>
+            </>
           )}
           <GemeinsamErleben C={C} go={go} />
         </>

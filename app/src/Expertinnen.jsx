@@ -106,7 +106,8 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
   const standard = pakete.filter((p) => p.preis && p.preis !== "0 €" && p.preis !== "auf Anfrage");
   const themenListe = [...COACHING_THEMEN];
   angebote.forEach((a) => { if (a.thema && !themenListe.some((x) => x.t === a.thema)) themenListe.push({ t: a.thema, s: "" }); });
-  const liste = useExpertinnen();
+  // 09.12.2026 (Wunsch ilho): Ivonne nicht mehr im Coaching-Reiter — sie steht jetzt in der Community.
+  const liste = useExpertinnen().filter((e) => !(nurCoach && e.id === "ivonne"));
   const [filter, setFilter] = useState("Alle");
   const themen = ["Alle", ...Array.from(new Set(liste.flatMap((e) => e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).filter(Boolean)))];
   const gezeigt = filter === "Alle" ? liste : liste.filter((e) => (e.schwerpunkte?.length ? e.schwerpunkte : [e.schwerpunkt]).includes(filter));
