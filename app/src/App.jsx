@@ -3356,6 +3356,11 @@ function SeiteInhalt({ e, nr, n, linien }) {
 /* — Rituelles Energie-Update — */
 const RITUAL_BILDER = { raeu: ENTDECKEN_BILDER.kerze, natur: ENTDECKEN_BILDER.natur, mond: ENTDECKEN_BILDER.mond, "körper": ENTDECKEN_BILDER.wasser };
 
+// Videos für „Rituale & Meditation“ in der Community (09.12.2026).
+const RITUAL_MEDITATION_VIDEOS = [
+  { k: "stiller-moment", t: "Ein stiller Moment", s: "Video · 2:24 Min · zum Ankommen", video: "/media/rituale/stiller-moment.mp4", poster: "/media/rituale/stiller-moment.jpg" },
+];
+
 // Gefuehrtes Ritual-Video: zeigt zuerst das Titelbild (Kapak) mit Play-Knopf.
 // Das <video> wird erst beim Tippen geladen — so steht nie ein schwarzes Bild da.
 function RitualVideo({ video, poster, titel, grund = "#1c1024" }) {
@@ -9378,6 +9383,20 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
             </div>
           )}
           <GemeinsamErleben C={C} go={go} />
+          {/* Rituale & Meditation (Wunsch ilho, 09.12.2026): geführte Videos zum
+              Ankommen. Weitere Videos einfach in RITUAL_MEDITATION_VIDEOS ergänzen. */}
+          <Abschnitt>Rituale & Meditation</Abschnitt>
+          <div style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 26px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+            {RITUAL_MEDITATION_VIDEOS.map((v) => (
+              <div key={v.k} style={{ flex: "0 0 auto", width: 200, borderRadius: 18, overflow: "hidden", border: `1px solid ${C.line}`, background: C.card }}>
+                <RitualVideo video={v.video} poster={v.poster} titel={v.t} />
+                <div style={{ padding: "11px 14px 13px" }}>
+                  <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.espresso, lineHeight: 1.25 }}>{v.t}</div>
+                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, lineHeight: 1.4, marginTop: 3 }}>{v.s}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </>
       )}
 
