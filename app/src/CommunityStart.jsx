@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { zeitweiseAn } from "./zeitweise";
 import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
 import { FUF_PLAKATE } from "./media";
+import { ZEITWEISE, zeitweiseAn } from "./zeitweise";
 import { CHALLENGES } from "./challenges";
 import { PROGRAMME } from "./programme";
 
@@ -576,6 +576,83 @@ export function Weiterempfehlen({ C, id = "empfehlen" }) {
               und die Gutschrift gebaut ist — kein Versprechen, das die App nicht hält. */}
           {schritt(3, "Ihr wachst gemeinsam – ein Dankeschön in Lichtpunkten für Empfehlungen kommt bald.")}
         </div>
+      </div>
+    </div>
+  );
+}
+
+
+/* ── Gemeinsam erleben (Wunsch ilho, 09.12.2026) ──
+   Gemeinsame Flamme, Challenges und zeitweise Bereiche (Tagesfaden,
+   Freundinnen-Kreis, Me-Time). Vor ihrem Datum verschlossen mit Countdown,
+   danach offen. Daten stehen in zeitweise.js (ab) und challenges.js (start). */
+const GEMEINSAM = [
+  { art: "challenge", id: "dankbarkeit21", icon: "🏆" },
+  { art: "zeitweise", k: "flamme", icon: "🕯️" },
+  { art: "zeitweise", k: "tagesfaden", icon: "🧵" },
+  { art: "zeitweise", k: "kreis", icon: "🤍" },
+  { art: "zeitweise", k: "metime", icon: "🌸" },
+];
+
+const restText = (ms) => {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  const t = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  if (t >= 2) return `${t} Tagen`;
+  if (t === 1) return `1 Tag ${h} Std`;
+  if (h >= 1) return `${h} Std ${m} Min`;
+  return `${m} Min`;
+};
+
+/* Einträge mit Countdown — auch für das Regal „Demnächst“ in der Community. */
+export function gemeinsamEintraege(jetzt = Date.now()) {
+  return GEMEINSAM.map((g) => {
+    if (g.art === "challenge") {
+      const c = CHALLENGES.find((x) => x.id === g.id);
+      if (!c) return null;
+      return { key: c.id, icon: g.icon, t: c.titel, s: c.dauer ? `Challenge · ${c.dauer}` : "Challenge", ab: c.start, ziel: "challenges" };
+    }
+    const z = ZEITWEISE.find((x) => x.k === g.k);
+    if (!z) return null;
+    return { key: z.k, icon: g.icon, t: z.t, s: z.s, ab: z.ab, an: zeitweiseAn(z.k), ziel: z.tab };
+  }).filter(Boolean).map((e) => {
+    const start = e.ab ? new Date(`${e.ab}T00:00:00`).getTime() : 0;
+    const offen = e.an || !e.ab || start <= jetzt;
+    return { ...e, offen, rest: offen ? 0 : start - jetzt };
+  }).sort((a, b) => (a.offen === b.offen ? a.rest - b.rest : a.offen ? -1 : 1));
+}
+export { restText };
+
+export function GemeinsamErleben({ C, go }) {
+  const [jetzt, setJetzt] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setJetzt(Date.now()), 60000); return () => clearInterval(t); }, []);
+  const eintraege = gemeinsamEintraege(jetzt);
+
+  const datum = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <Abschnitt C={C}>Gemeinsam erleben</Abschnitt>
+      <div className="gem-regal" style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+        {eintraege.map((e) => (
+          <button key={e.key} onClick={e.offen ? () => go(e.ziel) : undefined}
+            aria-label={e.offen ? e.t : `${e.t}, öffnet am ${datum(e.ab)}`} style={{
+              flex: "0 0 auto", width: 176, minHeight: 168, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6,
+              padding: "14px 14px 13px", borderRadius: 18, textAlign: "left", cursor: e.offen ? "pointer" : "default",
+              border: `1px solid ${C.line}`, background: e.offen ? C.card : C.beige,
+              boxShadow: e.offen ? "0 12px 24px -20px rgba(120,60,110,.5)" : "none",
+            }}>
+            <span style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center" }}>
+              <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 13, background: C.goldPale, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 20, opacity: e.offen ? 1 : .6 }}>{e.icon}</span>
+              {!e.offen && <span aria-hidden="true" style={{ fontSize: 16 }}>🔒</span>}
+            </span>
+            <span style={{ fontFamily: serif, fontSize: 18, color: C.espresso, lineHeight: 1.25 }}>{e.t}</span>
+            <span style={{ fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.4 }}>{e.s}</span>
+            <span style={{ marginTop: "auto", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>
+              {e.offen ? "Jetzt offen ›" : `Öffnet in ${restText(e.rest)}`}
+            </span>
+            {!e.offen && <span style={{ fontFamily: sans, fontSize: 12.5, color: C.ink }}>am {datum(e.ab)}</span>}
+          </button>
+        ))}
       </div>
     </div>
   );

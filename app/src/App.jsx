@@ -35,7 +35,7 @@ import MitgliedSeite, { ProfilAnlegenHinweis } from "./MitgliedSeite";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
-import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen } from "./CommunityStart";
+import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben, gemeinsamEintraege, restText } from "./CommunityStart";
 import { alsPdf } from "./export";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
@@ -9225,7 +9225,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   // „Demnächst"-Kachel als Glaskachel (08.12.2026, Wunsch ilho): Buzlu cam,
   // 1 px Lichtkante, Linien-Ikone 1,5 pt in einer Glaskapsel — kein dunkles Bild mehr.
   const AppKarte = ({ x, kopie }) => (
-    <button onClick={() => go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} data-glas="1" className="s2g-glaskachel" style={{ flex: "0 0 auto", width: 156, minHeight: 172, padding: 16, borderRadius: 22, textAlign: "left", cursor: "pointer", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: 12, color: C.espresso }}>
+    <button onClick={() => x.tab && go(x.tab)} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} data-glas="1" className="s2g-glaskachel" style={{ flex: "0 0 auto", width: 156, minHeight: 172, padding: 16, borderRadius: 22, textAlign: "left", cursor: "pointer", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: 12, color: C.espresso }}>
       <span className="s2g-glaskachel-zeichen" style={{ width: 48, height: 48, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", color: C.gold }}><Sym e={x.icon} size={24} strich={1.5} /></span>
       <span style={{ display: "block", marginTop: "auto" }}>
         <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600, color: C.espresso, lineHeight: 1.25 }}>{x.t}</span>
@@ -9235,14 +9235,24 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   );
   // Themen laufen von links nach rechts, „Demnächst“ in die Gegenrichtung (Wunsch ilho, 07.12.2026).
   const hierWaechst = FUF_PLAKATE.find((p) => p.key === "hier-waechst")?.bild;
+  // „Demnächst“ enthält die Challenge und die gemeinsamen Bereiche mit
+  // Countdown; sie öffnen sich nach ihrem Datum (Wunsch ilho, 09.12.2026).
+  const zeitKarten = gemeinsamEintraege().map((e) => ({
+    icon: e.icon, t: e.t, tab: e.offen ? e.ziel : null,
+    s: e.offen ? "Jetzt offen ›" : `🔒 Öffnet in ${restText(e.rest)}`,
+  }));
+  const zeitTabs = gemeinsamEintraege().map((e) => e.ziel);
+  const regalItems = (g) => g.g === "Demnächst"
+    ? [...zeitKarten, ...g.items.filter((x) => !zeitTabs.includes(x.tab))]
+    : g.items;
   const AppRegale = () => appRegale.map((g, i) => (
     <div key={g.g}>
       {g.g === "Demnächst" && hierWaechst && (
         <img src={hierWaechst} alt="Hier wächst etwas, das mir am Herzen liegt – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />
       )}
       <Abschnitt>{g.g}</Abschnitt>
-      <LaufRegal laeuft={g.items.length >= 3} zurueck={i % 2 === 1} tempo={0.3 + i * 0.05}>
-        {(k) => g.items.map((x) => <AppKarte key={x.tab + (k ? "k" : "")} x={x} kopie={k} />)}
+      <LaufRegal laeuft={regalItems(g).length >= 3} zurueck={i % 2 === 1} tempo={0.3 + i * 0.05}>
+        {(k) => regalItems(g).map((x) => <AppKarte key={(x.tab || x.t) + (k ? "k" : "")} x={x} kopie={k} />)}
       </LaufRegal>
     </div>
   ));
@@ -9354,6 +9364,23 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
 
       {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
       <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
+
+      {/* Unter den Kanälen (Wunsch ilho, 09.12.2026): Beiträge der Coachinnen &
+          Expertinnen, dann „Gemeinsam erleben“ mit Countdown. */}
+      {!wort && !alleOffen && (
+        <>
+          <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Von Coachinnen & Expertinnen</Abschnitt>
+          {neueste.length > 0 ? (
+            <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
+          ) : (
+            <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px", marginBottom: 26, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55 }}>
+              Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
+            </div>
+          )}
+          <GemeinsamErleben C={C} go={go} />
+        </>
+      )}
+
       <Neuigkeiten C={C} go={go} />
 
 
@@ -9420,13 +9447,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         </>
       ) : (
         <>
-          {neueste.length > 0 && (
-            <>
-              <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Zuletzt hinzugefügt</Abschnitt>
-              <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
-            </>
-          )}
-
+          {/* „Zuletzt hinzugefügt“ steht jetzt oben unter den Kanälen. */}
           <ThemenRegal />
 
           {/* Ein Regal je Thema, das sie selbst gewaehlt hat — dann die uebrigen. */}
