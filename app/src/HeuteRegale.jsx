@@ -36,9 +36,8 @@ const REGALE = [
     { i: "📚", t: "Programme", s: "7 Tage Stress · 21 Tage Selbstwert", ziel: "programme", bild: THEMEN_BILDER.selbstwert },
     { i: "🧭", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", ziel: "reisen", b: 9 },
   ] },
-  // 09.12.2026 (Wunsch ilho): Titel „Meditationen & Rituale", ihr Video vorn.
+  // 09.12.2026 (Wunsch ilho): Titel „Meditationen & Rituale". 11.12.2026: Video-Karte wieder raus.
   { id: "rituale", t: "Meditationen & Rituale", alle: "rituale", karten: [
-    { i: "🧘", t: "Meditation", s: "Zum Ansehen & Hören · 2 Min", video: "/media/video/meditation_ruhe.mp4", bild: "/media/video/meditation_ruhe_poster.jpg" },
     { i: "🕯️", t: "Kerze & Räuchern", s: "Ein Zeichen an dich selbst", z: { nav: "tagebuch", sec: "rituale", ritual: "raeu" }, bild: RITUAL_VIDEOS.raeu?.poster || EB.kerze },
     { i: "🌳", t: "Zeit in der Natur", s: "Zwanzig Minuten ohne Ziel", z: { nav: "tagebuch", sec: "rituale", ritual: "natur" }, bild: RITUAL_VIDEOS.natur?.poster || EB.natur },
     { i: "🌕", t: "Mondrituale", s: "Im Rhythmus des Mondes", ziel: "mondrituale", bild: EB.mond },
