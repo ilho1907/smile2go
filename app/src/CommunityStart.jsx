@@ -206,7 +206,7 @@ export function Neuigkeiten({ C, go }) {
 /* ── 3 · Von unseren Expertinnen: Kurse, Angebote, Challenges, Programme ── */
 const TYP_NAME = { kurs: "Kurs", paket: "Paket", retreat: "Retreat", shop: "Shop" };
 
-export function ExpertinnenAngebote({ C, go }) {
+export function ExpertinnenAngebote({ C, go, nachBild = null }) {
   const [angebote, setAngebote] = useState(null);
   useEffect(() => { ladeAlleAngebote().then((d) => setAngebote(d || [])); }, []);
   const magisch = FUF_PLAKATE.find((p) => p.key === "gemeinsam-magisch")?.bild;
@@ -229,6 +229,7 @@ export function ExpertinnenAngebote({ C, go }) {
     <div>
       {/* Statt Überschrift „Unsere Angebote“ das Bild „Gemeinsam sind wir magisch“ (Wunsch ilho, 07.12.2026) */}
       {magisch && <img src={magisch} alt="Gemeinsam sind wir magisch – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />}
+      {nachBild}
 
       {zeile("Challenges", "Alle ›", "challenges")}
       <div className="gem-regal" style={{ ...regal, marginBottom: 18 }}>
