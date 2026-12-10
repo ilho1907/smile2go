@@ -9370,8 +9370,10 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
       <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
 
-      {/* Unter den Kanälen (Wunsch ilho, 09.12.2026): Beiträge der Coachinnen &
-          Expertinnen, dann „Gemeinsam erleben“ mit Countdown. */}
+      {/* Community-Neuigkeiten direkt unter den Kanälen (Wunsch ilho, 10.12.2026) */}
+      <Neuigkeiten C={C} go={go} />
+
+      {/* Danach die Beiträge der Coachinnen & Expertinnen (Wunsch ilho, 09.12.2026). */}
       {!wort && !alleOffen && (
         <>
           <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Von Coachinnen & Expertinnen</Abschnitt>
@@ -9382,25 +9384,11 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
               Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
             </div>
           )}
-          <GemeinsamErleben C={C} go={go} />
-          {/* Rituale & Meditation (Wunsch ilho, 09.12.2026): geführte Videos zum
-              Ankommen. Weitere Videos einfach in RITUAL_MEDITATION_VIDEOS ergänzen. */}
-          <Abschnitt>Rituale & Meditation</Abschnitt>
-          <div style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 26px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
-            {RITUAL_MEDITATION_VIDEOS.map((v) => (
-              <div key={v.k} style={{ flex: "0 0 auto", width: 200, borderRadius: 18, overflow: "hidden", border: `1px solid ${C.line}`, background: C.card }}>
-                <RitualVideo video={v.video} poster={v.poster} titel={v.t} />
-                <div style={{ padding: "11px 14px 13px" }}>
-                  <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: C.espresso, lineHeight: 1.25 }}>{v.t}</div>
-                  <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, lineHeight: 1.4, marginTop: 3 }}>{v.s}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* „Rituale & Meditation“ aus der Community genommen (Wunsch ilho, 10.12.2026):
+              steht schon auf Heute. RITUAL_MEDITATION_VIDEOS bleibt für später. */}
         </>
       )}
 
-      <Neuigkeiten C={C} go={go} />
 
 
       {!wort && !alleOffen && (
@@ -9408,7 +9396,8 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
           {/* 3 · Von unseren Expertinnen */}
           {/* „Unsere Expertinnen“ vorerst ausgeblendet — Coachinnen und
               Expertinnen findet sie über die Suche darüber. */}
-          <ExpertinnenAngebote C={C} go={go} />
+          {/* „Gemeinsam erleben“ direkt unter dem Bild „Gemeinsam sind wir magisch“ (Wunsch ilho, 10.12.2026) */}
+          <ExpertinnenAngebote C={C} go={go} nachBild={<GemeinsamErleben C={C} go={go} />} />
           {/* Foren in der App entfernt (07.12.2026): das Forum kommt auf die Website. */}
           <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
         </>
