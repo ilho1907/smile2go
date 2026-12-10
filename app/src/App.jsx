@@ -7566,7 +7566,7 @@ function AppGuide() {
         <IntroFenster key={introRunde} wiederholung beiEnde={() => setIntroRunde((n) => n + 1)} />
         <div style={{ fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso, marginTop: 14 }}>Das Fenster zu deinem Tag</div>
         <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, marginTop: 4, lineHeight: 1.55 }}>
-          Dieses Video begrüßt dich nach der Anmeldung. Danach öffnet sich dein Fenster: Jeden Morgen sagst du auf „Heute“, wie deine Energie ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
+          Dieses Fenster begrüßt dich nach der Anmeldung und öffnet sich zu deinem Tag: Jeden Morgen sagst du auf „Heute“, wie deine Energie ist, und ilho richtet den Tag danach aus, mit Impuls, Karte und Ritual, die zu dir passen.
         </div>
       <Card style={{ marginBottom: 20, padding: 10, background: `linear-gradient(135deg, ${C.card}, ${C.goldPale})` }}>
         {!ab ? (
