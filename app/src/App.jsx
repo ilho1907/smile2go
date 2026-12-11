@@ -8827,7 +8827,7 @@ const WhatsAppZeichen = () => (
   </span>
 );
 
-function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias = "", anon = false, addPunkte, punkte = 0 }) {
+function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias = "", anon = false, addPunkte, punkte = 0, angebotStand = {} }) {
   const [forum, setForum] = useState(null);       // offener Forum-Kanal
   const [forumZahlen, setForumZahlen] = useState({}); // Beiträge je Forum-Kanal
   useEffect(() => { if (!forum) ladeForumZahlen().then(setForumZahlen); }, [forum]);
@@ -9470,7 +9470,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
               Expertinnen findet sie über die Suche darüber. */}
           {/* „Gemeinsam erleben“ entfernt (Wunsch ilho, 11.12.2026): steht schon bei den Challenges
               und mit Countdown unter „Mehr › Demnächst“. */}
-          <ExpertinnenAngebote C={C} go={go} />
+          <ExpertinnenAngebote C={C} go={go} stand={angebotStand} />
           {/* Forum: seit 11.12.2026 wieder in der App, nach Themen (ThemenRegal weiter unten).
               Das Plakat „Gemeinsam sind wir magisch“ ist aus der Community genommen. */}
           <Karussell karten={FUF_PLAKATE.filter((p) => p.key !== "gemeinsam-magisch")} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
@@ -13836,7 +13836,7 @@ export default function IlhoApp() {
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
               {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} onPunkte={() => setPkModal(true)} />{/* 09.12.2026 (Wunsch ilho): Challenges (alle) und s2g Radio wieder oben auf Heute */}<HeuteLeiste go={go} punkte={punkte} openPunkte={() => setPkModal(true)} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
-              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} openThema={(id) => { setThemaId(id); go("thema"); }} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
+              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} openThema={(id) => { setThemaId(id); go("thema"); }} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} angebotStand={{ dankbarkeit21: Object.keys(ch369?.archiv || {}).length, ...Object.fromEntries(Object.entries(prefs.programme || {}).map(([id, v]) => [id, v?.tag || 0])) }} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
               {/* 10.12.2026: CoachingReiter bleibt im Code, bis Coachinnen & Expertinnen starten. */}
               {tab === "begleitung" && <MehrReiter C={C} go={go} bindung={bindung} demnaechst={<DemnaechstRegal go={go} />} ohne={demnaechstTabs()} />}
@@ -13853,7 +13853,7 @@ export default function IlhoApp() {
               {tab === "mehr" && <><MediaBanner video={S2GVID.mehr} poster={S2GIMG.mehr} title="Entdecken" subtitle="Zehn Themen für dich" height={190} /><Mehr aufgaben={aufgaben} go={go} setJournalSec={setJournalSec} addPunkte={addPunkte} punkte={punkte} bindung={bindung} istCoach={istCoach} openPunkte={() => setPkModal(true)} openThema={(id) => { setThemaId(id); go("thema"); }} openExpertin={openExpertin} /><HeuteKatalog go={go} metime={metime} punkte={punkte} prefs={prefs} setPrefs={setPrefs} openPunkte={() => setPkModal(true)} drawn={drawn} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} openThema={(id) => { setThemaId(id); go("thema"); }} /></>}
               {tab === "thema" && <ThemaScreen id={themaId} go={go} bindung={bindung} prefs={prefs} setPrefs={setPrefs} addPunkte={addPunkte} />}
               {tab === "ziele" && <><MediaBanner video={S2GVID.ziele} poster={S2GIMG.ziele} title="Ziele" subtitle="Deine Richtung, dein Nordstern" height={190} /><Ziele ziele={ziele} setZiele={setZiele} addPunkte={addPunkte} /></>}
-              {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} dabei={prefs.challengesDabei || []} setDabei={(ids) => setPrefs((p) => ({ ...p, challengesDabei: ids }))} /></>}
+              {tab === "challenges" && <><Kopf name="challenges_kopf" hoehe={190} rand="0" /><Challenges go={go} stand={{ dankbarkeit21: Object.keys(ch369?.archiv || {}).length, ...Object.fromEntries(Object.entries(prefs.programme || {}).map(([id, v]) => [id, v?.tag || 0])) }} dabei={prefs.challengesDabei || []} setDabei={(ids) => setPrefs((p) => ({ ...p, challengesDabei: ids }))} /></>}
               {tab === "shop" && <Shop go={go} email={user || ""} prefs={prefs} setPrefs={setPrefs} />}
               {tab === "schlaf" && <Schlaf addPunkte={addPunkte} prefs={prefs} setPrefs={setPrefs} />}
               {tab === "favoriten" && <Favoriten C={C} prefs={prefs} setPrefs={setPrefs} oeffne={(z) => { if (z.sec) setJournalSec(z.sec); setJournalRitual(z.ritual || null); go(z.nav || "heute"); }} />}

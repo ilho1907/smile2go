@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CHALLENGES } from "./challenges";
 import { Ikon } from "./Ikon";
 import { FARBEN, aktivesThema } from "./themen";
+import { AngebotsBild, Plakette, TageSpur, tageAus } from "./ChallengeBild";
 
 // Eigene Töne der Seite; in der dunklen Darstellung kommen sie aus dem Thema.
 const F_HELL = { pflaume: "#3A1F3D", tinte: "#5B4A5E", gold: "#B0852F", linie: "#EBD9E4", rosa: "#C05A72", karte: "#FFFDFE", zart: "#FBEFF7", zart2: "#F4DDEC" };
@@ -14,6 +15,8 @@ const F = new Proxy({}, {
     ? { pflaume: FARBEN.espresso, tinte: FARBEN.ink, gold: FARBEN.goldSoft, linie: FARBEN.line, rosa: FARBEN.rose, karte: FARBEN.card, zart: FARBEN.goldPale, zart2: FARBEN.roseSoft }
     : F_HELL)[k],
 });
+// Dieselben Töne in der Form, die Plakette und TageSpur erwarten.
+const PLAKETTE = new Proxy({}, { get: (_, k) => ({ goldPale: F.zart, espresso: F.pflaume, gold: F.gold, plum: F.rosa, line: F.linie })[k] });
 // Lokales Datum (nicht UTC), wie zeitweise.js und der Countdown in der Community.
 const heuteISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const datum = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
@@ -30,7 +33,7 @@ function Zeile({ ikon, label, wert }) {
   );
 }
 
-function Karte({ c, offen, umschalten, go, dabei, setDabei }) {
+function Karte({ c, offen, umschalten, go, dabei, setDabei, fertig = 0, wann = "", gesperrt = false }) {
   const istDabei = (dabei || []).includes(c.id);
   const mitmachen = () => {
     // Merken, damit die Challenge auf „Heute" unter „Deine Challenge" steht.
@@ -40,18 +43,33 @@ function Karte({ c, offen, umschalten, go, dabei, setDabei }) {
   };
   const zeitraum = c.start && c.ende ? `${datum(c.start)} – ${datum(c.ende)}` : c.ende ? `bis ${datum(c.ende)}` : c.start ? `ab ${datum(c.start)}` : "";
   return (
-    <div style={{ background: F.karte, border: `1px solid ${F.linie}`, borderRadius: 22, padding: 18, marginBottom: 14, boxShadow: "0 12px 26px -22px rgba(60,16,50,.45)" }}>
-      <button onClick={umschalten} aria-expanded={offen} style={{ all: "unset", cursor: "pointer", display: "flex", gap: 14, alignItems: "center", width: "100%" }}>
-        <span style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 14, background: `linear-gradient(150deg, ${F.zart}, ${F.zart2})`, color: F.rosa, display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ikon n="pokal" size={22} /></span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 20, lineHeight: 1.2, color: F.pflaume }}>{c.titel}</span>
-          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: F.tinte, marginTop: 4 }}>von {c.von} · {c.thema}</span>
+    <div style={{ background: F.karte, border: `1px solid ${F.linie}`, borderRadius: 22, marginBottom: 18, overflow: "hidden", boxShadow: "0 16px 30px -22px rgba(60,16,50,.5)" }}>
+      {/* 11.12.2026 (Wunsch ilho): visueller — Bild oben, Angaben als Plaketten, Tage als Punkte */}
+      <button onClick={umschalten} aria-expanded={offen} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }}>
+        <AngebotsBild bild={c.bild} ikon={c.ikon || "pokal"} etikett={c.thema || "Challenge"} stand={wann} titel={c.titel} hoehe={184} rund="0" />
+        <span style={{ display: "block", padding: "14px 18px 4px" }}>
+          <span style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <Plakette C={PLAKETTE} ikon="uhr">{c.dauer}</Plakette>
+            <Plakette C={PLAKETTE} ikon="funke">{(c.punkte || "").split("·").pop().trim()}</Plakette>
+            <Plakette C={PLAKETTE} ikon="person">{c.von}</Plakette>
+          </span>
+          {tageAus(c.dauer) > 0 && (
+            <span style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14 }}>
+              <TageSpur C={PLAKETTE} anzahl={tageAus(c.dauer)} erledigt={fertig} />
+              <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, fontWeight: 600, color: F.pflaume, whiteSpace: "nowrap" }}>
+                {fertig >= tageAus(c.dauer) ? "Geschafft" : fertig ? `Tag ${fertig} von ${tageAus(c.dauer)}` : "Noch nicht begonnen"}
+              </span>
+            </span>
+          )}
+          <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 48, fontFamily: "system-ui, sans-serif", fontSize: 15, fontWeight: 600, color: F.pflaume }}>
+            {offen ? "Weniger anzeigen" : "So funktioniert sie"}
+            <span style={{ fontSize: 20, color: F.tinte, transform: offen ? "rotate(90deg)" : "none", transition: "transform .2s" }}>›</span>
+          </span>
         </span>
-        <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 20, color: F.tinte, transform: offen ? "rotate(90deg)" : "none", transition: "transform .2s" }}>›</span>
       </button>
 
       {offen && (
-        <div style={{ marginTop: 14, borderTop: `1px solid ${F.linie}`, paddingTop: 10 }}>
+        <div style={{ margin: "0 18px 18px", borderTop: `1px solid ${F.linie}`, paddingTop: 10 }}>
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, lineHeight: 1.55, color: F.pflaume, margin: "4px 0 8px" }}>{c.beschreibung}</p>
           {c.ablauf?.length > 0 && (
             <ul style={{ margin: "0 0 6px 20px", padding: 0, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.6, color: F.tinte }}>
@@ -65,7 +83,12 @@ function Karte({ c, offen, umschalten, go, dabei, setDabei }) {
           <Zeile ikon="funke" label="Punkte" wert={c.punkte} />
           <Zeile ikon="geschenk" label="Belohnung" wert={c.belohnung} />
           <Zeile ikon="weg" label="Link" wert={c.link?.url ? c.link.url.replace(/^https?:\/\//, "") : ""} />
-          {(c.link?.url || c.link?.nav) && (
+          {gesperrt && (
+            <p style={{ margin: "12px 0 0", padding: "12px 14px", borderRadius: 14, background: F.zart, fontFamily: "system-ui, sans-serif", fontSize: 15, lineHeight: 1.5, color: F.pflaume }}>
+              Öffnet sich am {datum(c.start)} von selbst — dann kannst du mitmachen.
+            </p>
+          )}
+          {!gesperrt && (c.link?.url || c.link?.nav) && (
             <button onClick={mitmachen} style={{ marginTop: 12, width: "100%", border: 0, borderRadius: 16, padding: "14px 18px", cursor: "pointer", background: `linear-gradient(135deg, #C1913C, ${F.rosa})`, color: "#fff", fontFamily: "system-ui, sans-serif", fontSize: 16.5, fontWeight: 600 }}>
               {istDabei ? "Weitermachen" : "Mitmachen"}
             </button>
@@ -84,7 +107,7 @@ const istNeu = (c, heute) => {
 // Startet später = öffnet sich von selbst an ihrem Tag.
 const kommtNoch = (c, heute) => c.start && c.start > heute;
 
-export default function Challenges({ go, dabei = [], setDabei }) {
+export default function Challenges({ go, dabei = [], setDabei, stand = {} }) {
   const [offen, setOffen] = useState(CHALLENGES.length === 1 ? CHALLENGES[0].id : null);
   const heute = heuteISO();
   const laufend = CHALLENGES.filter((c) => (!c.ende || c.ende >= heute) && !kommtNoch(c, heute));
@@ -93,7 +116,8 @@ export default function Challenges({ go, dabei = [], setDabei }) {
   const neu = laufend.filter((c) => istNeu(c, heute));
   const themen = [...new Set(laufend.map((c) => c.thema || "Weitere"))];
   const liste = (arr) => arr.map((c) => (
-    <Karte key={c.id} c={c} go={go} dabei={dabei} setDabei={setDabei} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
+    <Karte key={c.id} c={c} go={go} fertig={stand[c.id] || 0} gesperrt={kommtNoch(c, heute)}
+      wann={kommtNoch(c, heute) ? `Startet am ${datum(c.start)}` : c.ende && c.ende < heute ? "Beendet" : "Läuft gerade"} dabei={dabei} setDabei={setDabei} offen={offen === c.id} umschalten={() => setOffen(offen === c.id ? null : c.id)} />
   ));
   const ueberschrift = { fontFamily: "Georgia, serif", fontSize: 19, color: F.pflaume, margin: "22px 0 12px" };
   return (
@@ -113,8 +137,14 @@ export default function Challenges({ go, dabei = [], setDabei }) {
           <div style={ueberschrift}>{t}</div>
           {liste(laufend.filter((c) => (c.thema || "Weitere") === t))}
         </div>
-      )) : (
+      )) : bald.length === 0 && (
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: F.tinte }}>Gerade läuft keine Challenge. Schau bald wieder vorbei.</p>
+      )}
+      {bald.length > 0 && (
+        <>
+          <div style={ueberschrift}>Startet bald</div>
+          {liste(bald)}
+        </>
       )}
       {beendet.length > 0 && (
         <>
