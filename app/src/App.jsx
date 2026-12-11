@@ -10261,16 +10261,8 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
         </div>
       )}
 
-      {/* Themen: nach dem sortiert, was gerade los ist */}
-      <div style={{ marginTop: 26 }}>
-        <Karussell
-          titel="Themen & Bereiche"
-          unter="Was beschäftigt dich gerade?"
-          karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id] }))}
-          onOeffnen={(k) => openThema?.(k.key)}
-          stil={{ marginBottom: 8 }}
-        />
-      </div>
+      {/* „Themen & Bereiche" steht seit 11.12.2026 (Wunsch ilho) nur noch in der Community, unter „Ein Geschenk für dich". */}
+      <div style={{ marginTop: 18 }} />
 
       {/* Lichtpunkte-Karte hier entfernt (11.12.2026, Wunsch ilho) — Lichtpunkte stehen schon oben.
           Shop-Knopf bleibt ausgeblendet (09.12.2026) — wieder an: zeitweise.js „shop" */}
