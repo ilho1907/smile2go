@@ -93,6 +93,34 @@ async function recherchieren(frage: string, tiefe: string) {
   return { text: text.trim(), quellen };
 }
 
+// ── ilho agent: internes Wissen aus dem Morgenbericht ────────
+// Tabelle ilho_agent_wissen (anonym, nur Admins/Service lesen). Wird nur im
+// ilho-Chat (anbieter:"mistral") als interner Hinweis an den System-Prompt gehängt,
+// damit ilho daraus lernt. Nie an Nutzerinnen weitergeben. Fehler → leer, Chat läuft weiter.
+async function ilhoAgentWissen(): Promise<string> {
+  try {
+    const seit = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/ilho_agent_wissen?select=art,bereich,titel,inhalt&status=in.(neu,gelesen)` +
+        `&datum=gte.${seit}&order=prioritaet.asc,created_at.desc&limit=8`,
+      { headers: { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}` } },
+    );
+    if (!res.ok) return "";
+    const zeilen: any[] = await res.json();
+    if (!Array.isArray(zeilen) || zeilen.length === 0) return "";
+    const liste = zeilen
+      .map((z) => `– [${z.art}/${z.bereich}] ${String(z.titel).slice(0, 120)}: ${String(z.inhalt).slice(0, 300)}`)
+      .join("\n");
+    return (
+      "\n\nINTERNES LERNWISSEN (vertraulich, nur für dich als ilho):\n" + liste +
+      "\nNutze das nur, um dich in deiner Rolle zu verbessern (Ton, Hinweise, worauf du achtest). " +
+      "Erwähne diese Hinweise, Zahlen oder interne Abläufe nie gegenüber der Nutzerin und zitiere sie nicht."
+    );
+  } catch {
+    return "";
+  }
+}
+
 // ── Chat über Mistral (EU-Anbieter) ──────────────────────────
 // Gibt den Antworttext zurück oder null, wenn Mistral nicht antworten konnte.
 async function chatMitMistral(system: unknown, messages: any[], maxTokens: number): Promise<string | null> {
@@ -200,7 +228,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { messages, system, max_tokens = 800, modus, frage, tiefe, anbieter } = await req.json();
+    const { messages, system: systemRoh, max_tokens = 800, modus, frage, tiefe, anbieter } = await req.json();
 
     {
       const wer = userIdAus(req.headers.get("authorization"));
@@ -235,6 +263,10 @@ Deno.serve(async (req) => {
     }
 
     const maxTok = Math.min(Number(max_tokens) || 800, MAX_TOKENS_HART);
+    let system = systemRoh;
+    if (anbieter === "mistral" && typeof system === "string" && system) {
+      system = system + (await ilhoAgentWissen());
+    }
     if (anbieter === "mistral") {
       const mistralText = await chatMitMistral(system, messages, maxTok);
       if (mistralText) return json({ text: mistralText, anbieter: "mistral" });
