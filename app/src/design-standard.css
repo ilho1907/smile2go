@@ -47,8 +47,10 @@
   --s2g-t-basis: 17px;   /* Grundgröße, Navigation, Knöpfe */
   --s2g-t-text: 17px;    /* Fließtext 17–18 */
   --s2g-zeile: 1.45;
-  --s2g-t-fuss: 13px;
-  --s2g-t-min: 11px;     /* darunter nie */
+  --s2g-t-fuss: 15px;
+  --s2g-t-klein: 15px;   /* Fußnoten, Meta, Chips (vom Netz angehoben) */
+  --s2g-t-min: 13px;     /* darunter nie (Lesbarkeit, 09.12.2026) */
+  --s2g-t-tab: 12px;     /* Tableiste: fünf Reiter auf 360 dp */
 
   /* ── Semantische Farben (aus dem Thema) ── */
   --s2g-farbe-hintergrund: var(--s2g-hintergrund, #FBF6FA);
@@ -76,14 +78,14 @@
 /* ── Rahmen: alle schwebenden Leisten und Sheets so breit wie die App ── */
 .s2g-tabzone, .s2g-kompakt, .s2g-blatt { max-width: var(--s2g-rahmen) !important; }
 
-/* ── Schrift: Grundgröße 17, nie unter 11 ── */
+/* ── Schrift: Grundgröße 17, nie unter 13 ── */
 body { font-size: var(--s2g-t-basis); }
 /* Eingabefelder mit 16 pt und mehr: sonst zoomt iOS beim Antippen hinein. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 textarea, select { font-size: max(16px, 1em); }
 /* Vom Mindestschrift-Netz (standardNetz.js) markierte Inline-Größen unter 11 pt */
 [data-s2g-min] { font-size: var(--s2g-t-min) !important; }
-.s2g-tableiste button span { font-size: var(--s2g-t-min) !important; }
+.s2g-tableiste button span { font-size: var(--s2g-t-tab) !important; }
 
 /* ── Tippflächen ── */
 .s2g-zurueck { height: var(--s2g-tippflaeche); }
@@ -171,7 +173,8 @@ button[aria-busy="true"] { opacity: 0.72 !important; cursor: progress !important
 @keyframes s2gKreisel { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .s2g-kreisel { animation-duration: 2.4s; } }
 
-/* ── Fließtext: 17 pt, Zeilenhöhe 1,45 (vom Netz markierte Absätze) ── */
+/* ── Lesbare Schrift (vom Netz markiert): 13–14,9 → 15, 15–16,9 → 17 ── */
+[data-s2g-klein] { font-size: var(--s2g-t-klein) !important; }
 [data-s2g-text] { font-size: var(--s2g-t-text) !important; line-height: var(--s2g-zeile) !important; }
 
 /* ── Texte laufen nicht aus Karten, Listen und Formularen ── */
