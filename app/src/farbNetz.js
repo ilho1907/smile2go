@@ -14,6 +14,7 @@ const ZIEL = {
   rosenquarz: { h: 345, s: 0.72 },
   smaragdbronze: { h: 165, s: 0.6 },
   pflaume: { h: 337, s: 0.55 },
+  wellbeing: { h: 26, s: 0.27 },
 };
 
 export const aktuellesZiel = () =>

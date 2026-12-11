@@ -14,7 +14,7 @@ export const THEMEN = [
     // Pantone Color of the Year 2027 Aqua Splash, Palette „Surf & Turf“ (Meer und Sand).
     // ilho 08.12.: nicht blau — Hauptfarbe aus Cuban Sand (abgedunkelt für Lesbarkeit),
     // Grund Seed Pearl, Schimmer Sun Kiss; Aqua Splash nur als leiser Hauch.
-    id: "wellbeing", panel: "linear-gradient(160deg, #A8876C 0%, #5E4636 100%)", panelZeichen: "#CFEDEE", punkt: "rgba(134,102,77,.10)", nav: "rgba(255,253,249,.88)", name: "Wellbeing Sand", art: "hell",
+    id: "wellbeing", panel: "linear-gradient(160deg, #A8876C 0%, #5E4636 100%)", panelZeichen: "#CFEDEE", punkt: "rgba(134,102,77,.10)", nav: "rgba(255,253,249,.88)", name: "Aqua Splash & Sand", art: "hell", nachtId: "wellbeing-nacht",
     vorschau: ["#F8F3EA", "#EBD0BB", "#C1A58D", "#86664D"],
     grund: "radial-gradient(90% 40% at 8% 0%, #F1DCCB 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #DDEFEA 0%, transparent 60%), #F8F3EA",
     farben: {
@@ -208,6 +208,17 @@ export const THEMEN = [
       rose: "#D8B49C", roseSoft: "#2E2328", plum: "#E7C4D2", aufGold: "#241A1F",
     },
   },
+  {
+    id: "wellbeing-nacht", panel: "linear-gradient(160deg, #6E5442 0%, #241A14 100%)", panelZeichen: "#CFEDEE", punkt: "rgba(207,237,238,.07)", nav: "rgba(30,24,20,.62)", name: "Aqua Splash & Sand Nacht", art: "dunkel", nurDarstellung: true, tief: "#5E4636",
+    vorschau: ["#1C1714", "#D8B79C", "#9FD8D6", "#EBD0BB"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(134,102,77,.40) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(159,216,214,.14) 0%, transparent 60%), #1C1714",
+    farben: {
+      cream: "#1C1714", card: "#29211C", beige: "#231C18", line: "#40352D",
+      gold: "#D8B79C", goldSoft: "#C1A58D", goldPale: "#382B23",
+      espresso: "#F8F3EA", ink: "#C3B7AC", sage: "#8CC79A",
+      rose: "#9FD8D6", roseSoft: "#2C2420", plum: "#EBD0BB", aufGold: "#231A14",
+    },
+  },
 ];
 
 /* Darstellung: "hell", "dunkel" oder "auto" (folgt dem Gerät). */
@@ -231,7 +242,7 @@ const glas = (hex, a) => {
 
 // Farbe wählen (Profil › App-Einstellungen › Farbe): Hell-Thema merken,
 // die App zeichnet sich über dasselbe Ereignis neu wie bei der Darstellung.
-export const WAEHLBARE_THEMEN = ["champagner", "pflaume", "mondstein", "amethyst", "rosenquarz", "smaragdbronze"];
+export const WAEHLBARE_THEMEN = ["champagner", "wellbeing", "pflaume", "mondstein", "amethyst", "rosenquarz", "smaragdbronze"];
 export function gewaehltesThema() {
   let id = STANDARD_THEMA;
   try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}
