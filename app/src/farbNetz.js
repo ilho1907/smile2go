@@ -16,8 +16,20 @@ const ZIEL = {
   pflaume: { h: 337, s: 0.55 },
 };
 
-export const aktuellesZiel = () =>
-  typeof document === "undefined" ? null : ZIEL[document.documentElement.dataset.farbe] || null;
+// Eigene Farbe pro Reiter (11.12.2026, ilho): fest eingetragene Markentöne
+// drehen sich auf Entdecken nach Aqua, in der Community nach Koralle, auf Mehr
+// nach Flieder. Heute bleibt beim Thema. Gesetzt von themen.js (data-reiter).
+const REITER_ZIEL = {
+  mehr: { h: 183, s: 0.75 },
+  gemeinschaft: { h: 10, s: 1 },
+  begleitung: { h: 283, s: 1 },
+};
+
+export const aktuellesZiel = () => {
+  if (typeof document === "undefined") return null;
+  const d = document.documentElement.dataset;
+  return REITER_ZIEL[d.reiter] || ZIEL[d.farbe] || null;
+};
 
 function zuHsl(r, g, b) {
   r /= 255; g /= 255; b /= 255;
@@ -146,7 +158,7 @@ export function starteFarbNetz() {
     const wurzel = document.getElementById("root");
     if (!wurzel) return;
     new MutationObserver(planen).observe(wurzel, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
-    new MutationObserver(() => { blattZiel = undefined; planen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-farbe"] });
+    new MutationObserver(() => { blattZiel = undefined; planen(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-farbe", "data-reiter"] });
     new MutationObserver(() => { blattZiel = undefined; planen(); }).observe(document.head, { childList: true });
     pruefen();
   };
