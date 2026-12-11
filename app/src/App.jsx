@@ -9390,7 +9390,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
               unter „Ein Geschenk für dich": Geschenke der Coachinnen & Expertinnen,
               wöchentlich erneuert (Wunsch ilho, 11.12.2026). */}
           <Karussell
-            karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
+            karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id] }))}
             onOeffnen={(k) => openThema?.(k.key)}
             stil={{ marginBottom: 26 }}
           />
@@ -10262,26 +10262,25 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
         <Karussell
           titel="Themen & Bereiche"
           unter="Was beschäftigt dich gerade?"
-          karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
+          karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id] }))}
           onOeffnen={(k) => openThema?.(k.key)}
           stil={{ marginBottom: 8 }}
         />
       </div>
 
-      {/* Shop & Lichtpunkte — klein, am Ende */}
-      <div style={{ display: "grid", gridTemplateColumns: zeitweiseAn("shop") ? "1fr 1fr" : "1fr", gap: 10, marginTop: 10 }}>
-        {/* Shop-Knopf ausgeblendet (09.12.2026, Wunsch ilho) — wieder an: zeitweise.js „shop" */}
-        {[zeitweiseAn("shop") && { ikon: "kerze", t: "smile2go Shop", s: "Für deine Rituale", fn: () => go("shop") },
-          { ikon: "geschenk", t: "Lichtpunkte", s: "Einlösen & Gutscheine", fn: () => openPunkte?.() }].filter(Boolean).map((z) => (
-          <Card key={z.t} onClick={z.fn} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", marginBottom: 0 }}>
-            <span style={{ width: 38, height: 38, borderRadius: 12, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n={z.ikon} size={20} /></span>
+      {/* Lichtpunkte-Karte hier entfernt (11.12.2026, Wunsch ilho) — Lichtpunkte stehen schon oben.
+          Shop-Knopf bleibt ausgeblendet (09.12.2026) — wieder an: zeitweise.js „shop" */}
+      {zeitweiseAn("shop") && (
+        <div style={{ marginTop: 10 }}>
+          <Card onClick={() => go("shop")} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 12px", marginBottom: 0 }}>
+            <span style={{ width: 38, height: 38, borderRadius: 12, background: C.goldPale, color: C.plum, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Ikon n="kerze" size={20} /></span>
             <span style={{ minWidth: 0 }}>
-              <span style={{ display: "block", fontFamily: sans, fontSize: 15, fontWeight: 700, color: C.espresso }}>{z.t}</span>
-              <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>{z.s}</span>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 15, fontWeight: 700, color: C.espresso }}>smile2go Shop</span>
+              <span style={{ display: "block", fontFamily: sans, fontSize: 12.5, color: C.ink }}>Für deine Rituale</span>
             </span>
           </Card>
-        ))}
-      </div>
+        </div>
+      )}
 
       {/* Blatt von unten: die Angebote einer Kachel */}
       {blatt && createPortal(

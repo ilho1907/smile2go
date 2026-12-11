@@ -151,21 +151,21 @@ export function KanalZeichen({ art, groesse = 46 }) {
 export function KanaeleLeiste({ C, kanaele = [] }) {
   const [hinweis, setHinweis] = useState("");
   const kachel = {
-    flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 6px 12px",
-    borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textDecoration: "none", cursor: "pointer",
-    fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.espresso,
+    flex: 1, minWidth: 0, minHeight: 48, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, padding: "8px 6px",
+    borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, textDecoration: "none", cursor: "pointer",
+    fontFamily: sans, fontSize: 13.5, fontWeight: 600, color: C.espresso,
   };
   return (
-    <div style={{ marginBottom: 24 }}>
+    <div style={{ marginBottom: 20 }}>
       <Abschnitt C={C}>Unsere Kanäle</Abschnitt>
-      <div data-farbe-ok style={{ display: "flex", gap: 10 }}>
+      <div data-farbe-ok style={{ display: "flex", gap: 8 }}>
         {kanaele.map((k) => k.url ? (
           <a key={k.art} href={k.url} target="_blank" rel="noopener noreferrer" style={kachel}>
-            <KanalZeichen art={k.art} />{k.t}
+            <KanalZeichen art={k.art} groesse={26} />{k.t}
           </a>
         ) : (
           <button key={k.art} onClick={() => { setHinweis(`${k.t}: Der Link folgt in Kürze.`); setTimeout(() => setHinweis(""), 3000); }} style={{ ...kachel, opacity: .8 }}>
-            <KanalZeichen art={k.art} />{k.t}
+            <KanalZeichen art={k.art} groesse={26} />{k.t}
           </button>
         ))}
       </div>
@@ -664,10 +664,10 @@ export function GemeinsamErleben({ C, go }) {
 export function SchatzkisteText({ C }) {
   const [offen, setOffen] = useState(false);
   const sans = "system-ui, sans-serif";
-  const absatz = { fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.55, margin: 0 };
+  const absatz = { fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45, margin: 0 };
   return (
-    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px 8px", marginBottom: 26 }}>
-      <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, lineHeight: 1.25, marginBottom: 8 }}>Ein Geschenk für dich 🎁</div>
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 15, padding: "12px 15px 0", marginBottom: 16 }}>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: 17, color: C.espresso, lineHeight: 1.25, marginBottom: 4 }}>Ein Geschenk für dich 🎁</div>
       <p style={absatz}>Jede Woche überraschen dich unsere Coachinnen und Expertinnen mit neuen Geschenken.</p>
       {offen && (
         <>
@@ -676,7 +676,7 @@ export function SchatzkisteText({ C }) {
         </>
       )}
       <button type="button" onClick={() => setOffen((v) => !v)} aria-expanded={offen}
-        style={{ display: "block", minHeight: 48, border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>
+        style={{ display: "block", minHeight: 44, border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14, fontWeight: 600, color: C.plum }}>
         {offen ? "Weniger anzeigen" : "Weiterlesen ›"}
       </button>
     </div>
