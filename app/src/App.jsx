@@ -55,7 +55,7 @@ import { VIDEO as S2GVID, IMG as S2GIMG, KARTEN as S2GKARTEN, FEUER_VIDEO, FEUER
 import { sprich, stoppSprache, spracheMoeglich, stimmeAn, stimmeSetzen,
   hoereZu, zuhoerenMoeglich, sperrbildschirm } from "./sprache";
 import { meinKontoStatus } from "./supabase";
-import { Leer } from "./Zustand";
+import { Laden, Leer, Fehler } from "./Zustand";
 import { House as LuHouse, Compass as LuCompass, HeartHandshake as LuHeartHandshake, Users as LuUsers, UserRound as LuUserRound } from "lucide-react";
 import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gibDossierFrei, ladeEigenesDossier, logEvent, speichereSessionNotiz, gibSessionNotizFrei, ladeSessionNotizen, merkeInhalt, sucheInhalte, recherchiere, brauchtZweitenFaktor, bindungBeenden, tagesAktivitaet, ladeTageserinnerung, speichereTageserinnerung, ladeInhaltsUebersicht, holeAudio, ladeStimmProfil, speichereStimmProfil, widerrufeStimme, STIMME_EINWILLIGUNG_TEXT,
   ladeMeineBindung, mitCoachVerbinden, ladeNachrichten, sendeNachricht, abonniereNachrichten, markiereGelesen,
@@ -5353,8 +5353,20 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
   useEffect(() => { istAdmin().then((ok) => setAdmin(!!ok)).catch(() => {}); }, []);
 
   // Push-Status vom Geraet lesen (Erlaubnis + bestehendes Abo).
-  useEffect(() => { pushStatus().then((st) => setPush(st === "aktiv")); }, []);
-  useEffect(() => { if (supabase) ladeTageserinnerung().then((e) => e && setErinnerung(e)); }, []);
+  const [pushGeprueft, setPushGeprueft] = useState(false);
+  useEffect(() => { pushStatus().then((st) => setPush(st === "aktiv")).catch(() => {}).finally(() => setPushGeprueft(true)); }, []);
+  // Erinnerungen: laden | ok | fehler (Design-Standard: jede Ansicht kennt alle Zustände).
+  const [erinnerungStand, setErinnerungStand] = useState(supabase ? "laden" : "ok");
+  const [erinnerungNeu, setErinnerungNeu] = useState(0);
+  useEffect(() => {
+    if (!supabase) return;
+    let aktiv = true;
+    setErinnerungStand("laden");
+    ladeTageserinnerung()
+      .then((e) => { if (!aktiv) return; if (e) setErinnerung(e); setErinnerungStand("ok"); })
+      .catch(() => aktiv && setErinnerungStand("fehler"));
+    return () => { aktiv = false; };
+  }, [erinnerungNeu]);
 
   const erinnerungSetzen = async (neu) => {
     const e = { ...erinnerung, ...neu };
@@ -5382,10 +5394,13 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
   };
 
   // Art. 15/20 DSGVO — vollstaendige Auskunft als JSON-Datei.
+  const [exportStand, setExportStand] = useState(""); // "" | "laeuft" | "fehler"
   const datenExport = async () => {
-    setDsgvoHinweis("Sammle deine Daten …");
-    const daten = await exportiereMeineDaten();
-    if (!daten) { setDsgvoHinweis("Export gerade nicht möglich — bitte später erneut versuchen."); return; }
+    setDsgvoHinweis(""); setExportStand("laeuft");
+    let daten = null;
+    try { daten = await exportiereMeineDaten(); } catch { daten = null; }
+    if (!daten) { setExportStand("fehler"); return; }
+    setExportStand("");
     const blob = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -5398,15 +5413,18 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
   };
 
   // Art. 17 DSGVO — Konto und alle Daten endgueltig loeschen.
+  const [loeschBusy, setLoeschBusy] = useState(false);
+  const [loeschFehler, setLoeschFehler] = useState("");
   const kontoLoeschen = async () => {
-    setDsgvoHinweis("");
+    setLoeschFehler(""); setLoeschBusy(true);
     try {
       await loescheKonto(loeschWort);
       setLoeschDialog(false);
       onLogout?.();
     } catch (e) {
-      setDsgvoHinweis(e.message || "Löschen fehlgeschlagen.");
+      setLoeschFehler(e.message || "Löschen fehlgeschlagen.");
     }
+    setLoeschBusy(false);
   };
 
   const Row = ({ children }) => (
@@ -5448,21 +5466,31 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
   // Profilfoto, darunter Status, dann Einstellungen mit „›" — jede Zeile
   // oeffnet ihre eigene Unterseite. Alle bisherigen Funktionen bleiben erhalten.
   const [ansicht, setAnsicht] = useState(null);
-  const oeffne = (a) => { setAnsicht(a); try { window.scrollTo({ top: 0 }); } catch {} };
+  const oeffne = (a) => { setAnsicht(a); setExportStand(""); setDsgvoHinweis(""); setLoeschDialog(false); setLoeschWort(""); setLoeschFehler(""); try { window.scrollTo({ top: 0 }); } catch {} };
   const [pwOffen, setPwOffen] = useState(false);
   const [pw1, setPw1] = useState("");
   const [pw2, setPw2] = useState("");
   const [pwInfo, setPwInfo] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
   const pwSpeichern = async () => {
     if (pw1.length < 8) return setPwInfo("Bitte mindestens 8 Zeichen.");
     if (pw1 !== pw2) return setPwInfo("Die beiden Passwörter stimmen nicht überein.");
+    setPwBusy(true);
     try { await neuesPasswortSetzen(pw1); setPwInfo("✓ Dein Passwort wurde geändert."); setPw1(""); setPw2(""); setPwOffen(false); }
     catch (e) { setPwInfo(e.message || "Das hat nicht geklappt."); }
+    setPwBusy(false);
   };
 
+  // Tippbare Zeilen sind echte Knöpfe (Tastatur, Vorlesen) mit mindestens 48 pt Höhe.
+  const ZeileHuelle = ({ fn, letzte, children }) => {
+    const stil = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, width: "100%", minHeight: 48, boxSizing: "border-box", padding: "13px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}` };
+    return fn
+      ? <button type="button" onClick={fn} style={{ ...stil, background: "none", border: "none", borderBottom: stil.borderBottom, borderRadius: 0, font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" }}>{children}</button>
+      : <div style={stil}>{children}</div>;
+  };
   // Farbiges Zeichen links wie in der Liquid-Glass-Vorschau (09.12.2026): i = Ikon-Name, f = Farbe.
   const Zeile = ({ t, s, fn, bald, letzte, rechts, i: ikon, f: farbe }) => (
-    <div onClick={bald ? undefined : fn || undefined} role={fn && !bald ? "button" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: letzte ? "none" : `1px solid ${C.line}`, cursor: fn && !bald ? "pointer" : "default" }}>
+    <ZeileHuelle fn={bald ? null : fn} letzte={letzte}>
       {ikon && (
         <span aria-hidden data-farbe-ok style={{ flexShrink: 0, width: 32, height: 32, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center", background: farbe || C.gold, color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px -2px rgba(0,0,0,.25)", opacity: bald ? 0.6 : 1 }}>
           <Ikon n={ikon} size={17} />
@@ -5474,24 +5502,28 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       </div>
       {bald
         ? <span style={{ fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: 700, letterSpacing: 0.4, color: C.plum, background: C.roseSoft, borderRadius: 20, padding: "4px 10px", whiteSpace: "nowrap" }}>Bald verfügbar</span>
-        : rechts || (fn ? <span style={{ color: C.gold, fontSize: 21 }}>›</span> : null)}
-    </div>
+        : rechts || (fn ? <span aria-hidden style={{ color: C.gold, fontSize: 21 }}>›</span> : null)}
+    </ZeileHuelle>
   );
   const Liste = ({ items }) => (
-    <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 2, paddingBottom: 2 }}>
+    <Card style={{ marginTop: 8, marginBottom: 22, paddingTop: 2, paddingBottom: 2 }}>
       {items.filter(Boolean).map((x, i, arr) => <Zeile key={x.t} {...x} letzte={i === arr.length - 1} />)}
     </Card>
   );
-  const Zurueck = ({ titel, zurueck = "Einstellungen" }) => (
+  const Zurueck = ({ titel, zurueck = "Einstellungen", nach = null }) => (
     <div style={{ marginBottom: 14 }}>
-      <button onClick={() => oeffne(null)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ {zurueck}</button>
+      <button type="button" className="s2g-zurueck" onClick={() => oeffne(nach)} style={{ display: "inline-flex", alignItems: "center", minHeight: 48, background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 17, fontWeight: 600, color: C.plum, padding: "0 12px 0 0" }}>‹ {zurueck}</button>
       <H size={24} style={{ marginTop: 4 }}>{titel}</H>
     </div>
   );
 
-  const hinweis = dsgvoHinweis && (
-    <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.plum, background: C.roseSoft, borderRadius: 12, padding: "11px 14px", marginBottom: 14, lineHeight: 1.5 }}>{dsgvoHinweis}</div>
-  );
+  const hinweis = exportStand === "laeuft"
+    ? <Card style={{ marginBottom: 16 }}><Laden art="kreisel" text="Sammle deine Daten" /></Card>
+    : exportStand === "fehler"
+      ? <Card style={{ marginBottom: 16 }}><Fehler titel="Export gerade nicht möglich" onNochmal={datenExport}>Deine Daten konnten nicht zusammengestellt werden. Bitte versuche es noch einmal.</Fehler></Card>
+      : dsgvoHinweis && (
+        <div role="status" style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.plum, background: C.roseSoft, borderRadius: 12, padding: "11px 14px", marginBottom: 14, lineHeight: 1.5 }}>{dsgvoHinweis}</div>
+      );
   const loeschKarte = loeschDialog && (
     <Card style={{ marginBottom: 16, border: `1.5px solid ${C.rose}` }}>
       <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, marginBottom: 6 }}>Konto wirklich löschen?</div>
@@ -5500,15 +5532,16 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         endgültig gelöscht. Das lässt sich nicht rückgängig machen.
         Tippe zur Bestätigung <strong>LÖSCHEN</strong> ein.
       </p>
-      <input value={loeschWort} onChange={(e) => setLoeschWort(e.target.value)} placeholder="LÖSCHEN"
-        style={{ width: "100%", padding: "13px 14px", fontSize: 18, letterSpacing: 1, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 12 }} />
-      <div style={{ display: "flex", gap: 10 }}>
-        <div style={{ flex: 1 }}><Btn full ghost onClick={() => { setLoeschDialog(false); setLoeschWort(""); }}>Abbrechen</Btn></div>
-        <div style={{ flex: 1 }}><Btn full art="warnung" onClick={kontoLoeschen} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Endgültig löschen</Btn></div>
+      <input value={loeschWort} onChange={(e) => setLoeschWort(e.target.value)} placeholder="LÖSCHEN" aria-label="Zur Bestätigung LÖSCHEN eintippen" autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false}
+        style={{ width: "100%", minHeight: 48, padding: "13px 14px", fontSize: 18, letterSpacing: 1, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 12 }} />
+      {loeschFehler && <p role="alert" style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "var(--s2g-farbe-fehler)", lineHeight: 1.5, margin: "0 0 12px" }}>{loeschFehler}</p>}
+      <div style={{ display: "flex", gap: 14 }}>
+        <div style={{ flex: 1 }}><Btn full art="sekundaer" onClick={() => { setLoeschDialog(false); setLoeschWort(""); setLoeschFehler(""); }}>Abbrechen</Btn></div>
+        <div style={{ flex: 1 }}><Btn full art="warnung" onClick={kontoLoeschen} busy={loeschBusy} disabled={loeschWort.trim().toUpperCase() !== "LÖSCHEN"}>Löschen</Btn></div>
       </div>
     </Card>
   );
-  const feld = { width: "100%", padding: "12px 14px", fontSize: 17, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 10 };
+  const feld = { width: "100%", minHeight: 48, padding: "12px 14px", fontSize: 17, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 12, background: C.card, color: C.espresso, outline: "none", boxSizing: "border-box", marginBottom: 10 };
 
   // ── Unterseiten ──
   const unterseite = {
@@ -5527,13 +5560,13 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       {pwOffen && (
         <Card style={{ marginTop: -8, marginBottom: 18 }}>
           {supabase ? <>
-            <input type="password" autoComplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)" value={pw1} onChange={(e) => setPw1(e.target.value)} style={feld} />
-            <input type="password" autoComplete="new-password" placeholder="Neues Passwort wiederholen" value={pw2} onChange={(e) => setPw2(e.target.value)} style={feld} />
-            <Btn full onClick={pwSpeichern}>Passwort speichern</Btn>
-          </> : <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16, margin: 0 }}>Im Prototyp-Modus ohne Cloud nicht verfügbar.</p>}
+            <input type="password" autoComplete="new-password" aria-label="Neues Passwort" placeholder="Neues Passwort (mind. 8 Zeichen)" value={pw1} onChange={(e) => setPw1(e.target.value)} style={feld} />
+            <input type="password" autoComplete="new-password" aria-label="Neues Passwort wiederholen" placeholder="Neues Passwort wiederholen" value={pw2} onChange={(e) => setPw2(e.target.value)} style={feld} />
+            <Btn full onClick={pwSpeichern} busy={pwBusy}>Speichern</Btn>
+          </> : <Leer titel="Hier nicht verfügbar">Ohne Cloud-Anmeldung gibt es kein Passwort, das du ändern könntest.</Leer>}
         </Card>
       )}
-      {pwInfo && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.plum, margin: "-8px 0 16px" }}>{pwInfo}</p>}
+      {pwInfo && <p role="status" style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.plum, margin: "-8px 0 16px" }}>{pwInfo}</p>}
       <Eyebrow color={C.plum}>Meine Inhalte</Eyebrow>
       <Liste items={[
         { t: "smile2go Card", s: "Deine Mitgliedskarte — kommt in Kürze", bald: true },
@@ -5550,14 +5583,11 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       {hinweis}{loeschKarte}
     </>),
     mediathek: () => (<>
-      <div style={{ marginBottom: 14 }}>
-        <button onClick={() => oeffne("account")} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 15.5, fontWeight: 600, color: C.plum, padding: "4px 0" }}>‹ Account-Verwaltung</button>
-        <H size={24} style={{ marginTop: 4 }}>Meine Unterlagen</H>
-      </div>
+      <Zurueck titel="Meine Unterlagen" zurueck="Account-Verwaltung" nach="account" />
       <Liste items={[
-        zeitweiseAn("vorlagen") && { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
-        { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
-        { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
+        zeitweiseAn("vorlagen") && { i: "stift", f: "#A06728", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+        { i: "ordner", f: "#3F77BA", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+        { i: "buch", f: "#297F83", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
       ]} />
     </>),
     privat: () => (<>
@@ -5583,8 +5613,10 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
       <Zurueck titel="Push-Mitteilungen" />
       <Card style={{ marginBottom: 16, paddingTop: 4, paddingBottom: 4 }}>
         <Row><Label>Push aktiv</Label><Schalter an={push} onClick={pushUmschalten} disabled={pushBusy} label="Push" /></Row>
-        {pushHinweis && <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", lineHeight: 1.5, padding: "0 0 12px" }}>{pushHinweis}</div>}
-        {[
+        {pushHinweis && <div role="alert" style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "var(--s2g-farbe-fehler)", lineHeight: 1.5, padding: "12px 0" }}>{pushHinweis}</div>}
+        {erinnerungStand === "laden" && <div style={{ padding: "16px 0" }}><Laden zeilen={3} text="Erinnerungen werden geladen" /></div>}
+        {erinnerungStand === "fehler" && <Fehler titel="Erinnerungen nicht geladen" onNochmal={() => setErinnerungNeu((n) => n + 1)}>Deine Einstellungen konnten nicht geladen werden. Bitte versuche es noch einmal.</Fehler>}
+        {erinnerungStand === "ok" && [
           { k: "morgenAktiv", z: "morgenUhrzeit", t: "Morgen-Impuls", s: "Tageskarte & dein Challenge-Tag, persönlich für dich" },
           { k: "challengeAktiv", t: "Neue Challenge", s: "Montags, wenn dein neues Wochenritual freigeschaltet ist" },
           { k: "aktiv", z: "uhrzeit", t: "Abend-Erinnerung", s: "Nur wenn heute noch etwas offen ist" },
@@ -5600,12 +5632,12 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
             {x.z && erinnerung[x.k] && (
               <Row>
                 <Label>Um</Label>
-                <input type="time" value={erinnerung[x.z]} onChange={(e) => e.target.value && erinnerungSetzen({ [x.z]: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
+                <input type="time" aria-label={`${x.t}: Uhrzeit`} value={erinnerung[x.z]} onChange={(e) => e.target.value && erinnerungSetzen({ [x.z]: e.target.value })} style={{ fontFamily: "system-ui, sans-serif", fontSize: 18, minHeight: 48, boxSizing: "border-box", padding: "8px 12px", border: `1.5px solid ${C.line}`, borderRadius: 10, background: C.card, color: C.espresso }} />
               </Row>
             )}
           </div>
         ))}
-        <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: erinnerungInfo ? C.sage : C.ink, lineHeight: 1.5, padding: "12px 0" }}>
+        <div role="status" style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: erinnerungInfo ? 600 : 400, color: erinnerungInfo ? C.plum : C.ink, lineHeight: 1.5, padding: "12px 0" }}>
           {erinnerungInfo || (push ? "Höchstens eine Nachricht am Morgen und eine am Abend. Hast du schon alles gemacht, bleibt dein Handy still." : "Schalte oben Push ein, damit die Erinnerungen auf dein Handy kommen.")}
         </div>
       </Card>
@@ -5631,9 +5663,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
     hilfe: () => (<>
       <Zurueck titel="Hilfe & Support" />
       <Liste items={[
-        { i: "kompass", f: "#8B6BD6", t: "App-Guide", s: "So funktioniert smile2go", fn: () => go("appguide") },
-        { i: "sprechblase", f: "#3FA97A", t: "Support kontaktieren", s: "Schreib dem smile2go-Team", fn: () => go("team") },
-        { i: "warnung", f: "#E0574F", t: "In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112" },
+        { i: "kompass", f: "#8062C5", t: "App-Guide", s: "So funktioniert smile2go", fn: () => go("appguide") },
+        { i: "sprechblase", f: "#31825E", t: "Support kontaktieren", s: "Schreib dem smile2go-Team", fn: () => go("team") },
+        { i: "warnung", f: "#C54D46", t: "In Krisen: TelefonSeelsorge 0800 111 0 111 · Notruf 112" },
       ]} />
       {istCoach && <>
         <Eyebrow color={C.plum}>Coach-Werkstatt</Eyebrow>
@@ -5657,8 +5689,8 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
     </>),
     vertraege: () => (<>
       <Zurueck titel="Verträge & Kündigungen" />
-      <Card style={{ marginBottom: 18 }}>
-        <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: 0 }}>Hier siehst du bald deine gebuchten Pakete mit Laufzeit und kannst sie mit einem Klick kündigen. Bis dahin schreib uns einfach über „Support kontaktieren“ — wir kümmern uns sofort.</p>
+      <Card style={{ marginBottom: 22 }}>
+        <Leer zeichen="dokument" titel="Noch keine Verträge" aktion="Support kontaktieren" onAktion={() => go("team")}>Hier siehst du bald deine gebuchten Pakete mit Laufzeit und kannst sie mit einem Klick kündigen. Bis dahin kümmern wir uns sofort.</Leer>
       </Card>
       <Liste items={[
         { t: "Meine Verträge & Pakete", bald: true },
@@ -5681,46 +5713,46 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         <MitgliedSeite C={C} go={go} alias={nameShown} onAvatar={(url) => setPrefs && setPrefs((p) => ({ ...p, avatar: url }))} avatar={prefs.avatar} punkte={punkte} openPunkte={openPunkte} ilhoProfil={prefs.ilhoProfil} />
       </div>
       <input ref={fotoRef} type="file" accept="image/*" onChange={fotoGewaehlt} style={{ display: "none" }} />
-      {fotoHinweis && <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "#A8552F", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
+      {fotoHinweis && <p role="alert" style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: "var(--s2g-farbe-fehler)", margin: "10px 20px 0" }}>{fotoHinweis}</p>}
 
       <div style={{ padding: "18px 20px 26px" }}>
         {/* App-Guide gut sichtbar ganz oben (Wunsch ilho, 08.12.2026) */}
-        <button onClick={() => go("appguide")} style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", padding: 10, marginBottom: 20, borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
+        <button type="button" onClick={() => go("appguide")} style={{ display: "flex", alignItems: "center", gap: 14, width: "100%", padding: 10, marginBottom: 22, borderRadius: 18, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
           <span style={{ position: "relative", width: 64, height: 80, borderRadius: 12, flexShrink: 0, background: `center 40% / cover url(${INTRO_VIDEO.offen})` }}>
-            <span style={{ position: "absolute", inset: 0, margin: "auto", width: 28, height: 28, borderRadius: "50%", background: "rgba(255,250,244,.9)", color: C.plum, fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>▶</span>
+            <span style={{ position: "absolute", inset: 0, margin: "auto", width: 28, height: 28, borderRadius: "50%", background: "rgba(255,250,244,.92)", color: "#2B1B2E", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>▶</span>
           </span>
           <span style={{ flex: 1 }}>
             <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>App-Guide</span>
             <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, marginTop: 2, lineHeight: 1.4 }}>Begrüßungsvideo & so funktioniert smile2go</span>
           </span>
-          <span style={{ color: C.gold, fontSize: 20 }}>›</span>
+          <span aria-hidden style={{ color: C.gold, fontSize: 20 }}>›</span>
         </button>
 
         {/* Status */}
         <Eyebrow color={C.plum}>Status</Eyebrow>
         <Liste items={[
-          { i: "weg", f: "#D6468A", t: "Meine Reise", s: "Journal, Fortschritt, Ziele & Programme", fn: () => go("reise") },
-          { i: "glocke", f: "#E0574F", t: "Benachrichtigungen", s: push ? "An" : "Aus", fn: () => oeffne("push") },
+          { i: "weg", f: "#C74180", t: "Meine Reise", s: "Journal, Fortschritt, Ziele & Programme", fn: () => go("reise") },
+          { i: "glocke", f: "#C54D46", t: "Benachrichtigungen", s: !pushGeprueft ? "Wird geprüft …" : push ? "An" : "Aus", fn: () => oeffne("push") },
         ]} />
 
         {/* Mediathek (Wunsch ilho, 08.12.2026: statt „Mein Bereich“) */}
         {/* 09.12.2026 (Wunsch ilho): Mediathek (Videos & Audios) gehört nach Entdecken, nicht ins Profil. */}
         <Eyebrow color={C.plum}>Meine Unterlagen</Eyebrow>
         <Liste items={[
-          zeitweiseAn("vorlagen") && { i: "stift", f: "#E8963A", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
-          { i: "ordner", f: "#4C8FE0", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
-          { i: "buch", f: "#34A3A8", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
+          zeitweiseAn("vorlagen") && { i: "stift", f: "#A06728", t: "Meine Vorlagen", s: "Deine Schreib-Vorlagen", fn: () => go("tagebuch") },
+          { i: "ordner", f: "#3F77BA", t: "Meine Dokumente", s: "Vom Team & Unterlagen hochladen", fn: () => go("dokumente") },
+          { i: "buch", f: "#297F83", t: "Deine Kurse", s: "Kurse, die du gewählt hast", fn: () => go("kurse") },
         ]} />
 
         {/* Einstellungen */}
         <Eyebrow color={C.plum}>Einstellungen</Eyebrow>
         <Liste items={[
-          { i: "person", f: "#8E8A99", t: "Account-Verwaltung", s: "Passwort, Sicherheit, Unterlagen, Daten", fn: () => oeffne("account") },
-          { i: "schloss", f: "#4C8FE0", t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
-          { i: "glocke", f: "#E0574F", t: "Push-Mitteilungen", s: push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
-          { i: "palette", f: "#8B6BD6", t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
+          { i: "person", f: "#76737F", t: "Account-Verwaltung", s: "Passwort, Sicherheit, Unterlagen, Daten", fn: () => oeffne("account") },
+          { i: "schloss", f: "#3F77BA", t: "Privatsphäre", s: "Anonymität & Freigaben", fn: () => oeffne("privat") },
+          { i: "glocke", f: "#C54D46", t: "Push-Mitteilungen", s: !pushGeprueft ? "Wird geprüft …" : push ? "An · Morgen-Impuls & Erinnerungen" : "Aus", fn: () => oeffne("push") },
+          { i: "palette", f: "#8062C5", t: "App-Einstellungen", s: "Darstellung & Mein Täglich", fn: () => oeffne("app") },
           { i: "funke", f: "#9A4E8F", t: "ilho-Einstellungen", s: "Dein ilho kennt dich · Einstellungen & Freigaben", fn: () => go("derinilho") },
-          { i: "sprechblase", f: "#3FA97A", t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
+          { i: "sprechblase", f: "#31825E", t: "Hilfe & Support", s: istCoach ? "App-Guide, Support & Coach-Werkstatt" : "App-Guide & Support", fn: () => oeffne("hilfe") },
         ]} />
 
         {/* Community & Connect — nur echte Links der eigenen Coachin */}
@@ -5728,10 +5760,10 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
           <Eyebrow color={C.plum}>Community & Connect</Eyebrow>
           <Card style={{ marginTop: 8, marginBottom: 18, paddingTop: 4, paddingBottom: 4 }}>
             {connect.map((c, i) => (
-              <a key={c.t} href={c.url} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: i < connect.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" }}>
+              <a key={c.t} href={c.url} target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 48, boxSizing: "border-box", padding: "13px 0", borderBottom: i < connect.length - 1 ? `1px solid ${C.line}` : "none", textDecoration: "none" }}>
                 <span style={{ fontSize: 19 }}><Sym e={c.icon} size={18} /></span>
                 <span style={{ flex: 1, fontFamily: "system-ui, sans-serif", fontSize: 17, color: C.espresso }}>{c.t}</span>
-                <span style={{ color: C.gold, fontSize: 19 }}>›</span>
+                <span aria-hidden style={{ color: C.gold, fontSize: 19 }}>›</span>
               </a>
             ))}
           </Card>
@@ -5740,10 +5772,10 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Rechtliches */}
         <Eyebrow color={C.plum}>Rechtliches</Eyebrow>
         <Liste items={[
-          { i: "blattPapier", f: "#8E8A99", t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
-          { i: "haken", f: "#8E8A99", t: "AGB", fn: () => go("agb") },
-          { i: "schild", f: "#4C8FE0", t: "Datenschutz", fn: () => go("datenschutz") },
-          { i: "saeulen", f: "#8E8A99", t: "Impressum", fn: () => go("impressum") },
+          { i: "blattPapier", f: "#76737F", t: "Verträge & Kündigungen", fn: () => oeffne("vertraege") },
+          { i: "haken", f: "#76737F", t: "AGB", fn: () => go("agb") },
+          { i: "schild", f: "#3F77BA", t: "Datenschutz", fn: () => go("datenschutz") },
+          { i: "saeulen", f: "#76737F", t: "Impressum", fn: () => go("impressum") },
         ]} />
 
         {/* Coachin & Expertin — ganz unten (Wunsch ilho, 08.12.2026) */}
@@ -5751,9 +5783,9 @@ function Profil({ punkte = 0, openPunkte, email, onLogout, go, alias, setAlias, 
         {/* Gleicher Listen-Stil; der Einladungscode liegt auf einer eigenen Unterseite. */}
         <Liste items={[
           bindung?.coach_id
-            ? { i: "herz", f: "#D6468A", t: "Meine Coachin", s: `${bindung.coach_name || "Verbunden"} · seit ${new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}`, fn: () => go && go("meinecoachin") }
-            : { i: "herz", f: "#D6468A", t: "Meine Coachin", s: "Mit Einladungscode verbinden", fn: () => oeffne("coachin") },
-          !bindung?.coach_id && { i: "lupe", f: "#8B6BD6", t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
+            ? { i: "herz", f: "#C74180", t: "Meine Coachin", s: `${bindung.coach_name || "Verbunden"} · seit ${new Date(bindung.verbunden_am).toLocaleDateString("de-DE", { month: "short", year: "numeric" })}`, fn: () => go && go("meinecoachin") }
+            : { i: "herz", f: "#C74180", t: "Meine Coachin", s: "Mit Einladungscode verbinden", fn: () => oeffne("coachin") },
+          !bindung?.coach_id && { i: "lupe", f: "#8062C5", t: "Expertin verbinden", s: "Noch keinen Code? Such dir eine Coachin oder Expertin aus.", fn: () => go && go("expertinnen") },
         ]} />
 
         {hinweis}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Leer, Fehler } from "./Zustand";
 import { ladeMitgliedSeite, speichereMitgliedSeite, ladeMitgliedSeiten, ladeMitgliedHerkunft, meineUserId, profilMedienUrl, profilFotoHochladen, profilFotoLoeschen, sendeTeamNachricht } from "./supabase";
 
 /* Mitglieder-Seite (Wunsch ilho, 06.12.2026)
@@ -174,11 +175,11 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
   const h2 = { fontFamily: serif, fontWeight: 400, fontSize: 21, color: C.espresso, margin: "22px 0 10px" };
 
   if (seite === undefined) return (
-    <div aria-busy="true" style={{ paddingBottom: 20 }}>
-      <div style={{ height: 200, background: C.beige }} />
-      <div style={{ width: 120, height: 120, borderRadius: "50%", margin: "-60px auto 0", background: C.line, border: `4px solid ${C.cream}` }} />
-      <div style={{ width: 160, height: 24, borderRadius: 8, margin: "14px auto 8px", background: C.line }} />
-      <div style={{ width: 220, height: 14, borderRadius: 7, margin: "0 auto", background: C.beige }} />
+    <div role="status" aria-live="polite" aria-label="Profil wird geladen" style={{ paddingBottom: 20 }}>
+      <div className="s2g-skelett" style={{ height: 200 }} />
+      <div className="s2g-skelett" style={{ position: "relative", width: 120, height: 120, borderRadius: "50%", margin: "-60px auto 0", border: `4px solid ${C.cream}`, boxSizing: "border-box" }} />
+      <div className="s2g-skelett" style={{ width: 160, height: 24, borderRadius: 8, margin: "14px auto 8px" }} />
+      <div className="s2g-skelett s2g-skelett-zeile" style={{ width: 220, margin: "0 auto" }} />
     </div>
   );
 
@@ -311,24 +312,12 @@ export default function MitgliedSeite({ C, userId = null, go, alias = "", avatar
 
   /* ── Laden fehlgeschlagen: nicht das leere Formular anbieten ── */
   if (ladeFehler) {
-    return (
-      <div style={{ padding: "30px 22px", textAlign: "center" }}>
-        <div style={{ fontFamily: serif, fontSize: 23, color: C.espresso, marginBottom: 8 }}>Profil konnte nicht geladen werden</div>
-        <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "0 auto 16px", maxWidth: 320 }}>Prüfe deine Verbindung und versuche es noch einmal.</p>
-        <button onClick={() => setNeuLaden((n) => n + 1)} style={knopf(true)}>Erneut versuchen</button>
-      </div>
-    );
+    return <Fehler titel="Profil konnte nicht geladen werden" onNochmal={() => setNeuLaden((n) => n + 1)}>Prüfe deine Verbindung und versuche es noch einmal.</Fehler>;
   }
 
   /* ── Fremde Seite, die es nicht gibt ── */
   if (!seite && !eigene) {
-    return (
-      <div style={{ padding: "30px 22px", textAlign: "center" }}>
-        <div style={{ fontSize: 44, marginBottom: 10 }} aria-hidden="true">🌸</div>
-        <div style={{ fontFamily: serif, fontSize: 25, color: C.espresso, marginBottom: 8 }}>Dieses Profil gibt es nicht</div>
-        <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 auto 20px", maxWidth: 330 }}>Das Mitglied hat noch kein Profil angelegt oder es ist nicht sichtbar.</p>
-      </div>
-    );
+    return <Leer titel="Dieses Profil gibt es nicht">Das Mitglied hat noch kein Profil angelegt oder es ist nicht sichtbar.</Leer>;
   }
 
   /* ── Ansicht im Community-Stil (Wunsch ilho, 08.12.2026) ── */
