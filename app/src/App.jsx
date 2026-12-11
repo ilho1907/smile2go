@@ -39,6 +39,7 @@ import HeuteVorbereitet from "./HeuteVorbereitet";
 import { SchatzkisteText, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, themaKanal, Weiterempfehlen, gemeinsamEintraege, restText, EMPFEHL_BONUS } from "./CommunityStart";
 import { alsPdf } from "./export";
 import MehrReiter from "./MehrReiter";
+import ToDoKlarheit, { TODO_BEREICHE } from "./ToDoKlarheit";
 import { ILHO_SYSTEM } from "./ilho";
 import Gefuehlskompass, { gefuehlsStand } from "./Gefuehlskompass";
 import Tagesfaden, { fadenStand } from "./Tagesfaden";
@@ -7215,6 +7216,8 @@ function Ziele({ ziele, setZiele, addPunkte }) {
 /* ── Aufgaben / Hausaufgaben zwischen den Sessions ── */
 function Aufgaben({ aufgaben, setAufgaben, addPunkte, go, ch369, setCh369, akarte, setAkarte }) {
   const [neu, setNeu] = useState("");
+  // 11.12.2026 (Wunsch ilho): Aufgaben einem der vier bewussten Bereiche zuordnen (ToDoKlarheit.jsx).
+  const [bereich, setBereich] = useState("prio");
   const toggle = (id) =>
     setAufgaben((as) => as.map((a) => {
       if (a.id !== id) return a;
@@ -7223,11 +7226,15 @@ function Aufgaben({ aufgaben, setAufgaben, addPunkte, go, ch369, setCh369, akart
     }));
   const add = () => {
     if (!neu.trim()) return;
-    setAufgaben((as) => [...as, { id: Date.now(), titel: neu.trim(), von: "ich", erledigt: false, faellig: "" }]);
+    setAufgaben((as) => [...as, { id: Date.now(), titel: neu.trim(), von: "ich", erledigt: false, faellig: "", bereich }]);
     setNeu("");
   };
   const offen = aufgaben.filter((a) => !a.erledigt);
   const erledigt = aufgaben.filter((a) => a.erledigt);
+  const gruppen = [
+    ...TODO_BEREICHE.map((b) => ({ ...b, liste: offen.filter((a) => a.bereich === b.k) })),
+    { k: "weitere", t: "Weitere Aufgaben", liste: offen.filter((a) => !TODO_BEREICHE.some((b) => b.k === a.bereich)) },
+  ].filter((g) => g.liste.length > 0);
   const Item = ({ a }) => (
     <Card style={{ marginBottom: 10, display: "flex", gap: 12, alignItems: "center" }}>
       <div onClick={() => toggle(a.id)} style={{ width: 26, height: 26, borderRadius: 9, border: `1.5px solid ${a.erledigt ? C.sage : C.line}`, background: a.erledigt ? C.sage : C.card, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0, cursor: "pointer" }}>{a.erledigt ? "✓" : ""}</div>
@@ -7244,6 +7251,9 @@ function Aufgaben({ aufgaben, setAufgaben, addPunkte, go, ch369, setCh369, akart
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 18 }}>
         {offen.length} offen · {erledigt.length} erledigt. Jede erledigte Aufgabe bringt +10 ✨.
       </p>
+
+      {/* Impuls „Die Kraft der Klarheit und Disziplin" (ilhos PDF, 11.12.2026). */}
+      <ToDoKlarheit C={C} />
 
       <div style={{ marginBottom: 26 }}>
         <Challenge369 ch={ch369} setCh={setCh369} akarte={akarte} setAkarte={setAkarte} addPunkte={addPunkte} />
@@ -7263,7 +7273,21 @@ function Aufgaben({ aufgaben, setAufgaben, addPunkte, go, ch369, setCh369, akart
         <input value={neu} onChange={(e) => setNeu(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Eigene Aufgabe hinzufügen…" style={{ flex: 1, padding: "13px 14px", fontSize: 18, fontFamily: "system-ui, sans-serif", border: `1.5px solid ${C.line}`, borderRadius: 13, background: C.card, color: C.espresso, outline: "none" }} />
         <Btn small onClick={add}>+ Hinzufügen</Btn>
       </div>
-      {offen.map((a) => <Item key={a.id} a={a} />)}
+      <div role="radiogroup" aria-label="Bereich der neuen Aufgabe" style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "-6px 0 18px" }}>
+        {TODO_BEREICHE.map((b) => (
+          <button key={b.k} type="button" role="radio" aria-checked={bereich === b.k} onClick={() => setBereich(b.k)}
+            style={{ minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: "system-ui, sans-serif", fontSize: 14.5, fontWeight: 600,
+              border: `1.5px solid ${bereich === b.k ? C.plum : C.line}`, background: bereich === b.k ? C.plum : C.card, color: bereich === b.k ? "#fff" : C.espresso }}>
+            {b.t.replace("Meine ", "")}
+          </button>
+        ))}
+      </div>
+      {gruppen.map((g) => (
+        <div key={g.k} style={{ marginBottom: 8 }}>
+          <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, fontWeight: 700, margin: "6px 0 8px", letterSpacing: 1, textTransform: "uppercase" }}>{g.n ? `${g.n} · ` : ""}{g.t}</div>
+          {g.liste.map((a) => <Item key={a.id} a={a} />)}
+        </div>
+      ))}
       {erledigt.length > 0 && (
         <>
           <div style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, fontWeight: 700, margin: "18px 0 8px", letterSpacing: 1, textTransform: "uppercase" }}>Erledigt</div>
