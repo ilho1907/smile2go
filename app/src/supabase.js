@@ -428,6 +428,16 @@ export async function ladeFeed(limit = 50, kanal = null) {
   return data || [];
 }
 
+/* Forum: Zahl der Beiträge je Kanal — für die Themen-Kacheln in der Community. */
+export async function ladeForumZahlen() {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from("community_feed").select("kanal").limit(2000);
+  if (error) { console.warn("ladeForumZahlen:", error.message); return {}; }
+  const zahlen = {};
+  for (const z of data || []) zahlen[z.kanal] = (zahlen[z.kanal] || 0) + 1;
+  return zahlen;
+}
+
 export async function schreibeBeitrag(text, alias = "Anonym", kanal = "allgemein") {
   const user = await nutzerin();
   if (!user) return null;
