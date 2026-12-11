@@ -36,7 +36,7 @@ import CoachinFinden from "./CoachinFinden";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
-import { KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben, gemeinsamEintraege, restText } from "./CommunityStart";
+import { SchatzkisteText, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, GemeinsamErleben, gemeinsamEintraege, restText } from "./CommunityStart";
 import { alsPdf } from "./export";
 import MehrReiter from "./MehrReiter";
 import { ILHO_SYSTEM } from "./ilho";
@@ -9382,13 +9382,12 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
       {/* Danach die Beiträge der Coachinnen & Expertinnen (Wunsch ilho, 09.12.2026). */}
       {!wort && !alleOffen && (
         <>
-          <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Von Coachinnen & Expertinnen</Abschnitt>
-          {neueste.length > 0 ? (
+          {/* „Deine Schatzkiste" statt „Von Coachinnen & Expertinnen" (Wunsch ilho, 11.12.2026):
+              der Geschenk-Text steht immer im weißen Kasten, die Beiträge darunter. */}
+          <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Deine Schatzkiste</Abschnitt>
+          <SchatzkisteText C={C} />
+          {neueste.length > 0 && (
             <LaufRegal laeuft={neueste.length >= 3} tempo={0.45}>{(k) => neueste.map((x) => <Cover key={x.id + (k ? "k" : "")} b={x} kopie={k} />)}</LaufRegal>
-          ) : (
-            <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px", marginBottom: 26, fontFamily: "system-ui, sans-serif", fontSize: 16, color: C.ink, lineHeight: 1.55 }}>
-              Unsere Coachinnen und Expertinnen bereiten ihre ersten Beiträge vor – Impulse, Übungen und Videos erscheinen hier zuerst.
-            </div>
           )}
           {/* „Rituale & Meditation“ aus der Community genommen (Wunsch ilho, 10.12.2026):
               steht schon auf Heute. RITUAL_MEDITATION_VIDEOS bleibt für später. */}

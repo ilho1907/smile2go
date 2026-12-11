@@ -658,3 +658,27 @@ export function GemeinsamErleben({ C, go }) {
     </div>
   );
 }
+
+/* „Deine Schatzkiste" — Text im weißen Kasten (Wunsch ilho, 11.12.2026).
+   Zuerst nur Überschrift und erster Satz; „Weiterlesen" klappt den Rest auf. */
+export function SchatzkisteText({ C }) {
+  const [offen, setOffen] = useState(false);
+  const sans = "system-ui, sans-serif";
+  const absatz = { fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.55, margin: 0 };
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 17, padding: "16px 18px 8px", marginBottom: 26 }}>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, lineHeight: 1.25, marginBottom: 8 }}>Ein Geschenk für dich 🎁</div>
+      <p style={absatz}>Jede Woche überraschen dich unsere Coachinnen und Expertinnen mit neuen Geschenken.</p>
+      {offen && (
+        <>
+          <p style={{ ...absatz, marginTop: 10 }}>Ob Meditation, Workbook, Video oder ein Einblick in einen Online-Kurs – lass dich überraschen, entdecke Neues und lerne wundervolle Frauen kennen.</p>
+          <p style={{ ...absatz, marginTop: 10, color: C.espresso, fontWeight: 600 }}>Denn gemeinsam wachsen macht einfach mehr Freude! ❤️</p>
+        </>
+      )}
+      <button type="button" onClick={() => setOffen((v) => !v)} aria-expanded={offen}
+        style={{ display: "block", minHeight: 48, border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>
+        {offen ? "Weniger anzeigen" : "Weiterlesen ›"}
+      </button>
+    </div>
+  );
+}
