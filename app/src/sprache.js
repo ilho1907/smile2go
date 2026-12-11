@@ -76,10 +76,13 @@ export async function sprich(text, opts = {}) {
   if (!text) { await new Promise((f) => setTimeout(f, pauseDanach)); return; }
   stoppSprache();
   const meine = runde;
-  const url = (await ladeAufnahmen())[String(text).trim()];
+  // Höchstens kurz auf die Liste warten: bei schlechtem Netz spricht sofort das Gerät.
+  const liste = await Promise.race([ladeAufnahmen(), new Promise((f) => setTimeout(() => f({}), 800))]);
   if (meine !== runde) return; // inzwischen abgebrochen
+  const url = liste[String(text).trim()];
   if (url) {
     const ok = await spieleAufnahme(url);
+    if (meine !== runde) return; // während der Aufnahme gestoppt: nicht mit der Gerätestimme weitermachen
     if (ok) { await new Promise((f) => setTimeout(f, pauseDanach)); return; }
   }
   return geraeteStimme(text, opts);
