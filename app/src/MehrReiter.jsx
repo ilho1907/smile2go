@@ -20,9 +20,10 @@ const ROLLEN = [
   { i: "hut", t: "Expertin", s: "Bringt ihr Wissen zu einem Thema mit — etwa Tarot, Yoga oder Ernährung — in Kursen, Workshops und Impulsen für alle." },
 ];
 
-export default function MehrReiter({ C, go, bindung }) {
+export default function MehrReiter({ C, go, bindung, demnaechst = null, ohne = [] }) {
   const offen = ZEITWEISE.filter(istOffen);
-  const bald = ZEITWEISE.filter((z) => !istOffen(z)).sort((a, b) => (a.ab || "9999").localeCompare(b.ab || "9999"));
+  // Was schon als Kachel im Regal „Demnächst“ steht (ohne), kommt nicht noch einmal in die Liste.
+  const bald = ZEITWEISE.filter((z) => !istOffen(z) && !ohne.includes(z.tab)).sort((a, b) => (a.ab || "9999").localeCompare(b.ab || "9999"));
 
   const zeile = (z, aktiv) => { const Tag = aktiv ? "button" : "div"; return (
     // Verschlossene Zeilen sind kein <button disabled>: das blasse Disabled-Grau wäre zu kontrastarm.
@@ -89,6 +90,8 @@ export default function MehrReiter({ C, go, bindung }) {
       </>)}
 
       <h2 style={h2}>Demnächst</h2>
+      {/* Kachel-Regal aus der Community (11.12.2026, Wunsch ilho) — mit der Liste darunter zusammengeführt. */}
+      {demnaechst}
       {bald.map((z) => zeile(z, false))}
     </div>
   );
