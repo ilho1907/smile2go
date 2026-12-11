@@ -32,6 +32,7 @@ import TeamNachrichten from "./TeamNachrichten";
 import MeineDokumente from "./MeineDokumente";
 import { ExpertinnenKarussell, ExpertinProfil, ExpertinnenSeite, DeineCoachinKarte, useExpertinnen } from "./Expertinnen";
 import MitgliedSeite, { ProfilAnlegenHinweis } from "./MitgliedSeite";
+import CoachinFinden from "./CoachinFinden";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
@@ -9229,9 +9230,6 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
   // „Üben & Ankommen" steht jetzt im Themen-Karussell unter „Mehr" — hier
   // nur noch die Rituale; in der Suche bleiben die Übungen auffindbar.
   const appRegale = MEHR_GRUPPEN.filter((g) => WOCHEN_GRUPPEN.includes(g.g));
-  const expTreffer = wort
-    ? expertinnen.filter((e) => [e.name, e.schwerpunkt, e.text, ...(e.schwerpunkte || [])].some((t) => (t || "").toLowerCase().includes(wort)))
-    : [];
   const appTreffer = wort
     ? [...UEBEN_ANKOMMEN, ...appRegale.flatMap((g) => g.items)].filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
     : [];
@@ -9411,14 +9409,9 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         </>
       )}
 
-      {/* Suche weiter unten, direkt über den Themen (Wunsch ilho, 07.12.2026) */}
-      {(
-        <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 14px", minHeight: 48, border: `1.5px solid ${C.line}`, borderRadius: 15, background: C.card, marginBottom: 22 }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4" /><path d="m15.8 15.8 4.2 4.2" /></svg>
-          <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Coachin, Expertin oder Thema suchen" autoComplete="off" aria-label="Community durchsuchen"
-            style={{ border: "none", background: "none", outline: "none", fontFamily: "system-ui, sans-serif", fontSize: 17.5, color: C.espresso, width: "100%", padding: 0, minWidth: 0 }} />
-        </label>
-      )}
+      {/* „Coachin finden" (Wunsch ilho, 11.12.2026): Suchfeld + Themen-Auswahl, darunter die
+          Coachinnen mit Foto in einem Kasten. Dasselbe Suchfeld durchsucht weiter die Beiträge. */}
+      <CoachinFinden C={C} suche={suche} setSuche={setSuche} openExpertin={openExpertin} openSeite={openSeite} platzhalter="Coachin oder Thema" />
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
         <>
@@ -9430,26 +9423,10 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         </>
       ) : wort ? (
         <>
-          <Abschnitt rechts={`${treffer.length + appTreffer.length + expTreffer.length} Treffer`}>Gefunden</Abschnitt>
-          {expTreffer.length > 0 && (
-            <div style={{ display: "grid", gap: 10, marginBottom: 20 }}>
-              {expTreffer.map((e) => (
-                <button key={e.id} onClick={() => openExpertin?.(e)} style={{ display: "flex", alignItems: "center", gap: 13, width: "100%", padding: "12px 14px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
-                  {e.bild
-                    ? <img src={e.bild} alt="" style={{ width: 54, height: 54, borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} />
-                    : <span style={{ width: 54, height: 54, borderRadius: "50%", background: C.tief, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 22, flexShrink: 0 }}>{e.name.charAt(0)}</span>}
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 18.5, color: C.espresso }}>{e.name}</span>
-                    <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.plum, marginTop: 2 }}>Expertin · {e.schwerpunkt}</span>
-                  </span>
-                  <span style={{ color: C.plum, fontSize: 20 }}>›</span>
-                </button>
-              ))}
-            </div>
-          )}
+          <Abschnitt rechts={`${treffer.length + appTreffer.length} Treffer`}>Beiträge & Übungen</Abschnitt>
           {appTreffer.length > 0 && <Regal>{appTreffer.map((x) => <AppKarte key={x.tab} x={x} />)}</Regal>}
-          {treffer.length === 0 && appTreffer.length === 0 && expTreffer.length === 0 ? (
-            <Card><p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, margin: 0 }}>Dazu gibt es noch nichts. Versuch ein anderes Wort.</p></Card>
+          {treffer.length === 0 && appTreffer.length === 0 ? (
+            <Card><p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, margin: 0 }}>Dazu gibt es noch keine Beiträge. Versuch ein anderes Wort.</p></Card>
           ) : treffer.length === 0 ? null : (
             <div style={{ display: "grid", gap: 12 }}>{treffer.map((x) => <NeuKarte key={x.id} b={x} breit />)}</div>
           )}
