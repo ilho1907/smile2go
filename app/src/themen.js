@@ -36,6 +36,20 @@ export const THEMEN = [
     },
   },
   {
+    // Designsystem 2027 (ilhos Farb-Tokens vom 08.12.2026): Pflaume als einzige
+    // Aktionsfarbe, dazu Community (Terrakotta-Rosé), Meditation (Flieder),
+    // Expertinnen (Gold) und Premium (Sand) als leise Begleittöne. Kein Blau.
+    id: "pflaume", panel: "linear-gradient(160deg, #7D3A55 0%, #3E1828 100%)", panelZeichen: "#D8B49C", punkt: "rgba(101,45,66,.10)", nav: "rgba(255,253,249,.88)", name: "Pflaume & Sand", art: "hell", nachtId: "pflaume-nacht",
+    vorschau: ["#F8F3EA", "#D99B83", "#B9A5CB", "#C5A16B", "#652D42"],
+    grund: "radial-gradient(90% 40% at 8% 0%, #F1DCD2 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #E7DEEF 0%, transparent 60%), #F8F3EA",
+    farben: {
+      cream: "#F8F3EA", card: "#FFFDF9", beige: "#F0E8DC", line: "#E6DCCD",
+      gold: "#652D42", goldSoft: "#B0634A", goldPale: "#F3E7E6",
+      espresso: "#30282D", ink: "#6B5F64", sage: "#5E9E8C",
+      rose: "#9A5266", roseSoft: "#F8EEE9", plum: "#4A1F30", aufGold: "#FFFFFF",
+    },
+  },
+  {
     id: "neonrose", panel: "linear-gradient(150deg, #FF3D9A 0%, #FF8A4C 100%)", panelZeichen: "#FFF3B0", punkt: "rgba(222,35,125,.10)", nav: "rgba(255,255,255,.88)", name: "Neon Rosé", art: "hell",
     vorschau: ["#FDF5FA", "#FF3D9A", "#3EE6FF", "#FF8A4C"],
     grund: "radial-gradient(90% 40% at 8% 0%, #FFC4E2 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, #B8F3FF 0%, transparent 60%), #FDF5FA",
@@ -183,6 +197,17 @@ export const THEMEN = [
       rose: "#C59B5F", roseSoft: "#183530", plum: "#E6CFA6", aufGold: "#16302B",
     },
   },
+  {
+    id: "pflaume-nacht", panel: "linear-gradient(160deg, #6A3048 0%, #24121B 100%)", panelZeichen: "#D8B49C", punkt: "rgba(214,163,184,.07)", nav: "rgba(34,24,30,.62)", name: "Pflaume & Sand Nacht", art: "dunkel", nurDarstellung: true, tief: "#4A1F30",
+    vorschau: ["#1E171B", "#D6A3B8", "#B9A5CB", "#D8B49C"],
+    grund: "radial-gradient(90% 40% at 8% 0%, rgba(101,45,66,.42) 0%, transparent 60%), radial-gradient(80% 40% at 100% 100%, rgba(185,165,203,.16) 0%, transparent 60%), #1E171B",
+    farben: {
+      cream: "#1E171B", card: "#2B2227", beige: "#241C21", line: "#42353C",
+      gold: "#D6A3B8", goldSoft: "#D99B83", goldPale: "#3A2731",
+      espresso: "#F8F3EA", ink: "#C4B6BC", sage: "#7CC4B0",
+      rose: "#D8B49C", roseSoft: "#2E2328", plum: "#E7C4D2", aufGold: "#241A1F",
+    },
+  },
 ];
 
 /* Darstellung: "hell", "dunkel" oder "auto" (folgt dem Gerät). */
@@ -206,7 +231,7 @@ const glas = (hex, a) => {
 
 // Farbe wählen (Profil › App-Einstellungen › Farbe): Hell-Thema merken,
 // die App zeichnet sich über dasselbe Ereignis neu wie bei der Darstellung.
-export const WAEHLBARE_THEMEN = ["champagner", "mondstein", "amethyst", "rosenquarz", "smaragdbronze"];
+export const WAEHLBARE_THEMEN = ["champagner", "pflaume", "mondstein", "amethyst", "rosenquarz", "smaragdbronze"];
 export function gewaehltesThema() {
   let id = STANDARD_THEMA;
   try { id = localStorage.getItem(SPEICHER) || STANDARD_THEMA; } catch {}

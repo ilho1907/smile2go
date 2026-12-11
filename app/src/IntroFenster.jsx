@@ -1,7 +1,6 @@
 // IntroFenster.jsx — smile2go
 // Das Begrüßungs-Intro als Karte auf „Heute“, genau dort, wo sonst der
-// Energie-Check steht: ein geschlossenes Fenster mit ilhos handschriftlichem Gruß. „Hier öffnen“ spielt das Begrüßungsvideo, danach
-// (oder mit „Weiter“) öffnet sich das Fenster zu Sonne und Meer und fließt mit
+// Energie-Check steht: ein geschlossenes Fenster mit ilhos handschriftlichem Gruß. „Hier öffnen“ öffnet das Fenster zu Sonne und Meer und fließt mit
 // einem weichen Licht-Übergang in den Energie-Check an derselben Stelle.
 // Im App-Guide steht dieselbe Karte dauerhaft (wiederholung). Danach nie wieder von selbst — nur im App-Guide.
 // Einmal pro Konto nach Registrierung/Anmeldung: gemerkt in prefs.intro (App.jsx).
@@ -58,13 +57,12 @@ function Handschrift({ zeilen, sig, start = 0 }) {
   );
 }
 
-// phase: zu (geschlossenes Fenster, Gruß) · film (Begrüßungsvideo mit Ton)
+// phase: zu (geschlossenes Fenster, Gruß)
 //        · fenster (Fenster öffnet sich) · offen (kurzer Gruß) · raus (Licht-Übergang in die App)
 export default function IntroFenster({ beiEnde, beiRaus, wiederholung = false }) {
   const [phase, setPhase] = useState("zu");
   const [fensterAn, setFensterAn] = useState(false);
   const [fensterDurch, setFensterDurch] = useState(false);   // Fenster-Video bis zum Ende gelaufen
-  const film = useRef(null);
   const fenster = useRef(null);
 
   const fertig = () => beiEnde?.();
@@ -76,19 +74,13 @@ export default function IntroFenster({ beiEnde, beiRaus, wiederholung = false })
     setTimeout(fertig, 1050);
   };
 
-  // 1 → 2: „Hier öffnen“ startet das Begrüßungsvideo (Tipp = Ton erlaubt).
+  // „Hier öffnen“: das Fenster öffnet sich (kein Begrüßungsvideo mehr davor).
   const oeffnen = () => {
     haptik?.("tipp");
-    const v = film.current;
-    if (!v || v.error) { fensterAuf(); return; }
-    setPhase("film");
-    const p = v.play();
-    if (p && p.catch) p.catch(() => fensterAuf());
+    fensterAuf();
   };
 
-  // 2 → 3: Video zu Ende oder „Weiter“ — jetzt öffnet sich das Fenster.
   const fensterAuf = () => {
-    try { film.current?.pause(); } catch {}
     const v = fenster.current;
     if (!v || v.error || ruhig()) { setPhase("offen"); return; }
     setPhase("fenster");
@@ -110,7 +102,7 @@ export default function IntroFenster({ beiEnde, beiRaus, wiederholung = false })
     return () => clearTimeout(t);
   }, [phase]);
 
-  const ueberspringen = () => { try { film.current?.pause(); } catch {} beiRaus?.(); setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
+  const ueberspringen = () => { beiRaus?.(); setPhase("raus"); setTimeout(fertig, ruhig() ? 0 : 700); };
 
   return (
     <div className={"s2gIntro" + (phase === "raus" ? " raus" : "")} role="region" aria-label="Begrüßung von ilho">
@@ -129,21 +121,6 @@ export default function IntroFenster({ beiEnde, beiRaus, wiederholung = false })
           aria-hidden="true"
         />
         <div className="s2gIntro-schleier" />
-
-        {/* Begrüßungsvideo — liegt über allem, solange es läuft. */}
-        <div className="s2gIntro-film" style={{ opacity: phase === "film" ? 1 : 0, pointerEvents: phase === "film" ? "auto" : "none" }}>
-          <video
-            ref={film}
-            src={INTRO_VIDEO.begruessung}
-            poster={INTRO_VIDEO.begruessungPoster}
-            playsInline preload="metadata"
-            onEnded={fensterAuf}
-            onError={() => { if (phase === "film") fensterAuf(); }}
-          />
-          <div className="s2gIntro-unten">
-            <button className="s2gIntro-knopf" style={{ animationDelay: "1.2s" }} onClick={fensterAuf}>Weiter</button>
-          </div>
-        </div>
 
         {phase === "zu" && (
           <>

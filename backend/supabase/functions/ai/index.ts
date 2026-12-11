@@ -155,6 +155,29 @@ function userIdAus(authHeader: string | null): string | null {
   }
 }
 
+// Freigeschaltet = Admin, Coachin oder mitglied_status.freigeschaltet, und nicht gesperrt
+// (gleiche Regel wie ist_freigeschaltet() in der Datenbank). Bei Fehler: nicht durchlassen.
+async function istFreigeschaltet(userId: string): Promise<boolean> {
+  const kopf = { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}` };
+  const holen = async (pfad: string) => {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${pfad}`, { headers: kopf });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    return await res.json();
+  };
+  try {
+    const id = encodeURIComponent(userId);
+    const [status, coach, admin] = await Promise.all([
+      holen(`mitglied_status?user_id=eq.${id}&select=freigeschaltet,gesperrt`),
+      holen(`coaches?id=eq.${id}&select=ist_coach`),
+      holen(`admins?user_id=eq.${id}&select=user_id`),
+    ]);
+    if (status?.[0]?.gesperrt) return false;
+    return !!(status?.[0]?.freigeschaltet || coach?.[0]?.ist_coach || admin?.length);
+  } catch {
+    return false;
+  }
+}
+
 async function zaehlen(userId: string): Promise<number> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ki_zaehlen`, {
     method: "POST",
@@ -178,6 +201,11 @@ Deno.serve(async (req) => {
 
   try {
     const { messages, system, max_tokens = 800, modus, frage, tiefe, anbieter } = await req.json();
+
+    {
+      const wer = userIdAus(req.headers.get("authorization"));
+      if (wer && !(await istFreigeschaltet(wer))) return json({ fehler: "nicht_freigeschaltet" }, 403);
+    }
 
     if (modus === "recherche") {
       const userId = userIdAus(req.headers.get("authorization"));

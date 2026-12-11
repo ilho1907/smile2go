@@ -271,3 +271,18 @@ input[type="range"] { accent-color: var(--s2g-akzent); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .s2g-bildkachel-glas { background: rgba(60, 25, 55, .55); }
 }
+
+/* ── Designsystem 2027: Zugänglichkeit (09.12.2026) ──
+   Weniger Transparenz: Glas wird zur festen Fläche, damit Schrift auf jedem
+   Hintergrund lesbar bleibt. Tastatur-Fokus: deutlicher Ring in der Themenfarbe.
+   Hover nur mit Maus: −2 px, 200 ms. */
+@media (prefers-reduced-transparency: reduce) {
+  .s2g-glas, .s2g-blatt { background: var(--s2g-card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+:where(button, a, [role="button"], input, select, textarea):focus-visible {
+  outline: 3px solid var(--s2g-gold);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .s2g-card:is(button, a):hover, .s2g-bildkachel:hover { transform: translateY(-2px); transition: transform 200ms cubic-bezier(.2, .8, .2, 1); }
+}

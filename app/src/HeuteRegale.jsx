@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { YOGA_FOLGEN } from "./Yoga";
 import { zeitweiseAn } from "./zeitweise";
 import { kachelStil as spriteStil, ENTDECKEN_BILDER as EB, RITUAL_VIDEOS, THEMEN_BILDER } from "./media";
@@ -34,7 +36,8 @@ const REGALE = [
     { i: "📚", t: "Programme", s: "7 Tage Stress · 21 Tage Selbstwert", ziel: "programme", bild: THEMEN_BILDER.selbstwert },
     { i: "🧭", t: "Transformations-Reisen", s: "21 & 40 Tage zu einem Thema", ziel: "reisen", b: 9 },
   ] },
-  { id: "rituale", t: "Rituale", alle: "rituale", karten: [
+  // 09.12.2026 (Wunsch ilho): Titel „Meditationen & Rituale". 11.12.2026: Video-Karte wieder raus.
+  { id: "rituale", t: "Meditationen & Rituale", alle: "rituale", karten: [
     { i: "🕯️", t: "Kerze & Räuchern", s: "Ein Zeichen an dich selbst", z: { nav: "tagebuch", sec: "rituale", ritual: "raeu" }, bild: RITUAL_VIDEOS.raeu?.poster || EB.kerze },
     { i: "🌳", t: "Zeit in der Natur", s: "Zwanzig Minuten ohne Ziel", z: { nav: "tagebuch", sec: "rituale", ritual: "natur" }, bild: RITUAL_VIDEOS.natur?.poster || EB.natur },
     { i: "🌕", t: "Mondrituale", s: "Im Rhythmus des Mondes", ziel: "mondrituale", bild: EB.mond },
@@ -104,8 +107,10 @@ const REGALE_VORHER = [
 ];
 
 export default function HeuteRegale({ C, go, openThema, oeffne, videos }) {
+  const [film, setFilm] = useState(null); // Karte mit eigenem Video → spielt im Vollbild
   const auf = (k) => {
     if (k.bald) return;
+    if (k.video) return setFilm(k);
     if (k.z) return oeffne ? oeffne(k.z) : go(k.z.nav);
     return k.thema ? openThema?.(k.thema) : go(k.ziel);
   };
@@ -113,6 +118,15 @@ export default function HeuteRegale({ C, go, openThema, oeffne, videos }) {
   const toene = [C.goldPale, C.roseSoft, C.beige];
   return (
     <div style={{ marginBottom: 22 }}>
+      {film && createPortal(
+        <div role="dialog" aria-modal="true" aria-label={film.t} onClick={() => setFilm(null)}
+          style={{ position: "fixed", inset: 0, zIndex: 99999, background: "rgba(20,12,24,.94)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <video src={film.video} poster={film.bild} controls autoPlay playsInline onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "100%", maxHeight: "86dvh", borderRadius: 20, background: "#000" }} />
+          <button onClick={() => setFilm(null)} aria-label="Schließen"
+            style={{ position: "absolute", top: "max(16px, env(safe-area-inset-top))", right: 16, width: 48, height: 48, borderRadius: "50%", border: "none", background: "rgba(255,255,255,.22)", color: "#fff", fontSize: 22, cursor: "pointer" }}>✕</button>
+        </div>, document.body
+      )}
       {REGALE.map((r, n) => (
         <section key={r.id} aria-label={r.t} style={{ marginBottom: 24 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 11 }}>
