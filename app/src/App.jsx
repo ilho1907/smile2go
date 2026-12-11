@@ -9386,11 +9386,10 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
               der Geschenk-Text steht immer im weißen Kasten, die Beiträge darunter. */}
           <Abschnitt alle={alle.length > neueste.length ? () => setAlleOffen(true) : null}>Deine Schatzkiste</Abschnitt>
           <SchatzkisteText C={C} />
-          {/* „Themen & Bereiche" (dieselben Karten wie auf „Mehr") in der Schatzkiste,
-              direkt unter „Ein Geschenk für dich" (Wunsch ilho, 11.12.2026). */}
+          {/* Die Karten gehören zur Schatzkiste und stehen ohne eigene Überschrift direkt
+              unter „Ein Geschenk für dich": Geschenke der Coachinnen & Expertinnen,
+              wöchentlich erneuert (Wunsch ilho, 11.12.2026). */}
           <Karussell
-            titel="Themen & Bereiche"
-            unter="Was beschäftigt dich gerade?"
             karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
             onOeffnen={(k) => openThema?.(k.key)}
             stil={{ marginBottom: 26 }}
