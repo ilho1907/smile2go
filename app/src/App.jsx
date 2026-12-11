@@ -9409,9 +9409,9 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
         </>
       )}
 
-      {/* „Coachin finden" (Wunsch ilho, 11.12.2026): Suchfeld + Themen-Auswahl, darunter die
+      {/* „Coachin & Expertin finden" (Wunsch ilho, 11.12.2026): Suchfeld + Themen-Auswahl, darunter die
           Coachinnen mit Foto in einem Kasten. Dasselbe Suchfeld durchsucht weiter die Beiträge. */}
-      <CoachinFinden C={C} suche={suche} setSuche={setSuche} openExpertin={openExpertin} openSeite={openSeite} platzhalter="Coachin oder Thema" />
+      <CoachinFinden C={C} suche={suche} setSuche={setSuche} openExpertin={openExpertin} openSeite={openSeite} platzhalter="Name oder Thema" />
 
       {vorhanden.length > 0 && alleOffen && !wort ? (
         <>

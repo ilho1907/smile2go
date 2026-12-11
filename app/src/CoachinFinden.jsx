@@ -3,7 +3,7 @@ import { ladeMitgliedSeiten, profilMedienUrl } from "./supabase";
 import { useExpertinnen } from "./Expertinnen";
 import { Leer } from "./Zustand";
 
-/* „Coachin finden" (Wunsch ilho, 11.12.2026) — eigener Baustein, damit die
+/* „Coachin & Expertin finden" (Wunsch ilho, 11.12.2026) — eigener Baustein, damit die
    Suche nach Coachinnen nicht mit dem Rest der Community vermischt wird.
 
    Aufbau:
@@ -102,7 +102,7 @@ function Karte({ C, frau, offen, onTippen, onProfil, breit }) {
   );
 }
 
-export default function CoachinFinden({ C, suche, setSuche, openExpertin, openSeite, titel = "Coachin finden", platzhalter = "Coachin oder Thema suchen", stil }) {
+export default function CoachinFinden({ C, suche, setSuche, openExpertin, openSeite, titel = "Coachin & Expertin finden", platzhalter = "Coachin oder Thema suchen", stil }) {
   const frauen = useCoachinnen();
   const [eigeneSuche, setEigeneSuche] = useState("");
   const q = suche ?? eigeneSuche;
@@ -164,8 +164,8 @@ export default function CoachinFinden({ C, suche, setSuche, openExpertin, openSe
       {/* Die Frauen — ein Kasten */}
       <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, padding: 12 }}>
         {gezeigt.length === 0 ? (
-          <Leer titel="Noch keine Coachin dazu" aktion={thema || wort ? "Alle zeigen" : undefined} onAktion={() => { setThema(""); setQ(""); }}>
-            {thema ? `Für „${thema}" ist noch keine Coachin dabei — neue kommen laufend dazu.` : "Versuch ein anderes Wort oder wähle ein Thema."}
+          <Leer titel="Noch keine Coachin oder Expertin dazu" aktion={thema || wort ? "Alle zeigen" : undefined} onAktion={() => { setThema(""); setQ(""); }}>
+            {thema ? `Für „${thema}" ist noch keine Coachin oder Expertin dabei — neue kommen laufend dazu.` : "Versuch ein anderes Wort oder wähle ein Thema."}
           </Leer>
         ) : alleOffen ? (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
