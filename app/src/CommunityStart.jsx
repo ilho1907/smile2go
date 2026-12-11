@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
+import { ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
 import { FUF_PLAKATE } from "./media";
 import { ZEITWEISE, zeitweiseAn } from "./zeitweise";
 import { CHALLENGES } from "./challenges";
@@ -35,7 +35,6 @@ export const NEUIGKEITEN = [
 ].filter((n) => n.ziel !== "tagesfaden" || zeitweiseAn("tagesfaden")); // Tagesfaden zeitweise (zeitweise.js)
 
 const datumKurz = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-const euro = (cent) => cent == null ? "" : (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
 
 export function Abschnitt({ C, children, rechts, onRechts }) {
   return (
@@ -202,36 +201,24 @@ export function Neuigkeiten({ C, go, Regal = null }) {
   );
 }
 
-/* ── 3 · Von unseren Expertinnen: Kurse, Angebote, Challenges, Programme ── */
-const TYP_NAME = { kurs: "Kurs", paket: "Paket", retreat: "Retreat", shop: "Shop" };
-
-export function ExpertinnenAngebote({ C, go, nachBild = null }) {
-  const [angebote, setAngebote] = useState(null);
-  useEffect(() => { ladeAlleAngebote().then((d) => setAngebote(d || [])); }, []);
-  const magisch = FUF_PLAKATE.find((p) => p.key === "gemeinsam-magisch")?.bild;
-
-  const karte = { flex: "0 0 auto", width: 210, padding: "14px 15px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", boxShadow: "0 12px 24px -20px rgba(120,60,110,.5)" };
+/* ── 3 · Challenges ──
+   11.12.2026 (Wunsch ilho): das Bild „Gemeinsam sind wir magisch“ und der Abschnitt
+   „Kurse von Coachinnen & Expertinnen“ sind raus (Kurse stehen unter „Coachinnen &
+   Expertinnen entdecken“). Die Überschrift „Challenges“ ist groß, und alle Challenges
+   und Programme stehen untereinander — keine versteckt sich hinter dem Wischen. */
+export function ExpertinnenAngebote({ C, go }) {
+  const karte = { display: "block", width: "100%", boxSizing: "border-box", minHeight: 48, padding: "15px 16px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", boxShadow: "0 12px 24px -20px rgba(120,60,110,.5)" };
   const etikett = { display: "inline-block", fontFamily: sans, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.gold, marginBottom: 6 };
-  const titel = { display: "block", fontFamily: serif, fontSize: 17, color: C.espresso, lineHeight: 1.28 };
-  const unter = { display: "block", fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.45, marginTop: 5 };
-  const regal = { display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 26px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" };
-
-  const klein = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.ink, margin: "0 0 8px" };
-  const zeile = (text, alle, ziel) => (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-      <div style={klein}>{text}</div>
-      <button onClick={() => go(ziel)} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>{alle}</button>
-    </div>
-  );
+  const titel = { display: "block", fontFamily: serif, fontSize: 18, color: C.espresso, lineHeight: 1.28 };
+  const unter = { display: "block", fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45, marginTop: 5 };
 
   return (
-    <div>
-      {/* Statt Überschrift „Unsere Angebote“ das Bild „Gemeinsam sind wir magisch“ (Wunsch ilho, 07.12.2026) */}
-      {magisch && <img src={magisch} alt="Gemeinsam sind wir magisch – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />}
-      {nachBild}
-
-      {zeile("Challenges", "Alle ›", "challenges")}
-      <div className="gem-regal" style={{ ...regal, marginBottom: 18 }}>
+    <div style={{ marginBottom: 28 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, margin: "0 0 12px" }}>
+        <span style={{ fontFamily: serif, fontSize: 28, color: C.espresso, letterSpacing: "-.02em", lineHeight: 1.15 }}>Challenges</span>
+        <button onClick={() => go("challenges")} style={{ flexShrink: 0, border: "none", background: "none", padding: "6px 0", minHeight: 44, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>Alle ›</button>
+      </div>
+      <div style={{ display: "grid", gap: 10 }}>
         {CHALLENGES.map((ch) => (
           <button key={ch.id} onClick={() => go("challenges")} style={karte}>
             <span style={etikett}>Challenge · {ch.dauer}</span>
@@ -245,25 +232,6 @@ export function ExpertinnenAngebote({ C, go, nachBild = null }) {
             <span style={etikett}>Programm{p.tage?.length ? ` · ${p.tage.length} Tage` : ""}</span>
             <span style={titel}>{p.t}</span>
             <span style={unter}>{p.s}</span>
-          </button>
-        ))}
-      </div>
-
-      {zeile("Kurse von Coachinnen & Expertinnen", "Alle ›", "kurse")}
-      <div className="gem-regal" style={regal}>
-        {angebote === null && [0, 1].map((i) => <div key={i} style={{ ...karte, height: 110, opacity: .4, cursor: "default" }} />)}
-        {angebote?.length === 0 && (
-          <div style={{ ...karte, width: "100%", cursor: "default" }}>
-            <span style={titel}>Die ersten Kurse entstehen gerade</span>
-            <span style={unter}>Unsere Coachinnen und Expertinnen bereiten Kurse, Workshops und Retreats vor. Hier erscheinen sie zuerst.</span>
-          </div>
-        )}
-        {(angebote || []).slice(0, 12).map((a) => (
-          <button key={a.id} onClick={() => go(a.typ === "shop" ? "shop" : a.typ === "paket" ? "pakete" : "kurse")} style={karte}>
-            <span style={etikett}>{TYP_NAME[a.typ] || "Angebot"}{a.thema ? ` · ${a.thema}` : ""}</span>
-            <span style={titel}>{a.titel}</span>
-            {a.untertitel && <span style={unter}>{a.untertitel}</span>}
-            <span style={{ ...unter, fontWeight: 600, color: C.plum }}>{a.preis_cent ? euro(a.preis_cent) : "Kostenlos"}{a.einheiten ? ` · ${a.einheiten}` : ""}</span>
           </button>
         ))}
       </div>
@@ -304,8 +272,18 @@ const zeitVor = (iso) => {
 };
 
 /* Ein Forum: Beiträge lesen und schreiben, im gewählten Kanal. */
-export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte, onMitglied }) {
-  const f = FOREN.find((x) => x.id === kanal) || FOREN[0];
+/* Themen-Foren (11.12.2026): jedes Thema der Community hat sein eigenes Forum.
+   Der Kanal heißt „thema-<id>“ (siehe Migration 20261211_forum_themen.sql). */
+export const themaKanal = (id) => `thema-${id}`;
+
+export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte, onMitglied, themen = [] }) {
+  const thema = themen.find((t) => themaKanal(t.id) === kanal);
+  const f = thema
+    ? { id: kanal, t: thema.t, s: "Hier tauschst du dich mit Frauen aus, die das kennen", icon: thema.icon, platzhalter: "Was möchtest du dazu teilen?" }
+    : FOREN.find((x) => x.id === kanal) || FOREN[0];
+  const reiter = themen.length
+    ? [{ id: FOREN[0].id, t: "Offener Austausch" }, ...themen.map((t) => ({ id: themaKanal(t.id), t: t.t }))]
+    : FOREN.length > 1 ? FOREN.map((x) => ({ id: x.id, t: `${x.icon} ${x.t}` })) : [];
   const [posts, setPosts] = useState(null);
   const [neu, setNeu] = useState("");
   const [hinweis, setHinweis] = useState("");
@@ -349,16 +327,16 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
 
   return (
     <div style={{ padding: "6px 20px 28px" }}>
-      {/* Kanäle nebeneinander — Wechsel ohne Zurück */}
-      {FOREN.length > 1 && <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px" }}>
-        {FOREN.map((x) => {
+      {/* Themen nebeneinander — Wechsel ohne Zurück */}
+      {reiter.length > 0 && <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+        {reiter.map((x) => {
           const an = x.id === f.id;
           return (
-            <button key={x.id} onClick={() => wechseln(x.id)} style={{
-              flex: "0 0 auto", minHeight: 40, padding: "0 15px", borderRadius: 20, cursor: "pointer",
+            <button key={x.id} onClick={() => wechseln(x.id)} aria-pressed={an} style={{
+              flex: "0 0 auto", minHeight: 48, padding: "0 16px", borderRadius: 24, cursor: "pointer", whiteSpace: "nowrap",
               fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500,
               border: an ? "none" : `1.5px solid ${C.line}`, background: an ? C.plum : C.card, color: an ? "#fff" : C.espresso,
-            }}>{x.icon} {x.t}</button>
+            }}>{x.t}</button>
           );
         })}
       </div>}

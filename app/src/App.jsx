@@ -36,7 +36,7 @@ import CoachinFinden from "./CoachinFinden";
 import Yoga from "./Yoga";
 import HeuteRegale from "./HeuteRegale";
 import HeuteVorbereitet from "./HeuteVorbereitet";
-import { SchatzkisteText, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, Weiterempfehlen, gemeinsamEintraege, restText, EMPFEHL_BONUS } from "./CommunityStart";
+import { SchatzkisteText, KanaeleLeiste, Neuigkeiten, ExpertinnenAngebote, Forum, themaKanal, Weiterempfehlen, gemeinsamEintraege, restText, EMPFEHL_BONUS } from "./CommunityStart";
 import { alsPdf } from "./export";
 import MehrReiter from "./MehrReiter";
 import { ILHO_SYSTEM } from "./ilho";
@@ -60,7 +60,7 @@ import { House as LuHouse, Compass as LuCompass, HeartHandshake as LuHeartHandsh
 import { supabase, ladeAppState, speichereAppState, speichereDossierEntwurf, gibDossierFrei, ladeEigenesDossier, logEvent, speichereSessionNotiz, gibSessionNotizFrei, ladeSessionNotizen, merkeInhalt, sucheInhalte, recherchiere, brauchtZweitenFaktor, bindungBeenden, tagesAktivitaet, ladeTageserinnerung, speichereTageserinnerung, ladeInhaltsUebersicht, holeAudio, ladeStimmProfil, speichereStimmProfil, widerrufeStimme, STIMME_EINWILLIGUNG_TEXT,
   ladeMeineBindung, mitCoachVerbinden, ladeNachrichten, sendeNachricht, abonniereNachrichten, markiereGelesen,
   ladeFreieSlots, ladeMeineTermine, terminBuchen, terminStornieren,
-  ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, loescheBeitrag,
+  ladeFeed, ladeForumZahlen, schreibeBeitrag, herzSetzen, meldeBeitrag, loescheBeitrag,
   ladeMeineDateien, ladeDateiHoch, dateiLink, loescheDatei,
   exportiereMeineDaten, loescheKonto, passwortZuruecksetzen, neuesPasswortSetzen,
   pushMoeglich, pushStatus, pushAktivieren, pushDeaktivieren, cloudErreichbar,
@@ -8805,6 +8805,8 @@ const WhatsAppZeichen = () => (
 
 function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias = "", anon = false, addPunkte, punkte = 0 }) {
   const [forum, setForum] = useState(null);       // offener Forum-Kanal
+  const [forumZahlen, setForumZahlen] = useState({}); // Beiträge je Forum-Kanal
+  useEffect(() => { if (!forum) ladeForumZahlen().then(setForumZahlen); }, [forum]);
   const [beitretenHinweis, setBeitretenHinweis] = useState("");
   const beitreten = () => {
     if (WHATSAPP_COMMUNITY) { window.open(WHATSAPP_COMMUNITY, "_blank", "noopener,noreferrer"); return; }
@@ -9012,7 +9014,7 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px 0" }}>
           <div style={{ flex: 1, minWidth: 0 }}><Krume pfad="‹ Community" auf={() => setForum(null)} /></div>
         </div>
-        <Forum C={C} kanal={forum} wechseln={setForum} alias={alias} anon={anon} addPunkte={addPunkte} onMitglied={openSeite} />
+        <Forum C={C} kanal={forum} wechseln={setForum} alias={alias} anon={anon} addPunkte={addPunkte} onMitglied={openSeite} themen={BEDUERFNISSE} />
       </div>
     );
   }
@@ -9273,12 +9275,36 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
     ? [...UEBEN_ANKOMMEN, ...appRegale.flatMap((g) => g.items)].filter((x) => [x.t, x.s].some((t) => (t || "").toLowerCase().includes(wort)))
     : [];
   const alleThemen = [...naheliegend, ...weitere, ...BEDUERFNISSE.filter((b) => !vorhanden.includes(b))];
+  // Forum (Wunsch ilho, 11.12.2026): aus „Themen“ wird das Forum. Die Themen laufen
+  // von links nach rechts; ein Tipp öffnet das Forum zu diesem Thema.
+  const ForumKachel = ({ b, kopie }) => {
+    const n = forumZahlen[themaKanal(b.id)] || 0;
+    return (
+      <button onClick={() => setForum(themaKanal(b.id))} aria-hidden={kopie || undefined} tabIndex={kopie ? -1 : undefined} style={{
+        position: "relative", border: "none", padding: 0, borderRadius: 18, overflow: "hidden",
+        cursor: "pointer", aspectRatio: "2 / 1", background: C.beige, width: "100%",
+        boxShadow: "0 14px 30px -20px rgba(70,55,130,.5)", display: "block",
+      }}>
+        <span style={{ position: "absolute", inset: 0 }}><GemBild ton={b.id} saat={gemSaat(b.id)} /></span>
+        <span style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(26,16,12,.72) 0%, rgba(26,16,12,.28) 45%, rgba(26,16,12,.04) 100%)" }} />
+        <span style={{ position: "absolute", inset: "auto 0 0 0", padding: "12px 13px", textAlign: "left" }}>
+          <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 17.5, color: "#fff", lineHeight: 1.25 }}>{b.t}</span>
+          <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 13, color: "rgba(255,255,255,.85)", marginTop: 4, fontWeight: 600 }}>
+            {n ? `${n} ${n === 1 ? "Beitrag" : "Beiträge"} ›` : "Schreib den ersten Beitrag ›"}
+          </span>
+        </span>
+      </button>
+    );
+  };
   const ThemenRegal = () => (
     <>
-      <Abschnitt>Themen</Abschnitt>
+      <Abschnitt alle={() => setForum("allgemein")} alleText="Offener Austausch ›">Forum</Abschnitt>
+      <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15.5, color: C.ink, lineHeight: 1.55, margin: "-4px 0 12px" }}>
+        Wähle ein Thema und tausch dich mit Frauen aus, die das kennen.
+      </p>
       <LaufRegal zurueck tempo={0.35}>
         {(k) => alleThemen.map((x) => (
-          <div key={x.id + (k ? "k" : "")} style={{ flex: "0 0 auto", width: 236 }}><Kachel b={x} flach kopie={k} /></div>
+          <div key={x.id + (k ? "k" : "")} style={{ flex: "0 0 auto", width: 236 }}><ForumKachel b={x} kopie={k} /></div>
         ))}
       </LaufRegal>
     </>
@@ -9421,8 +9447,9 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
           {/* „Gemeinsam erleben“ entfernt (Wunsch ilho, 11.12.2026): steht schon bei den Challenges
               und mit Countdown unter „Mehr › Demnächst“. */}
           <ExpertinnenAngebote C={C} go={go} />
-          {/* Foren in der App entfernt (07.12.2026): das Forum kommt auf die Website. */}
-          <Karussell karten={FUF_PLAKATE} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
+          {/* Forum: seit 11.12.2026 wieder in der App, nach Themen (ThemenRegal weiter unten).
+              Das Plakat „Gemeinsam sind wir magisch“ ist aus der Community genommen. */}
+          <Karussell karten={FUF_PLAKATE.filter((p) => p.key !== "gemeinsam-magisch")} nurBild onOeffnen={() => {}} stil={{ marginBottom: 26 }} />
         </>
       )}
 
