@@ -1,28 +1,55 @@
 // ─────────────────────────────────────────────────────────────
 // smile2go · Supabase Edge Function "ai"
-// ilho / Coaching-Intelligenz — Claude-Proxy mit Tageslimit.
-// Der ANTHROPIC_API_KEY bleibt AUSSCHLIESSLICH serverseitig (nie im Browser).
+// ilho / Coaching-Intelligenz — läuft AUSSCHLIESSLICH über Mistral AI (EU, Paris).
+// Entscheidung ilho 10.12.2026: keine Anfrage geht an Anthropic, OpenAI oder andere
+// Anbieter außerhalb der EU. Es gibt bewusst KEINEN Rückfall auf einen anderen Anbieter:
+// Antwortet Mistral nicht, versuchen wir ein zweites Mistral-Modell und sagen sonst
+// ehrlich, dass es gerade nicht geht.
+// Der MISTRAL_API_KEY bleibt AUSSCHLIESSLICH serverseitig (nie im Browser).
 // Deploy:  supabase functions deploy ai --use-api
-// Secrets: ANTHROPIC_API_KEY, optional KI_TAGESLIMIT (Standard 30),
+// Secrets: MISTRAL_API_KEY, optional KI_TAGESLIMIT (Standard 30),
 //          optional KI_NUR_ANGEMELDET ("1" = nur mit Nutzer-JWT, sonst 401),
-//          optional MISTRAL_API_KEY (+ MISTRAL_MODELL, Standard mistral-small-latest)
-// Chat mit anbieter:"mistral" läuft über Mistral (EU). Ohne MISTRAL_API_KEY oder bei
-// einem Fehler fällt die Antwort still auf Claude zurück — ilho bleibt erreichbar.
+//          optional MISTRAL_MODELL_KLEIN  (Standard mistral-small-latest),
+//          optional MISTRAL_MODELL_MITTEL (Standard mistral-medium-latest),
+//          optional MISTRAL_MODELL_RECHERCHE (Standard mistral-medium-latest)
+//
+// Welche Aufgabe welches Modell bekommt, entscheidet NUR der Server (Feld "gorev"):
+//   ilho    – ilho-Chat + Coach-Twin-Probe (klein, mit Lernhinweisen)
+//   chat    – andere Gespräche, z. B. Zukunfts-Ich (klein)
+//   kurz    – kurze Impulse, Horoskop, Orakel, Office, SMART … (klein)
+//   analyse – Wochenbild, Session-Briefing, Werkstatt, Wissenssuche, Admin (mittel)
+//   json    – strukturierte Ausgabe: Session-Notiz, Twin-Dossier (mittel, JSON-Modus)
+// Unbekannt oder fehlend → "kurz".
 // ─────────────────────────────────────────────────────────────
 
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const TAGESLIMIT = Number(Deno.env.get("KI_TAGESLIMIT") ?? "30");
 const MISTRAL_API_KEY = Deno.env.get("MISTRAL_API_KEY") ?? "";
-const MISTRAL_MODELL = Deno.env.get("MISTRAL_MODELL") ?? "mistral-small-latest";
+const MODELL_KLEIN = Deno.env.get("MISTRAL_MODELL_KLEIN") ?? Deno.env.get("MISTRAL_MODELL") ?? "mistral-small-latest";
+const MODELL_MITTEL = Deno.env.get("MISTRAL_MODELL_MITTEL") ?? "mistral-medium-latest";
+const MODELL_RECHERCHE = Deno.env.get("MISTRAL_MODELL_RECHERCHE") ?? "mistral-medium-latest";
 const NUR_ANGEMELDET = Deno.env.get("KI_NUR_ANGEMELDET") === "1";
 const MAX_TOKENS_HART = 2500; // Werkstatt-Programme brauchen mehr als ein Chat-Satz
+const MISTRAL_TIMEOUT_MS = 45000;
+
+type Gorev = "ilho" | "chat" | "kurz" | "analyse" | "json";
+const GOREVE: Record<Gorev, { modell: string; ersatz: string; json?: boolean }> = {
+  ilho: { modell: MODELL_KLEIN, ersatz: MODELL_MITTEL },
+  chat: { modell: MODELL_KLEIN, ersatz: MODELL_MITTEL },
+  kurz: { modell: MODELL_KLEIN, ersatz: MODELL_MITTEL },
+  analyse: { modell: MODELL_MITTEL, ersatz: MODELL_KLEIN },
+  json: { modell: MODELL_MITTEL, ersatz: MODELL_KLEIN, json: true },
+};
+const gorevAus = (g: unknown): Gorev => (typeof g === "string" && g in GOREVE ? (g as Gorev) : "kurz");
+
+const NICHT_ERREICHBAR = "Gerade erreiche ich meine Gedanken nicht — versuch es gleich noch einmal. 🤍";
 
 // ── Recherche-Modus (Coach-Werkstatt) ────────────────────────
-// Websuche mit Quellen. System-Prompt liegt bewusst HIER (serverseitig),
-// damit der Modus nicht vom Browser umgebogen werden kann. Nur für angemeldete Nutzerinnen.
-const RECHERCHE_MODELL = "claude-opus-5";
+// Websuche mit Quellen über Mistral (Conversations API, eingebautes Werkzeug web_search).
+// System-Prompt liegt bewusst HIER (serverseitig), damit der Modus nicht vom Browser
+// umgebogen werden kann. Nur für angemeldete Nutzerinnen. store:false → Mistral speichert
+// den Verlauf nicht. Es geht nur die Frage der Coachin hinaus, keine Klientinnendaten.
 const RECHERCHE_SYSTEM = `Du recherchierst für eine Coachin (Persönlichkeitsentwicklung, Frauen 30–50) im Web und antwortest auf Deutsch in der Du-Form.
 Regeln:
 1. Stütze jede Sachaussage auf eine gefundene Quelle. Bevorzuge Fachliteratur, Studien, Hochschulen, Fachverbände (z. B. ICF, DBVC) und seriöse Fachmedien vor Blogs.
@@ -32,49 +59,33 @@ Regeln:
 5. Die Coachin entscheidet — formuliere Anregungen, keine Anweisungen.
 6. Schlichter Text ohne Markdown (keine Sternchen, keine #). Aufbau: eine Kurzantwort, dann die Kernpunkte als Zeilen mit "– ", dann "Was offen bleibt:", dann "Einordnung:".`;
 
-const RECHERCHE_TIEFE: Record<string, { effort: string; max_tokens: number; max_uses: number }> = {
-  kurz: { effort: "medium", max_tokens: 4000, max_uses: 4 },
-  ausfuehrlich: { effort: "high", max_tokens: 10000, max_uses: 10 },
+const RECHERCHE_TIEFE: Record<string, { max_tokens: number }> = {
+  kurz: { max_tokens: 4000 },
+  ausfuehrlich: { max_tokens: 10000 },
 };
 
 async function recherchieren(frage: string, tiefe: string) {
   const t = RECHERCHE_TIEFE[tiefe] ?? RECHERCHE_TIEFE.kurz;
-  const messages: any[] = [{ role: "user", content: frage }];
-  let data: any = null;
-  const inhalt: any[] = [];
+  if (!MISTRAL_API_KEY) throw new Error("MISTRAL_API_KEY fehlt");
+  const res = await fetch("https://api.mistral.ai/v1/conversations", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${MISTRAL_API_KEY}` },
+    body: JSON.stringify({
+      model: MODELL_RECHERCHE,
+      instructions: RECHERCHE_SYSTEM + (tiefe === "ausfuehrlich" ? "\nRecherchiere gründlich und nutze mehrere Quellen." : ""),
+      tools: [{ type: "web_search" }],
+      completion_args: { max_tokens: t.max_tokens },
+      inputs: frage,
+      stream: false,
+      store: false,
+    }),
+    signal: AbortSignal.timeout(90000),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message || data?.detail || `Mistral ${res.status}`);
 
-  // Server-Tools können mit pause_turn unterbrechen — dann einfach fortsetzen.
-  for (let runde = 0; runde < 3; runde++) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-        "anthropic-beta": "server-side-fallback-2026-07-01",
-      },
-      body: JSON.stringify({
-        model: RECHERCHE_MODELL,
-        max_tokens: t.max_tokens,
-        output_config: { effort: t.effort },
-        fallbacks: "default",
-        system: RECHERCHE_SYSTEM,
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: t.max_uses }],
-        messages,
-      }),
-    });
-    data = await res.json();
-    if (!res.ok) throw new Error(data?.error?.message || `Anthropic ${res.status}`);
-    inhalt.push(...(data.content || []));
-    if (data.stop_reason !== "pause_turn") break;
-    messages.push({ role: "assistant", content: data.content });
-  }
-
-  if (data?.stop_reason === "refusal") {
-    return { text: "Zu dieser Frage kann ich keine Recherche liefern. Formuliere sie gern anders.", quellen: [] };
-  }
-
-  // Zitate aus den Textblöcken sammeln und als [n] hinter die belegte Stelle setzen.
+  // Antwort: outputs[] mit Einträgen type "message.output"; deren content ist ein Text
+  // oder eine Liste aus { type:"text" } und { type:"tool_reference", url, title }.
   const quellen: { titel: string; url: string }[] = [];
   const nummer = (url: string, titel: string) => {
     let i = quellen.findIndex((q) => q.url === url);
@@ -82,21 +93,23 @@ async function recherchieren(frage: string, tiefe: string) {
     return i + 1;
   };
   let text = "";
-  for (const b of inhalt) {
-    if (b.type !== "text") continue;
-    text += b.text;
-    const nrn = [...new Set((b.citations || [])
-      .filter((c: any) => c.url)
-      .map((c: any) => nummer(c.url, c.title)))];
-    if (nrn.length) text += " " + nrn.map((n) => `[${n}]`).join("");
+  for (const e of data?.outputs || []) {
+    if (e?.type !== "message.output") continue;
+    if (typeof e.content === "string") { text += e.content; continue; }
+    for (const c of e.content || []) {
+      if (c?.type === "text" && typeof c.text === "string") text += c.text;
+      else if (c?.type === "tool_reference" && c.url) text += ` [${nummer(c.url, c.title)}]`;
+    }
   }
-  return { text: text.trim(), quellen };
+  text = text.replace(/(\[\d+\])(\s*\1)+/g, "$1").trim();
+  if (!text) throw new Error("Mistral-Recherche ohne Text");
+  return { text, quellen };
 }
 
 // ── ilho agent: internes Wissen aus dem Morgenbericht ────────
 // Tabelle ilho_agent_wissen (anonym, nur Admins/Service lesen). Der Rohbericht (titel,
 // inhalt, Zahlen) bleibt intern: System-Prompt und Verlauf kommen vom Browser, eine
-// Nutzerin könnte ihn sonst herauslocken. In den ilho-Chat (anbieter:"mistral") geht nur
+// Nutzerin könnte ihn sonst herauslocken. In den ilho-Chat (gorev "ilho") geht nur
 // das Feld lernhinweis — kurze, für Mitglieder unbedenkliche Verhaltenshinweise ohne
 // Zahlen und Interna; "dringend" nie. Fehler → leer, Chat läuft weiter.
 async function ilhoAgentWissen(): Promise<string> {
@@ -124,47 +137,37 @@ async function ilhoAgentWissen(): Promise<string> {
 }
 
 // ── Chat über Mistral (EU-Anbieter) ──────────────────────────
-// Gibt den Antworttext zurück oder null, wenn Mistral nicht antworten konnte.
-async function chatMitMistral(system: unknown, messages: any[], maxTokens: number): Promise<string | null> {
+// Gibt den Antworttext zurück oder null, wenn dieses Modell nicht antworten konnte.
+// Fotos kommen bereits im Mistral-Format ({ type: "image_url", image_url: "data:…" }).
+async function mistralChat(modell: string, system: unknown, messages: any[], maxTokens: number, alsJson: boolean): Promise<string | null> {
   if (!MISTRAL_API_KEY) return null;
   try {
     const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${MISTRAL_API_KEY}` },
       body: JSON.stringify({
-        model: MISTRAL_MODELL,
+        model: modell,
         max_tokens: maxTokens,
+        ...(alsJson ? { response_format: { type: "json_object" } } : {}),
         messages: [
           ...(typeof system === "string" && system ? [{ role: "system", content: system }] : []),
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
       }),
+      signal: AbortSignal.timeout(MISTRAL_TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error("ai: Mistral", modell, res.status, (await res.text().catch(() => "")).slice(0, 300));
+      return null;
+    }
     const d = await res.json();
     const t = d?.choices?.[0]?.message?.content;
     return typeof t === "string" && t.trim() ? t.trim() : null;
-  } catch {
+  } catch (e) {
+    console.error("ai: Mistral", modell, String(e));
     return null;
   }
 }
-
-// Fotos kommen im Mistral-Format ({ type: "image_url", image_url: "data:…" }) — für den Claude-Fallback umbauen.
-function fuerClaude(m: any) {
-  if (!Array.isArray(m?.content)) return m;
-  return {
-    role: m.role,
-    content: m.content.map((t: any) => {
-      if (t?.type !== "image_url") return t;
-      const url = typeof t.image_url === "string" ? t.image_url : t.image_url?.url || "";
-      const treffer = url.match(/^data:(image\/[a-z+.-]+);base64,(.*)$/i);
-      return treffer
-        ? { type: "image", source: { type: "base64", media_type: treffer[1], data: treffer[2] } }
-        : { type: "text", text: "[Bild nicht lesbar]" };
-    }),
-  };
-}
-
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -227,7 +230,7 @@ async function zaehlen(userId: string): Promise<number> {
 // Antwort höchstens drei kurze Wissenszeilen aus der eigenen Datenbank — und
 // nur solche, deren Quelle im Urheberschafts-Register JETZT eine KI-Erlaubnis
 // hat (geprüft in der DB-Funktion ilho_wissen_abrufen, die auch die Nutzung zählt).
-// Gleich für jeden Anbieter (Mistral, Claude): der Zusatz hängt am System-Prompt.
+// Der Zusatz hängt am System-Prompt.
 async function wissenZusatz(frage: string): Promise<string> {
   const f = (frage || "").replace(/[^\p{L}\p{N} ]+/gu, " ").split(/\s+/).filter((w) => w.length > 3).slice(0, 12).join(" ");
   if (!f) return "";
@@ -258,8 +261,10 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { messages, system: systemRoh, max_tokens = 800, modus, frage, tiefe, anbieter, wissen } = await req.json();
+    const { messages, system: systemRoh, max_tokens = 800, modus, frage, tiefe, gorev: gorevRoh, anbieter, wissen } = await req.json();
     let system = systemRoh;
+    // Ältere App-Versionen schicken anbieter:"mistral" für den ilho-Chat statt gorev.
+    const gorev: Gorev = gorevRoh ? gorevAus(gorevRoh) : anbieter === "mistral" ? "ilho" : "kurz";
 
     {
       const wer = userIdAus(req.headers.get("authorization"));
@@ -302,46 +307,21 @@ Deno.serve(async (req) => {
     }
 
     const maxTok = Math.min(Number(max_tokens) || 800, MAX_TOKENS_HART);
-    if (anbieter === "mistral" && typeof system === "string" && system) {
+    if (gorev === "ilho" && typeof system === "string" && system) {
       system = system + (await ilhoAgentWissen());
     }
-    if (anbieter === "mistral") {
-      const mistralText = await chatMitMistral(system, messages, maxTok);
-      if (mistralText) return json({ text: mistralText, anbieter: "mistral" });
+
+    // Erst das Modell der Aufgabe, dann ein zweites Mistral-Modell. Nie ein anderer Anbieter.
+    const plan = GOREVE[gorev];
+    for (const modell of [plan.modell, plan.ersatz]) {
+      const text = await mistralChat(modell, system, messages, maxTok, !!plan.json);
+      if (text) return json({ text, anbieter: "mistral" });
     }
-
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: maxTok,
-        system,
-        messages: messages.map(fuerClaude),
-      }),
-    });
-
-    const data = await res.json();
-    const text = (data.content || [])
-      .filter((b: any) => b.type === "text")
-      .map((b: any) => b.text)
-      .join("\n")
-      .trim();
-
-    if (!res.ok || !text) {
-      console.error("ai: Anbieter-Fehler", res.status, JSON.stringify(data?.error ?? data));
-      return json({ text: "Ich bin hier. Erzähl mir mehr davon. 🤍", fehler: true });
-    }
-    return json({ text });
+    return json({ text: NICHT_ERREICHBAR, fehler: true });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
 });
-
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,

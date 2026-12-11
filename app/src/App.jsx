@@ -473,8 +473,10 @@ const mondphase = () => {
   return { ...MONDPHASEN[idx], i: idx };
 };
 
-/* Claude-KI-Anbindung (im Prototyp live) */
-async function askLuma(messages, system, max_tokens, anbieter, wissen = false) {
+/* KI-Anbindung — läuft ausschließlich über Mistral AI (EU), Edge Function "ai".
+   gorev sagt dem Server, welche Art Aufgabe es ist (ilho | chat | kurz | analyse | json);
+   welches Modell das bedeutet, entscheidet allein der Server. */
+async function askLuma(messages, system, max_tokens, gorev = "kurz", wissen = false) {
   // Sicher: kein API-Key im Browser. Läuft über die Supabase Edge Function "ai".
   const url = import.meta.env?.VITE_AI_FUNCTION_URL;
   if (!url) return "Ich bin gleich für dich da — sobald ilho verbunden ist.";
@@ -484,7 +486,7 @@ async function askLuma(messages, system, max_tokens, anbieter, wissen = false) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anon },
-      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}), ...(wissen ? { wissen: true } : {}) }),
+      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), gorev, ...(wissen ? { wissen: true } : {}) }),
     });
     const data = await res.json();
     return (data.text || "").trim();
@@ -1936,7 +1938,7 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
       const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
-      }) + tiefKontext(profil, wissen), undefined, "mistral", true);
+      }) + tiefKontext(profil, wissen), undefined, "ilho", true);
       const { text: rohText, oeffne, merke } = verarbeiteAntwort(roh);
       const reply = ohneMarkdown(rohText);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
@@ -4164,7 +4166,7 @@ function WissensSuche({ addPunkte }) {
     setTreffer(gefunden);
     if (gefunden.length) {
       const kontext = gefunden.map((t, i) => `[${i + 1}] Titel: ${t.titel} (${t.quelle})\n${t.chunk}`).join("\n\n");
-      const txt = await askLuma([{ role: "user", content: `Frage: ${frage.trim()}\n\nAuszüge aus meinen Inhalten:\n${kontext}` }], WISSEN_SYSTEM);
+      const txt = await askLuma([{ role: "user", content: `Frage: ${frage.trim()}\n\nAuszüge aus meinen Inhalten:\n${kontext}` }], WISSEN_SYSTEM, undefined, "analyse");
       setAntwort(txt);
       logEvent("wissenssuche");
     }
@@ -4310,7 +4312,7 @@ function CoachWerkstatt({ addPunkte }) {
     if (!eingabe.trim() || busy) return;
     setBusy(true); setErgebnis("");
     const system = `${WERKSTATT_BASIS}\n\n${m.sys}${modus === "content" ? stilAusDossier(dossier) : ""}`;
-    const txt = await askLuma([{ role: "user", content: eingabe.trim().slice(0, 3000) }], system, m.tokens);
+    const txt = await askLuma([{ role: "user", content: eingabe.trim().slice(0, 3000) }], system, m.tokens, "analyse");
     setErgebnis(ohneMarkdown(txt)); setBusy(false);
     logEvent("werkstatt", modus);
     if (addPunkte) addPunkte(5, "Coach-Werkstatt");
@@ -4482,7 +4484,7 @@ function SessionIntelligenz({ addPunkte }) {
   const analysieren = async () => {
     if (busy || !einwilligung || transkript.trim().length < 40) return;
     setBusy(true); setFehler("");
-    const roh = await askLuma([{ role: "user", content: transkript.trim().slice(0, 12000) }], SESSION_SYSTEM);
+    const roh = await askLuma([{ role: "user", content: transkript.trim().slice(0, 12000) }], SESSION_SYSTEM, undefined, "json");
     let notiz = null;
     try { notiz = JSON.parse((roh.match(/\{[\s\S]*\}/) || [roh])[0]); } catch { /* unten abgefangen */ }
     if (!notiz) { setFehler("Der Entwurf konnte nicht strukturiert werden — bitte noch einmal versuchen."); setBusy(false); return; }
@@ -4614,7 +4616,7 @@ function SessionArchiv({ neu }) {
   const briefErstellen = async () => {
     setBusy(true);
     const kontext = freie.slice(0, 3).map((n) => `[${new Date(n.created_at).toLocaleDateString("de-DE")}] ${n.titel || "Session"}\n${n.notiz_text}`).join("\n\n");
-    setBrief(ohneMarkdown(await askLuma([{ role: "user", content: kontext.slice(0, 8000) }], BRIEFING_SYSTEM, 1200)));
+    setBrief(ohneMarkdown(await askLuma([{ role: "user", content: kontext.slice(0, 8000) }], BRIEFING_SYSTEM, 1200, "analyse")));
     setBusy(false);
     logEvent("session_briefing");
   };
@@ -4741,7 +4743,7 @@ function CoachTwinInterview({ addPunkte }) {
     const sysPrompt = `Du erstellst ein Methoden-Dossier für eine Coachin — AUSSCHLIESSLICH aus den unten gegebenen echten Interview-Antworten. Erfinde NICHTS hinzu, was nicht in den Antworten steht oder sich direkt daraus ableiten lässt. Antworte NUR mit einem JSON-Objekt (kein Fließtext davor/danach) mit genau diesen Feldern: {"ton": "kurze Beschreibung ihres Tonfalls", "anrede": "du oder Sie", "kernbegriffe": ["...", "..."], "tabus": ["...", "..."], "methodeKurz": "1 Satz", "eroeffnungssatz": "...", "abschlusssatz": "...", "grenzenText": "wie sie bei Überforderung/Verweisung reagiert", "rueckzugAnsprache": "...", "stilproben": ["...", "..."]}
 Zu "stilproben": Wähle aus ihren Antworten — vor allem aus den eingefügten eigenen Texten — 4 bis 6 WÖRTLICHE, charakteristische Sätze von ihr aus. Nicht umformulieren, nicht glätten, nicht erfinden. Wenn keine eigenen Texte vorliegen, nimm die prägnantesten Originalsätze aus ihren Interview-Antworten.`;
     try {
-      const antwortJson = await askLuma([{ role: "user", content: rohListe }], sysPrompt);
+      const antwortJson = await askLuma([{ role: "user", content: rohListe }], sysPrompt, undefined, "json");
       let geparst = null;
       try { geparst = JSON.parse(antwortJson.replace(/```json|```/g, "").trim()); } catch { geparst = null; }
       const dossierText = geparst
@@ -4778,7 +4780,7 @@ Zu "stilproben": Wähle aus ihren Antworten — vor allem aus den eingefügten e
     // Dieselbe zentrale Ton-Funktion wie im echten ilho — damit die Probe zeigt,
     // was die Klientin später wirklich hört (Entwurf wird zum Test als freigegeben behandelt).
     const ton = tonalitaetsZusatz({ ...dossier, freigegeben: true });
-    const reply = await askLuma(next, ILHO_SYSTEM + ton, undefined, "mistral");
+    const reply = await askLuma(next, ILHO_SYSTEM + ton, undefined, "ilho");
     setProbeMsgs([...next, { role: "assistant", content: reply }]);
   };
 
@@ -5123,7 +5125,7 @@ function Wochenbild({ entries, checkins, streak, prefs, setPrefs, addPunkte, twi
     ).join("\n");
     const ci = (checkins || []).slice(0, 2).map((c) => `${c.datum}: ${c.wert}/5${c.notiz ? ` — „${c.notiz}"` : ""}`).join("\n");
     const user = `Journal der letzten Tage:\n${letzte || "(keine Einträge)"}\n\nWochen-Check-ins:\n${ci || "(keine)"}\n\nAktive Tage in Folge: ${streak}`;
-    const text = await askLuma([{ role: "user", content: user }], WOCHENBILD_SYSTEM + twinTon);
+    const text = await askLuma([{ role: "user", content: user }], WOCHENBILD_SYSTEM + twinTon, undefined, "analyse");
     if (text && setPrefs) {
       setPrefs({ ...(prefs || {}), wochenbild: { woche: key, datum: new Date().toLocaleDateString("de-DE", { day: "numeric", month: "long" }), text } });
       if (!aktuell && addPunkte) addPunkte(15, "Wochenbild angesehen");
@@ -10751,7 +10753,7 @@ ${zieleTxt ? `Ihre Ziele heute: ${zieleTxt}.` : ""}
 ${archetyp ? `Ihr Archetyp: ${archetyp.name}.` : ""}
 Regeln: Erfinde keine konkreten Fakten über ihr Leben, die oben nicht stehen. Sprich über Gefühle, Haltung und Möglichkeiten statt über erfundene Ereignisse. Keine Diagnosen; bei ernsten Krisen empfiehl liebevoll professionelle Hilfe.`;
     try {
-      const reply = await askLuma(next, system);
+      const reply = await askLuma(next, system, undefined, "chat");
       setMsgs([...next, { role: "assistant", content: reply || "Ich bin hier — bei dir, aus der Zukunft. 🤍" }]);
     } catch {
       setMsgs([...next, { role: "assistant", content: "Gerade reißt die Verbindung durch die Zeit ab — versuch es gleich noch einmal. 🤍" }]);

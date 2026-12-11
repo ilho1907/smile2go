@@ -1915,7 +1915,7 @@ function SystemTab({ k }) {
         </div>
       ))}
       {cron && cron.status !== "succeeded" && cron.meldung && <Hinweis>Letzte Cron-Meldung: {cron.meldung}</Hinweis>}
-      <Hinweis>Kosten der KI siehst du exakt in der Anthropic-Konsole; hier nur die Anzahl der ilho-Nachrichten (Übersicht).</Hinweis>
+      <Hinweis>Kosten der KI siehst du exakt in der Mistral-Konsole (console.mistral.ai); hier nur die Anzahl der ilho-Nachrichten (Übersicht).</Hinweis>
     </Card>
     <Card style={{ marginTop: 16 }}>
       <Eyebrow>🔐 Zwei-Faktor-Anmeldung (dein Admin-Konto)</Eyebrow>

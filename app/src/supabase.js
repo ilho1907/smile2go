@@ -815,6 +815,7 @@ export async function adminIlho(kontext, frage = "") {
     body: JSON.stringify({
       system: ILHO_ADMIN_SYSTEM,
       max_tokens: 600,
+      gorev: "analyse",
       messages: [{ role: "user", content: `Konto-Daten (JSON):\n${JSON.stringify(kontext)}\n\n${frage || "Was fällt dir auf und was soll ich tun?"}` }],
     }),
   });
@@ -1793,6 +1794,7 @@ export async function adminIlhoDokument(auftrag) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "" },
     body: JSON.stringify({
+      gorev: "analyse",
       system: `Du bist ilho und schreibst für das smile2go-Team (Coaching-Plattform für Frauen) interne und externe Dokumente:
 Onboarding-Unterlagen, Willkommensbriefe, Abläufe, Checklisten. Deutsch, Du-Form, warm und klar, keine Floskeln.
 Gliederung mit kurzen Überschriften in eigenen Zeilen (ohne #) und Aufzählungen mit "- ".
