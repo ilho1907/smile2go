@@ -490,6 +490,7 @@ function Termine() {
    Fingerabdruck und Blockchain-Siegel festhält — zum Schutz ihres Urheberrechts. */
 function MeineUrheberschaft({ name }) {
   const [daten, setDaten] = useState(null);
+  const [alle, setAlle] = useState(false);
   useEffect(() => { meineUrheberschaft().then(setDaten).catch(() => setDaten({ eintraege: [], profil: null })); }, []);
   if (!daten || !daten.eintraege.length) return null;
   const { eintraege, profil } = daten;
@@ -507,7 +508,7 @@ function MeineUrheberschaft({ name }) {
         Karte ansehen und als PDF sichern
       </button>
       <div style={{ marginTop: 10 }}>
-        {eintraege.slice(0, 5).map((z, i) => (
+        {(alle ? eintraege : eintraege.slice(0, 5)).map((z, i) => (
           <div key={z.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 180 }}>
               <div style={{ ...sys, fontSize: 14, fontWeight: 700, color: C.espresso }}>{z.titel}</div>
@@ -517,7 +518,7 @@ function MeineUrheberschaft({ name }) {
               style={{ ...sys, fontSize: 13, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: "pointer" }}>.ots</button>}
           </div>
         ))}
-        {eintraege.length > 5 && <div style={{ ...sys, fontSize: 12, color: C.ink, paddingTop: 6 }}>Alle {eintraege.length} Werke stehen auf der Karte.</div>}
+        {eintraege.length > 5 && !alle && <button onClick={() => setAlle(true)} style={{ ...sys, fontSize: 13.5, fontWeight: 700, color: C.plum, background: "none", border: "none", padding: "10px 0", cursor: "pointer", minHeight: 44 }}>Alle {eintraege.length} Werke zeigen</button>}
       </div>
     </Card>
   );

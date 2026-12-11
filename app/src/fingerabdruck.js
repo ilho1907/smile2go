@@ -75,7 +75,7 @@ export function urheberKarteDrucken({ name, profil = null, eintraege = [] }) {
   const esc = (t) => String(t ?? "–").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ja = (b) => (b ? "ja" : "nein");
   const tag = (iso) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const p = profil || eintraege[0] || {};
+  const rechte = (z) => `App: ${ja(z.erlaubnis_app)} · KI: ${ja(z.erlaubnis_ki)} · Werbung: ${ja(z.erlaubnis_werbung)}${z.umsatz_anteil != null ? ` · Anteil: ${esc(z.umsatz_anteil)} %` : ""}`;
   w.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Urheberinnen-Karte · ${esc(name)}</title>
 <style>body{font-family:Georgia,serif;color:#2E2430;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.5}
 .karte{border:1.5px solid #C9A0C2;border-radius:18px;padding:22px 24px;background:#FCF1F8}
@@ -86,9 +86,9 @@ td{border-bottom:1px solid #EFDFEC;padding:8px 6px;vertical-align:top}code{font-
 @media print{body{margin:18px auto}.karte{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
 <div class="karte"><div class="k">smile2go · Urheberinnen-Karte</div><h1>${esc(name)}</h1>
 <div class="z">smile2go hält für deine Videos, Workbooks und Kurse einen fälschungssicheren Nachweis – zum Schutz deines Urheberrechts.</div>
-<div class="z" style="margin-top:10px">Rechte bei: <b>${esc(p.rechte_bei || "Urheberin")}</b> · Nutzung in smile2go: <b>${ja(p.erlaubnis_app)}</b> · KI-Training: <b>${ja(p.erlaubnis_ki)}</b> · Werbung: <b>${ja(p.erlaubnis_werbung)}</b>${p.umsatz_anteil != null ? ` · Dein Umsatzanteil: <b>${esc(p.umsatz_anteil)} %</b>` : ""}${p.vertrag ? ` · ${esc(p.vertrag)}` : ""}</div></div>
-<table><tr><th>Werk</th><th>Eingetragen</th><th>Fingerabdruck (SHA-256)</th><th>Blockchain-Siegel</th></tr>
-${eintraege.map((z) => `<tr><td><b>${esc(z.titel)}</b><br>${esc(z.art)}${z.dateiname ? ` · ${esc(z.dateiname)}` : ""}</td><td>${esc(tag(z.erfasst_am))}</td><td><code>${esc(z.sha256)}</code></td><td>${z.ots_beleg ? `ja, ${esc(tag(z.ots_am))}` : "in Arbeit"}</td></tr>`).join("") || `<tr><td colspan="4">Noch keine Werke eingetragen.</td></tr>`}
+${profil ? `<div class="z" style="margin-top:10px">Aktuell für neue Werke vereinbart – Rechte bei: <b>${esc(profil.rechte_bei || "Urheberin")}</b> · ${rechte(profil)}${profil.vertrag ? ` · ${esc(profil.vertrag)}` : ""}. Für jedes Werk gilt, was am Tag des Eintrags festgehalten wurde (siehe Tabelle).</div>` : ""}</div>
+<table><tr><th>Werk</th><th>Eingetragen</th><th>Festgehaltene Rechte</th><th>Fingerabdruck (SHA-256)</th><th>Siegel</th></tr>
+${eintraege.map((z) => `<tr><td><b>${esc(z.titel)}</b><br>${esc(z.art)}${z.dateiname ? ` · ${esc(z.dateiname)}` : ""}</td><td>${esc(tag(z.erfasst_am))}</td><td>${rechte(z)}${z.vertrag ? `<br>${esc(z.vertrag)}` : ""}</td><td><code>${esc(z.sha256)}</code></td><td>${z.ots_beleg ? `ja, ${esc(tag(z.ots_am))}` : "in Arbeit"}</td></tr>`).join("") || `<tr><td colspan="5">Noch keine Werke eingetragen.</td></tr>`}
 </table>
 <p class="h"><b>So nutzt du diese Karte:</b> Bewahre sie zusammen mit deinen Originaldateien auf. Wer behauptet, ein Werk stamme nicht von dir oder sei jünger, dem zeigst du die Originaldatei: Ihr Fingerabdruck (z. B. mit <code>shasum -a 256 datei</code> gerechnet) stimmt mit dem hier überein – schon ein geändertes Byte ergäbe einen völlig anderen Wert. Zu jedem Werk mit Siegel gibt es eine .ots-Datei; zusammen mit dem Original auf opentimestamps.org hochgeladen zeigt sie, in welchem Bitcoin-Block der Fingerabdruck verankert ist – unabhängig von smile2go prüfbar.</p>
 <p class="h">Stand: ${esc(tag(new Date().toISOString()))} · ${eintraege.length} ${eintraege.length === 1 ? "Werk" : "Werke"}. Die Karte belegt Existenz und Inhalt der Dateien zu einem Zeitpunkt. Sie ersetzt keine rechtliche Prüfung.</p>

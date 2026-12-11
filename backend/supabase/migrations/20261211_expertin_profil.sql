@@ -39,13 +39,20 @@ GRANT SELECT, INSERT, UPDATE ON expertin_profil TO authenticated;
 -- und dessen Rechte übernehmen. Ohne Profil bleibt alles, wie es eingetragen wurde.
 CREATE OR REPLACE FUNCTION inhalt_fingerabdruck_profil() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE p expertin_profil;
+DECLARE p expertin_profil; admin boolean := COALESCE(ist_admin(), false);
 BEGIN
-  IF NEW.urheberin_id IS NOT NULL THEN
-    SELECT * INTO p FROM expertin_profil WHERE user_id = NEW.urheberin_id;
-  END IF;
-  IF p.id IS NULL AND NEW.urheberin IS NOT NULL THEN
-    SELECT * INTO p FROM expertin_profil WHERE lower(name) = lower(trim(NEW.urheberin));
+  -- Nur Admins dürfen fremde Profile treffen (über Konto oder Namen). Alle
+  -- anderen bekommen ausschließlich ihr eigenes Profil — sonst könnte jede
+  -- Angemeldete über den Namen einer Expertin deren Umsatzanteil auslesen.
+  IF admin THEN
+    IF NEW.urheberin_id IS NOT NULL THEN
+      SELECT * INTO p FROM expertin_profil WHERE user_id = NEW.urheberin_id;
+    END IF;
+    IF p.id IS NULL AND NEW.urheberin IS NOT NULL THEN
+      SELECT * INTO p FROM expertin_profil WHERE lower(name) = lower(trim(NEW.urheberin));
+    END IF;
+  ELSIF auth.uid() IS NOT NULL AND NEW.urheberin_id = auth.uid() THEN
+    SELECT * INTO p FROM expertin_profil WHERE user_id = auth.uid();
   END IF;
   IF p.id IS NOT NULL THEN
     NEW.urheberin         := p.name;
