@@ -7802,7 +7802,7 @@ function Pakete({ addPunkte, go }) {
   const [fehler, setFehler] = useState(null);
   const anfragen = async (p) => {
     setFehler(null);
-    if (p.link) { kennenlernenOeffnen(); if (addPunkte) addPunkte(5, "Kennenlernen gebucht"); return; }
+    if (p.link) { kennenlernenOeffnen(); return; }
     const ok = supabase ? await sendeTeamNachricht(`Paket-Anfrage: ${p.t} (${p.preis})`) : null;
     if (!ok) return setFehler(p.t);
     setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt");
