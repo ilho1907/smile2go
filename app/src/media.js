@@ -376,7 +376,4 @@ export const INTRO_VIDEO = {
   video: "https://d2ol7oe51mr4n9.cloudfront.net/user_38M7vUEZt4QSLH4tMycofRwoTS7/0868a90c-33c0-4dc5-a2cc-123603600875.mp4",
   zu: "/media/img/intro_zu.jpg",
   offen: "/media/img/intro_offen.jpg",
-  // Das Begrüßungsvideo selbst (6 min, mit Ton) — läuft vor dem Fenster.
-  begruessung: "/media/video/intro_begruessung_klein.mp4",
-  begruessungPoster: "/media/img/intro_begruessung.jpg",
 };

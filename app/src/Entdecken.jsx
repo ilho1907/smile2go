@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FARBEN } from "./themen";
 import { ENTDECKEN_BILDER } from "./media";
+import { zeitweiseAn } from "./zeitweise";
 
 /* Entdecken — drei Karten nebeneinander, die mittlere gross, links und rechts
    schauen die Nachbarn hervor. Wischen wechselt, Antippen oeffnet den Bereich.
@@ -31,7 +32,8 @@ export default function Entdecken({ go, setJournalSec }) {
     if (k.journal) { go("tagebuch"); setJournalSec?.("rituale"); return; }
     go(k.key);
   };
-  return <Karussell titel="Entdecken" karten={KARTEN.map((k) => ({ ...k, bild: ENTDECKEN_BILDER[k.bild] }))} filter={FILTER} onOeffnen={oeffnen} />;
+  // Tarot mit Ivonne nur, wenn zeitweise geoeffnet (zeitweise.js, Wunsch ilho)
+  return <Karussell titel="Entdecken" karten={KARTEN.filter((k) => k.key !== "tarot" || zeitweiseAn("tarot")).map((k) => ({ ...k, bild: ENTDECKEN_BILDER[k.bild] }))} filter={FILTER} onOeffnen={oeffnen} />;
 }
 
 /* Wiederverwendbar: auch die Themen unter „Mehr" laufen darueber.

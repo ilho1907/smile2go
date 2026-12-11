@@ -1,7 +1,7 @@
 // Farb-Netz (08.12.2026)
 // Viele Bildschirme tragen die Markenfarben (Pflaume, Rosé, Himbeere) noch
 // direkt im style-Attribut oder in den CSS-Dateien. Wählt die Nutzerin ein
-// anderes Farbthema (Mondstein, Amethyst, Rosenquarz, Smaragd & Bronze),
+// anderes Farbthema (Pflaume & Sand, Mondstein, Amethyst, Rosenquarz, Smaragd & Bronze),
 // dreht dieses Netz genau diese Töne in die Themenfarbe — Helligkeit bleibt,
 // damit Kontraste und der Dunkel-Modus unverändert funktionieren.
 // Gold, Grün, Blau und Grautöne bleiben, wie sie sind. Bereiche, die ihre
@@ -13,6 +13,8 @@ const ZIEL = {
   amethyst: { h: 262, s: 1 },
   rosenquarz: { h: 345, s: 0.72 },
   smaragdbronze: { h: 165, s: 0.6 },
+  pflaume: { h: 337, s: 0.55 },
+  wellbeing: { h: 26, s: 0.27 },
 };
 
 export const aktuellesZiel = () =>

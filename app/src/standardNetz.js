@@ -59,7 +59,10 @@ function neutral(farbe) {
   const a = m.length > 3 ? parseFloat(m[3]) : 1;
   if (a < 0.04) return false; // durchsichtig: nichts zu verglasen
   const [r, g, b] = m.slice(0, 3).map(Number);
-  return Math.max(r, g, b) - Math.min(r, g, b) < 60; // Weiß/Creme/Grau, nicht Akzent
+  const max = Math.max(r, g, b), spanne = max - Math.min(r, g, b);
+  // Weiß/Creme/Grau, nicht Akzent. Dunkle Markenfarben (Pflaume #6E3568) haben
+  // eine kleine Spanne, sind aber satt — sonst würden weiß beschriftete Knöpfe zu Glas.
+  return spanne < 60 && spanne / (max || 1) < 0.35;
 }
 function deckend(farbe) {
   const m = farbe.match(/[\d.]+/g);

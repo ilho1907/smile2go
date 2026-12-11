@@ -9,6 +9,7 @@ import { NEUE_VIDEOS, NEUE_VIDEOS_ANZAHL, TAROT_MEDIEN } from "./media";
 import { LinkReihe } from "./ExpertinProfil";
 
 import { Herz } from "./Favoriten";
+import { zeitweiseAn } from "./zeitweise";
 const PFLAUME = "#2A1730";
 
 const neuesteAus = (liste) => liste
@@ -17,7 +18,8 @@ const neuesteAus = (liste) => liste
   .slice(0, NEUE_VIDEOS_ANZAHL)
   .map(({ v }) => v);
 
-const neueste = neuesteAus(NEUE_VIDEOS);
+// Tarot ist ausgeblendet (zeitweise.js) — dann auch das Tarot-Video nicht zeigen.
+const neueste = neuesteAus(NEUE_VIDEOS.filter((v) => v.art !== "Tarot" || zeitweiseAn("tarot")));
 // Profile der Expertinnen (Name → Daten). Neben ihrer Karte stehen Name und Links.
 const EXPERTINNEN = { [TAROT_MEDIEN.expertin.name]: TAROT_MEDIEN.expertin };
 // Videos, die Expertinnen beigesteuert haben (Feld `experte` in media.js).

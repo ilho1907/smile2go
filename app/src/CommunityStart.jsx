@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ladeAlleAngebote, ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
+import { ladeFeed, schreibeBeitrag, herzSetzen, meldeBeitrag, empfehlungSenden, meineEmpfehlungen, merkeEinladung } from "./supabase";
 import { FUF_PLAKATE } from "./media";
+import { ZEITWEISE, zeitweiseAn } from "./zeitweise";
 import { CHALLENGES } from "./challenges";
 import { PROGRAMME } from "./programme";
 
@@ -31,10 +32,9 @@ export const NEUIGKEITEN = [
   { datum: "2026-12-01", t: "Der Adventskalender ist offen", s: "Jeden Tag ein Türchen mit einem kleinen Impuls.", ziel: "advent" },
   { datum: "2026-12-01", t: "Neu: Tagesfaden", s: "Ein Gedanke am Tag, der dich durch den Tag trägt.", ziel: "tagesfaden" },
   { datum: "2026-11-28", t: "Wir suchen Expertinnen", s: "Du kennst eine Coachin, die hierher passt? Schreib uns über „Nachricht ans Team“.", ziel: "team" },
-];
+].filter((n) => n.ziel !== "tagesfaden" || zeitweiseAn("tagesfaden")); // Tagesfaden zeitweise (zeitweise.js)
 
 const datumKurz = (iso) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-const euro = (cent) => cent == null ? "" : (cent / 100).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
 
 export function Abschnitt({ C, children, rechts, onRechts }) {
   return (
@@ -150,21 +150,21 @@ export function KanalZeichen({ art, groesse = 46 }) {
 export function KanaeleLeiste({ C, kanaele = [] }) {
   const [hinweis, setHinweis] = useState("");
   const kachel = {
-    flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 6px 12px",
-    borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textDecoration: "none", cursor: "pointer",
-    fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.espresso,
+    flex: 1, minWidth: 0, minHeight: 48, display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, padding: "8px 6px",
+    borderRadius: 14, border: `1px solid ${C.line}`, background: C.card, textDecoration: "none", cursor: "pointer",
+    fontFamily: sans, fontSize: 13.5, fontWeight: 600, color: C.espresso,
   };
   return (
-    <div style={{ marginBottom: 24 }}>
+    <div style={{ marginBottom: 20 }}>
       <Abschnitt C={C}>Unsere Kanäle</Abschnitt>
-      <div data-farbe-ok style={{ display: "flex", gap: 10 }}>
+      <div data-farbe-ok style={{ display: "flex", gap: 8 }}>
         {kanaele.map((k) => k.url ? (
           <a key={k.art} href={k.url} target="_blank" rel="noopener noreferrer" style={kachel}>
-            <KanalZeichen art={k.art} />{k.t}
+            <KanalZeichen art={k.art} groesse={26} />{k.t}
           </a>
         ) : (
           <button key={k.art} onClick={() => { setHinweis(`${k.t}: Der Link folgt in Kürze.`); setTimeout(() => setHinweis(""), 3000); }} style={{ ...kachel, opacity: .8 }}>
-            <KanalZeichen art={k.art} />{k.t}
+            <KanalZeichen art={k.art} groesse={26} />{k.t}
           </button>
         ))}
       </div>
@@ -173,64 +173,52 @@ export function KanaeleLeiste({ C, kanaele = [] }) {
   );
 }
 
-/* ── 2 · Neuigkeiten ── */
-export function Neuigkeiten({ C, go }) {
-  const [alle, setAlle] = useState(false);
-  const liste = alle ? NEUIGKEITEN : NEUIGKEITEN.slice(0, 3);
+/* ── 2 · Neuigkeiten ──
+   11.12.2026 (Wunsch ilho): Karten nebeneinander, die von links nach rechts laufen
+   (Regal = LaufRegal aus App.jsx; ohne Regal seitlich wischbar). */
+export function Neuigkeiten({ C, go, Regal = null }) {
+  const karten = (kopie) => NEUIGKEITEN.map((n) => {
+    const Tag = n.ziel ? "button" : "div";
+    return (
+      <Tag key={n.t + (kopie ? "k" : "")} onClick={n.ziel ? () => go(n.ziel) : undefined} aria-hidden={kopie || undefined} tabIndex={kopie && n.ziel ? -1 : undefined} style={{
+        flex: "0 0 auto", width: 244, minHeight: 132, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 4, textAlign: "left",
+        padding: "14px 16px", borderRadius: 18, border: `1px solid ${C.line}`, background: C.card,
+        cursor: n.ziel ? "pointer" : "default", scrollSnapAlign: "start",
+      }}>
+        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, color: C.gold }}>{datumKurz(n.datum)}</span>
+        <span style={{ fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.espresso, lineHeight: 1.3 }}>{n.t}{n.ziel ? " ›" : ""}</span>
+        <span style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>{n.s}</span>
+      </Tag>
+    );
+  });
   return (
-    <div style={{ marginBottom: 28 }}>
-      <Abschnitt C={C} rechts={NEUIGKEITEN.length > 3 ? (alle ? "Weniger" : "Alle ›") : null} onRechts={() => setAlle(!alle)}>Community-Neuigkeiten</Abschnitt>
-      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, overflow: "hidden" }}>
-        {liste.map((n, i) => {
-          const Tag = n.ziel ? "button" : "div";
-          return (
-            <Tag key={n.t} onClick={n.ziel ? () => go(n.ziel) : undefined} style={{
-              display: "flex", gap: 13, width: "100%", textAlign: "left", padding: "14px 16px",
-              border: "none", borderTop: i ? `1px solid ${C.line}` : "none", background: "none",
-              cursor: n.ziel ? "pointer" : "default",
-            }}>
-              <span style={{ flexShrink: 0, width: 52, fontFamily: sans, fontSize: 12.5, fontWeight: 700, color: C.gold, paddingTop: 3 }}>{datumKurz(n.datum)}</span>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.espresso }}>{n.t}{n.ziel ? " ›" : ""}</span>
-                <span style={{ display: "block", fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.5, marginTop: 2 }}>{n.s}</span>
-              </span>
-            </Tag>
-          );
-        })}
-      </div>
+    <div style={{ marginBottom: 14 }}>
+      <Abschnitt C={C}>Community-Neuigkeiten</Abschnitt>
+      {Regal
+        ? <Regal laeuft={NEUIGKEITEN.length >= 3} zurueck tempo={0.3}>{karten}</Regal>
+        : <div className="gem-regal" style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 14px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>{karten(false)}</div>}
     </div>
   );
 }
 
-/* ── 3 · Von unseren Expertinnen: Kurse, Angebote, Challenges, Programme ── */
-const TYP_NAME = { kurs: "Kurs", paket: "Paket", retreat: "Retreat", shop: "Shop" };
-
+/* ── 3 · Challenges ──
+   11.12.2026 (Wunsch ilho): das Bild „Gemeinsam sind wir magisch“ und der Abschnitt
+   „Kurse von Coachinnen & Expertinnen“ sind raus (Kurse stehen unter „Coachinnen &
+   Expertinnen entdecken“). Die Überschrift „Challenges“ ist groß, und alle Challenges
+   und Programme stehen untereinander — keine versteckt sich hinter dem Wischen. */
 export function ExpertinnenAngebote({ C, go }) {
-  const [angebote, setAngebote] = useState(null);
-  useEffect(() => { ladeAlleAngebote().then((d) => setAngebote(d || [])); }, []);
-  const magisch = FUF_PLAKATE.find((p) => p.key === "gemeinsam-magisch")?.bild;
-
-  const karte = { flex: "0 0 auto", width: 210, padding: "14px 15px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", boxShadow: "0 12px 24px -20px rgba(120,60,110,.5)" };
+  const karte = { display: "block", width: "100%", boxSizing: "border-box", minHeight: 48, padding: "15px 16px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", boxShadow: "0 12px 24px -20px rgba(120,60,110,.5)" };
   const etikett = { display: "inline-block", fontFamily: sans, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.gold, marginBottom: 6 };
-  const titel = { display: "block", fontFamily: serif, fontSize: 17, color: C.espresso, lineHeight: 1.28 };
-  const unter = { display: "block", fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.45, marginTop: 5 };
-  const regal = { display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 26px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" };
-
-  const klein = { fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.ink, margin: "0 0 8px" };
-  const zeile = (text, alle, ziel) => (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-      <div style={klein}>{text}</div>
-      <button onClick={() => go(ziel)} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14.5, fontWeight: 600, color: C.plum }}>{alle}</button>
-    </div>
-  );
+  const titel = { display: "block", fontFamily: serif, fontSize: 18, color: C.espresso, lineHeight: 1.28 };
+  const unter = { display: "block", fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45, marginTop: 5 };
 
   return (
-    <div>
-      {/* Statt Überschrift „Unsere Angebote“ das Bild „Gemeinsam sind wir magisch“ (Wunsch ilho, 07.12.2026) */}
-      {magisch && <img src={magisch} alt="Gemeinsam sind wir magisch – Frauen unterstützen Frauen" style={{ display: "block", width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 20, border: `1px solid ${C.line}`, margin: "0 0 18px", boxShadow: "0 14px 30px -22px rgba(120,60,110,.55)" }} />}
-
-      {zeile("Challenges", "Alle ›", "challenges")}
-      <div className="gem-regal" style={{ ...regal, marginBottom: 18 }}>
+    <div style={{ marginBottom: 28 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, margin: "0 0 12px" }}>
+        <span style={{ fontFamily: serif, fontSize: 28, color: C.espresso, letterSpacing: "-.02em", lineHeight: 1.15 }}>Challenges</span>
+        <button onClick={() => go("challenges")} style={{ flexShrink: 0, border: "none", background: "none", padding: "6px 0", minHeight: 44, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>Alle ›</button>
+      </div>
+      <div style={{ display: "grid", gap: 10 }}>
         {CHALLENGES.map((ch) => (
           <button key={ch.id} onClick={() => go("challenges")} style={karte}>
             <span style={etikett}>Challenge · {ch.dauer}</span>
@@ -244,25 +232,6 @@ export function ExpertinnenAngebote({ C, go }) {
             <span style={etikett}>Programm{p.tage?.length ? ` · ${p.tage.length} Tage` : ""}</span>
             <span style={titel}>{p.t}</span>
             <span style={unter}>{p.s}</span>
-          </button>
-        ))}
-      </div>
-
-      {zeile("Kurse von Coachinnen & Expertinnen", "Alle ›", "kurse")}
-      <div className="gem-regal" style={regal}>
-        {angebote === null && [0, 1].map((i) => <div key={i} style={{ ...karte, height: 110, opacity: .4, cursor: "default" }} />)}
-        {angebote?.length === 0 && (
-          <div style={{ ...karte, width: "100%", cursor: "default" }}>
-            <span style={titel}>Die ersten Kurse entstehen gerade</span>
-            <span style={unter}>Unsere Coachinnen und Expertinnen bereiten Kurse, Workshops und Retreats vor. Hier erscheinen sie zuerst.</span>
-          </div>
-        )}
-        {(angebote || []).slice(0, 12).map((a) => (
-          <button key={a.id} onClick={() => go(a.typ === "shop" ? "shop" : a.typ === "paket" ? "pakete" : "kurse")} style={karte}>
-            <span style={etikett}>{TYP_NAME[a.typ] || "Angebot"}{a.thema ? ` · ${a.thema}` : ""}</span>
-            <span style={titel}>{a.titel}</span>
-            {a.untertitel && <span style={unter}>{a.untertitel}</span>}
-            <span style={{ ...unter, fontWeight: 600, color: C.plum }}>{a.preis_cent ? euro(a.preis_cent) : "Kostenlos"}{a.einheiten ? ` · ${a.einheiten}` : ""}</span>
           </button>
         ))}
       </div>
@@ -303,8 +272,18 @@ const zeitVor = (iso) => {
 };
 
 /* Ein Forum: Beiträge lesen und schreiben, im gewählten Kanal. */
-export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte, onMitglied }) {
-  const f = FOREN.find((x) => x.id === kanal) || FOREN[0];
+/* Themen-Foren (11.12.2026): jedes Thema der Community hat sein eigenes Forum.
+   Der Kanal heißt „thema-<id>“ (siehe Migration 20261211_forum_themen.sql). */
+export const themaKanal = (id) => `thema-${id}`;
+
+export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte, onMitglied, themen = [] }) {
+  const thema = themen.find((t) => themaKanal(t.id) === kanal);
+  const f = thema
+    ? { id: kanal, t: thema.t, s: "Hier tauschst du dich mit Frauen aus, die das kennen", icon: thema.icon, platzhalter: "Was möchtest du dazu teilen?" }
+    : FOREN.find((x) => x.id === kanal) || FOREN[0];
+  const reiter = themen.length
+    ? [{ id: FOREN[0].id, t: "Offener Austausch" }, ...themen.map((t) => ({ id: themaKanal(t.id), t: t.t }))]
+    : FOREN.length > 1 ? FOREN.map((x) => ({ id: x.id, t: `${x.icon} ${x.t}` })) : [];
   const [posts, setPosts] = useState(null);
   const [neu, setNeu] = useState("");
   const [hinweis, setHinweis] = useState("");
@@ -348,16 +327,16 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
 
   return (
     <div style={{ padding: "6px 20px 28px" }}>
-      {/* Kanäle nebeneinander — Wechsel ohne Zurück */}
-      {FOREN.length > 1 && <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px" }}>
-        {FOREN.map((x) => {
+      {/* Themen nebeneinander — Wechsel ohne Zurück */}
+      {reiter.length > 0 && <div className="gem-regal" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+        {reiter.map((x) => {
           const an = x.id === f.id;
           return (
-            <button key={x.id} onClick={() => wechseln(x.id)} style={{
-              flex: "0 0 auto", minHeight: 40, padding: "0 15px", borderRadius: 20, cursor: "pointer",
+            <button key={x.id} onClick={() => wechseln(x.id)} aria-pressed={an} style={{
+              flex: "0 0 auto", minHeight: 48, padding: "0 16px", borderRadius: 24, cursor: "pointer", whiteSpace: "nowrap",
               fontFamily: sans, fontSize: 15, fontWeight: an ? 700 : 500,
               border: an ? "none" : `1.5px solid ${C.line}`, background: an ? C.plum : C.card, color: an ? "#fff" : C.espresso,
-            }}>{x.icon} {x.t}</button>
+            }}>{x.t}</button>
           );
         })}
       </div>}
@@ -421,12 +400,13 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
   );
 }
 
-/* ── 5 · Kennst du eine Coachin? — Empfehlung mit 10 € Dankeschön ── */
+/* ── 5 · Kennst du eine Coachin? — Empfehlung (seit 07.12.2026 nicht angezeigt).
+   11.12.2026 (Wunsch ilho): ohne 10-€-Dankeschön — kein Geldversprechen in der App. ── */
 const STATUS_TEXT = {
   empfohlen: "Empfohlen — wir melden uns bei ihr",
   mitglied: "Mitglied mit Paket — die 3 Monate laufen",
-  faellig: "3 Monate geschafft — deine 10 € kommen",
-  ausgezahlt: "10 € ausgezahlt — danke!",
+  faellig: "3 Monate geschafft — danke für deine Empfehlung!",
+  ausgezahlt: "Danke für deine Empfehlung!",
   abgelehnt: "Diesmal kein Abschluss",
 };
 
@@ -462,7 +442,7 @@ export function Empfehlung({ C, id = "empfehlen" }) {
         <span style={{ fontFamily: serif, fontSize: 21, color: C.espresso, lineHeight: 1.2 }}>Kennst du eine Coachin?</span>
       </div>
       <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 0 12px" }}>
-        Empfiehl sie weiter. Wird sie Mitglied mit einem Paket und bleibt <strong>3 Monate</strong>, bekommst du <strong>10 €</strong> als Dankeschön.
+        Empfiehl sie weiter — wir melden uns bei ihr und erzählen ihr von smile2go.
       </p>
 
       {!offen ? (
@@ -508,9 +488,10 @@ export function Empfehlung({ C, id = "empfehlen" }) {
 
 /* ── 5 · Weiterempfehlen (Wunsch ilho, 07.12.2026) ──
    Persönlicher Link zum Teilen, nach dem Vorbild „Freundin einladen“ in Claude.
-   Belohnung: Vorschlag in Lichtpunkten — ilho legt die endgültige Regel fest.
-   Hinweis: Die Anmeldung über den Link wird noch nicht gezählt. Der Code aus
-   ?von= wird beim Öffnen nur gemerkt (main.jsx, localStorage s2g_empfohlen_von). */
+   Regel (09.12.2026): Die neue Frau bekommt 20 Lichtpunkte, sobald sie sich über
+   den Link anmeldet; die Empfehlende 50, sobald die neue Frau freigeschaltet ist
+   (höchstens 10 Empfehlungen). Gutschrift in IlhoApp, Zählung serverseitig
+   (Migration 20261209_empfehlung_belohnung.sql). ?von= merkt main.jsx. */
 export const EMPFEHL_BONUS = { du: 50, sie: 20 };
 
 const empfehlCode = () => {
@@ -570,12 +551,111 @@ export function Weiterempfehlen({ C, id = "empfehlen" }) {
         <div style={{ marginTop: 16, padding: "12px 14px 8px", borderRadius: 15, background: C.goldPale }}>
           <div style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, letterSpacing: 1.3, textTransform: "uppercase", color: C.plum, marginBottom: 2 }}>So funktioniert's</div>
           {schritt(1, "Du teilst deinen Link – per WhatsApp, Nachricht oder E-Mail.")}
-          {schritt(2, "Sie meldet sich über deinen Link bei smile2go an.")}
-          {/* Belohnung (Vorschlag EMPFEHL_BONUS) erst anzeigen, wenn ilho die Regel festlegt
-              und die Gutschrift gebaut ist — kein Versprechen, das die App nicht hält. */}
-          {schritt(3, "Ihr wachst gemeinsam – ein Dankeschön in Lichtpunkten für Empfehlungen kommt bald.")}
+          {schritt(2, `Sie meldet sich über deinen Link an und bekommt ${EMPFEHL_BONUS.sie} Lichtpunkte zur Begrüßung.`)}
+          {schritt(3, `Sobald sie freigeschaltet ist, bekommst du ${EMPFEHL_BONUS.du} Lichtpunkte – für bis zu 10 Freundinnen.`)}
         </div>
       </div>
+    </div>
+  );
+}
+
+
+/* ── Gemeinsam erleben (Wunsch ilho, 09.12.2026) ──
+   Gemeinsame Flamme, Challenges und zeitweise Bereiche (Tagesfaden,
+   Freundinnen-Kreis). Vor ihrem Datum verschlossen mit Countdown,
+   danach offen. Me-Time gehört nicht hierher (Wunsch ilho, 09.12.2026):
+   sie ist Zeit nur für dich und öffnet sich ab ihrem Datum in Entdecken. Daten stehen in zeitweise.js (ab) und challenges.js (start). */
+const GEMEINSAM = [
+  { art: "challenge", id: "dankbarkeit21", icon: "🏆" },
+  { art: "zeitweise", k: "flamme", icon: "🕯️" },
+  { art: "zeitweise", k: "tagesfaden", icon: "🧵" },
+  { art: "zeitweise", k: "kreis", icon: "🤍" },
+];
+
+const restText = (ms) => {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  const t = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+  if (t >= 2) return `${t} Tagen`;
+  if (t === 1) return `1 Tag ${h} Std`;
+  if (h >= 1) return `${h} Std ${m} Min`;
+  return `${m} Min`;
+};
+
+/* Einträge mit Countdown — auch für das Regal „Demnächst“ in der Community. */
+export function gemeinsamEintraege(jetzt = Date.now()) {
+  return GEMEINSAM.map((g) => {
+    if (g.art === "challenge") {
+      const c = CHALLENGES.find((x) => x.id === g.id);
+      if (!c) return null;
+      return { key: c.id, icon: g.icon, t: c.titel, s: c.dauer ? `Challenge · ${c.dauer}` : "Challenge", ab: c.start, ziel: "challenges" };
+    }
+    const z = ZEITWEISE.find((x) => x.k === g.k);
+    if (!z) return null;
+    return { key: z.k, icon: g.icon, t: z.t, s: z.s, ab: z.ab, an: zeitweiseAn(z.k), ziel: z.tab };
+  }).filter(Boolean).map((e) => {
+    const start = e.ab ? new Date(`${e.ab}T00:00:00`).getTime() : 0;
+    const offen = e.an || !e.ab || start <= jetzt;
+    return { ...e, offen, rest: offen ? 0 : start - jetzt };
+  }).sort((a, b) => (a.offen === b.offen ? a.rest - b.rest : a.offen ? -1 : 1));
+}
+export { restText };
+
+export function GemeinsamErleben({ C, go }) {
+  const [jetzt, setJetzt] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setJetzt(Date.now()), 60000); return () => clearInterval(t); }, []);
+  const eintraege = gemeinsamEintraege(jetzt);
+
+  const datum = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+
+  return (
+    <div style={{ marginBottom: 26 }}>
+      <Abschnitt C={C}>Gemeinsam erleben</Abschnitt>
+      <div className="gem-regal" style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>
+        {eintraege.map((e) => (
+          <button key={e.key} onClick={e.offen ? () => go(e.ziel) : undefined}
+            aria-label={e.offen ? e.t : `${e.t}, öffnet am ${datum(e.ab)}`} style={{
+              flex: "0 0 auto", width: 176, minHeight: 168, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6,
+              padding: "14px 14px 13px", borderRadius: 18, textAlign: "left", cursor: e.offen ? "pointer" : "default",
+              border: `1px solid ${C.line}`, background: e.offen ? C.card : C.beige,
+              boxShadow: e.offen ? "0 12px 24px -20px rgba(120,60,110,.5)" : "none",
+            }}>
+            <span style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center" }}>
+              <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 13, background: C.goldPale, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 20, opacity: e.offen ? 1 : .6 }}>{e.icon}</span>
+              {!e.offen && <span aria-hidden="true" style={{ fontSize: 16 }}>🔒</span>}
+            </span>
+            <span style={{ fontFamily: serif, fontSize: 18, color: C.espresso, lineHeight: 1.25 }}>{e.t}</span>
+            <span style={{ fontFamily: sans, fontSize: 14, color: C.ink, lineHeight: 1.4 }}>{e.s}</span>
+            <span style={{ marginTop: "auto", fontFamily: sans, fontSize: 13.5, fontWeight: 700, color: C.plum }}>
+              {e.offen ? "Jetzt offen ›" : `Öffnet in ${restText(e.rest)}`}
+            </span>
+            {!e.offen && <span style={{ fontFamily: sans, fontSize: 12.5, color: C.ink }}>am {datum(e.ab)}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* „Deine Schatzkiste" — Text im weißen Kasten (Wunsch ilho, 11.12.2026).
+   Zuerst nur Überschrift und erster Satz; „Weiterlesen" klappt den Rest auf. */
+export function SchatzkisteText({ C }) {
+  const [offen, setOffen] = useState(false);
+  const sans = "system-ui, sans-serif";
+  const absatz = { fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45, margin: 0 };
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 15, padding: "12px 15px 0", marginBottom: 16 }}>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: 17, color: C.espresso, lineHeight: 1.25, marginBottom: 4 }}>Ein Geschenk für dich 🎁</div>
+      <p style={absatz}>Jede Woche überraschen dich unsere Coachinnen und Expertinnen mit neuen Geschenken.</p>
+      {offen && (
+        <>
+          <p style={{ ...absatz, marginTop: 10 }}>Ob Meditation, Workbook, Video oder ein Einblick in einen Online-Kurs – lass dich überraschen, entdecke Neues und lerne wundervolle Frauen kennen.</p>
+          <p style={{ ...absatz, marginTop: 10, color: C.espresso, fontWeight: 600 }}>Denn gemeinsam wachsen macht einfach mehr Freude! ❤️</p>
+        </>
+      )}
+      <button type="button" onClick={() => setOffen((v) => !v)} aria-expanded={offen}
+        style={{ display: "block", minHeight: 44, border: "none", background: "none", padding: 0, cursor: "pointer", fontFamily: sans, fontSize: 14, fontWeight: 600, color: C.plum }}>
+        {offen ? "Weniger anzeigen" : "Weiterlesen ›"}
+      </button>
     </div>
   );
 }

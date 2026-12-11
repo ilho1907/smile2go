@@ -13,8 +13,10 @@ import {
   adminRadioListe, adminRadioHinzufuegen, adminRadioLoeschen, adminRadioAendern, adminRadioReihenfolge,
   adminEmpfehlungen, adminEmpfehlungSetzen,
   adminFingerabdruecke, fingerabdruckEintragen, fingerabdruckSuchen, fingerabdruckAendern,
+  expertinProfile, expertinProfilSpeichern, expertinKontoSuchen,
+  ilhoWissenListe, ilhoWissenAnlegen, ilhoWissenSperren,
 } from "./supabase";
-import { sha256, artAusMime, otsVersiegeln, otsDatei, herunterladen } from "./fingerabdruck";
+import { sha256, artAusMime, otsVersiegeln, otsDatei, herunterladen, urheberKarteDrucken } from "./fingerabdruck";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
@@ -1400,12 +1402,46 @@ function Urheberschaft() {
   const [fehler, setFehler] = useState("");
   const [laedt, setLaedt] = useState("");
   const [entwurf, setEntwurf] = useState([]);          // gerechnete, noch nicht gespeicherte Dateien
-  const [form, setForm] = useState({ urheberin: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "", versiegeln: true });
+  const [form, setForm] = useState({ urheberin: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "", versiegeln: true, einstiegswerk: false, plattform: "smile2go" });
   const [pruefung, setPruefung] = useState(null);       // { name, hash, treffer: [] }
   const [suche, setSuche] = useState("");
+  const [profile, setProfile] = useState([]);           // Expertinnen-Profile
+  const [profil, setProfil] = useState(null);           // Profil in Bearbeitung
+  const PROFIL_LEER = { name: "", email: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "" };
+  const [wissen, setWissen] = useState([]);             // ilho-Wissen mit Quelle
+  const [wissenNeu, setWissenNeu] = useState(null);     // { quelle: Register-Zeile, thema, inhalt }
+  const wissenLaden = () => ilhoWissenListe().then(setWissen).catch(() => setWissen([]));
+  const wissenSpeichern = async () => {
+    if (!wissenNeu.thema.trim() || wissenNeu.inhalt.trim().length < 20) { setFehler("Thema und mindestens 20 Zeichen Inhalt angeben."); return; }
+    setFehler(""); setLaedt("Speichere Wissen …");
+    try { await ilhoWissenAnlegen({ fingerabdruck_id: wissenNeu.quelle.id, thema: wissenNeu.thema.trim(), inhalt: wissenNeu.inhalt.trim() }); setWissenNeu(null); wissenLaden(); }
+    catch (e) { setFehler(e.message); }
+    setLaedt("");
+  };
+  const wissenSperre = async (w) => { try { await ilhoWissenSperren(w.id, !w.gesperrt_am); wissenLaden(); } catch (e) { setFehler(e.message); } };
+  const profileLaden = () => expertinProfile().then(setProfile).catch(() => setProfile([]));
+  const passendesProfil = profile.find((p) => p.name.toLowerCase() === form.urheberin.trim().toLowerCase());
+
+  const profilSpeichern = async () => {
+    if (!profil.name.trim()) { setFehler("Das Profil braucht einen Namen."); return; }
+    setFehler(""); setLaedt("Speichere Profil …");
+    try {
+      const { email, ...rest } = profil;
+      const konto = email?.trim() ? await expertinKontoSuchen(email) : null;
+      if (email?.trim() && !konto) throw new Error(`Kein Konto mit der E-Mail ${email.trim()} gefunden. Ohne E-Mail speichern oder Schreibweise prüfen.`);
+      await expertinProfilSpeichern({
+        ...rest, name: profil.name.trim(), email: email?.trim() || null, user_id: konto?.id ?? (email?.trim() ? profil.user_id : null) ?? null,
+        umsatz_anteil: profil.umsatz_anteil === "" || profil.umsatz_anteil == null ? null : Number(profil.umsatz_anteil),
+        vertrag: profil.vertrag?.trim() || null, notiz: profil.notiz?.trim() || null,
+      });
+      setProfil(null); profileLaden();
+    } catch (e) { setFehler(e.message); }
+    setLaedt("");
+  };
+  const karte = (p) => urheberKarteDrucken({ name: p.name, profil: p, eintraege: (liste || []).filter((z) => (p.user_id && z.urheberin_id === p.user_id) || (z.urheberin || "").toLowerCase() === p.name.toLowerCase()) });
 
   const neuLaden = () => adminFingerabdruecke().then(setListe).catch((e) => { setFehler(e.message.includes("inhalt_fingerabdruck") ? "Die Tabelle fehlt noch — Migration 20261208_inhalt_fingerabdruck.sql einspielen." : e.message); setListe([]); });
-  useEffect(() => { neuLaden(); }, []);
+  useEffect(() => { neuLaden(); profileLaden(); wissenLaden(); }, []);
 
   const rechnen = async (dateien) => {
     setFehler("");
@@ -1433,6 +1469,7 @@ function Urheberschaft() {
           erlaubnis_app: form.erlaubnis_app, erlaubnis_ki: form.erlaubnis_ki, erlaubnis_werbung: form.erlaubnis_werbung,
           umsatz_anteil: form.umsatz_anteil === "" ? null : Number(form.umsatz_anteil),
           vertrag: form.vertrag.trim() || null, notiz: form.notiz.trim() || null, quelle: "admin",
+          einstiegswerk: !!form.einstiegswerk, plattform: form.plattform || "smile2go",
         });
         if (form.versiegeln) await versiegeln(zeile, true);
       } catch (x) { setFehler(`${e.titel}: ${x.message}`); }
@@ -1508,7 +1545,7 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
         <Eyebrow>Urheberschaft · Fingerabdruck-Register</Eyebrow>
         <p style={{ ...sys, fontSize: 14.5, color: C.ink, margin: "0 0 14px", lineHeight: 1.55 }}>
           Jede Datei bekommt einen unverwechselbaren Fingerabdruck (SHA-256) mit Datum, Urheberin und den erteilten Rechten. Die Datei bleibt auf deinem Gerät — gespeichert wird nur der Fingerabdruck.
-          Mit Blockchain-Siegel (OpenTimestamps) lässt sich zusätzlich unabhängig beweisen, seit wann es die Datei gibt. Hochladen von Coachinnen-Material, Radio-Stücken und Team-Dokumenten trägt sich automatisch ein.
+          Mit Blockchain-Siegel (OpenTimestamps) lässt sich zusätzlich unabhängig beweisen, seit wann es die Datei gibt. Hochladen von Coachinnen-Material, Radio-Stücken und Team-Dokumenten trägt sich automatisch ein und wird binnen zehn Minuten von selbst versiegelt.
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <label style={{ ...sys, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "10px 16px", borderRadius: 20, background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer", opacity: laedt ? 0.6 : 1 }}>
@@ -1553,17 +1590,24 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
             </div>
           ))}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10, marginTop: 12 }}>
-            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Urheberin (Name wie im Vertrag)<input value={form.urheberin} onChange={(e) => setForm({ ...form, urheberin: e.target.value })} placeholder="z. B. Anja Kretschmer" style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Urheberin (Name wie im Vertrag)<input value={form.urheberin} onChange={(e) => setForm({ ...form, urheberin: e.target.value })} placeholder="z. B. Anja Kretschmer" list="s2g-expertinnen" style={feld} /></label>
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Rechte bei<input value={form.rechte_bei} onChange={(e) => setForm({ ...form, rechte_bei: e.target.value })} style={feld} /></label>
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Umsatzanteil Urheberin (%)<input type="number" min="0" max="100" value={form.umsatz_anteil} onChange={(e) => setForm({ ...form, umsatz_anteil: e.target.value })} style={feld} /></label>
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Vereinbarung<input value={form.vertrag} onChange={(e) => setForm({ ...form, vertrag: e.target.value })} placeholder="z. B. Vereinbarung vom 06.12.2026" style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Plattform<select value={form.plattform} onChange={(e) => setForm({ ...form, plattform: e.target.value })} style={feld}>
+              <option value="smile2go">smile2go</option><option value="starkefrauenwiedu.de">starkefrauenwiedu.de</option><option value="ilhova.ai">ilhova.ai</option>
+            </select></label>
           </div>
+          <datalist id="s2g-expertinnen">{profile.map((p) => <option key={p.id} value={p.name} />)}</datalist>
+          {passendesProfil && <p style={{ ...sys, fontSize: 13, color: C.sage, fontWeight: 700, margin: "10px 0 0" }}>✓ Profil „{passendesProfil.name}“ gefunden — Rechte, Umsatzanteil und Vereinbarung werden aus dem Profil übernommen.</p>}
           <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "12px 0" }}>
             {haken("erlaubnis_app", "Nutzung in smile2go")}
             {haken("erlaubnis_ki", "KI-Training (ilho)")}
             {haken("erlaubnis_werbung", "Werbung / Social Media")}
             {haken("versiegeln", "Blockchain-Siegel (OpenTimestamps)")}
+            {haken("einstiegswerk", "Einstiegswerk (bleibt dauerhaft, § 4a)")}
           </div>
+          {form.einstiegswerk && <Hinweis>Einstiegswerk: höchstens eines je Urheberin, und nur mit eingetragener Vereinbarung. Es bleibt auch nach Rückzug oder Kontolöschung bestehen, ihr Name wird dann nicht mehr genannt. Bei mehreren Dateien bitte einzeln speichern.</Hinweis>}
           <input value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} placeholder="Notiz (optional)" style={feld} />
           <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
             <button onClick={speichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Fingerabdrücke speichern</button>
@@ -1572,6 +1616,61 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
           <Hinweis>Nur Häkchen setzen, die die Urheberin schriftlich erteilt hat. KI-Training ist ein eigenes Recht und muss ausdrücklich vereinbart sein.</Hinweis>
         </Card>
       )}
+
+      <Card>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+          <Eyebrow>Expertinnen &amp; Coachinnen · {profile.length}</Eyebrow>
+          <div style={{ flex: 1 }} />
+          {!profil && <button onClick={() => setProfil({ ...PROFIL_LEER })} style={knopf()}>＋ Expertin oder Coachin anlegen</button>}
+        </div>
+        <p style={{ ...sys, fontSize: 13.5, color: C.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
+          Rechte und Umsatzanteil einmal je Expertin oder Coachin festlegen. Alles, was sie danach hochlädt oder was du unter ihrem Namen einträgst, übernimmt diese Werte von selbst und wird automatisch versiegelt.
+        </p>
+        {profil && (
+          <div style={{ padding: 14, borderRadius: 14, background: C.roseSoft, marginBottom: 10 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
+              <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Name (wie im Vertrag)<input value={profil.name} onChange={(e) => setProfil({ ...profil, name: e.target.value })} placeholder="z. B. Anja Kretschmer" style={feld} /></label>
+              <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>E-Mail ihres smile2go-Kontos (optional)<input type="email" value={profil.email || ""} onChange={(e) => setProfil({ ...profil, email: e.target.value })} placeholder="verknüpft ihre eigenen Uploads" style={feld} /></label>
+              <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Rechte bei<input value={profil.rechte_bei} onChange={(e) => setProfil({ ...profil, rechte_bei: e.target.value })} style={feld} /></label>
+              <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Umsatzanteil Urheberin (%)<input type="number" min="0" max="100" value={profil.umsatz_anteil ?? ""} onChange={(e) => setProfil({ ...profil, umsatz_anteil: e.target.value })} style={feld} /></label>
+              <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Vereinbarung<input value={profil.vertrag || ""} onChange={(e) => setProfil({ ...profil, vertrag: e.target.value })} placeholder="z. B. Vereinbarung vom 06.12.2026" style={feld} /></label>
+            </div>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "12px 0" }}>
+              {[["erlaubnis_app", "Nutzung in smile2go"], ["erlaubnis_ki", "KI-Training (ilho)"], ["erlaubnis_werbung", "Werbung / Social Media"]].map(([k, t]) => (
+                <label key={k} style={{ ...sys, fontSize: 14, color: C.espresso, display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+                  <input type="checkbox" checked={!!profil[k]} onChange={(e) => setProfil({ ...profil, [k]: e.target.checked })} /> {t}
+                </label>
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={profilSpeichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Profil speichern</button>
+              <button onClick={() => setProfil(null)} disabled={!!laedt} style={knopf(!laedt)}>Abbrechen</button>
+            </div>
+            <Hinweis>Änderungen am Profil gelten für neue Einträge. Bereits eingetragene Werke behalten die Rechte, die am Tag des Eintrags galten.</Hinweis>
+          </div>
+        )}
+        {profile.length === 0 && !profil ? <Leer>Noch keine Expertin oder Coachin angelegt.</Leer> : profile.map((p, i) => {
+          const werke = (liste || []).filter((z) => (p.user_id && z.urheberin_id === p.user_id) || (z.urheberin || "").toLowerCase() === p.name.toLowerCase()).length;
+          return (
+            <div key={p.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div style={{ ...sys, fontSize: 14.5, fontWeight: 700, color: C.espresso }}>{p.name}</div>
+                <div style={{ ...sys, fontSize: 12, color: C.ink }}>{werke} {werke === 1 ? "Werk" : "Werke"}{p.email ? ` · ${p.email}` : " · ohne Konto"}{p.vertrag ? ` · ${p.vertrag}` : ""}</div>
+              </div>
+              <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                {p.erlaubnis_app && <Badge tone="ok">App</Badge>}
+                {p.erlaubnis_ki && <Badge tone="rose">KI</Badge>}
+                {p.erlaubnis_werbung && <Badge tone="gold">Werbung</Badge>}
+                {p.umsatz_anteil != null && <Badge tone="gold">{p.umsatz_anteil} %</Badge>}
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button onClick={() => karte(p)} style={knopf()}>Karte</button>
+                <button onClick={() => setProfil({ ...p })} style={knopf()}>Ändern</button>
+              </div>
+            </div>
+          );
+        })}
+      </Card>
 
       <Card>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
@@ -1590,21 +1689,59 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
               </div>
             </div>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+              {z.einstiegswerk && <Badge tone="gold">Einstiegswerk</Badge>}
+              {z.plattform && z.plattform !== "smile2go" && <Badge tone="ok">{z.plattform}</Badge>}
               {z.erlaubnis_app && <Badge tone="ok">App</Badge>}
               {z.erlaubnis_ki && <Badge tone="rose">KI</Badge>}
               {z.erlaubnis_werbung && <Badge tone="gold">Werbung</Badge>}
               {z.umsatz_anteil != null && <Badge tone="gold">{z.umsatz_anteil} %</Badge>}
-              {z.ots_beleg ? <Badge tone="ok">⛓ Siegel</Badge> : <Badge tone="warn">ohne Siegel</Badge>}
+              {z.ots_beleg ? <Badge tone="ok">⛓ Siegel</Badge> : <Badge tone="warn">Siegel folgt</Badge>}
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               {z.ots_beleg
                 ? <button onClick={() => herunterladen(otsDatei(z.sha256, z.ots_beleg), `${(z.dateiname || z.titel).replace(/[^\w.\-]+/g, "_")}.ots`)} style={knopf()}>.ots</button>
                 : <button onClick={() => versiegeln(z)} disabled={!!laedt} style={knopf(!laedt)}>Versiegeln</button>}
               <button onClick={() => urkunde(z)} style={knopf()}>Nachweis</button>
+              {z.erlaubnis_ki && <button onClick={() => setWissenNeu({ quelle: z, thema: "", inhalt: "" })} style={knopf()}>＋ ilho-Wissen</button>}
             </div>
           </div>
         ))}
         <Hinweis>Einträge lassen sich nicht löschen, und Fingerabdruck, Datum und Größe sind nachträglich unveränderlich — so bleibt das Register als Beweis brauchbar. Ein Blockchain-Siegel ist nach einigen Stunden endgültig; die .ots-Datei prüft man mit der Originaldatei auf opentimestamps.org.</Hinweis>
+      </Card>
+
+      <Card>
+        <Eyebrow>ilho-Wissen mit Quelle · {wissen.length}</Eyebrow>
+        <p style={{ ...sys, fontSize: 13.5, color: C.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
+          Was ilho aus Inhalten deiner Expertinnen und Coachinnen weiß, steht hier — mit Quelle. Das KI-Modell wird damit nicht trainiert: es bekommt beim Antworten nur passende Zeilen, deren Quelle gerade eine KI-Erlaubnis hat. Nimmt eine Urheberin die Erlaubnis zurück, ist ihr Wissen sofort draußen. Neues Wissen legst du im Register über „＋ ilho-Wissen“ an (nur bei Einträgen mit KI-Erlaubnis).
+        </p>
+        {wissenNeu && (
+          <div style={{ padding: 14, borderRadius: 14, background: C.roseSoft, marginBottom: 10 }}>
+            <div style={{ ...sys, fontSize: 13, color: C.ink, marginBottom: 8 }}>Quelle: <b>{wissenNeu.quelle.titel}</b>{wissenNeu.quelle.urheberin ? ` · ${wissenNeu.quelle.urheberin}` : ""}</div>
+            <input value={wissenNeu.thema} onChange={(e) => setWissenNeu({ ...wissenNeu, thema: e.target.value })} placeholder="Thema, z. B. Grenzen setzen im Beruf" style={feld} />
+            <textarea value={wissenNeu.inhalt} onChange={(e) => setWissenNeu({ ...wissenNeu, inhalt: e.target.value.slice(0, 2000) })} rows={5}
+              placeholder="Der Kern in eigenen Worten (kein wörtlicher Auszug): Was sagt die Expertin dazu, was hilft, was rät sie?" style={{ ...feld, marginTop: 8, resize: "vertical", lineHeight: 1.5 }} />
+            <div style={{ display: "flex", gap: 10, marginTop: 10, alignItems: "center" }}>
+              <button onClick={wissenSpeichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Wissen speichern</button>
+              <button onClick={() => setWissenNeu(null)} disabled={!!laedt} style={knopf(!laedt)}>Abbrechen</button>
+              <span style={{ ...sys, fontSize: 12, color: C.ink }}>{wissenNeu.inhalt.length} / 2000</span>
+            </div>
+          </div>
+        )}
+        {wissen.length === 0 ? <Leer>Noch kein Wissen hinterlegt.</Leer> : wissen.map((w, i) => {
+          const quelle = (liste || []).find((z) => z.id === w.fingerabdruck_id);
+          const aktiv = !w.gesperrt_am && quelle?.erlaubnis_ki !== false;
+          return (
+            <div key={w.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap", opacity: aktiv ? 1 : 0.6 }}>
+              <div style={{ flex: 1, minWidth: 240 }}>
+                <div style={{ ...sys, fontSize: 14.5, fontWeight: 700, color: C.espresso }}>{w.thema}</div>
+                <div style={{ ...sys, fontSize: 13, color: C.ink, lineHeight: 1.45 }}>{w.inhalt.length > 180 ? w.inhalt.slice(0, 180) + " …" : w.inhalt}</div>
+                <div style={{ ...sys, fontSize: 12, color: C.ink, marginTop: 4 }}>Quelle: {quelle?.titel || "–"} · {w.urheberin || "Urheberin offen"} · {w.nutzungen}× genutzt</div>
+              </div>
+              {aktiv ? <Badge tone="ok">aktiv</Badge> : <Badge tone="warn">{w.gesperrt_am ? "gesperrt" : "Erlaubnis fehlt"}</Badge>}
+              <button onClick={() => wissenSperre(w)} style={knopf()}>{w.gesperrt_am ? "Freigeben" : "Sperren"}</button>
+            </div>
+          );
+        })}
       </Card>
     </div>
   );

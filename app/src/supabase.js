@@ -428,6 +428,16 @@ export async function ladeFeed(limit = 50, kanal = null) {
   return data || [];
 }
 
+/* Forum: Zahl der Beiträge je Kanal — für die Themen-Kacheln in der Community. */
+export async function ladeForumZahlen() {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from("community_feed").select("kanal").limit(2000);
+  if (error) { console.warn("ladeForumZahlen:", error.message); return {}; }
+  const zahlen = {};
+  for (const z of data || []) zahlen[z.kanal] = (zahlen[z.kanal] || 0) + 1;
+  return zahlen;
+}
+
 export async function schreibeBeitrag(text, alias = "Anonym", kanal = "allgemein") {
   const user = await nutzerin();
   if (!user) return null;
@@ -975,6 +985,26 @@ export async function merkeEinladung(code, kanal = "share") {
   const user = await nutzerin();
   if (!user) return;
   await supabase.from("einladungen").insert({ von_user_id: user.id, code, kanal });
+}
+
+// Weiterempfehlen: die neue Frau trägt ihre Anmeldung über einen Link ein.
+// Der Server prüft, ob das Konto wirklich neu ist (RPC empfehlung_anmelden).
+// true = jetzt eingetragen, false = zählt nicht / schon eingetragen, null = keine Cloud.
+export async function meldeEmpfehlungsAnmeldung(code) {
+  const user = await nutzerin();
+  if (!user || !code) return null;
+  const { data, error } = await supabase.rpc("empfehlung_anmelden", { p_code: code });
+  if (error) { console.warn("meldeEmpfehlungsAnmeldung:", error.message); return null; }
+  return data === true;
+}
+
+// Wie viele freigeschaltete Frauen kamen über meine Links? (nur eine Zahl, max. 10)
+export async function meineEmpfehlungenAnzahl() {
+  const user = await nutzerin();
+  if (!user) return null;
+  const { data, error } = await supabase.rpc("meine_empfehlungen_anzahl");
+  if (error) { console.warn("meineEmpfehlungenAnzahl:", error.message); return null; }
+  return Number(data) || 0;
 }
 
 // ── Materialien, Angebote, Kursinhalte, Anfragen ───────────────────────────
@@ -2034,6 +2064,69 @@ export async function fingerabdruckSuchen(hash) {
 export async function fingerabdruckAendern(id, felder) {
   if (!supabase) return false;
   const { error } = await supabase.from("inhalt_fingerabdruck").update(felder).eq("id", id);
+  if (error) throw new Error(error.message);
+  return true;
+}
+
+// Expertinnen-Profil: Rechte und Umsatzanteil einmal je Expertin. Die Datenbank
+// überträgt sie auf jeden neuen Register-Eintrag dieser Expertin (Trigger).
+// Migration: backend/supabase/migrations/20261211_expertin_profil.sql
+export async function expertinProfile() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("expertin_profil").select("*").order("name");
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function expertinProfilSpeichern(profil) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const { id, ...felder } = profil;
+  const zeile = { ...felder, geaendert_am: new Date().toISOString() };
+  const anfrage = id ? supabase.from("expertin_profil").update(zeile).eq("id", id) : supabase.from("expertin_profil").insert(zeile);
+  const { data, error } = await anfrage.select().single();
+  if (error) throw new Error(error.message.includes("expertin_profil_name") ? "Diesen Namen gibt es schon." : error.message);
+  return data;
+}
+
+// Konto zu einer E-Mail finden, damit Uploads im Coach-Bereich dem Profil zugeordnet werden.
+export async function expertinKontoSuchen(email) {
+  const gesucht = (email || "").trim().toLowerCase();
+  if (!supabase || !gesucht) return null;
+  const treffer = await adminMitglieder(gesucht, 5);
+  return treffer.find((m) => (m.email || "").toLowerCase() === gesucht) || null;
+}
+
+// Eigene Werke (für die Urheberinnen-Karte im Coach-Bereich) samt eigenem Profil
+export async function meineUrheberschaft() {
+  if (!supabase) return { eintraege: [], profil: null };
+  const user = await nutzerin();
+  if (!user) return { eintraege: [], profil: null };
+  const [e, p] = await Promise.all([
+    supabase.from("inhalt_fingerabdruck").select("*").eq("urheberin_id", user.id).order("erfasst_am", { ascending: false }),
+    supabase.from("expertin_profil").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
+  return { eintraege: e.data || [], profil: p.data || null };
+}
+
+// ilho-Wissen mit Quelle: kurze Wissenszeilen, die an einem Register-Eintrag
+// mit KI-Erlaubnis hängen. Migration: 20261212_ilho_wissen.sql
+export async function ilhoWissenListe() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("ilho_wissen").select("id, fingerabdruck_id, urheberin, thema, inhalt, gesperrt_am, nutzungen, zuletzt_genutzt, erstellt_am").order("erstellt_am", { ascending: false }).limit(500);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function ilhoWissenAnlegen({ fingerabdruck_id, thema, inhalt }) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const { data, error } = await supabase.from("ilho_wissen").insert({ fingerabdruck_id, thema, inhalt }).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function ilhoWissenSperren(id, sperren) {
+  if (!supabase) return false;
+  const { error } = await supabase.from("ilho_wissen").update({ gesperrt_am: sperren ? new Date().toISOString() : null }).eq("id", id);
   if (error) throw new Error(error.message);
   return true;
 }
