@@ -350,6 +350,9 @@ export function wendeReiterAkzentAn(C, reiter) {
     const st = document.documentElement.style;
     st.setProperty("--s2g-gold", C.gold);
     st.setProperty("--s2g-rose", C.rose);
+    st.setProperty("--s2g-akzent", C.gold);
+    st.setProperty("--s2g-plum", C.plum);
+    st.setProperty("--s2g-auf-akzent", kontrast(t.farben.aufGold, C.gold) >= 4.5 ? t.farben.aufGold : "#1E0A16");
     document.documentElement.dataset.reiter = a ? reiter : "";
   }
   return a;
