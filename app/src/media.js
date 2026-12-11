@@ -410,5 +410,5 @@ export const HEUTE_IMPULSE = [IB.wasVeraendern, IB.nichtAllesHeute, IB.ganzenWeg
 export const JOURNAL_BILDER = [IB.wasWuenschstDu, IB.ersterSchritt];
 export const COMMUNITY_BILDER = [IB.ausEinsam, IB.verbindungStark, IB.verbindungVonFrauen, IB.zusammenMoeglich, IB.phoenix, IB.nieAufgegeben, IB.winterDrei, IB.winterZwei, IB.winterAllein, IB.werdeMitglied];
 // Kerze (Video von ilho, 11.12.2026): 20 s Schleife, stumm, 280 KB.
-export const KERZE_VIDEO = "/media/video/kerze_atem.mp4";
+export const KERZE_VIDEO = `${IMPULS}/kerze_atem.mp4`;
 export const KERZE_POSTER = `${IMPULS}/kerze_poster.webp`;
