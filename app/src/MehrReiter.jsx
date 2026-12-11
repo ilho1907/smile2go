@@ -7,7 +7,7 @@
 // (an: true oder ab-Datum erreicht), steht hier oben unter „Jetzt offen".
 // Die alte Coaching-Seite (CoachingReiter in App.jsx) bleibt im Code.
 // 11.12.2026 (Wunsch ilho): Die Orakel-Karte (Tageskarte, Reiter "orakel")
-// steht auch hier fest — unter „Demnächst“ — zusätzlich zu ihren anderen Plätzen.
+// steht auch hier fest oben; „Demnächst“ bleibt ganz unten (Wunsch ilho, 11.12. abends).
 
 import { Ikon } from "./Ikon";
 import { ZEITWEISE, istOffen } from "./zeitweise";
@@ -54,6 +54,20 @@ export default function MehrReiter({ C, go, bindung, demnaechst = null, ohne = [
       <h1 style={{ fontFamily: serif, fontWeight: 400, fontSize: 30, color: C.espresso, margin: "0 0 4px" }}>Mehr</h1>
       <p style={{ fontFamily: sans, fontSize: 15.5, color: C.ink, margin: 0, lineHeight: 1.5 }}>Was gerade entsteht — und was bald für dich aufgeht.</p>
 
+      {/* Orakel-Karte: bleibt fest im Reiter „Mehr“ (11.12.2026, Wunsch ilho), „Demnächst“ steht ganz unten. */}
+      <button type="button" onClick={() => go("orakel")} data-klickbar="1" aria-label="Orakel-Karte: Zieh deine Tageskarte"
+        style={{ position: "relative", display: "block", width: "100%", height: 150, marginTop: 18, padding: 0, borderRadius: 22, overflow: "hidden", border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
+        <img src={IMG.orakel} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(40,24,30,.72) 0%, rgba(40,24,30,.35) 60%, rgba(40,24,30,0) 100%)" }} />
+        <span style={{ position: "absolute", left: 16, right: 16, bottom: 14, display: "flex", alignItems: "flex-end", gap: 10, color: "#fff" }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: serif, fontSize: 24, lineHeight: 1.15 }}>Orakel-Karte</span>
+            <span style={{ display: "block", fontFamily: sans, fontSize: 14.5, marginTop: 3, opacity: 0.95 }}>Zieh deine Tageskarte · Horoskop & Mystik</span>
+          </span>
+          <span aria-hidden="true" style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,.22)", fontSize: 20 }}>›</span>
+        </span>
+      </button>
+
       {/* Coachinnen & Expertinnen: noch nicht gestartet, darum erst die Erklärung. */}
       <div style={{ marginTop: 18, padding: "18px 16px", borderRadius: 22, background: `linear-gradient(135deg, ${C.goldPale}, ${C.roseSoft})`, border: `1px solid ${C.line}` }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
@@ -96,20 +110,6 @@ export default function MehrReiter({ C, go, bindung, demnaechst = null, ohne = [
       {/* Kachel-Regal aus der Community (11.12.2026, Wunsch ilho) — mit der Liste darunter zusammengeführt. */}
       {demnaechst}
       {bald.map((z) => zeile(z, false))}
-
-      {/* Orakel-Karte: bleibt fest im Reiter „Mehr“ (11.12.2026, Wunsch ilho), seit 11.12. abends unter „Demnächst“. */}
-      <button type="button" onClick={() => go("orakel")} data-klickbar="1" aria-label="Orakel-Karte: Zieh deine Tageskarte"
-        style={{ position: "relative", display: "block", width: "100%", height: 150, marginTop: 22, padding: 0, borderRadius: 22, overflow: "hidden", border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left" }}>
-        <img src={IMG.orakel} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        <span aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(40,24,30,.72) 0%, rgba(40,24,30,.35) 60%, rgba(40,24,30,0) 100%)" }} />
-        <span style={{ position: "absolute", left: 16, right: 16, bottom: 14, display: "flex", alignItems: "flex-end", gap: 10, color: "#fff" }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontFamily: serif, fontSize: 24, lineHeight: 1.15 }}>Orakel-Karte</span>
-            <span style={{ display: "block", fontFamily: sans, fontSize: 14.5, marginTop: 3, opacity: 0.95 }}>Zieh deine Tageskarte · Horoskop & Mystik</span>
-          </span>
-          <span aria-hidden="true" style={{ flexShrink: 0, width: 36, height: 36, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,.22)", fontSize: 20 }}>›</span>
-        </span>
-      </button>
     </div>
   );
 }
