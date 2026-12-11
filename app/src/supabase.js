@@ -977,6 +977,26 @@ export async function merkeEinladung(code, kanal = "share") {
   await supabase.from("einladungen").insert({ von_user_id: user.id, code, kanal });
 }
 
+// Weiterempfehlen: die neue Frau trägt ihre Anmeldung über einen Link ein.
+// Der Server prüft, ob das Konto wirklich neu ist (RPC empfehlung_anmelden).
+// true = jetzt eingetragen, false = zählt nicht / schon eingetragen, null = keine Cloud.
+export async function meldeEmpfehlungsAnmeldung(code) {
+  const user = await nutzerin();
+  if (!user || !code) return null;
+  const { data, error } = await supabase.rpc("empfehlung_anmelden", { p_code: code });
+  if (error) { console.warn("meldeEmpfehlungsAnmeldung:", error.message); return null; }
+  return data === true;
+}
+
+// Wie viele freigeschaltete Frauen kamen über meine Links? (nur eine Zahl, max. 10)
+export async function meineEmpfehlungenAnzahl() {
+  const user = await nutzerin();
+  if (!user) return null;
+  const { data, error } = await supabase.rpc("meine_empfehlungen_anzahl");
+  if (error) { console.warn("meineEmpfehlungenAnzahl:", error.message); return null; }
+  return Number(data) || 0;
+}
+
 // ── Materialien, Angebote, Kursinhalte, Anfragen ───────────────────────────
 
 export async function ladeMaterialien(coachId) {
