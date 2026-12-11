@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { KENNENLERN_LINK, kennenlernenOeffnen } from "./kennenlernen";
 import { createPortal } from "react-dom";
 import { Meditation as MeditationCine, Podcast as PodcastCine } from "./MediaScreens";
 import HeuteHero from "./HeuteHero";
@@ -7790,7 +7791,7 @@ function Fragebogen({ intake, setIntake, addPunkte }) {
 /* ── Coaching-Pakete & Buchung (Anfrage-Flow · keine Zahlung in der App) ── */
 
 const PAKETE = [
-  { icon: "🌱", t: "Kennenlern-Gespräch", dauer: "20 Min · kostenlos", preis: "0 €", desc: "Unverbindliches Erstgespräch, um zu spüren, ob es zwischen euch passt.", cta: "Kostenlos anfragen" },
+  { icon: "🌱", t: "Kennenlern-Gespräch", dauer: "20 Min · kostenlos", preis: "0 €", desc: "Unverbindliches Erstgespräch, um zu spüren, ob es zwischen euch passt.", cta: "Termin wählen", link: true },
   { icon: "🤍", t: "Einzelsession", dauer: "60 Min · Zoom", preis: "120 €", desc: "Eine fokussierte 1:1 Session für ein konkretes Thema.", cta: "Anfragen" },
   { icon: "💎", t: "Paket „Innere Klarheit“", dauer: "4 Sessions à 60 Min", preis: "480 €", desc: "Begleitung über 8 Wochen inkl. Workbook & Nachrichten-Support.", cta: "Anfragen", best: true },
   { icon: "🌷", t: "Retreat-Tag", dauer: "1 Tag · in Präsenz", preis: "auf Anfrage", desc: "Ein ganzer Tag Ruhe & Wachstum in kleiner Gruppe.", cta: "Interesse melden" },
@@ -7801,6 +7802,7 @@ function Pakete({ addPunkte, go }) {
   const [fehler, setFehler] = useState(null);
   const anfragen = async (p) => {
     setFehler(null);
+    if (p.link) { kennenlernenOeffnen(); if (addPunkte) addPunkte(5, "Kennenlernen gebucht"); return; }
     const ok = supabase ? await sendeTeamNachricht(`Paket-Anfrage: ${p.t} (${p.preis})`) : null;
     if (!ok) return setFehler(p.t);
     setAngefragt(p.t); if (addPunkte) addPunkte(5, "Paket angefragt");
@@ -13747,6 +13749,7 @@ export default function IlhoApp() {
               <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 14.5, color: C.ink, lineHeight: 1.6, margin: "0 0 14px" }}>
                 Hast du eine Frage oder möchtest du einen Termin? Schreib uns hier — wir antworten dir in diesem Verlauf.
               </p>
+              <a href={KENNENLERN_LINK} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "block", marginBottom: 14 }}><Btn full>Kennenlerngespräch buchen</Btn></a>
               <TeamNachrichten />
               <MeineDokumente warteseite />
               <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
