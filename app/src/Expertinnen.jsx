@@ -1,3 +1,4 @@
+import { KENNENLERN_LINK, kennenlernenOeffnen } from "./kennenlernen";
 import { useEffect, useState } from "react";
 import { ladeExpertinnen, ladeAlleAngebote } from "./supabase";
 import { TAROT_MEDIEN, FUF_LOGO_ZEICHNUNG } from "./media";
@@ -76,7 +77,7 @@ export function ExpertinProfil({ e, go }) {
         )}
         {e.buchungslink
           ? <a href={webUrl(e.buchungslink)} target="_blank" rel="noopener noreferrer" style={{ ...knopf, background: "linear-gradient(90deg,#8E4C85,#C2418F)", color: "#fff" }}>Kennenlernen buchen</a>
-          : <button onClick={() => go("buchen")} style={{ ...knopf, border: "none", background: "linear-gradient(90deg,#8E4C85,#C2418F)", color: "#fff" }}>Kennenlernen buchen</button>}
+          : <a href={KENNENLERN_LINK} target="_blank" rel="noopener noreferrer" style={{ ...knopf, background: "linear-gradient(90deg,#8E4C85,#C2418F)", color: "#fff" }}>Kennenlernen buchen</a>}
         <button onClick={() => go("community")} style={{ ...knopf, border: "1.5px solid #EFDFEC", color: "#6E3568", background: "#F9EAF4" }}>In der Community</button>
         {e.website && <a href={webUrl(e.website)} target="_blank" rel="noopener noreferrer" style={{ ...knopf, border: "1.5px solid #EFDFEC", color: "#2E2430", background: "#FFFDFE" }}>Website</a>}
         {e.instagram && <a href={instaUrl(e.instagram)} target="_blank" rel="noopener noreferrer" style={{ ...knopf, border: "1.5px solid #EFDFEC", color: "#2E2430", background: "#FFFDFE" }}>Instagram</a>}
@@ -202,7 +203,7 @@ export function ExpertinnenSeite({ C, go, bindung, openExpertin, verbinden, teil
                   {th.s && <div style={{ fontFamily: sans, fontSize: 14, color: C.ink, margin: "2px 0 8px" }}>{th.s}</div>}
                   {preise.map((z) => <div key={z} style={{ fontFamily: sans, fontSize: 14.5, color: C.plum, lineHeight: 1.6 }}>{z}</div>)}
                   <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                    <button onClick={() => go("buchen")} style={knopf(true)}>Kennenlernen</button>
+                    <button onClick={kennenlernenOeffnen} style={knopf(true)}>Kennenlernen</button>
                     <button onClick={() => go("pakete")} style={knopf(false)}>Pakete</button>
                   </div>
                 </div>
