@@ -16,6 +16,8 @@ import { Kopf } from "./BereichVideo";
 import Willkommen from "./Willkommen";
 import { umfaerben } from "./farbNetz";
 import IntroFenster from "./IntroFenster";
+import { GlasKarussell, GlasBild } from "./GlasBilder";
+import { IMPULS_BILDER, START_BILDER, HEUTE_IMPULSE, JOURNAL_BILDER, COMMUNITY_BILDER, KERZE_VIDEO, KERZE_POSTER } from "./media";
 import { CHALLENGES as CHALLENGE_LISTE } from "./challenges";
 import { haptik } from "./haptik";
 import Programme from "./Programme";
@@ -1364,6 +1366,8 @@ function Auth({ onLogin, startMode = "login", startRolle = "klientin" }) {
           Dein Raum für Ruhe & Wachstum
         </p>
       </div>
+      {/* Impuls-Plakate im Glasrahmen (ilho, 11.12.2026) */}
+      <GlasKarussell bilder={START_BILDER} hoehe={300} stil={{ margin: "-12px -24px 22px" }} />
 
       {/* Google-Login: beim Anmelden oben, beim Registrieren unten (nach Rolle und Datenschutz) */}
       {googleAn && mode === "login" && (<>
@@ -1682,6 +1686,9 @@ function Heute({ name, go, aufgaben = [], metime, energie, streak, punkte, addPu
       <ToDoKarte aufgaben={aufgaben} go={go} />
       <AbschnittTitel>Dein Tag</AbschnittTitel>
       <DeinTagKarten go={go} entries={entries} laufend={laufend} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} />
+      {/* Impuls für heute (ilho, 11.12.2026): jeden Tag ein anderes Plakat vorne, die anderen zum Wischen. */}
+      <AbschnittTitel unter="Ein Gedanke, der dich heute begleitet.">Impuls für heute</AbschnittTitel>
+      <GlasKarussell bilder={HEUTE_IMPULSE} start={di % HEUTE_IMPULSE.length} hoehe={330} />
       {/* 09.12.2026 (Wunsch ilho): Übungen des Tages + Challenge, bei der sie dabei ist. */}
       <HeuteVorbereitet C={C} go={go} metime={metime} prefs={prefs} ch369={ch369} energie={energie} />
     </div>
@@ -1695,7 +1702,7 @@ function DeinTagKarten({ go, entries, laufend, setJournalSec, setJournalRitual }
   const heuteGeschrieben = (entries || []).some((e) => (e.datum || e.date || "").slice(0, 10) === heuteIso);
   const karten = [
     { k: "journal", ikon: "feder", t: "Journal", s: heuteGeschrieben ? "Heute schon festgehalten · weiterschreiben" : "Heute festhalten · ein paar Zeilen", bild: kachelStil(3), ziel: () => { setJournalSec?.("journal"); setJournalRitual?.(null); go("tagebuch"); } },
-    { k: "atem", ikon: "kerze", t: "2 Minuten Atem", s: "Ankommen, bevor der Tag weitergeht", bild: kachelStil(10), ziel: () => go("meditation") },
+    { k: "atem", ikon: "kerze", t: "2 Minuten Atem", s: "Ankommen, bevor der Tag weitergeht", bild: kachelStil(10), video: KERZE_VIDEO, poster: KERZE_POSTER, ziel: () => go("meditation") },
     laufend && { k: "programm", ikon: "weg", t: `${laufend.p.t || "Dein Programm"} · Tag ${laufend.st.tagNr}`, s: "Weiter, wo du gestern warst", bild: kachelStil(9), ziel: () => go("programme") },
   ].filter(Boolean);
   return (
@@ -1705,7 +1712,9 @@ function DeinTagKarten({ go, entries, laufend, setJournalSec, setJournalRitual }
           display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 88, padding: 10,
           borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, cursor: "pointer", textAlign: "left",
         }}>
-          <span aria-hidden="true" style={{ width: 84, height: 68, borderRadius: 14, flexShrink: 0, ...k.bild }} />
+          {k.video
+            ? <video aria-hidden="true" src={k.video} poster={k.poster} autoPlay muted loop playsInline preload="metadata" style={{ width: 84, height: 68, borderRadius: 14, flexShrink: 0, objectFit: "cover", background: "#120B06" }} />
+            : <span aria-hidden="true" style={{ width: 84, height: 68, borderRadius: 14, flexShrink: 0, ...k.bild }} />}
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 19, color: C.espresso, lineHeight: 1.2 }}>{k.t}</span>
             <span style={{ display: "block", fontFamily: "system-ui, sans-serif", fontSize: 14, color: C.ink, marginTop: 4, lineHeight: 1.4 }}>{k.s}</span>
@@ -2987,6 +2996,7 @@ function Journal({ entries, setEntries, ritual, setRitual, ch369, setCh369, mm, 
     <div style={{ padding: "24px var(--s2g-rand)" }}>
       <Eyebrow>Journal & Aufgaben</Eyebrow>
       <H size={25} style={{ marginBottom: 14 }}>Dein täglicher Raum</H>
+      <GlasKarussell bilder={JOURNAL_BILDER} hoehe={300} stil={{ marginBottom: 18 }} />
 
       <div style={{ display: "flex", gap: 7, marginBottom: 20, flexWrap: "wrap" }}>
         {chips.map((c) => (
@@ -9428,6 +9438,9 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias =
         Kurse, Angebote und Challenges unserer Expertinnen und alle Neuigkeiten aus der Community.
       </p>
 
+      {/* Frauen unterstützen Frauen · Plakate im Glasrahmen (ilho, 11.12.2026) */}
+      <GlasKarussell bilder={COMMUNITY_BILDER} hoehe={330} />
+
       {/* 1 · Kanäle nebeneinander · 2 · Neuigkeiten */}
       <KanaeleLeiste C={C} kanaele={COMMUNITY_KANAELE} />
 
@@ -12278,6 +12291,7 @@ function Achtsamkeit({ achtsam, setAchtsam, addPunkte, name = "", reiseDirekt = 
         Kleine Übungen für zwischendurch. Die meisten brauchen nur ein paar Minuten — und keine
         verlangt, dass du dabei etwas fühlst oder erreichst.
       </p>
+      <GlasBild b={IMPULS_BILDER.achtsamkeit} breite={230} />
 
       {/* Achtsamkeit mit der Mandarine – geführte Übung mit den fünf Sinnen */}
       <Card style={{ marginBottom: 12, background: "linear-gradient(160deg, #FFF3E5, #FFFDF9 65%)", border: "1px solid #F1D4B2" }}>
@@ -12434,6 +12448,7 @@ function Dankbarkeit({ dank, setDank, addPunkte }) {
       <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: C.ink, lineHeight: 1.6, marginBottom: 16 }}>
         Nicht die großen Dinge — die kleinen zählen genauso. Ein Satz reicht.
       </p>
+      <GlasBild b={IMPULS_BILDER.dankbarkeit} breite={230} />
 
       <Card style={{ marginBottom: 14, padding: 0, overflow: "hidden" }}>
         <video

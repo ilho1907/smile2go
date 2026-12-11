@@ -377,3 +377,38 @@ export const INTRO_VIDEO = {
   zu: "/media/img/intro_zu.jpg",
   offen: "/media/img/intro_offen.jpg",
 };
+
+// Impuls-Bilder (ilho, 11.12.2026): Plakate mit eingebautem Text — nie
+// zuschneiden, nie Text darüberlegen. Gezeigt im Glasrahmen (GlasBilder.jsx).
+const IMPULS = "/media/img/impulse";
+const ib = (key, titel, h = 1280) => ({ key, titel, bild: `${IMPULS}/${key}.webp`, verh: 720 / h });
+export const IMPULS_BILDER = {
+  alleineSchaffen: ib("alleine-schaffen", "Du musst nicht alles alleine schaffen."),
+  gesetzAnnahme: ib("gesetz-annahme", "Das Gesetz der Annahme"),
+  wasVeraendern: ib("was-veraendern", "Was möchtest du verändern?", 900),
+  nichtAllesHeute: ib("nicht-alles-heute", "Du musst nicht alles heute schaffen.", 900),
+  zusammenMoeglich: ib("zusammen-moeglich", "Zusammen ist so viel mehr möglich."),
+  achtsamkeit: ib("achtsamkeit", "Achtsamkeit"),
+  verbindungStark: ib("verbindung-stark", "Verbindung macht dich stark. Und gemeinsam noch stärker."),
+  ganzenWeg: ib("ganzen-weg", "Ich muss den ganzen Weg noch nicht sehen.", 900),
+  phoenix: ib("phoenix", "Gemeinsam steigen wir auf – wie ein Phönix aus der Asche."),
+  verbindungVonFrauen: ib("verbindung-von-frauen", "Hier entsteht eine Verbindung von Frauen, die sich gegenseitig unterstützen."),
+  kleineSchritte: ib("kleine-schritte", "Kleine Schritte. Große Veränderung."),
+  werdeMitglied: ib("werde-mitglied", "Werde Mitglied bei Frauen unterstützen Frauen – noch im letzten Feinschliff.", 788),
+  dankbarkeit: ib("dankbarkeit", "Dankbarkeit"),
+  nieAufgegeben: ib("nie-aufgegeben", "Frauen, die gefallen sind. Die geweint haben. Und die niemals aufgegeben haben."),
+  wasWuenschstDu: ib("was-wuenschst-du", "Was wünschst du dir wirklich? Dein Journal gibt deinen Gedanken Raum."),
+  ersterSchritt: ib("erster-schritt", "Dein erster kleiner Schritt", 900),
+  ausEinsam: ib("aus-einsam-gemeinsam", "Frauen unterstützen Frauen. Aus einsam wird gemeinsam."),
+  winterAllein: ib("winter-allein", "Eine Frau geht ihren Weg durch den Schnee.", 900),
+  winterZwei: ib("winter-zwei", "Zwei Freundinnen im Winterlicht.", 900),
+  winterDrei: ib("winter-drei", "Drei Frauen schauen gemeinsam in den Sonnenuntergang.", 900),
+};
+const IB = IMPULS_BILDER;
+export const START_BILDER = [IB.alleineSchaffen, IB.zusammenMoeglich, IB.kleineSchritte, IB.nichtAllesHeute, IB.werdeMitglied];
+export const HEUTE_IMPULSE = [IB.wasVeraendern, IB.nichtAllesHeute, IB.ganzenWeg, IB.gesetzAnnahme, IB.kleineSchritte, IB.alleineSchaffen, IB.ersterSchritt];
+export const JOURNAL_BILDER = [IB.wasWuenschstDu, IB.ersterSchritt];
+export const COMMUNITY_BILDER = [IB.ausEinsam, IB.verbindungStark, IB.verbindungVonFrauen, IB.zusammenMoeglich, IB.phoenix, IB.nieAufgegeben, IB.winterDrei, IB.winterZwei, IB.winterAllein, IB.werdeMitglied];
+// Kerze (Video von ilho, 11.12.2026): 20 s Schleife, stumm, 280 KB.
+export const KERZE_VIDEO = "/media/video/kerze_atem.mp4";
+export const KERZE_POSTER = `${IMPULS}/kerze_poster.webp`;

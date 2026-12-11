@@ -1,0 +1,66 @@
+/* smile2go · Glasrahmen für Impuls-Plakate (11.12.2026)
+   Liquid Glass wie in liquid-glass.css: durchscheinender Rand mit Lichtkante,
+   das Bild selbst bleibt unverändert und unbeschnitten. */
+.s2g-glasbild-rahmen {
+  position: relative; border: 0; cursor: pointer; padding: 7px; border-radius: 28px;
+  background: linear-gradient(150deg, rgba(255,255,255,.72), rgba(255,255,255,.28) 45%, color-mix(in srgb, var(--s2g-akzent, #8E4C85) 14%, rgba(255,255,255,.4)));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--s2g-glas-kante, rgba(255,255,255,.78));
+  box-shadow:
+    inset 0 1px 0 var(--s2g-glas-licht, rgba(255,255,255,.95)),
+    inset 0 -1px 1px rgba(255,255,255,.12),
+    0 18px 38px -16px var(--s2g-glas-schatten, rgba(142,26,71,.28));
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, box-shadow .35s;
+}
+.s2g-glasbild-rahmen img {
+  display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 21px;
+  background: rgba(255,255,255,.35);
+}
+/* Lichtkante, die über das Glas streicht */
+.s2g-glasbild-rahmen::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.35) 48%, rgba(255,255,255,0) 62%);
+  mix-blend-mode: soft-light; opacity: .8;
+}
+.s2g-glasbild-rahmen:active { transform: scale(.97); }
+:root[data-thema="dunkel"] .s2g-glasbild-rahmen {
+  background: linear-gradient(150deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 50%, color-mix(in srgb, var(--s2g-akzent, #8E4C85) 22%, rgba(255,255,255,.06)));
+  border-color: rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 38px -16px rgba(0,0,0,.6);
+}
+
+.s2g-glaskarussell { margin: 0 calc(-1 * var(--s2g-rand, 20px)) 26px; }
+.s2g-glaskarussell-titel { padding: 0 var(--s2g-rand, 20px); font-family: Georgia, serif; font-size: 23px; letter-spacing: -0.018em; color: var(--s2g-text, #2E2430); margin-bottom: 4px; }
+.s2g-glaskarussell-unter { padding: 0 var(--s2g-rand, 20px); font-family: system-ui, sans-serif; font-size: 15px; color: var(--s2g-text-2, #7A6B7A); margin-bottom: 6px; }
+.s2g-glaskarussell-leiste {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; align-items: center;
+  padding: 12px var(--s2g-rand, 20px) 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.s2g-glaskarussell-leiste::-webkit-scrollbar { display: none; }
+.s2g-glaskarussell-leiste .s2g-glasbild-rahmen { scroll-snap-align: center; transform: scale(.9); opacity: .8; }
+.s2g-glaskarussell-leiste .s2g-glasbild-rahmen.aktiv { transform: scale(1); opacity: 1; }
+.s2g-glaskarussell-punkte { display: flex; justify-content: center; gap: 6px; }
+.s2g-glaskarussell-punkte span { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--s2g-text, #2E2430) 22%, transparent); transition: width .25s, background .25s; }
+.s2g-glaskarussell-punkte span.an { width: 18px; background: var(--s2g-akzent, #8E4C85); }
+
+.s2g-glasbild-voll {
+  position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: rgba(20, 14, 18, .55); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  animation: s2gGlasAuf .3s ease;
+}
+.s2g-glasbild-rahmen.gross { cursor: default; }
+.s2g-glasbild-zu {
+  position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; width: 46px; height: 46px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.18); color: #fff; font-size: 28px; line-height: 1; cursor: pointer;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+@keyframes s2gGlasAuf { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .s2g-glaskarussell-leiste .s2g-glasbild-rahmen { transform: none; transition: none; }
+  .s2g-glasbild-voll { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .s2g-glasbild-rahmen, .s2g-glasbild-voll, .s2g-glasbild-zu { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
