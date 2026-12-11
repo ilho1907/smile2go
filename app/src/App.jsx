@@ -8763,7 +8763,7 @@ const WhatsAppZeichen = () => (
   </span>
 );
 
-function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon = false, addPunkte, punkte = 0 }) {
+function Gemeinschaft({ go, bindung, openExpertin, openSeite, openThema, alias = "", anon = false, addPunkte, punkte = 0 }) {
   const [forum, setForum] = useState(null);       // offener Forum-Kanal
   const [beitretenHinweis, setBeitretenHinweis] = useState("");
   const beitreten = () => {
@@ -9394,6 +9394,14 @@ function Gemeinschaft({ go, bindung, openExpertin, openSeite, alias = "", anon =
           )}
           {/* „Rituale & Meditation“ aus der Community genommen (Wunsch ilho, 10.12.2026):
               steht schon auf Heute. RITUAL_MEDITATION_VIDEOS bleibt für später. */}
+          {/* „Themen & Bereiche" aus Entdecken hierher, neuer Titel (Wunsch ilho, 11.12.2026) */}
+          <Karussell
+            titel="Ein Geschenk für dich"
+            unter="von unseren Expertinnen und Coachinnen"
+            karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
+            onOeffnen={(k) => openThema?.(k.key)}
+            stil={{ marginBottom: 26 }}
+          />
         </>
       )}
 
@@ -10273,16 +10281,8 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
         </div>
       )}
 
-      {/* Themen: nach dem sortiert, was gerade los ist */}
-      <div style={{ marginTop: 26 }}>
-        <Karussell
-          titel="Themen & Bereiche"
-          unter="Was beschäftigt dich gerade?"
-          karten={THEMEN.map((th) => ({ key: th.id, titel: th.t, unter: th.was, bild: THEMEN_BILDER[th.id], art: "Thema" }))}
-          onOeffnen={(k) => openThema?.(k.key)}
-          stil={{ marginBottom: 8 }}
-        />
-      </div>
+      {/* „Themen & Bereiche" ist seit 11.12.2026 (Wunsch ilho) als „Ein Geschenk für dich" in der Community. */}
+      <div style={{ marginTop: 18 }} />
 
       {/* Shop & Lichtpunkte — klein, am Ende */}
       <div style={{ display: "grid", gridTemplateColumns: zeitweiseAn("shop") ? "1fr 1fr" : "1fr", gap: 10, marginTop: 10 }}>
@@ -13774,7 +13774,7 @@ export default function IlhoApp() {
             <div key={tab} className={"s2g-inhalt " + richtung.current} style={{ paddingBottom: tab === "luma" ? 0 : ilhoAktiv ? 208 : 136 }}>
               {tab === "heute" && <><HeuteHero name={anzeigeName} punkte={punkte} avatar={prefs?.avatar} onProfil={() => go("profil")} onPunkte={() => setPkModal(true)} />{/* 09.12.2026 (Wunsch ilho): Challenges (alle) und s2g Radio wieder oben auf Heute */}<HeuteLeiste go={go} punkte={punkte} openPunkte={() => setPkModal(true)} /><div style={{ padding: "18px 20px 0" }}>{!prefs.intro && (!supabase || cloudBereit) ? <IntroAbschnitt beiEnde={() => setPrefs((pr) => ({ ...pr, intro: tagISO(), willkommen: pr.willkommen || { grund: "intro", datum: tagISO() } }))} /> : <div style={{ animation: prefs.intro === tagISO() ? "fadeUp .7s ease" : undefined }}><EnergieKompass energie={energie} setEnergie={setEnergie} addPunkte={addPunkte} entries={entries} setEntries={setEntries}>{/* 09.12.2026 (Wunsch ilho): „Wie fühlst du dich gerade?" wieder auf Heute, im Feld der Energie-Zahlen. */}<GefuehlsZeileHeute dunkel daten={prefs.gefuehle} onCheckin={() => { setGefStart("checkin"); go("gefuehle"); }} onOeffnen={() => { setGefStart("start"); go("gefuehle"); }} /></EnergieKompass></div>}</div><Heute openThema={(id) => { setThemaId(id); go("thema"); }} aufgaben={aufgaben} metime={metime} energie={energie} name={anzeigeName} go={go} streak={streak} punkte={punkte} addPunkte={addPunkte} termine={termine} setTermine={setTermine} prefs={prefs} setPrefs={setPrefs} ch369={ch369} meinZeichen={meinZeichen} openPunkte={() => setPkModal(true)} drawn={drawn} horo={horo} entries={entries} setJournalSec={setJournalSec} setJournalRitual={setJournalRitual} twinTon={twinTon} oeffneIlho={() => setIlhoOpen(true)} bindung={bindung} openExpertin={openExpertin} /></>}
               {tab === "orakel" && <><MediaBanner video={S2GVID.orakel} poster={S2GIMG.orakel} title="Orakel" subtitle="Zieh deine Tageskarte" /><Orakel drawn={drawn} setDrawn={setDrawn} energie={energie} horo={horo} setHoro={setHoro} addPunkte={addPunkte} setMeinZeichen={setMeinZeichen} meinZeichen={meinZeichen} briefkopf={office.briefkopf} entries={entries} setEntries={setEntries} archetyp={archetyp} twin={twin} twinTon={twinTon} /></>}
-              {tab === "gemeinschaft" && <Gemeinschaft go={go} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
+              {tab === "gemeinschaft" && <Gemeinschaft go={go} openThema={(id) => { setThemaId(id); go("thema"); }} bindung={bindung} openExpertin={openExpertin} alias={alias} anon={anon} addPunkte={addPunkte} punkte={punkte} openSeite={openSeite} />}
               {tab === "expertinnen" && <ExpertinnenSeite teil="liste" C={C} go={go} bindung={bindung} openExpertin={openExpertin} />}
               {/* 10.12.2026: CoachingReiter bleibt im Code, bis Coachinnen & Expertinnen starten. */}
               {tab === "begleitung" && <MehrReiter C={C} go={go} bindung={bindung} />}
