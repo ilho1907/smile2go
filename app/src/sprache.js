@@ -23,14 +23,69 @@ function deutscheStimme() {
 }
 if (synth) synth.addEventListener?.("voiceschanged", () => { stimme = null; deutscheStimme(); });
 
+/* ── Aufnahmen der Coachin ──
+   Für feste Sätze (z. B. im Halt-Overlay) kann eine echte Aufnahme liegen.
+   public/stimme/vorhanden.json ordnet den genauen Satz einer MP3-Datei zu:
+   { "Einatmen": "halt/atem-ein.mp3", … }. Steht ein Satz dort, spielt die App
+   die Aufnahme; sonst spricht wie bisher die Stimme des Geräts. Fehlt die
+   Datei oder bricht sie ab, springt ebenfalls die Gerätestimme ein. */
+let aufnahmen = null;
+function ladeAufnahmen() {
+  if (aufnahmen) return aufnahmen;
+  const basis = (import.meta.env?.BASE_URL || "/") + "stimme/";
+  aufnahmen = fetch(basis + "vorhanden.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((liste) => {
+      const karte = {};
+      for (const [satz, datei] of Object.entries(liste || {})) karte[satz.trim()] = basis + datei;
+      return karte;
+    })
+    .catch(() => ({}));
+  return aufnahmen;
+}
+if (typeof window !== "undefined") ladeAufnahmen();
+
+let laeuft = null; // gerade spielende Aufnahme
+let runde = 0;      // jedes Stopp beginnt eine neue Runde; ältere Aufrufe schweigen dann
+
 export function stoppSprache() {
+  runde++;
   try { synth?.cancel(); } catch {}
+  if (laeuft) { try { laeuft.pause(); laeuft.onended = laeuft.onerror = null; } catch {} laeuft = null; }
+}
+
+function spieleAufnahme(url) {
+  return new Promise((gut) => {
+    try {
+      const a = new Audio(url);
+      laeuft = a;
+      let fertig = false;
+      const ende = (ok) => { if (fertig) return; fertig = true; if (laeuft === a) laeuft = null; gut(ok); };
+      a.onended = () => ende(true);
+      a.onerror = () => ende(false);
+      a.play().catch(() => ende(false));
+    } catch { gut(false); }
+  });
 }
 
 /* Spricht einen Text und löst auf, wenn er zu Ende ist (oder sofort, wenn keine
    Sprachausgabe da ist). Fehler werden verschluckt — Ton ist ein Extra, nie
    eine Bedingung dafür, dass die Übung weitergeht. */
-export function sprich(text, { rate = 0.88, pitch = 1, pauseDanach = 0 } = {}) {
+export async function sprich(text, opts = {}) {
+  const { pauseDanach = 0 } = opts;
+  if (!text) { await new Promise((f) => setTimeout(f, pauseDanach)); return; }
+  stoppSprache();
+  const meine = runde;
+  const url = (await ladeAufnahmen())[String(text).trim()];
+  if (meine !== runde) return; // inzwischen abgebrochen
+  if (url) {
+    const ok = await spieleAufnahme(url);
+    if (ok) { await new Promise((f) => setTimeout(f, pauseDanach)); return; }
+  }
+  return geraeteStimme(text, opts);
+}
+
+function geraeteStimme(text, { rate = 0.88, pitch = 1, pauseDanach = 0 } = {}) {
   return new Promise((fertig) => {
     if (!synth || !text) { setTimeout(fertig, pauseDanach); return; }
     try {
