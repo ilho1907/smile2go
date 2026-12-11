@@ -10057,7 +10057,7 @@ const MEHR_GRUPPEN = [
     ] },
     { g: "Shop", items: [
       { icon: "🕯️", t: "smile2go Shop", s: "Kerzen, Klangschalen & Seifen für deine Rituale", tab: "shop" },
-      { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Gutscheine, Rabatte & Exklusives", tab: "__punkte" },
+      { icon: "🛍️", t: "Lichtpunkte einlösen", s: "Kurs-Rabatt & Exklusives", tab: "__punkte" },
       { icon: "🎓", t: "Kurse, Retreats & Angebote", s: "Was unsere Coachinnen anbieten", tab: "kurse" },
     ] },
     { g: "Konto", items: [
@@ -10323,7 +10323,7 @@ function Mehr({ go, openThema, openPunkte, setJournalSec, aufgaben = [] }) {
 const MEILENSTEINE = [120, 300, 500, 1000, 5000];
 const BELOHNUNGEN = [
   { p: 300, icon: "🎓", t: "30 % Rabatt auf einen Kurs", s: "Einlösbar auf der Plattform" },
-  { p: 500, icon: "🛍️", t: "10 € Shop-Gutschein", s: "Für den smile2go-Shop" },
+  // 11.12.2026 (Wunsch ilho): „10 € Shop-Gutschein“ entfernt — kein Geldbetrag, der Shop ist noch geschlossen.
   { p: 1000, icon: "🌕", t: "Exklusive Vollmond-Meditation", s: "Nur für Sammlerinnen" },
 ];
 

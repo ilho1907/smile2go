@@ -422,12 +422,13 @@ export function Forum({ C, kanal, wechseln, alias = "", anon = false, addPunkte,
   );
 }
 
-/* ── 5 · Kennst du eine Coachin? — Empfehlung mit 10 € Dankeschön ── */
+/* ── 5 · Kennst du eine Coachin? — Empfehlung (seit 07.12.2026 nicht angezeigt).
+   11.12.2026 (Wunsch ilho): ohne 10-€-Dankeschön — kein Geldversprechen in der App. ── */
 const STATUS_TEXT = {
   empfohlen: "Empfohlen — wir melden uns bei ihr",
   mitglied: "Mitglied mit Paket — die 3 Monate laufen",
-  faellig: "3 Monate geschafft — deine 10 € kommen",
-  ausgezahlt: "10 € ausgezahlt — danke!",
+  faellig: "3 Monate geschafft — danke für deine Empfehlung!",
+  ausgezahlt: "Danke für deine Empfehlung!",
   abgelehnt: "Diesmal kein Abschluss",
 };
 
@@ -463,7 +464,7 @@ export function Empfehlung({ C, id = "empfehlen" }) {
         <span style={{ fontFamily: serif, fontSize: 21, color: C.espresso, lineHeight: 1.2 }}>Kennst du eine Coachin?</span>
       </div>
       <p style={{ fontFamily: sans, fontSize: 16, color: C.ink, lineHeight: 1.6, margin: "0 0 12px" }}>
-        Empfiehl sie weiter. Wird sie Mitglied mit einem Paket und bleibt <strong>3 Monate</strong>, bekommst du <strong>10 €</strong> als Dankeschön.
+        Empfiehl sie weiter — wir melden uns bei ihr und erzählen ihr von smile2go.
       </p>
 
       {!offen ? (
