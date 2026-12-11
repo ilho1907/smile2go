@@ -104,9 +104,12 @@ bu listeye değil):
 ## Mimari kurallar
 
 - **API anahtarı tarayıcıya girmez.** KI çağrıları `VITE_AI_FUNCTION_URL` →
-  Supabase Edge Function `ai` üzerinden gider; `ANTHROPIC_API_KEY` yalnız
-  sunucuda. Bu kuralı bozan öneri yapma. Üç çağrı yeri var:
-  `App.jsx` içindeki `askLuma`, `supabase.js` (2 yer), `Admin.jsx` (fairness).
+  Supabase Edge Function `ai` üzerinden gider; `MISTRAL_API_KEY` yalnız
+  sunucuda. Bu kuralı bozan öneri yapma. **Sadece Mistral AI (AB)** — Claude/
+  OpenAI'ye istek yok, başka sağlayıcıya fallback yok (karar ilho 10.12.2026).
+  Hangi model: sunucu, `gorev` alanına göre (ilho/chat/kurz/analyse/json).
+  Çağrı yerleri: `App.jsx` `askLuma` (16), `supabase.js` (`adminIlho`,
+  `adminIlhoDokument`, `recherchiere`), `Admin.jsx` (fairness).
 - **ilho'nun sistem promptu tek yerde:** `app/src/ilho.js`. Hem uygulama hem
   Admin'deki fairness testleri oradan okur — kopyalama.
 - **Supabase opsiyonel.** ENV yoksa `supabase` = `null` ve uygulama
