@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import { brauchtZweitenFaktor, terminStatus, ladeKursFortschritt, istCoachin, meinKontoStatus } from "./supabase";
 import { alsPdf, alsCsv } from "./export";
+import { urheberKarteDrucken, otsDatei, herunterladen } from "./fingerabdruck";
 import {
   supabase,
   ladeCoachProfilSelbst, coachProfilSpeichern, coachProfilSichern,
@@ -10,7 +11,7 @@ import {
   ladeNachrichten, sendeNachrichtAlsCoach, abonniereNachrichten,
   ladeUngelesen, markiereGelesenAlsCoach, dateiLink,
   ladeAlleSlots, slotAnlegen, slotLoeschen, ladeTermineCoach, terminVideoLink,
-  ladeMaterialien, materialHochladen, materialAnlegen, materialLoeschen,
+  ladeMaterialien, materialHochladen, materialAnlegen, materialLoeschen, meineUrheberschaft,
   ladeAngebote, angebotAnlegen, angebotLoeschen, ladeKursModule, modulAnlegen, modulLoeschen,
   ladeCoachBeitraege, beitragAnlegen, beitragLoeschen,
   ladeAnfragenCoach, anfrageStatus,
@@ -484,6 +485,43 @@ function Termine() {
 }
 
 /* ── Material ───────────────────────────────────────────────────────────── */
+
+/* Urheberinnen-Karte: zeigt der Coachin, welche ihrer Werke smile2go mit
+   Fingerabdruck und Blockchain-Siegel festhält — zum Schutz ihres Urheberrechts. */
+function MeineUrheberschaft({ name }) {
+  const [daten, setDaten] = useState(null);
+  useEffect(() => { meineUrheberschaft().then(setDaten).catch(() => setDaten({ eintraege: [], profil: null })); }, []);
+  if (!daten || !daten.eintraege.length) return null;
+  const { eintraege, profil } = daten;
+  const versiegelt = eintraege.filter((z) => z.ots_beleg).length;
+  return (
+    <Card style={{ marginBottom: 14 }}>
+      <Eyebrow>Deine Urheberinnen-Karte</Eyebrow>
+      <p style={{ ...sys, fontSize: 14, color: C.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
+        smile2go hält für deine Videos, Workbooks und Kurse einen fälschungssicheren Nachweis – zum Schutz deines Urheberrechts.
+        {" "}{eintraege.length} {eintraege.length === 1 ? "Werk ist" : "Werke sind"} eingetragen, {versiegelt} davon mit Blockchain-Siegel.
+        {profil?.umsatz_anteil != null ? ` Dein Umsatzanteil: ${profil.umsatz_anteil} %.` : ""}
+      </p>
+      <button onClick={() => urheberKarteDrucken({ name: profil?.name || name || "Urheberin", profil, eintraege })}
+        style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum || C.gold, color: "#fff", cursor: "pointer", minHeight: 44 }}>
+        Karte ansehen und als PDF sichern
+      </button>
+      <div style={{ marginTop: 10 }}>
+        {eintraege.slice(0, 5).map((z, i) => (
+          <div key={z.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 180 }}>
+              <div style={{ ...sys, fontSize: 14, fontWeight: 700, color: C.espresso }}>{z.titel}</div>
+              <div style={{ ...sys, fontSize: 12, color: C.ink }}>{new Date(z.erfasst_am).toLocaleDateString("de-DE")} · {z.ots_beleg ? "⛓ versiegelt" : "Siegel folgt"}</div>
+            </div>
+            {z.ots_beleg && <button onClick={() => herunterladen(otsDatei(z.sha256, z.ots_beleg), `${(z.dateiname || z.titel).replace(/[^\w.\-]+/g, "_")}.ots`)}
+              style={{ ...sys, fontSize: 13, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: "pointer" }}>.ots</button>}
+          </div>
+        ))}
+        {eintraege.length > 5 && <div style={{ ...sys, fontSize: 12, color: C.ink, paddingTop: 6 }}>Alle {eintraege.length} Werke stehen auf der Karte.</div>}
+      </div>
+    </Card>
+  );
+}
 
 function Material({ coachId, klientinnen }) {
   const [liste, setListe] = useState([]);
@@ -1244,7 +1282,7 @@ export default function CoachPanel() {
           />
         )}
         {tab === "termine" && <Termine />}
-        {tab === "material" && <Material coachId={session.user.id} klientinnen={klientinnen} />}
+        {tab === "material" && <><MeineUrheberschaft name={profil?.name} /><Material coachId={session.user.id} klientinnen={klientinnen} /></>}
         {tab === "angebote" && <Angebote coachId={session.user.id} />}
         {tab === "beitraege" && <Beitraege coachId={session.user.id} />}
         {tab === "profil" && <Profil profil={profil} neuLaden={alles} />}

@@ -2057,3 +2057,43 @@ export async function fingerabdruckAendern(id, felder) {
   if (error) throw new Error(error.message);
   return true;
 }
+
+// Expertinnen-Profil: Rechte und Umsatzanteil einmal je Expertin. Die Datenbank
+// überträgt sie auf jeden neuen Register-Eintrag dieser Expertin (Trigger).
+// Migration: backend/supabase/migrations/20261211_expertin_profil.sql
+export async function expertinProfile() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("expertin_profil").select("*").order("name");
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function expertinProfilSpeichern(profil) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const { id, ...felder } = profil;
+  const zeile = { ...felder, geaendert_am: new Date().toISOString() };
+  const anfrage = id ? supabase.from("expertin_profil").update(zeile).eq("id", id) : supabase.from("expertin_profil").insert(zeile);
+  const { data, error } = await anfrage.select().single();
+  if (error) throw new Error(error.message.includes("expertin_profil_name") ? "Diesen Namen gibt es schon." : error.message);
+  return data;
+}
+
+// Konto zu einer E-Mail finden, damit Uploads im Coach-Bereich dem Profil zugeordnet werden.
+export async function expertinKontoSuchen(email) {
+  const gesucht = (email || "").trim().toLowerCase();
+  if (!supabase || !gesucht) return null;
+  const treffer = await adminMitglieder(gesucht, 5);
+  return treffer.find((m) => (m.email || "").toLowerCase() === gesucht) || null;
+}
+
+// Eigene Werke (für die Urheberinnen-Karte im Coach-Bereich) samt eigenem Profil
+export async function meineUrheberschaft() {
+  if (!supabase) return { eintraege: [], profil: null };
+  const user = await nutzerin();
+  if (!user) return { eintraege: [], profil: null };
+  const [e, p] = await Promise.all([
+    supabase.from("inhalt_fingerabdruck").select("*").eq("urheberin_id", user.id).order("erfasst_am", { ascending: false }),
+    supabase.from("expertin_profil").select("*").eq("user_id", user.id).maybeSingle(),
+  ]);
+  return { eintraege: e.data || [], profil: p.data || null };
+}
