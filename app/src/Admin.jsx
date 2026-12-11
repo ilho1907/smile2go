@@ -1601,12 +1601,12 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
 
       <Card>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
-          <Eyebrow>Expertinnen · {profile.length}</Eyebrow>
+          <Eyebrow>Expertinnen &amp; Coachinnen · {profile.length}</Eyebrow>
           <div style={{ flex: 1 }} />
-          {!profil && <button onClick={() => setProfil({ ...PROFIL_LEER })} style={knopf()}>＋ Expertin anlegen</button>}
+          {!profil && <button onClick={() => setProfil({ ...PROFIL_LEER })} style={knopf()}>＋ Expertin oder Coachin anlegen</button>}
         </div>
         <p style={{ ...sys, fontSize: 13.5, color: C.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
-          Rechte und Umsatzanteil einmal je Expertin festlegen. Alles, was sie danach hochlädt oder was du unter ihrem Namen einträgst, übernimmt diese Werte von selbst und wird automatisch versiegelt.
+          Rechte und Umsatzanteil einmal je Expertin oder Coachin festlegen. Alles, was sie danach hochlädt oder was du unter ihrem Namen einträgst, übernimmt diese Werte von selbst und wird automatisch versiegelt.
         </p>
         {profil && (
           <div style={{ padding: 14, borderRadius: 14, background: C.roseSoft, marginBottom: 10 }}>
@@ -1631,7 +1631,7 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
             <Hinweis>Änderungen am Profil gelten für neue Einträge. Bereits eingetragene Werke behalten die Rechte, die am Tag des Eintrags galten.</Hinweis>
           </div>
         )}
-        {profile.length === 0 && !profil ? <Leer>Noch keine Expertin angelegt.</Leer> : profile.map((p, i) => {
+        {profile.length === 0 && !profil ? <Leer>Noch keine Expertin oder Coachin angelegt.</Leer> : profile.map((p, i) => {
           const werke = (liste || []).filter((z) => (p.user_id && z.urheberin_id === p.user_id) || (z.urheberin || "").toLowerCase() === p.name.toLowerCase()).length;
           return (
             <div key={p.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
