@@ -4,6 +4,7 @@ import { FUF_PLAKATE } from "./media";
 import { ZEITWEISE, zeitweiseAn } from "./zeitweise";
 import { CHALLENGES } from "./challenges";
 import { PROGRAMME } from "./programme";
+import { AngebotsBild, Plakette, TageSpur, tageAus } from "./ChallengeBild";
 
 /* Community-Start (Wunsch ilho, 06.12.2026)
    Reihenfolge oben in der Community:
@@ -206,11 +207,17 @@ export function Neuigkeiten({ C, go, Regal = null }) {
    „Kurse von Coachinnen & Expertinnen“ sind raus (Kurse stehen unter „Coachinnen &
    Expertinnen entdecken“). Die Überschrift „Challenges“ ist groß, und alle Challenges
    und Programme stehen untereinander — keine versteckt sich hinter dem Wischen. */
-export function ExpertinnenAngebote({ C, go }) {
-  const karte = { display: "block", width: "100%", boxSizing: "border-box", minHeight: 48, padding: "15px 16px", borderRadius: 17, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", boxShadow: "0 12px 24px -20px rgba(120,60,110,.5)" };
-  const etikett = { display: "inline-block", fontFamily: sans, fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.gold, marginBottom: 6 };
-  const titel = { display: "block", fontFamily: serif, fontSize: 18, color: C.espresso, lineHeight: 1.28 };
-  const unter = { display: "block", fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.45, marginTop: 5 };
+export function ExpertinnenAngebote({ C, go, stand = {} }) {
+  // 11.12.2026 (Wunsch ilho): visueller — jede Karte beginnt mit einem Bild, darunter
+  // Dauer, Lichtpunkte und die Tage als Punkte. `stand` = { [id]: geschaffte Tage }.
+  const heute = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+  const karte = { display: "block", width: "100%", boxSizing: "border-box", padding: 0, borderRadius: 20, border: `1px solid ${C.line}`, background: C.card, textAlign: "left", cursor: "pointer", overflow: "hidden", boxShadow: "0 16px 30px -22px rgba(120,60,110,.55)" };
+  const innen = { display: "block", padding: "14px 16px 16px" };
+  const text = { display: "block", fontFamily: sans, fontSize: 15.5, color: C.ink, lineHeight: 1.5 };
+  const reihe = { display: "flex", flexWrap: "wrap", gap: 8, margin: "12px 0 0" };
+  const spurZeile = { display: "flex", alignItems: "center", gap: 10, marginTop: 14 };
+  const spurText = { fontFamily: sans, fontSize: 13, fontWeight: 600, color: C.plum, whiteSpace: "nowrap" };
+  const standText = (fertig, n) => (fertig >= n && n ? "Geschafft" : fertig ? `Tag ${fertig} von ${n}` : "Noch nicht begonnen");
 
   return (
     <div style={{ marginBottom: 28 }}>
@@ -218,22 +225,49 @@ export function ExpertinnenAngebote({ C, go }) {
         <span style={{ fontFamily: serif, fontSize: 28, color: C.espresso, letterSpacing: "-.02em", lineHeight: 1.15 }}>Challenges</span>
         <button onClick={() => go("challenges")} style={{ flexShrink: 0, border: "none", background: "none", padding: "6px 0", minHeight: 44, cursor: "pointer", fontFamily: sans, fontSize: 15, fontWeight: 600, color: C.plum }}>Alle ›</button>
       </div>
-      <div style={{ display: "grid", gap: 10 }}>
-        {CHALLENGES.map((ch) => (
-          <button key={ch.id} onClick={() => go("challenges")} style={karte}>
-            <span style={etikett}>Challenge · {ch.dauer}</span>
-            <span style={titel}>{ch.titel}</span>
-            <span style={unter}>{ch.beschreibung}</span>
-            <span style={{ ...unter, fontSize: 13 }}>von {ch.von}</span>
-          </button>
-        ))}
-        {PROGRAMME.map((p) => (
-          <button key={p.id} onClick={() => go("programme")} style={karte}>
-            <span style={etikett}>Programm{p.tage?.length ? ` · ${p.tage.length} Tage` : ""}</span>
-            <span style={titel}>{p.t}</span>
-            <span style={unter}>{p.s}</span>
-          </button>
-        ))}
+      <div style={{ display: "grid", gap: 16 }}>
+        {CHALLENGES.map((ch) => {
+          const n = tageAus(ch.dauer), fertig = stand[ch.id] || 0;
+          const kommt = ch.start && ch.start > heute;
+          const beendet = ch.ende && ch.ende < heute;
+          const wann = kommt ? `Startet in ${restText(new Date(`${ch.start}T00:00:00`).getTime() - Date.now())}` : beendet ? "Beendet" : "Läuft gerade";
+          return (
+            <button key={ch.id} onClick={() => go("challenges")} style={karte}>
+              <AngebotsBild bild={ch.bild} ikon={ch.ikon || "pokal"} etikett="Challenge" stand={wann} titel={ch.titel} />
+              <span style={innen}>
+                <span style={text}>{ch.beschreibung}</span>
+                <span style={reihe}>
+                  <Plakette C={C} ikon="uhr">{ch.dauer}</Plakette>
+                  <Plakette C={C} ikon="funke">{(ch.punkte || "").split("·").pop().trim()}</Plakette>
+                  <Plakette C={C} ikon="person">{ch.von}</Plakette>
+                </span>
+                {n > 0 && (
+                  <span style={spurZeile}>
+                    <TageSpur C={C} anzahl={n} erledigt={fertig} />
+                    <span style={spurText}>{standText(fertig, n)}</span>
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+        {PROGRAMME.map((p) => {
+          const n = p.tage?.length || 0, fertig = stand[p.id] || 0;
+          return (
+            <button key={p.id} onClick={() => go("programme")} style={karte}>
+              <AngebotsBild bild={p.bild} ikon={p.ikon || "blatt"} etikett="Programm" stand={n ? `${n} Tage · ein Schritt am Tag` : ""} titel={p.t} />
+              <span style={innen}>
+                <span style={text}>{p.s}</span>
+                {n > 0 && (
+                  <span style={spurZeile}>
+                    <TageSpur C={C} anzahl={n} erledigt={fertig} />
+                    <span style={spurText}>{standText(fertig, n)}</span>
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

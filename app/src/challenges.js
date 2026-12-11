@@ -12,6 +12,8 @@
 //   punkte       Lichtpunkte, als Text („bis zu 441 Lichtpunkte“)
 //   belohnung    optional: was es am Ende gibt
 //   start, ende  optional: Datum JJJJ-MM-TT; nach `ende` steht die Challenge unter „Beendet“
+//   bild         optional: Foto für die Karte (Pfad unter /media/…); ohne Bild zeichnet die App eine Fläche
+//   ikon         optional: Zeichen auf der gezeichneten Fläche (Name aus Ikon.jsx), sonst der Pokal
 //   link         { nav: "<bildschirm>" } öffnet einen Bereich der App,
 //                { url: "https://…" } öffnet einen externen Link (z. B. WhatsApp, Zoom)
 export const CHALLENGES = [
@@ -26,6 +28,7 @@ export const CHALLENGES = [
     punkte: "10 + Tageszahl pro Tag · bis zu 441 Lichtpunkte",
     belohnung: "",
     start: "2026-12-14", // bis dahin in der Community verschlossen mit Countdown (Wunsch ilho, 09.12.2026)
+    ikon: "funke",
     link: { nav: "aufgaben" },
   },
 ];
