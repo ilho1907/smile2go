@@ -512,7 +512,7 @@ function MeineUrheberschaft({ name }) {
           <div key={z.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 180 }}>
               <div style={{ ...sys, fontSize: 14, fontWeight: 700, color: C.espresso }}>{z.titel}</div>
-              <div style={{ ...sys, fontSize: 12, color: C.ink }}>{new Date(z.erfasst_am).toLocaleDateString("de-DE")} · {z.ots_beleg ? "⛓ versiegelt" : "Siegel folgt"}</div>
+              <div style={{ ...sys, fontSize: 12, color: C.ink }}>{new Date(z.erfasst_am).toLocaleDateString("de-DE")} · {z.ots_beleg ? "⛓ versiegelt" : "Siegel folgt"}{z.einstiegswerk ? " · Einstiegswerk (bleibt dauerhaft bei smile2go)" : ""}</div>
             </div>
             {z.ots_beleg && <button onClick={() => herunterladen(otsDatei(z.sha256, z.ots_beleg), `${(z.dateiname || z.titel).replace(/[^\w.\-]+/g, "_")}.ots`)}
               style={{ ...sys, fontSize: 13, fontWeight: 700, padding: "8px 14px", borderRadius: 18, border: `1.5px solid ${C.gold}`, background: C.goldPale, color: C.espresso, cursor: "pointer" }}>.ots</button>}

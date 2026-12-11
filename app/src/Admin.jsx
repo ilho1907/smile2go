@@ -1402,7 +1402,7 @@ function Urheberschaft() {
   const [fehler, setFehler] = useState("");
   const [laedt, setLaedt] = useState("");
   const [entwurf, setEntwurf] = useState([]);          // gerechnete, noch nicht gespeicherte Dateien
-  const [form, setForm] = useState({ urheberin: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "", versiegeln: true });
+  const [form, setForm] = useState({ urheberin: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "", versiegeln: true, einstiegswerk: false, plattform: "smile2go" });
   const [pruefung, setPruefung] = useState(null);       // { name, hash, treffer: [] }
   const [suche, setSuche] = useState("");
   const [profile, setProfile] = useState([]);           // Expertinnen-Profile
@@ -1469,6 +1469,7 @@ function Urheberschaft() {
           erlaubnis_app: form.erlaubnis_app, erlaubnis_ki: form.erlaubnis_ki, erlaubnis_werbung: form.erlaubnis_werbung,
           umsatz_anteil: form.umsatz_anteil === "" ? null : Number(form.umsatz_anteil),
           vertrag: form.vertrag.trim() || null, notiz: form.notiz.trim() || null, quelle: "admin",
+          einstiegswerk: !!form.einstiegswerk, plattform: form.plattform || "smile2go",
         });
         if (form.versiegeln) await versiegeln(zeile, true);
       } catch (x) { setFehler(`${e.titel}: ${x.message}`); }
@@ -1593,6 +1594,9 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Rechte bei<input value={form.rechte_bei} onChange={(e) => setForm({ ...form, rechte_bei: e.target.value })} style={feld} /></label>
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Umsatzanteil Urheberin (%)<input type="number" min="0" max="100" value={form.umsatz_anteil} onChange={(e) => setForm({ ...form, umsatz_anteil: e.target.value })} style={feld} /></label>
             <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Vereinbarung<input value={form.vertrag} onChange={(e) => setForm({ ...form, vertrag: e.target.value })} placeholder="z. B. Vereinbarung vom 06.12.2026" style={feld} /></label>
+            <label style={{ ...sys, fontSize: 12.5, color: C.ink }}>Plattform<select value={form.plattform} onChange={(e) => setForm({ ...form, plattform: e.target.value })} style={feld}>
+              <option value="smile2go">smile2go</option><option value="starkefrauenwiedu.de">starkefrauenwiedu.de</option><option value="ilhova.ai">ilhova.ai</option>
+            </select></label>
           </div>
           <datalist id="s2g-expertinnen">{profile.map((p) => <option key={p.id} value={p.name} />)}</datalist>
           {passendesProfil && <p style={{ ...sys, fontSize: 13, color: C.sage, fontWeight: 700, margin: "10px 0 0" }}>✓ Profil „{passendesProfil.name}“ gefunden — Rechte, Umsatzanteil und Vereinbarung werden aus dem Profil übernommen.</p>}
@@ -1601,7 +1605,9 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
             {haken("erlaubnis_ki", "KI-Training (ilho)")}
             {haken("erlaubnis_werbung", "Werbung / Social Media")}
             {haken("versiegeln", "Blockchain-Siegel (OpenTimestamps)")}
+            {haken("einstiegswerk", "Einstiegswerk (bleibt dauerhaft, § 4a)")}
           </div>
+          {form.einstiegswerk && <Hinweis>Einstiegswerk: höchstens eines je Urheberin, und nur mit eingetragener Vereinbarung. Es bleibt auch nach Rückzug oder Kontolöschung bestehen, ihr Name wird dann nicht mehr genannt. Bei mehreren Dateien bitte einzeln speichern.</Hinweis>}
           <input value={form.notiz} onChange={(e) => setForm({ ...form, notiz: e.target.value })} placeholder="Notiz (optional)" style={feld} />
           <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
             <button onClick={speichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Fingerabdrücke speichern</button>
@@ -1683,6 +1689,8 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
               </div>
             </div>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+              {z.einstiegswerk && <Badge tone="gold">Einstiegswerk</Badge>}
+              {z.plattform && z.plattform !== "smile2go" && <Badge tone="ok">{z.plattform}</Badge>}
               {z.erlaubnis_app && <Badge tone="ok">App</Badge>}
               {z.erlaubnis_ki && <Badge tone="rose">KI</Badge>}
               {z.erlaubnis_werbung && <Badge tone="gold">Werbung</Badge>}
