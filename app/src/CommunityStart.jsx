@@ -174,31 +174,30 @@ export function KanaeleLeiste({ C, kanaele = [] }) {
   );
 }
 
-/* ── 2 · Neuigkeiten ── */
-export function Neuigkeiten({ C, go }) {
-  const [alle, setAlle] = useState(false);
-  const liste = alle ? NEUIGKEITEN : NEUIGKEITEN.slice(0, 3);
+/* ── 2 · Neuigkeiten ──
+   11.12.2026 (Wunsch ilho): Karten nebeneinander, die von links nach rechts laufen
+   (Regal = LaufRegal aus App.jsx; ohne Regal seitlich wischbar). */
+export function Neuigkeiten({ C, go, Regal = null }) {
+  const karten = (kopie) => NEUIGKEITEN.map((n) => {
+    const Tag = n.ziel ? "button" : "div";
+    return (
+      <Tag key={n.t + (kopie ? "k" : "")} onClick={n.ziel ? () => go(n.ziel) : undefined} aria-hidden={kopie || undefined} tabIndex={kopie && n.ziel ? -1 : undefined} style={{
+        flex: "0 0 auto", width: 244, minHeight: 132, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 4, textAlign: "left",
+        padding: "14px 16px", borderRadius: 18, border: `1px solid ${C.line}`, background: C.card,
+        cursor: n.ziel ? "pointer" : "default", scrollSnapAlign: "start",
+      }}>
+        <span style={{ fontFamily: sans, fontSize: 12.5, fontWeight: 700, color: C.gold }}>{datumKurz(n.datum)}</span>
+        <span style={{ fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.espresso, lineHeight: 1.3 }}>{n.t}{n.ziel ? " ›" : ""}</span>
+        <span style={{ fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.5 }}>{n.s}</span>
+      </Tag>
+    );
+  });
   return (
-    <div style={{ marginBottom: 28 }}>
-      <Abschnitt C={C} rechts={NEUIGKEITEN.length > 3 ? (alle ? "Weniger" : "Alle ›") : null} onRechts={() => setAlle(!alle)}>Community-Neuigkeiten</Abschnitt>
-      <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 18, overflow: "hidden" }}>
-        {liste.map((n, i) => {
-          const Tag = n.ziel ? "button" : "div";
-          return (
-            <Tag key={n.t} onClick={n.ziel ? () => go(n.ziel) : undefined} style={{
-              display: "flex", gap: 13, width: "100%", textAlign: "left", padding: "14px 16px",
-              border: "none", borderTop: i ? `1px solid ${C.line}` : "none", background: "none",
-              cursor: n.ziel ? "pointer" : "default",
-            }}>
-              <span style={{ flexShrink: 0, width: 52, fontFamily: sans, fontSize: 12.5, fontWeight: 700, color: C.gold, paddingTop: 3 }}>{datumKurz(n.datum)}</span>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ display: "block", fontFamily: sans, fontSize: 16, fontWeight: 600, color: C.espresso }}>{n.t}{n.ziel ? " ›" : ""}</span>
-                <span style={{ display: "block", fontFamily: sans, fontSize: 14.5, color: C.ink, lineHeight: 1.5, marginTop: 2 }}>{n.s}</span>
-              </span>
-            </Tag>
-          );
-        })}
-      </div>
+    <div style={{ marginBottom: 14 }}>
+      <Abschnitt C={C}>Community-Neuigkeiten</Abschnitt>
+      {Regal
+        ? <Regal laeuft={NEUIGKEITEN.length >= 3} zurueck tempo={0.3}>{karten}</Regal>
+        : <div className="gem-regal" style={{ display: "flex", gap: 12, overflowX: "auto", margin: "0 -20px 14px", padding: "2px 20px 6px", WebkitOverflowScrolling: "touch" }}>{karten(false)}</div>}
     </div>
   );
 }
