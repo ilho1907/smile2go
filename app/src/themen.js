@@ -316,3 +316,44 @@ export function wendeThemaAn(C, id) {
   }
   return t;
 }
+
+// ── Eigene Farbe pro Reiter (Wunsch ilho, 11.12.2026) ──────────────────────
+// Heute behält die Farbe des Themas (Bordeaux im Standard). Entdecken bekommt
+// Aqua Splash (Pantone 2027), Community ein lebendiges Koralle, Mehr Flieder.
+// Gilt nur für helle Themen; im Dunklen bleibt alles beim Thema.
+// Akzent-Schlüssel: gold = Hauptaktion, plum = Akzentschrift, tief = tiefe Fläche,
+// panel/panelZeichen = die eine dunkle Hervorhebungskarte (wie der Energie-Check).
+export const REITER_AKZENTE = {
+  mehr: { // Entdecken — Aqua Splash 14-4812, für Lesbarkeit abgedunkelt
+    gold: "#23757A", goldSoft: "#5FB8BC", goldPale: "#E3F4F4", rose: "#85CED1", roseSoft: "#EFF8F7", plum: "#1D5A5E",
+    tief: "#1D5A5E", panel: "linear-gradient(160deg, #3E9EA3 0%, #1D5A5E 100%)", panelZeichen: "#F3E3C8",
+  },
+  gemeinschaft: { // Community — lebendige Koralle
+    gold: "#D2432A", goldSoft: "#FF7A59", goldPale: "#FFE9E2", rose: "#FF9F80", roseSoft: "#FFF3EE", plum: "#9E2A16",
+    tief: "#B2341E", panel: "linear-gradient(160deg, #F0603F 0%, #A82C1A 100%)", panelZeichen: "#FFE08A",
+  },
+  begleitung: { // Mehr — Flieder (Meditationston aus ilhos Designsystem #B9A5CB)
+    gold: "#6E4FA0", goldSoft: "#9B7FC4", goldPale: "#EFE9F7", rose: "#B9A5CB", roseSoft: "#F6F2FA", plum: "#4B3275",
+    tief: "#4B3275", panel: "linear-gradient(160deg, #8A6BB8 0%, #43296B 100%)", panelZeichen: "#F2D7A6",
+  },
+};
+const AKZENT_SCHLUESSEL = ["gold", "goldSoft", "goldPale", "rose", "roseSoft", "plum"];
+
+// Nach wendeThemaAn aufrufen: setzt erst die Themenfarben zurück, dann (falls
+// der Reiter eine eigene Farbe hat) dessen Akzent. Gibt den Akzent oder null zurück.
+export function wendeReiterAkzentAn(C, reiter) {
+  const t = aktivesThema();
+  for (const k of AKZENT_SCHLUESSEL) { C[k] = t.farben[k]; FARBEN[k] = t.farben[k]; }
+  const a = t.art === "hell" ? REITER_AKZENTE[reiter] : null;
+  if (a) for (const k of AKZENT_SCHLUESSEL) { C[k] = a[k]; FARBEN[k] = a[k]; }
+  if (typeof document !== "undefined") {
+    const st = document.documentElement.style;
+    st.setProperty("--s2g-gold", C.gold);
+    st.setProperty("--s2g-rose", C.rose);
+    st.setProperty("--s2g-akzent", C.gold);
+    st.setProperty("--s2g-plum", C.plum);
+    st.setProperty("--s2g-auf-akzent", kontrast(t.farben.aufGold, C.gold) >= 4.5 ? t.farben.aufGold : "#1E0A16");
+    document.documentElement.dataset.reiter = a ? reiter : "";
+  }
+  return a;
+}

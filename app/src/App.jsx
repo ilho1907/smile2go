@@ -25,7 +25,7 @@ import { PRODUKTE, euro } from "./shop";
 import { IlhoKarte } from "./IlhoFigur";
 import { serieStand, serieNachAktivitaet, tagISO } from "./serie";
 import MantraRaum from "./MantraRaum";
-import { THEMEN as FARBTHEMEN, WAEHLBARE_THEMEN, gewaehltesThema, setzeThema, wendeThemaAn as wendeThemaAnRoh, gespeichertesThema, darstellung, setzeDarstellung } from "./themen";
+import { THEMEN as FARBTHEMEN, WAEHLBARE_THEMEN, gewaehltesThema, setzeThema, wendeThemaAn as wendeThemaAnRoh, wendeReiterAkzentAn, gespeichertesThema, darstellung, setzeDarstellung } from "./themen";
 import Tarot from "./Tarot";
 import KarteVollbild from "./KarteVollbild";
 import TeamNachrichten from "./TeamNachrichten";
@@ -13687,7 +13687,18 @@ export default function IlhoApp() {
   ];
 
   // Farbthema der Nutzerin (Profil › Design) — vor dem Zeichnen in C schreiben.
+  wendeReiterAkzentAn(C, null); // erst die Reiterfarbe zurücknehmen, damit tief/Dunkel aus dem Thema kommen
   const aktThema = wendeThemaAn(C, prefs?.thema || gespeichertesThema());
+  /* 11.12.2026 (Wunsch ilho): jeder Reiter hat seine eigene Farbe — Heute
+     Bordeaux (Thema), Entdecken Aqua Splash, Community Koralle, Mehr Flieder.
+     Unterseiten nehmen die Farbe des Reiters, von dem aus sie geöffnet wurden. */
+  const reiterJetzt = isSub ? (stack[0] || tab) : tab;
+  const akzent = wendeReiterAkzentAn(C, reiterJetzt);
+  if (akzent) {
+    C.tief = akzent.tief;
+    DUNKEL_TON.pflaume = { ...DUNKEL_TON.pflaume, flaeche: akzent.panel, zeichen: akzent.panelZeichen };
+    DUNKEL_TON.perlmutt = { ...DUNKEL_TON.perlmutt, flaeche: `linear-gradient(140deg, ${C.card} 0%, ${C.goldPale} 70%, ${C.roseSoft} 100%)`, zeichen: C.gold };
+  }
 
   return (
     <div className="s2g-stage" style={{ minHeight: "100vh", background: C.beige, display: "flex", justifyContent: "center", fontSize: 18 }}>
