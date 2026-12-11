@@ -14,6 +14,7 @@ import {
   adminEmpfehlungen, adminEmpfehlungSetzen,
   adminFingerabdruecke, fingerabdruckEintragen, fingerabdruckSuchen, fingerabdruckAendern,
   expertinProfile, expertinProfilSpeichern, expertinKontoSuchen,
+  ilhoWissenListe, ilhoWissenAnlegen, ilhoWissenSperren,
 } from "./supabase";
 import { sha256, artAusMime, otsVersiegeln, otsDatei, herunterladen, urheberKarteDrucken } from "./fingerabdruck";
 import { S2G_RADIO, MANTRA_MUSIK } from "./media";
@@ -1407,6 +1408,17 @@ function Urheberschaft() {
   const [profile, setProfile] = useState([]);           // Expertinnen-Profile
   const [profil, setProfil] = useState(null);           // Profil in Bearbeitung
   const PROFIL_LEER = { name: "", email: "", rechte_bei: "Urheberin", erlaubnis_app: true, erlaubnis_ki: false, erlaubnis_werbung: false, umsatz_anteil: 70, vertrag: "", notiz: "" };
+  const [wissen, setWissen] = useState([]);             // ilho-Wissen mit Quelle
+  const [wissenNeu, setWissenNeu] = useState(null);     // { quelle: Register-Zeile, thema, inhalt }
+  const wissenLaden = () => ilhoWissenListe().then(setWissen).catch(() => setWissen([]));
+  const wissenSpeichern = async () => {
+    if (!wissenNeu.thema.trim() || wissenNeu.inhalt.trim().length < 20) { setFehler("Thema und mindestens 20 Zeichen Inhalt angeben."); return; }
+    setFehler(""); setLaedt("Speichere Wissen …");
+    try { await ilhoWissenAnlegen({ fingerabdruck_id: wissenNeu.quelle.id, thema: wissenNeu.thema.trim(), inhalt: wissenNeu.inhalt.trim() }); setWissenNeu(null); wissenLaden(); }
+    catch (e) { setFehler(e.message); }
+    setLaedt("");
+  };
+  const wissenSperre = async (w) => { try { await ilhoWissenSperren(w.id, !w.gesperrt_am); wissenLaden(); } catch (e) { setFehler(e.message); } };
   const profileLaden = () => expertinProfile().then(setProfile).catch(() => setProfile([]));
   const passendesProfil = profile.find((p) => p.name.toLowerCase() === form.urheberin.trim().toLowerCase());
 
@@ -1429,7 +1441,7 @@ function Urheberschaft() {
   const karte = (p) => urheberKarteDrucken({ name: p.name, profil: p, eintraege: (liste || []).filter((z) => (p.user_id && z.urheberin_id === p.user_id) || (z.urheberin || "").toLowerCase() === p.name.toLowerCase()) });
 
   const neuLaden = () => adminFingerabdruecke().then(setListe).catch((e) => { setFehler(e.message.includes("inhalt_fingerabdruck") ? "Die Tabelle fehlt noch — Migration 20261208_inhalt_fingerabdruck.sql einspielen." : e.message); setListe([]); });
-  useEffect(() => { neuLaden(); profileLaden(); }, []);
+  useEffect(() => { neuLaden(); profileLaden(); wissenLaden(); }, []);
 
   const rechnen = async (dateien) => {
     setFehler("");
@@ -1682,10 +1694,46 @@ ${z.ots_beleg ? "Die zugehörige .ots-Datei zusammen mit der Originaldatei auf o
                 ? <button onClick={() => herunterladen(otsDatei(z.sha256, z.ots_beleg), `${(z.dateiname || z.titel).replace(/[^\w.\-]+/g, "_")}.ots`)} style={knopf()}>.ots</button>
                 : <button onClick={() => versiegeln(z)} disabled={!!laedt} style={knopf(!laedt)}>Versiegeln</button>}
               <button onClick={() => urkunde(z)} style={knopf()}>Nachweis</button>
+              {z.erlaubnis_ki && <button onClick={() => setWissenNeu({ quelle: z, thema: "", inhalt: "" })} style={knopf()}>＋ ilho-Wissen</button>}
             </div>
           </div>
         ))}
         <Hinweis>Einträge lassen sich nicht löschen, und Fingerabdruck, Datum und Größe sind nachträglich unveränderlich — so bleibt das Register als Beweis brauchbar. Ein Blockchain-Siegel ist nach einigen Stunden endgültig; die .ots-Datei prüft man mit der Originaldatei auf opentimestamps.org.</Hinweis>
+      </Card>
+
+      <Card>
+        <Eyebrow>ilho-Wissen mit Quelle · {wissen.length}</Eyebrow>
+        <p style={{ ...sys, fontSize: 13.5, color: C.ink, margin: "0 0 10px", lineHeight: 1.5 }}>
+          Was ilho aus Inhalten deiner Expertinnen und Coachinnen weiß, steht hier — mit Quelle. Das KI-Modell wird damit nicht trainiert: es bekommt beim Antworten nur passende Zeilen, deren Quelle gerade eine KI-Erlaubnis hat. Nimmt eine Urheberin die Erlaubnis zurück, ist ihr Wissen sofort draußen. Neues Wissen legst du im Register über „＋ ilho-Wissen“ an (nur bei Einträgen mit KI-Erlaubnis).
+        </p>
+        {wissenNeu && (
+          <div style={{ padding: 14, borderRadius: 14, background: C.roseSoft, marginBottom: 10 }}>
+            <div style={{ ...sys, fontSize: 13, color: C.ink, marginBottom: 8 }}>Quelle: <b>{wissenNeu.quelle.titel}</b>{wissenNeu.quelle.urheberin ? ` · ${wissenNeu.quelle.urheberin}` : ""}</div>
+            <input value={wissenNeu.thema} onChange={(e) => setWissenNeu({ ...wissenNeu, thema: e.target.value })} placeholder="Thema, z. B. Grenzen setzen im Beruf" style={feld} />
+            <textarea value={wissenNeu.inhalt} onChange={(e) => setWissenNeu({ ...wissenNeu, inhalt: e.target.value.slice(0, 2000) })} rows={5}
+              placeholder="Der Kern in eigenen Worten (kein wörtlicher Auszug): Was sagt die Expertin dazu, was hilft, was rät sie?" style={{ ...feld, marginTop: 8, resize: "vertical", lineHeight: 1.5 }} />
+            <div style={{ display: "flex", gap: 10, marginTop: 10, alignItems: "center" }}>
+              <button onClick={wissenSpeichern} disabled={!!laedt} style={{ ...sys, fontSize: 14, fontWeight: 700, padding: "10px 18px", borderRadius: 20, border: "none", background: C.plum, color: "#fff", cursor: laedt ? "wait" : "pointer" }}>Wissen speichern</button>
+              <button onClick={() => setWissenNeu(null)} disabled={!!laedt} style={knopf(!laedt)}>Abbrechen</button>
+              <span style={{ ...sys, fontSize: 12, color: C.ink }}>{wissenNeu.inhalt.length} / 2000</span>
+            </div>
+          </div>
+        )}
+        {wissen.length === 0 ? <Leer>Noch kein Wissen hinterlegt.</Leer> : wissen.map((w, i) => {
+          const quelle = (liste || []).find((z) => z.id === w.fingerabdruck_id);
+          const aktiv = !w.gesperrt_am && quelle?.erlaubnis_ki !== false;
+          return (
+            <div key={w.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "10px 0", borderTop: i ? `1px solid ${C.line}` : "none", flexWrap: "wrap", opacity: aktiv ? 1 : 0.6 }}>
+              <div style={{ flex: 1, minWidth: 240 }}>
+                <div style={{ ...sys, fontSize: 14.5, fontWeight: 700, color: C.espresso }}>{w.thema}</div>
+                <div style={{ ...sys, fontSize: 13, color: C.ink, lineHeight: 1.45 }}>{w.inhalt.length > 180 ? w.inhalt.slice(0, 180) + " …" : w.inhalt}</div>
+                <div style={{ ...sys, fontSize: 12, color: C.ink, marginTop: 4 }}>Quelle: {quelle?.titel || "–"} · {w.urheberin || "Urheberin offen"} · {w.nutzungen}× genutzt</div>
+              </div>
+              {aktiv ? <Badge tone="ok">aktiv</Badge> : <Badge tone="warn">{w.gesperrt_am ? "gesperrt" : "Erlaubnis fehlt"}</Badge>}
+              <button onClick={() => wissenSperre(w)} style={knopf()}>{w.gesperrt_am ? "Freigeben" : "Sperren"}</button>
+            </div>
+          );
+        })}
       </Card>
     </div>
   );

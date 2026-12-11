@@ -2097,3 +2097,26 @@ export async function meineUrheberschaft() {
   ]);
   return { eintraege: e.data || [], profil: p.data || null };
 }
+
+// ilho-Wissen mit Quelle: kurze Wissenszeilen, die an einem Register-Eintrag
+// mit KI-Erlaubnis hängen. Migration: 20261212_ilho_wissen.sql
+export async function ilhoWissenListe() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from("ilho_wissen").select("id, fingerabdruck_id, urheberin, thema, inhalt, gesperrt_am, nutzungen, zuletzt_genutzt, erstellt_am").order("erstellt_am", { ascending: false }).limit(500);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function ilhoWissenAnlegen({ fingerabdruck_id, thema, inhalt }) {
+  if (!supabase) throw new Error("Keine Verbindung");
+  const { data, error } = await supabase.from("ilho_wissen").insert({ fingerabdruck_id, thema, inhalt }).select().single();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function ilhoWissenSperren(id, sperren) {
+  if (!supabase) return false;
+  const { error } = await supabase.from("ilho_wissen").update({ gesperrt_am: sperren ? new Date().toISOString() : null }).eq("id", id);
+  if (error) throw new Error(error.message);
+  return true;
+}

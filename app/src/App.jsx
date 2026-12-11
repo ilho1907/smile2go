@@ -473,7 +473,7 @@ const mondphase = () => {
 };
 
 /* Claude-KI-Anbindung (im Prototyp live) */
-async function askLuma(messages, system, max_tokens, anbieter) {
+async function askLuma(messages, system, max_tokens, anbieter, wissen = false) {
   // Sicher: kein API-Key im Browser. Läuft über die Supabase Edge Function "ai".
   const url = import.meta.env?.VITE_AI_FUNCTION_URL;
   if (!url) return "Ich bin gleich für dich da — sobald ilho verbunden ist.";
@@ -483,7 +483,7 @@ async function askLuma(messages, system, max_tokens, anbieter) {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anon },
-      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}) }),
+      body: JSON.stringify({ messages, system, ...(max_tokens ? { max_tokens } : {}), ...(anbieter ? { anbieter } : {}), ...(wissen ? { wissen: true } : {}) }),
     });
     const data = await res.json();
     return (data.text || "").trim();
@@ -1935,7 +1935,7 @@ function Luma({ name: kontoName, energie, msgs, setMsgs, twin, twinTon = "", ent
       const roh = await askLuma(verlauf.map(({ role, content }) => ({ role, content })), ILHO_SYSTEM + ctx + gedaechtnis + twinTon + agentKontext(profil, BEDUERFNISSE, passend, {
         punkte, challengeTag: ch369?.tag, challengeFertig: !!ch369?.fertig,
         challengeHeute: ch369?.letzterTag === new Date().toDateString(),
-      }) + tiefKontext(profil, wissen), undefined, "mistral");
+      }) + tiefKontext(profil, wissen), undefined, "mistral", true);
       const { text: rohText, oeffne, merke } = verarbeiteAntwort(roh);
       const reply = ohneMarkdown(rohText);
       const gemerkt = merke && profil.fertig && profil.merken ? merke : null;
