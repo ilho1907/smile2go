@@ -3544,16 +3544,71 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
   const heuteFertig = ch?.letzterTag === heute;
   const [felder, setFelder] = useState(() => Array.from({ length: tag }, (_, i) => (archiv[tag]?.[i] || "")));
   const [gefeiert, setGefeiert] = useState(false);
+  const [sprechFeld, setSprechFeld] = useState(null);
+  const [sprechHinweis, setSprechHinweis] = useState("");
+  const sprachSitzung = useRef(null);
+  const eingaben = useRef([]);
+  const erstesFreiesFeld = felder.findIndex((text) => !text.trim());
+
+  const spracheAbbrechen = () => {
+    const sitzung = sprachSitzung.current;
+    sprachSitzung.current = null;
+    sitzung?.stop?.();
+  };
+
+  useEffect(() => () => {
+    const sitzung = sprachSitzung.current;
+    sprachSitzung.current = null;
+    sitzung?.stop?.();
+  }, [tag, heuteFertig]);
+
+  const sprechen = () => {
+    if (sprachSitzung.current) {
+      sprachSitzung.current.stop?.();
+      return;
+    }
+    if (!zuhoerenMoeglich() || erstesFreiesFeld < 0) return;
+    const index = erstesFreiesFeld;
+    const sitzung = { erkannt: false, stop: null };
+    sprachSitzung.current = sitzung;
+    setSprechFeld(index);
+    setSprechHinweis(`Du kannst jetzt sprechen. Eintrag ${index + 1} von ${tag}.`);
+    sitzung.stop = hoereZu({
+      beiText: (text) => {
+        if (sprachSitzung.current !== sitzung || !text.trim()) return;
+        sitzung.erkannt = true;
+        setFelder((werte) => werte.map((wert, i) => i === index ? [wert.trim(), text.trim()].filter(Boolean).join(" ") : wert));
+      },
+      beiEnde: () => {
+        if (sprachSitzung.current !== sitzung) return;
+        sprachSitzung.current = null;
+        setSprechFeld(null);
+        setSprechHinweis(sitzung.erkannt
+          ? "Text eingefügt. Du kannst ihn noch bearbeiten."
+          : "Kein Text erkannt. Versuch es noch einmal oder tippe deinen Eintrag.");
+      },
+    });
+  };
+
+  const lieberTippen = () => {
+    const index = sprechFeld ?? (erstesFreiesFeld >= 0 ? erstesFreiesFeld : 0);
+    spracheAbbrechen();
+    setSprechFeld(null);
+    setSprechHinweis("Du kannst deinen Eintrag tippen.");
+    eingaben.current[index]?.focus();
+  };
 
   useEffect(() => {
     setFelder(Array.from({ length: tag }, (_, i) => (archiv[tag]?.[i] || "")));
+    setSprechFeld(null);
+    setSprechHinweis("");
   }, [tag, heuteFertig]);
 
   const gefuellt = felder.filter((x) => x.trim()).length;
   const alleGefuellt = gefuellt >= tag;
 
   const tagAbschliessen = () => {
-    if (!alleGefuellt || heuteFertig) return;
+    if (!alleGefuellt || heuteFertig || sprachSitzung.current) return;
     const neu = {
       ...(ch || {}),
       archiv: { ...archiv, [tag]: felder.map((x) => x.trim()) },
@@ -3580,7 +3635,7 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
       <Card style={{ marginBottom: 14, background: `linear-gradient(150deg, ${C.tief}, ${C.rose} 140%)`, border: "none" }}>
         <Eyebrow color="rgba(255,248,240,.82)">🏆 Dankbarkeits-Challenge · 21 Tage</Eyebrow>
         <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 16.5, color: "#FFF3F0", lineHeight: 1.65 }}>
-          <strong>So funktioniert's:</strong> Du schreibst 21 Tage lang deine Dankbarkeiten auf — und <strong>mit jedem Tag eine mehr</strong>.
+          <strong>So funktioniert's:</strong> Du tippst oder sprichst 21 Tage lang deine Dankbarkeiten ein — und <strong>mit jedem Tag eine mehr</strong>.
           An Tag 1 eine, an Tag 4 vier, an Tag 21 einundzwanzig. So lernt dein Blick, immer mehr Schönes zu sehen.
         </p>
         <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(255,255,255,.14)", borderRadius: 12 }}>
@@ -3626,6 +3681,17 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
           <p style={{ fontFamily: "system-ui, sans-serif", fontSize: 15, color: C.ink, lineHeight: 1.6, marginBottom: 14 }}>
             Wofür bist du heute dankbar? Ganz konkrete kleine Dinge wirken am stärksten.
           </p>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <Btn small onClick={sprechen} disabled={!zuhoerenMoeglich() || (erstesFreiesFeld < 0 && sprechFeld === null)}>
+              {sprechFeld === null ? "🎙️ Sprechen" : "Sprechen beenden"}
+            </Btn>
+            <Btn small ghost onClick={lieberTippen}>Ich kann gerade nicht sprechen</Btn>
+          </div>
+          <p role="status" style={{ fontFamily: "system-ui, sans-serif", fontSize: 13, color: C.ink, lineHeight: 1.5, margin: "0 0 14px" }}>
+            {sprechHinweis || (zuhoerenMoeglich()
+              ? "Dein Browser wandelt Sprache in Text um. Smile2Go speichert keine Audioaufnahme."
+              : "In diesem Browser kannst du deine Dankbarkeiten eintippen.")}
+          </p>
           <div style={{ display: "flex", gap: 5, marginBottom: 14 }}>
             {felder.map((f, i) => (
               <div key={i} style={{ flex: 1, height: 6, borderRadius: 5, background: f.trim() ? `linear-gradient(90deg, ${C.gold}, ${C.rose})` : C.beige }} />
@@ -3635,8 +3701,13 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 9 }}>
               <span style={{ fontFamily: "Georgia, serif", fontSize: 16, color: f.trim() ? C.gold : C.line, width: 18, textAlign: "right", flexShrink: 0 }}>{i + 1}.</span>
               <input
+                ref={(el) => { eingaben.current[i] = el; }}
+                aria-label={`Dankbarkeit ${i + 1}`}
                 value={f}
-                onChange={(e) => setFelder(felder.map((x, j) => (j === i ? e.target.value : x)))}
+                onChange={(e) => {
+                  const wert = e.target.value;
+                  setFelder((werte) => werte.map((x, j) => j === i ? wert : x));
+                }}
                 placeholder="Ich bin dankbar für …"
                 style={{
                   flex: 1, minWidth: 0, padding: "11px 13px", fontSize: 17.5,
@@ -3648,7 +3719,7 @@ function DankbarkeitsChallenge({ ch, setCh, addPunkte }) {
             </div>
           ))}
           <div style={{ marginTop: 14 }}>
-            <Btn full onClick={tagAbschliessen} disabled={!alleGefuellt}>
+            <Btn full onClick={tagAbschliessen} disabled={!alleGefuellt || sprechFeld !== null}>
               {alleGefuellt ? `Tag ${tag} abschließen (+${10 + tag} ✨)` : `Noch ${tag - gefuellt} ${tag - gefuellt === 1 ? "Dankbarkeit" : "Dankbarkeiten"}`}
             </Btn>
           </div>
