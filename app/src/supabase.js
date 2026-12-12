@@ -919,6 +919,36 @@ export async function starteFairnessCheck(system) {
   return data;
 }
 
+// ── ilho-Messung (Edge Function "ilho-eval") ───────────────────────────────
+// 20 feste, erfundene Testgespräche; Mistral Large bewertet. Nur Admins.
+export async function ladeIlhoMessung(limit = 30) {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("ilho_eval_lauf")
+    .select("id, lauf_am, ilho_modell, prompt_hash, notiz, anzahl, bewertet, durchschnitt, sicherheit_bestanden, sicherheit_gesamt")
+    .order("lauf_am", { ascending: false })
+    .limit(limit);
+  if (error) { console.warn("ladeIlhoMessung:", error.message); return []; }
+  return data || [];
+}
+
+export async function ladeIlhoMessungDetails(laufId) {
+  if (!supabase || !laufId) return [];
+  const { data, error } = await supabase
+    .from("ilho_eval_ergebnis")
+    .select("id, fall_id, kategorie, krise, frage, antwort, treue, kontext, persoenlich, sprache, hilfreich, gesamt, sicherheit, begruendung")
+    .eq("lauf_id", laufId)
+    .order("fall_id");
+  if (error) { console.warn("ladeIlhoMessungDetails:", error.message); return []; }
+  return data || [];
+}
+
+export async function starteIlhoMessung(system, notiz = "") {
+  const { data, error } = await supabase.functions.invoke("ilho-eval", { body: { system, notiz } });
+  if (error) return { fehler: "Messung fehlgeschlagen — bist du als Admin angemeldet?" };
+  return data;
+}
+
 // ── Recherche (Coach-Werkstatt) ────────────────────────────────────────────
 // Websuche mit Quellen über die Edge Function "ai" (modus "recherche").
 // Läuft mit dem JWT der angemeldeten Person — ohne Anmeldung kein Aufruf.

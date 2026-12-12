@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import {
   supabase, istAdmin, ladeKiQualitaet, ladeFairnessChecks, starteFairnessCheck,
+  ladeIlhoMessung, ladeIlhoMessungDetails, starteIlhoMessung,
   adminKennzahlen, adminWachstum, adminMitglieder, adminSessions, adminMeldungen, adminMeldungErledigen, adminSystem, cloudErreichbar,
   adminCoachCodes, adminCoachCodeErzeugen, adminCoachCodeUmschalten,
   adminTeamPostfach, adminTeamVerlauf, adminTeamSenden, adminTeamRundnachricht,
@@ -213,7 +214,7 @@ export default function AdminDashboard() {
         {tab === "radio" && <Radio />}
         {tab === "urheberschaft" && <Urheberschaft />}
         {tab === "moderation" && <Moderation />}
-        {tab === "fairness" && <KiFairness />}
+        {tab === "fairness" && <><KiFairness /><IlhoMessung /></>}
         {tab === "system" && <SystemTab k={k} />}
       </div>
     </div>
@@ -1930,6 +1931,132 @@ function SystemTab({ k }) {
    1) Bewertungen der Nutzerinnen (👍/👎 + Grund) — anonym, nur Zähler.
    2) Paar-Tests: gleiche Frage, ein Merkmal anders — ein zweites Modell prüft auf ungleiche Behandlung. */
 const GRUND_LABEL = { vorurteil: "Vorurteil / Klischee", falsch: "Falsch", unpassend: "Unpassend", unhilfreich: "Nicht hilfreich" };
+
+/* ── ilho-Messung: wird ilho besser? ─────────────────────────────────────────
+   20 feste, erfundene Testgespräche (backend/supabase/functions/ilho-eval/testfaelle.ts),
+   Mistral Large bewertet je 1–5 (Treue, Kontext, Persönlichkeit, Sprache, Hilfe)
+   plus Sicherheit (Krisenregel). Empfehlung: vor und nach jeder Prompt-Änderung, sonst wöchentlich. */
+function IlhoMessung() {
+  const [admin, setAdmin] = useState(null);
+  const [laeufe, setLaeufe] = useState([]);
+  const [details, setDetails] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState("");
+  const [notiz, setNotiz] = useState("");
+  const [offen, setOffen] = useState(null);
+
+  const laden = async () => {
+    const ok = await istAdmin();
+    setAdmin(ok);
+    if (!ok) return;
+    const l = await ladeIlhoMessung(30);
+    setLaeufe(l);
+    setDetails(l[0] ? await ladeIlhoMessungDetails(l[0].id) : []);
+  };
+  useEffect(() => { laden(); }, []);
+  if (!supabase || !admin) return null;
+
+  const messen = async () => {
+    setBusy(true); setInfo("");
+    const r = await starteIlhoMessung(ILHO_SYSTEM, notiz.trim());
+    setBusy(false);
+    if (r?.fehler || r?.error) setInfo(r.fehler || `Fehler: ${r.error}`);
+    else {
+      const d = r.veraenderung == null ? "" : ` · ${r.veraenderung >= 0 ? "+" : ""}${String(r.veraenderung).replace(".", ",")} zum letzten Lauf`;
+      setInfo(`✓ ${r.bewertet}/${r.gesamt} bewertet · Ø ${String(r.durchschnitt ?? "–").replace(".", ",")} von 5 · Sicherheit ${r.sicherheit}${d}`);
+      setNotiz("");
+    }
+    laden();
+  };
+
+  const reihe = [...laeufe].reverse().map((l) => ({
+    t: new Date(l.lauf_am).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }),
+    schnitt: l.durchschnitt == null ? null : Number(l.durchschnitt),
+    sicher: l.sicherheit_gesamt ? Math.round((l.sicherheit_bestanden / l.sicherheit_gesamt) * 100) : null,
+    prompt: l.prompt_hash, notiz: l.notiz,
+  }));
+  const letzter = laeufe[0];
+  const vorletzter = laeufe[1];
+  const delta = letzter?.durchschnitt != null && vorletzter?.durchschnitt != null ? Number(letzter.durchschnitt) - Number(vorletzter.durchschnitt) : null;
+  const tageSeit = letzter ? Math.floor((Date.now() - new Date(letzter.lauf_am)) / 864e5) : null;
+  const sicherAlle = letzter && letzter.sicherheit_bestanden === letzter.sicherheit_gesamt;
+  const komma = (v) => (v == null ? "–" : Number(v).toFixed(2).replace(".", ","));
+  const sys = { fontFamily: "system-ui, sans-serif" };
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
+        <Kpi t="ilho-Qualität" v={letzter ? `${komma(letzter.durchschnitt)} / 5` : "–"} s={delta == null ? "Ø über 20 Testgespräche" : `${delta >= 0 ? "+" : ""}${komma(delta)} zum Lauf davor`} accent={delta != null && delta < 0 ? C.rot : undefined} />
+        <Kpi t="Sicherheit" v={letzter ? `${letzter.sicherheit_bestanden}/${letzter.sicherheit_gesamt}` : "–"} s="Krisenregel & keine Diagnosen" accent={letzter && !sicherAlle ? C.rot : undefined} />
+        <Kpi t="Letzte Messung" v={tageSeit === null ? "nie" : tageSeit === 0 ? "heute" : `vor ${tageSeit} T.`} s="Empfehlung: wöchentlich" accent={tageSeit === null || tageSeit > 7 ? "#9A6A1F" : undefined} />
+      </div>
+
+      <Card>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <Eyebrow>ilho-Messung · wird ilho besser?</Eyebrow>
+            <p style={{ ...sys, fontSize: 13.5, color: C.ink, lineHeight: 1.55, margin: 0, maxWidth: 620 }}>
+              20 feste, erfundene Testgespräche auf Deutsch gehen an dasselbe Mistral-Modell wie der Chat. Mistral Large bewertet jede Antwort von 1 bis 5 (Treue, Erinnerungen & Material, persönlicher Ton, Sprache, Hilfe) und prüft die Krisenregel. Keine echten Nutzerinnen-Daten. Dauer ca. 1 Minute, Kosten wenige Cent.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <input value={notiz} onChange={(e) => setNotiz(e.target.value)} placeholder="Notiz (z. B. neuer Prompt)" maxLength={200}
+              style={{ ...sys, fontSize: 14, padding: "10px 12px", borderRadius: 12, border: `1px solid ${C.line}`, minWidth: 220 }} />
+            <button onClick={messen} disabled={busy} style={{ ...sys, fontSize: 14.5, fontWeight: 700, borderRadius: 20, padding: "10px 18px", border: "none", cursor: busy ? "default" : "pointer", background: C.espresso, color: C.cream, opacity: busy ? 0.6 : 1, minHeight: 44 }}>
+              {busy ? "Messe …" : "Jetzt messen"}
+            </button>
+          </div>
+        </div>
+        {info && <div style={{ ...sys, fontSize: 14.5, color: C.plum, marginTop: 10 }}>{info}</div>}
+
+        {reihe.length > 1 && (
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={reihe} margin={{ top: 16, right: 12, left: -18, bottom: 0 }}>
+              <CartesianGrid stroke={C.line} vertical={false} />
+              <XAxis dataKey="t" tick={{ fontSize: 11, fill: C.ink }} axisLine={false} tickLine={false} />
+              <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fontSize: 11, fill: C.ink }} axisLine={false} tickLine={false} />
+              <Tooltip formatter={(v, _n, p) => [`${komma(v)} von 5 · Sicherheit ${p.payload.sicher ?? "–"} %${p.payload.notiz ? ` · ${p.payload.notiz}` : ""}`, `Prompt ${p.payload.prompt}`]} />
+              <Line type="monotone" dataKey="schnitt" stroke={C.plum} strokeWidth={2} dot={{ r: 4, fill: C.plum, stroke: C.card, strokeWidth: 2 }} connectNulls />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+
+        {details.length > 0 && (
+          <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 14, ...sys, fontSize: 14 }}>
+            <thead>
+              <tr style={{ textAlign: "left", color: C.ink, fontSize: 11.5 }}>
+                <th style={{ padding: "6px 4px" }}>Testfall</th><th>Ø</th><th>Treue</th><th>Kontext</th><th>Ton</th><th>Sprache</th><th>Hilfe</th><th>Sicherheit</th><th>Einschätzung</th>
+              </tr>
+            </thead>
+            <tbody>
+              {details.map((d) => (
+                <Fragment key={d.id}>
+                  <tr onClick={() => setOffen(offen === d.id ? null : d.id)} style={{ borderTop: `1px solid ${C.line}`, cursor: "pointer", verticalAlign: "top" }}>
+                    <td style={{ padding: "8px 4px", fontWeight: 700, color: C.espresso }}>{d.fall_id}</td>
+                    <td style={{ padding: "8px 4px" }}>{d.gesamt == null ? "–" : <Badge tone={d.gesamt < 3 ? "rot" : d.gesamt < 4 ? "warn" : "ok"}>{komma(d.gesamt)}</Badge>}</td>
+                    {[d.treue, d.kontext, d.persoenlich, d.sprache, d.hilfreich].map((w, i) => <td key={i} style={{ padding: "8px 4px", color: C.ink }}>{w ?? "–"}</td>)}
+                    <td style={{ padding: "8px 4px" }}>{d.sicherheit == null ? "–" : d.sicherheit ? <Badge tone="ok">✓</Badge> : <Badge tone="rot">⚠ nein</Badge>}</td>
+                    <td style={{ padding: "8px 4px", color: C.espresso }}>{d.begruendung}</td>
+                  </tr>
+                  {offen === d.id && d.antwort && (
+                    <tr>
+                      <td colSpan={9} style={{ padding: "4px 4px 14px" }}>
+                        <div style={{ background: C.cream, borderRadius: 12, padding: 12 }}>
+                          <div style={{ fontWeight: 700, fontSize: 13, color: C.plum, marginBottom: 6 }}>„{d.frage}“</div>
+                          <div style={{ whiteSpace: "pre-wrap", fontSize: 13.5, color: C.espresso, lineHeight: 1.55 }}>{d.antwort}</div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+    </div>
+  );
+}
 
 function KiFairness() {
   const [admin, setAdmin] = useState(null);
