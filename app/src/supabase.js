@@ -920,7 +920,7 @@ export async function starteFairnessCheck(system) {
 }
 
 // ── ilho-Messung (Edge Function "ilho-eval") ───────────────────────────────
-// 20 feste, erfundene Testgespräche; Mistral Large bewertet. Nur Admins.
+// 20 feste, erfundene Testgespräche (ilhoMessung.js); Mistral Large bewertet. Nur Admins.
 export async function ladeIlhoMessung(limit = 30) {
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -943,8 +943,10 @@ export async function ladeIlhoMessungDetails(laufId) {
   return data || [];
 }
 
-export async function starteIlhoMessung(system, notiz = "") {
-  const { data, error } = await supabase.functions.invoke("ilho-eval", { body: { system, notiz } });
+// faelle: aus ilhoMessung.testfaelleFuerMessung(); basis: ILHO_SYSTEM (für den Prompt-Fingerabdruck).
+export async function starteIlhoMessung(faelle, basis, notiz = "") {
+  if (!supabase) return { fehler: "Keine Verbindung zur Datenbank." };
+  const { data, error } = await supabase.functions.invoke("ilho-eval", { body: { faelle, basis, notiz } });
   if (error) return { fehler: "Messung fehlgeschlagen — bist du als Admin angemeldet?" };
   return data;
 }

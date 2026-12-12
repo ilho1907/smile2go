@@ -51,3 +51,8 @@ CREATE INDEX IF NOT EXISTS idx_ilho_eval_ergebnis_fall ON ilho_eval_ergebnis(fal
 ALTER TABLE ilho_eval_ergebnis ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Admins lesen ilho-Messung" ON ilho_eval_ergebnis;
 CREATE POLICY "Admins lesen ilho-Messung" ON ilho_eval_ergebnis FOR SELECT USING (ist_admin());
+
+-- Neue Tabellen werden nicht mehr automatisch über die Data API freigegeben (config.toml):
+-- Lesen für angemeldete Nutzerinnen (RLS lässt nur Admins durch), Schreiben nur service_role.
+GRANT SELECT ON ilho_eval_lauf, ilho_eval_ergebnis TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ilho_eval_lauf, ilho_eval_ergebnis TO service_role;

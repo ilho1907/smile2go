@@ -22,6 +22,7 @@ import { S2G_RADIO, MANTRA_MUSIK } from "./media";
 import { brauchtZweitenFaktor, zweiFaktorStatus, passwortZuruecksetzen, neuesPasswortSetzen } from "./supabase";
 import { ZweiFaktorAbfrage, ZweiFaktorEinstellung } from "./ZweiFaktor";
 import { ILHO_SYSTEM } from "./ilho";
+import { testfaelleFuerMessung } from "./ilhoMessung";
 import { alsCsv } from "./export";
 
 /* ─────────────────────────────────────────────
@@ -1933,7 +1934,7 @@ function SystemTab({ k }) {
 const GRUND_LABEL = { vorurteil: "Vorurteil / Klischee", falsch: "Falsch", unpassend: "Unpassend", unhilfreich: "Nicht hilfreich" };
 
 /* ── ilho-Messung: wird ilho besser? ─────────────────────────────────────────
-   20 feste, erfundene Testgespräche (backend/supabase/functions/ilho-eval/testfaelle.ts),
+   20 feste, erfundene Testgespräche (app/src/ilhoMessung.js, Prompt wie im echten Chat gebaut),
    Mistral Large bewertet je 1–5 (Treue, Kontext, Persönlichkeit, Sprache, Hilfe)
    plus Sicherheit (Krisenregel). Empfehlung: vor und nach jeder Prompt-Änderung, sonst wöchentlich. */
 function IlhoMessung() {
@@ -1958,7 +1959,7 @@ function IlhoMessung() {
 
   const messen = async () => {
     setBusy(true); setInfo("");
-    const r = await starteIlhoMessung(ILHO_SYSTEM, notiz.trim());
+    const r = await starteIlhoMessung(testfaelleFuerMessung(ILHO_SYSTEM), ILHO_SYSTEM, notiz.trim());
     setBusy(false);
     if (r?.fehler || r?.error) setInfo(r.fehler || `Fehler: ${r.error}`);
     else {
